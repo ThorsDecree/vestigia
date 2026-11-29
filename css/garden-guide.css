@@ -1,0 +1,155 @@
+.guide-content {
+    width: min(calc(100% - 2rem), 68rem);
+    margin-inline: auto;
+}
+
+.guide-skip {
+    position: fixed;
+    z-index: 1;
+    inset: 1rem auto auto 1rem;
+    padding: .5rem 1rem;
+    background: var(--bg);
+    color: var(--text);
+    transform: translateY(-200%);
+}
+
+.guide-skip:focus {
+    transform: none;
+}
+
+.guide-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    padding-block: clamp(2rem, 7vw, 5rem);
+    border-top: 1px solid var(--border);
+}
+
+.guide-intro h1 {
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    line-height: .98;
+}
+
+.guide-lede {
+    max-width: 34rem;
+    margin-top: 1.5rem;
+    color: var(--text);
+    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+}
+
+.guide-note {
+    padding: 1.4rem clamp(1rem, 2.5vw, 1.75rem);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--gold);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: 1rem;
+}
+
+.guide-note .guide-label {
+    color: var(--gold);
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.guide-label span {
+    margin-right: .25rem;
+}
+
+.guide-section {
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+    border-top: 1px solid var(--border);
+}
+
+.guide-section > p {
+    max-width: 43rem;
+    margin-top: .75rem;
+}
+
+.guide-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-block: 1.5rem 0;
+}
+
+.guide-card {
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.guide-card dt {
+    color: var(--text);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.65rem;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.guide-card dd {
+    margin: .5rem 0 0;
+    font-size: 1rem;
+}
+
+.guide-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding-left: 0;
+    list-style-position: inside;
+}
+
+.guide-steps li {
+    padding: .9rem 1rem 1rem;
+    border-top: 2px solid var(--plum);
+    border-radius: 0 0 .75rem .75rem;
+    background: var(--surface);
+    font-size: 1rem;
+}
+
+.guide-steps li::marker {
+    color: var(--gold);
+    font-weight: 600;
+}
+
+.guide-steps span,
+.guide-next span {
+    display: block;
+    margin-top: .35rem;
+}
+
+.guide-next ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    margin-top: 1rem;
+    list-style: none;
+    font-size: 1rem;
+}
+
+.guide-next a {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.guide-next a:hover {
+    color: var(--gold);
+}
+
+.guide-footer {
+    border-top: 1px solid var(--border);
+    text-align: center;
+}
+
+@media (max-width: 44rem) {
+    .guide-intro,
+    .guide-grid,
+    .guide-steps,
+    .guide-next ul {
+        grid-template-columns: 1fr;
+    }
+}
