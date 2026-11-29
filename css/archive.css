@@ -1,0 +1,242 @@
+.archive-page {
+    --archive-gold: #f3ca81;
+    --archive-muted: #d3c4b5;
+    --archive-border: #514439;
+    --archive-surface: #1e1a19;
+}
+
+.archive-wrap {
+    width: min(calc(100% - 2rem), 70rem);
+    margin-inline: auto;
+}
+
+.archive-skip {
+    position: fixed;
+    z-index: 1;
+    inset: .75rem auto auto .75rem;
+    padding: .5rem 1rem;
+    background: var(--bg);
+    color: var(--text);
+    transform: translateY(-200%);
+}
+
+.archive-skip:focus {
+    transform: none;
+}
+
+.archive-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 5vw, 4rem);
+    align-items: center;
+    padding-block: clamp(2.25rem, 7vw, 5rem);
+    border-top: 1px solid var(--border);
+}
+
+.archive-label {
+    margin-bottom: .65rem;
+    color: var(--archive-gold);
+    font-size: .86rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.archive-lede {
+    margin-block: .85rem 1.25rem;
+    color: var(--text);
+    font-size: 1.2rem;
+}
+
+.archive-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .7rem 1.25rem;
+    margin-top: 1.4rem;
+}
+
+.archive-snapshot,
+.archive-tree,
+.archive-trail,
+.archive-scaffold {
+    border: 1px solid var(--archive-border);
+    border-radius: var(--radius);
+    background: var(--archive-surface);
+}
+
+.archive-snapshot,
+.archive-tree,
+.archive-trail {
+    padding: clamp(1rem, 3vw, 1.65rem);
+}
+
+.archive-snapshot {
+    border-top: 2px solid var(--archive-gold);
+}
+
+.archive-snapshot h2 {
+    font-size: 2rem;
+}
+
+.archive-snapshot h2 span {
+    margin-left: .35rem;
+    color: var(--archive-gold);
+    font: 600 .8rem Inter, sans-serif;
+}
+
+.archive-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .85rem 1rem;
+    margin-block: 1rem;
+}
+
+.archive-metrics > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    padding-top: .7rem;
+    border-top: 1px solid var(--archive-border);
+}
+
+.archive-metrics dt {
+    color: var(--archive-muted);
+    font-size: .87rem;
+    line-height: 1.45;
+}
+
+.archive-metrics dd {
+    margin: 0;
+    color: var(--text);
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+}
+
+.archive-snapshot > p:last-child {
+    color: var(--archive-muted);
+    font-size: .9rem;
+}
+
+.archive-section {
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 1rem;
+}
+
+.archive-section-intro,
+.archive-related > p {
+    margin-top: .75rem;
+}
+
+.archive-map {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.1rem;
+    margin-top: 1.5rem;
+}
+
+.archive-tree-root {
+    margin-bottom: .8rem;
+    font-weight: 700;
+}
+
+.archive-tree ul {
+    padding-left: .9rem;
+    border-left: 1px solid var(--archive-border);
+    list-style: none;
+}
+
+.archive-tree li + li {
+    margin-top: .55rem;
+}
+
+.archive-tree details > ul {
+    margin-block: .45rem .7rem;
+}
+
+.archive-tree summary {
+    cursor: pointer;
+}
+
+.archive-tree summary::marker {
+    color: var(--archive-gold);
+}
+
+.archive-tree summary:hover code {
+    text-decoration: underline;
+}
+
+.archive-tree summary span,
+.archive-leaf span {
+    display: block;
+    color: var(--archive-muted);
+    font-size: .92rem;
+    line-height: 1.45;
+}
+
+.archive-tree summary span {
+    margin-left: 1.1rem;
+}
+
+.archive-wrap code {
+    color: var(--archive-gold);
+    font-size: .95em;
+    overflow-wrap: anywhere;
+}
+
+.archive-trails {
+    display: grid;
+    gap: .85rem;
+}
+
+.archive-trail h3 {
+    margin-bottom: .65rem;
+    font-size: 1.55rem;
+}
+
+.archive-trail ol {
+    padding-left: 1.3rem;
+}
+
+.archive-trail li + li,
+.archive-trail ol + p {
+    margin-top: .55rem;
+}
+
+.archive-trail p,
+.archive-trail li {
+    color: var(--archive-muted);
+    font-size: .95rem;
+    line-height: 1.6;
+}
+
+.archive-scaffold {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem 2rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    margin-block: 1rem;
+}
+
+.archive-scaffold h2 + p {
+    margin-top: .55rem;
+}
+
+.archive-scaffold .archive-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 0;
+}
+
+@media (max-width: 46rem) {
+    .archive-intro,
+    .archive-map,
+    .archive-scaffold {
+        grid-template-columns: 1fr;
+    }
+}
