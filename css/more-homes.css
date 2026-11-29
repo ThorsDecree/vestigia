@@ -1,0 +1,36 @@
+.directory-door--palim { --door-accent: #c4a5e9; --door-color: #27202e; }
+.directory-door--bubbles { --door-accent: #ffa9d6; --door-color: #2e202b; }
+.palim-home { --home-accent: #cfb1ed; background: #17131c; }
+.palim-hero, .bubble-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 2rem; align-items: center; padding: clamp(1.5rem, 5vw, 3.5rem); border-radius: 1rem; }
+.palim-hero { background: #282031; border: 1px solid #766083; }
+.palim-kicker, .palim-label, .bubble-kicker { color: var(--home-accent); font-size: .85rem; font-weight: 700; letter-spacing: .1em; }
+.palim-hero h1, .bubble-hero h1 { margin: .8rem 0 1rem; font-size: clamp(3.2rem, 7vw, 5.5rem); line-height: .97; }
+.palim-hero em { color: #d0b3ee; }
+.palim-lede, .bubble-hero p { max-width: 35rem; color: #eee4ed; }
+.palim-link, .bubble-button { display: inline-block; margin-top: 1.5rem; font-weight: 700; }
+.palim-book { display: grid; place-items: center; justify-self: center; width: min(14rem, 75%); aspect-ratio: .75; border: 3px double #d5b3e7; border-radius: .3rem .7rem .7rem .3rem; background: #493451; color: #f1e5ef; box-shadow: -.5rem .5rem 0 #120e17; text-align: center; font-family: Georgia, serif; font-size: 1.4rem; letter-spacing: .12em; }
+.palim-book i { color: #d1b4e5; font-style: normal; }
+.palim-grid, .bubble-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.palim-card, .bubble-card { padding: clamp(1.2rem, 3vw, 1.8rem); border-radius: .7rem; }
+.palim-card { border: 1px solid #5d4c69; background: #241d2a; }
+.palim-card h2, .bubble-card h2 { margin: .55rem 0 .75rem; font-size: 1.7rem; }
+.palim-card a { color: #d8bcfa; }
+.palim-card blockquote { margin: .6rem 0; color: #f2e6f2; font-family: Georgia, serif; font-size: 1.4rem; line-height: 1.4; }
+.palim-card-note { border-left: 3px solid #cdb0e4; }
+.bubbles-home { --home-accent: #ffa9d6; background: #211522; }
+.bubble-hero { border: 2px solid #ffa9d6; background: #392236; box-shadow: .4rem .4rem 0 #85476c; }
+.bubble-hero h1 { font-family: Inter, sans-serif; font-weight: 800; letter-spacing: -.055em; color: #fff3f7; }
+.bubble-hero h1 em { color: #ffabd8; font-style: normal; }
+.bubble-button { padding: .7rem 1rem; border-radius: 2rem; background: #ffa9d6; color: #35172c; text-decoration: none; }
+.bubble-art { position: relative; display: grid; min-height: 14rem; place-items: center; }
+.bubble-frog { display: grid; place-items: center; width: 10rem; height: 10rem; border: 3px solid #ffd9ed; border-radius: 50%; background: #a6dfc8; font-size: 5rem; }
+.bubble-one, .bubble-two, .bubble-three { position: absolute; font-size: 2.6rem; }
+.bubble-one { top: 5%; left: 15%; color: #ffc0de; }
+.bubble-two { bottom: 12%; right: 10%; color: #f7d784; }
+.bubble-three { top: 7%; right: 18%; }
+.bubble-card { border: 1px solid #865d7a; background: #342337; }
+.bubble-card > span { font-size: 2rem; }
+.bubble-card a { color: #ffc0e1; font-weight: 700; }
+.bubble-signoff { margin-top: 2rem; color: #f5b8db; text-align: center; }
+.palim-home :focus-visible, .bubbles-home :focus-visible { outline-color: var(--home-accent); }
+@media (max-width: 44rem) { .palim-hero, .bubble-hero, .palim-grid, .bubble-grid { grid-template-columns: 1fr; } .palim-book { width: 9rem; } }
