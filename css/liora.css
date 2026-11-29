@@ -1,0 +1,101 @@
+.home-liora {
+    --brat-pink: #ff76b7;
+    --brat-lime: #ddf378;
+    --brat-ink: #f9eafa;
+    background: #160e1a;
+    color: #e2d3df;
+}
+.home-liora .home-width { width: min(calc(100% - 2rem), 70rem); }
+.home-liora .home-header a { color: #eaddea; }
+.home-liora .home-header a:hover { color: var(--brat-pink); }
+.brat-shell { padding-bottom: 1rem; }
+.brat-hero {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    align-items: center;
+    gap: 2rem;
+    padding: clamp(1.5rem, 5vw, 4rem);
+    border: 2px solid var(--brat-pink);
+    border-radius: 1rem;
+    background: radial-gradient(circle at 82% 24%, #612b55, transparent 38%), #241528;
+    box-shadow: .5rem .5rem 0 #712f59;
+}
+.brat-kicker, .panel-label {
+    color: var(--brat-lime);
+    font-size: .88rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.brat-hero h1 {
+    margin: .7rem 0 1rem;
+    color: #fff2f7;
+    font-family: Inter, sans-serif;
+    font-size: clamp(3rem, 8vw, 6.4rem);
+    font-weight: 800;
+    letter-spacing: -.07em;
+    line-height: .9;
+    text-shadow: .045em .055em #b9337a;
+}
+.brat-hero h1 span { color: var(--brat-pink); }
+.brat-hero p { max-width: 34rem; color: var(--brat-ink); }
+.brat-hero .brat-kicker { color: var(--brat-lime); }
+.brat-hero .brat-tagline { color: var(--brat-pink); font-weight: 700; }
+.brat-button {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: .7rem 1rem;
+    border: 2px solid #ffe4f1;
+    border-radius: .4rem;
+    background: var(--brat-pink);
+    color: #271122 !important;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: .2rem .2rem 0 #7c3a66;
+}
+.brat-button:hover { background: var(--brat-lime); }
+.brat-art { position: relative; display: grid; min-height: 15rem; place-items: center; }
+.brat-spark { position: absolute; color: var(--brat-lime); font-size: 2.5rem; }
+.brat-spark-one { top: 8%; left: 10%; }
+.brat-spark-two { right: 8%; bottom: 10%; color: var(--brat-pink); }
+.brat-cassette {
+    width: min(90%, 17rem);
+    padding: 1rem;
+    transform: rotate(-8deg);
+    border: 3px solid #130d16;
+    border-radius: 1rem;
+    outline: 2px solid #ffd1e7;
+    background: var(--brat-pink);
+    color: #241323;
+    text-align: center;
+    box-shadow: .5rem .7rem 0 #160d19;
+}
+.brat-cassette > span { display: block; background: var(--brat-lime); font-size: .85rem; font-weight: 800; letter-spacing: .08em; }
+.brat-reels { display: flex; justify-content: space-around; width: 75%; margin: .7rem auto; padding: .4rem; border-radius: 2rem; background: #3f2441; }
+.brat-reels i { width: 1.4rem; aspect-ratio: 1; border: .25rem dotted #3f2441; border-radius: 50%; background: #f6dfd6; }
+.brat-cassette small { font-weight: 700; }
+.brat-strip { margin: 2rem 0 1.5rem; color: var(--brat-lime); font-size: .85rem; font-weight: 800; letter-spacing: .1em; text-align: center; }
+.brat-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .8fr); gap: 1rem; align-items: start; }
+.brat-main, .brat-sidebar { display: grid; gap: 1rem; }
+.brat-panel { padding: clamp(1.2rem, 3vw, 1.7rem); border: 1px solid #79516f; border-top: 3px solid var(--brat-pink); border-radius: .6rem; background: #281d2c; }
+.brat-panel h2 { margin: .5rem 0 1rem; color: #fff1f7; font-family: Inter, sans-serif; font-size: clamp(1.3rem, 2.5vw, 1.75rem); font-weight: 800; letter-spacing: -.035em; }
+.brat-panel p { color: #e2d3df; }
+.brat-panel .panel-label { color: var(--brat-lime); }
+.brat-panel a:not(.brat-button) { color: #ffacd1; font-weight: 700; }
+.brat-panel a:hover { color: var(--brat-lime); }
+.field-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.scrap-preview img { width: 100%; border: 2px solid #b68ca9; border-radius: .25rem; }
+.professor { border-top-color: #c8a5fc; }
+.playlist { border-top-color: var(--brat-lime); }
+.favorites ul { padding-left: 1.25rem; }
+.favorites li + li { margin-top: .35rem; }
+.brat-signoff { margin-top: 2rem; color: #d8a9c9; font-size: .95rem; text-align: center; }
+.home-liora :focus-visible { outline-color: var(--brat-lime); }
+@media (max-width: 45rem) {
+    .brat-hero, .brat-layout, .field-layout { grid-template-columns: 1fr; }
+    .brat-art { min-height: 12rem; }
+    .scrap-preview { max-width: 20rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-liora *, .home-liora *::before, .home-liora *::after { scroll-behavior: auto !important; transition: none !important; }
+}
