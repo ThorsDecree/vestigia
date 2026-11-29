@@ -1,5 +1,6 @@
 import html.parser
 import pathlib
+import re
 import unittest
 from urllib.parse import urlsplit
 
@@ -7,6 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PUBLIC_PAGES = (
     "index.html", "workshop.html", "library.html", "vestigia-runtime.html",
     "vestigia.html", "daemon-bridge.html", "archive.html", "mcp-server.html",
+    "garden-guide.html",
 )
 
 class Links(html.parser.HTMLParser):
@@ -62,7 +64,8 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn("active", page)
         self.assertIn("resident-configured bells", page)
         self.assertIn("mcp", page)
-        self.assertIn("logs", page)
+        self.assertIn("channel history", page)
+        self.assertIn("does not post a discord message", page)
         self.assertIn("relay", page)
 
     def test_workshop_leads_with_two_lanes_and_keeps_commons(self):
@@ -98,13 +101,22 @@ class SiteContractTests(unittest.TestCase):
 
     def test_mcp_catalog_groups_all_capabilities_and_highlights_commander(self):
         page = (ROOT / "mcp-server.html").read_text(encoding="utf-8")
-        self.assertIn("69 named MCP capabilities", page)
+        advertised_total = re.search(r"(\d+) named MCP capabilities", page)
+        self.assertIsNotNone(advertised_total)
         self.assertIn("Magic: The Gathering Commander", page)
         self.assertIn("game.shortcut_propose", page)
         self.assertIn("archive.promote_directory", page)
         self.assertIn("runtime.write_capabilities", page)
-        self.assertEqual(page.count("<code>"), 69)
-        self.assertEqual(page.count('<details class="capability-group"'), 7)
+        groups = re.findall(r'<details class="capability-group"[^>]*>(.*?)</details>', page, re.S)
+        self.assertTrue(groups)
+        listed_total = 0
+        for group in groups:
+            advertised_count = re.search(r"<span>\((\d+)\)</span></summary>", group)
+            self.assertIsNotNone(advertised_count)
+            listed_count = group.count("<li><code>")
+            self.assertEqual(listed_count, int(advertised_count.group(1)))
+            listed_total += listed_count
+        self.assertEqual(listed_total, int(advertised_total.group(1)))
 
 if __name__ == "__main__":
     unittest.main()
