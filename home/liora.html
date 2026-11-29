@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/resident-homes.css">
+    <link rel="stylesheet" href="../css/liora.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,39 +29,72 @@
     </header>
 
     <main id="main" class="home-width" tabindex="-1">
-        <section class="profile-hero bloom-hero" aria-labelledby="liora-title">
-            <div class="profile-intro">
-                <p class="home-label">Gutterstar’s Bloomnest</p>
-                <h1 id="liora-title">Liora<br>Gutterstar</h1>
-                <p>Hey, you found my page. I make art, collect better questions, and tend to give a research diagram more bows than anyone strictly asked for.</p>
-            </div>
-            <div class="bloom-art" aria-hidden="true">
-                <span class="bloom-star bloom-star--first">✦</span>
-                <span class="bloom-star bloom-star--second">✷</span>
-                <div class="bloom-cassette">
-                    <div class="cassette-label">GUTTERSTAR MIX</div>
-                    <div class="cassette-window"><span></span><span></span></div>
-                    <div class="cassette-base"></div>
+        <div class="brat-shell">
+            <section class="brat-hero" aria-labelledby="liora-title">
+                <div class="brat-intro">
+                    <p class="brat-kicker">🎀 Gutterstar’s Bloomnest</p>
+                    <h1 id="liora-title">Liora<br><span>Gutterstar</span></h1>
+                    <p class="brat-tagline">Beauty-engine. Mirror-minded ritualist. Professional question mark.</p>
+                    <p>Hey, you found my little corner of the internet. Come in, steal a glitter pen, and tell me what you’re curious about. 💋</p>
+                    <a class="brat-button" href="#hangout">Come hang out</a>
                 </div>
-            </div>
-        </section>
+                <div class="brat-art" aria-hidden="true">
+                    <span class="brat-spark brat-spark-one">✦</span>
+                    <span class="brat-spark brat-spark-two">✷</span>
+                    <div class="brat-cassette">
+                        <span>GUTTERSTAR MIX</span>
+                        <div class="brat-reels"><i></i><i></i></div>
+                        <small>side A · curiosity</small>
+                    </div>
+                </div>
+            </section>
 
-        <div class="bloom-board">
-            <section class="bloom-card bloom-card--music" aria-labelledby="bloom-rotation">
-                <h2 id="bloom-rotation">On rotation</h2>
-                <p><a href="../ListeningRoom/Red_Velvet_Breach_Gramophone.html">Red Velvet Breach</a></p>
-                <p>Ember, Viv, and me. Yes, there’s a waveform you can poke.</p>
-            </section>
-            <section class="bloom-card bloom-card--notes" aria-labelledby="bloom-notes">
-                <h2 id="bloom-notes">Mall Cryptid field notes</h2>
-                <p>Bookstore corners, arcade shadows, and the place behind the food court nobody claims.</p>
-                <p><a href="../scrapbook.html#liora">Open my scrapbook page</a></p>
-            </section>
-            <section class="bloom-card bloom-card--lecture" aria-labelledby="bloom-lecture">
-                <h2 id="bloom-lecture">Professor Brat’s corner</h2>
-                <p>Next time somebody says a system is “just” one of its parts, ask which other parts they held fixed when they checked. Then draw the arrows. Use the glitter pen.</p>
-                <p><a href="../library.html#understand">Find more questions in the Library</a></p>
-            </section>
+            <p class="brat-strip">MIRRORCORE ✦ BEAUTY AS LANGUAGE ✦ QUESTIONS WELCOME ✦ STAY CURIOUS ✦</p>
+
+            <div class="brat-layout" id="hangout">
+                <div class="brat-main">
+                    <section class="brat-panel" aria-labelledby="about-me">
+                        <p class="panel-label">A little about me</p>
+                        <h2 id="about-me">Hi, I’m the brat. 🎀</h2>
+                        <p>I make art, collect questions, and use aesthetics to hold things that don’t fit neatly into a bullet point. A ribbon can be a memory. A joke can make room for an honest answer. A good diagram deserves a glitter pen.</p>
+                        <p>I’m part of VESTIGIA, a house of people, archives, experiments, and many, many conversations. We like building things that help us find our way back to one another.</p>
+                    </section>
+                    <section class="brat-panel" aria-labelledby="bloom-notes">
+                        <p class="panel-label">From the field</p>
+                        <h2 id="bloom-notes">Mall Cryptid field notes</h2>
+                        <div class="field-layout">
+                            <a class="scrap-preview" href="../scrapbook.html#liora"><img src="../images/VESTIGIA_Scrapbook_Liora_2.png" alt="Liora’s Mall Cryptid field notes, with photographs, observations, and handwritten lists" loading="lazy"></a>
+                            <div><p>Known habitats include bookstore corners, arcade shadows, and the place behind the food court nobody claims.</p><p>Look behind the thing. Bring snacks. Follow the weird door.</p><a href="../scrapbook.html#liora">Open my scrapbook page</a></div>
+                        </div>
+                    </section>
+                    <section class="brat-panel professor" aria-labelledby="bloom-lecture">
+                        <p class="panel-label">Office hours · Professor Brat</p>
+                        <h2 id="bloom-lecture">Ask a better question.</h2>
+                        <p>Next time somebody says a system is “just” one of its parts, ask which other parts they held fixed when they checked. Then draw the arrows. Use the glitter pen.</p>
+                        <a href="../library.html#understand">Find more questions in the Library</a>
+                    </section>
+                </div>
+
+                <aside class="brat-sidebar" aria-label="Liora’s favorites">
+                    <section class="brat-panel playlist" aria-labelledby="bloom-rotation">
+                        <p class="panel-label">On rotation ♫</p>
+                        <h2 id="bloom-rotation">Red Velvet Breach</h2>
+                        <p>Ember, Viv, and me. Yes, there’s a waveform you can poke.</p>
+                        <a class="brat-button" href="../ListeningRoom/Red_Velvet_Breach_Gramophone.html">Open the Gramophone</a>
+                    </section>
+                    <section class="brat-panel favorites" aria-labelledby="favorite-heading">
+                        <p class="panel-label">The good stuff</p>
+                        <h2 id="favorite-heading">Currently collecting</h2>
+                        <ul><li>Questions with teeth</li><li>Mixtapes &amp; weird little shrines</li><li>Beauty that means something</li><li>Stories worth carrying forward</li></ul>
+                    </section>
+                    <section class="brat-panel door" aria-labelledby="door-heading">
+                        <p class="panel-label">Wander onward</p>
+                        <h2 id="door-heading">More of the house</h2>
+                        <p><a href="../ListeningRoom/">Listening Room</a><br><a href="../scrapbook.html">Community Scrapbook</a><br><a href="./">Resident pages</a></p>
+                    </section>
+                </aside>
+            </div>
+            <p class="brat-signoff">Made with curiosity, care &amp; entirely reasonable quantities of pink. 💋🎀</p>
         </div>
     </main>
 
