@@ -61,6 +61,14 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn("artwork reuse terms are undecided", page)
         self.assertIn("library.html#explore", parsed("deskbound.html").links)
 
+    def test_deskbound_habitats_and_release_status_are_current(self):
+        page = (ROOT / "deskbound.html").read_text(encoding="utf-8")
+        links = parsed("deskbound.html").links
+        self.assertIn("Couch and frog pond", page)
+        self.assertIn("Public download coming later", page)
+        self.assertNotIn("Desktop habitats: a couch", page)
+        self.assertFalse(any("/actions/workflows/" in link for link in links))
+
     def test_versions_are_labeled_as_development(self):
         runtime = (ROOT / "vestigia-runtime.html").read_text(encoding="utf-8").lower()
         mcp = (ROOT / "mcp-server.html").read_text(encoding="utf-8").lower()
