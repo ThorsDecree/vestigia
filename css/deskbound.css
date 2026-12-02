@@ -1,0 +1,75 @@
+/* Deskbound: a little stage for the actual draft sprites. */
+.deskbound-hero { padding-block: clamp(3rem, 6vw, 6rem) var(--space-lg); }
+.deskbound-hero + .page-section { padding-top: var(--space-lg); }
+.deskbound-intro.container {
+    width: min(calc(100% - 2rem), 68rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+}
+.deskbound-intro-copy { max-width: 35rem; }
+.deskbound-intro h1 { font-size: clamp(3.6rem, 6vw, 5.2rem); line-height: .98; }
+.deskbound-stage {
+    margin: 1.25rem 0 0;
+    padding: 2rem 1rem 1.25rem;
+    border: 1px solid rgba(216, 183, 106, .2);
+    border-radius: 1.5rem;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 35%, rgba(122, 92, 168, .24), transparent 65%),
+                linear-gradient(155deg, #24202a, #18171c 70%);
+    text-align: center;
+}
+.deskbound-stage-sprites { display: flex; justify-content: center; align-items: flex-end; }
+.deskbound-stage-sprites img {
+    position: relative;
+    width: 42%;
+    height: auto;
+    margin-inline: -5%;
+    filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .4));
+}
+.deskbound-stage-sprites img:nth-child(2) { z-index: 1; }
+.deskbound-stage figcaption { margin-top: .5rem; color: var(--text); font-size: .9rem; }
+.deskbound-stage figcaption span { color: var(--text-muted); font-size: .875rem; }
+.deskbound-lineup {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.75rem, 2vw, 1.25rem);
+    max-width: 960px;
+    margin: var(--space-md) auto 0;
+}
+.deskbound-character {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: .75rem;
+    padding: 1rem 1rem 1.5rem;
+    border: 1px solid rgba(216, 183, 106, .16);
+    border-radius: var(--radius);
+    background: radial-gradient(circle at 50% 27%, rgba(122, 92, 168, .18), transparent 55%), var(--surface);
+}
+.deskbound-character img {
+    display: block;
+    width: 100%;
+    max-width: 250px;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .25));
+}
+.deskbound-character h3 { margin: 0; }
+.deskbound-character p { flex: 1; }
+.deskbound-note {
+    font-size: .875rem;
+    margin-top: var(--space-md);
+}
+@media (max-width: 680px) {
+    header { padding-block: 2rem; }
+    nav ul { gap: .75rem 1rem; }
+    .deskbound-intro.container { grid-template-columns: 1fr; }
+    .deskbound-intro .button-group { margin-top: 1.5rem; }
+    .deskbound-stage { width: min(100%, 32rem); margin-inline: auto; }
+    .deskbound-hero { padding-block: 2rem var(--space-lg); }
+    .deskbound-lineup { grid-template-columns: 1fr; max-width: 350px; }
+}

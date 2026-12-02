@@ -8,7 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PUBLIC_PAGES = (
     "index.html", "workshop.html", "library.html", "vestigia-runtime.html",
     "vestigia.html", "daemon-bridge.html", "archive.html", "mcp-server.html",
-    "garden-guide.html",
+    "garden-guide.html", "deskbound.html",
 )
 
 class Links(html.parser.HTMLParser):
@@ -50,6 +50,24 @@ class SiteContractTests(unittest.TestCase):
         links = parsed("library.html").links
         self.assertIn("archive.html", links)
         self.assertIn("mcp-server.html", links)
+
+    def test_deskbound_is_linked_from_explore_and_labeled_prototype(self):
+        library = (ROOT / "library.html").read_text(encoding="utf-8")
+        explore = library.split('<section id="explore">', 1)[1].split("</section>", 1)[0]
+        self.assertIn('href="deskbound.html"', explore)
+        page = (ROOT / "deskbound.html").read_text(encoding="utf-8")
+        self.assertIn("Early Windows prototype", page)
+        self.assertIn("no tagged public release", page)
+        self.assertIn("artwork reuse terms are undecided", page)
+        self.assertIn("library.html#explore", parsed("deskbound.html").links)
+
+    def test_deskbound_habitats_and_release_status_are_current(self):
+        page = (ROOT / "deskbound.html").read_text(encoding="utf-8")
+        links = parsed("deskbound.html").links
+        self.assertIn("Couch and frog pond", page)
+        self.assertIn("Public download coming later", page)
+        self.assertNotIn("Desktop habitats: a couch", page)
+        self.assertFalse(any("/actions/workflows/" in link for link in links))
 
     def test_versions_are_labeled_as_development(self):
         runtime = (ROOT / "vestigia-runtime.html").read_text(encoding="utf-8").lower()
