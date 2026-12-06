@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="dark">
+    <title>404 — I swear it was in here somewhere! • VESTIGIA</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 80% 20%, #382338, transparent 60%), #18141c;
+            color: #f8e9dc;
+            font: 1rem/1.65 system-ui, sans-serif;
+        }
+        .wrap { width: min(calc(100% - 2rem), 76rem); margin-inline: auto; }
+        header { padding-block: 1.4rem; }
+        nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1.5rem; }
+        .brand { font: 1.6rem Georgia, serif; letter-spacing: .12em; text-decoration: none; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; }
+        a { color: #ffd5e7; text-underline-offset: .2em; }
+        a:focus-visible { outline: 3px solid #ffcb72; outline-offset: 5px; }
+        .lost-box {
+            display: grid;
+            grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+            align-items: center;
+            gap: clamp(1rem, 3vw, 3rem);
+            padding: clamp(1.25rem, 4vw, 3.5rem);
+            border: 1px solid #795467;
+            border-radius: 1.6rem;
+            background: radial-gradient(ellipse at 75% 40%, #392538 0, transparent 65%), #241b29;
+        }
+        .lost-copy, .lost-art { min-width: 0; }
+        .kicker { color: #ffacd1; font-weight: 700; letter-spacing: .12em; font-size: .78rem; text-transform: uppercase; }
+        h1 { margin: 1rem 0; font: 400 clamp(2rem, 4vw, 3.4rem)/1.05 Georgia, serif; }
+        h1 .number { display: block; font-size: clamp(5rem, 12vw, 8rem); font-style: italic; color: #ffe1ca; }
+        .quipped { color: #ffc1dd; font: italic 1.35rem/1.4 Georgia, serif; }
+        .rule { display: flex; align-items: center; gap: .75rem; max-width: 16rem; color: #ff91be; margin-block: 1.25rem; }
+        .rule::before, .rule::after { content: ""; height: 1px; flex: 1; background: #be7199; }
+        .explanation { max-width: 34ch; color: #ead8e2; }
+        .routes { display: flex; flex-direction: column; align-items: flex-start; gap: .8rem; margin-block: 1.8rem .6rem; }
+        .route { display: inline-flex; align-items: center; justify-content: space-between; gap: 1.2rem; width: min(100%, 22rem); padding: .7rem 1.2rem; border: 1px solid #ff9dc5; border-radius: 999px; text-decoration: none; font-weight: 700; }
+        .route-primary { background: #a92158; color: #fff7f9; }
+        .route-secondary { background: #382338; color: #ffd5e7; }
+        .route:hover { background: #782348; color: #fff; }
+        .lost-art { margin: 0; }
+        .lost-art img { display: block; width: 100%; max-width: 640px; height: auto; margin-inline: auto; }
+        footer { padding-block: 1.5rem 2rem; color: #cdb9c6; font-size: .85rem; text-align: center; }
+        @media (max-width: 720px) {
+            .lost-box { grid-template-columns: minmax(0, 1fr); }
+            .lost-art img { max-width: 430px; }
+            .route { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Root-relative paths intentionally include the GitHub Pages project
+         prefix: a 404 can be served at any depth under /vestigia/. -->
+    <header class="wrap">
+        <nav aria-label="Site navigation">
+            <a class="brand" href="/vestigia/">🏮 VESTIGIA</a>
+            <div class="nav-links">
+                <a href="/vestigia/">Home</a>
+                <a href="/vestigia/library.html">Library</a>
+                <a href="/vestigia/about.html">About</a>
+            </div>
+        </nav>
+    </header>
+    <main class="wrap">
+        <section class="lost-box" aria-labelledby="lost-title">
+            <div class="lost-copy">
+                <p class="kicker">🎀 Interdimensional rummaging department</p>
+                <h1 id="lost-title"><span class="number">404</span>Page not found.</h1>
+                <p class="quipped">I swear it was in here somewhere!</p>
+                <div class="rule" aria-hidden="true">♡</div>
+                <p class="explanation">Liora found an expired arcade token, a suspiciously warm GPU, a frog with reading glasses, and several questionable cosmic objects. Unfortunately, none of them is the page you requested.</p>
+                <p>The door may have moved, or the address may be mistyped. There are plenty of other ways back into the Garden.</p>
+                <div class="routes">
+                    <a class="route route-primary" href="/vestigia/">🏮 Return home <span aria-hidden="true">→</span></a>
+                    <a class="route route-secondary" href="/vestigia/library.html">📚 Browse the Library <span aria-hidden="true">→</span></a>
+                    <a href="/vestigia/home/liora.html">Or visit the brat responsible for this mess.</a>
+                </div>
+            </div>
+            <figure class="lost-art">
+                <img src="/vestigia/pics/site-stickers/liora-404.png" width="640" height="640" alt="Liora rummages through a cardboard box marked 404, surrounded by cables, a striped sock, a lantern, a tiny computer, a book-reading frog, and a bottle full of stars." decoding="async">
+            </figure>
+        </section>
+    </main>
+    <footer class="wrap">Good maps. Open doors. Questionable inventory management. 🎀</footer>
+</body>
+</html>
