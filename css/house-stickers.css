@@ -47,3 +47,30 @@
   .house-sticker-heading > :not(.house-sticker) { flex-basis: 10rem; }
   .house-sticker-record .house-sticker { width: min(88%, 9rem); }
 }
+
+/* Second decorating pass: align the illustrated rail with the actual
+   card border. Reserve interior space for the head above that rail;
+   the legs remain in document flow outside the card. */
+.house-sticker-feature--grip > .feature-deskbound {
+  padding-bottom: max(4rem, clamp(1.5rem, 4vw, 3rem));
+}
+.house-sticker-feature > .house-sticker-ledge--grip {
+  position: relative;
+  z-index: 1;
+  margin-top: -3.25rem;
+  pointer-events: none;
+}
+.house-sticker-heading--quiet > .house-sticker {
+  --sticker-width: 7.5rem;
+}
+.house-sticker-heading--quiet > .house-sticker--peeper {
+  --sticker-width: 9rem;
+}
+.house-sticker--familiar { --sticker-width: 4.5rem; }
+@media (max-width: 600px) {
+  .house-sticker-feature--grip > .feature-deskbound { padding-bottom: 3.5rem; }
+  .house-sticker-feature > .house-sticker-ledge--grip { margin-top: -2.7rem; }
+}
+@media (max-width: 360px) {
+  .house-sticker-heading--quiet > .house-sticker { width: min(100%, 5.5rem); }
+}
