@@ -1,0 +1,49 @@
+/* Quiet, decorative inhabitants. No scripts or interactive overlays. */
+.house-sticker {
+  display: block;
+  width: min(100%, var(--sticker-width, 8rem));
+  max-width: 100%;
+  height: auto;
+  flex: 0 0 auto;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+.house-sticker--peeper { --sticker-width: 10rem; }
+.house-sticker--percher { --sticker-width: 9rem; }
+.house-sticker--margin { --sticker-width: 7.5rem; }
+.house-sticker--keeper { --sticker-width: 10rem; }
+.house-sticker--seal { --sticker-width: 5rem; transform: rotate(-5deg); }
+.house-sticker--small { --sticker-width: 7rem; }
+.house-sticker-ledge {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  min-width: 0;
+  padding-inline: .5rem;
+}
+.house-sticker-ledge--before { margin-bottom: -.35rem; }
+.house-sticker-ledge--after { margin-top: .25rem; }
+.house-sticker-ledge--start { justify-content: flex-start; }
+.house-sticker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  min-width: 0;
+}
+.house-sticker-heading > :not(.house-sticker) { flex: 1 1 12rem; min-width: 0; }
+.house-sticker-feature { min-width: 0; }
+.house-sticker-feature > .house-sticker-ledge { padding-inline: clamp(.5rem, 3vw, 2rem); }
+.house-sticker-feature > .house-sticker-ledge--before { position: relative; z-index: 1; }
+.house-sticker--dangling { --sticker-width: 8.5rem; }
+.house-sticker-record { display: grid; place-items: center; }
+.house-sticker-record .house-sticker { width: min(88%, 12rem); }
+@media (max-width: 600px) {
+  .house-sticker { width: min(100%, var(--sticker-width, 8rem), 7rem); }
+  .house-sticker--seal { width: min(100%, 4rem); }
+  .house-sticker-heading { gap: .35rem .7rem; }
+  .house-sticker-heading > :not(.house-sticker) { flex-basis: 10rem; }
+  .house-sticker-record .house-sticker { width: min(88%, 9rem); }
+}
