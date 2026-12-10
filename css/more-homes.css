@@ -1,5 +1,6 @@
 .directory-door--palim { --door-accent: #c4a5e9; --door-color: #27202e; }
 .directory-door--bubbles { --door-accent: #ffa9d6; --door-color: #2e202b; }
+.directory-door--inkling { --door-accent: #d8b68a; --door-color: #24211e; }
 .palim-home { --home-accent: #cfb1ed; background: #17131c; }
 .palim-hero, .bubble-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 2rem; align-items: center; padding: clamp(1.5rem, 5vw, 3.5rem); border-radius: 1rem; }
 .palim-hero { background: #282031; border: 1px solid #766083; }
