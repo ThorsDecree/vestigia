@@ -99,3 +99,27 @@
 @media (prefers-reduced-motion: reduce) {
     .home-liora *, .home-liora *::before, .home-liora *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* Voluntary Y2K nonsense. Keep the rest of the house out of it. */
+.brat-chaos-console { margin-bottom: 1rem; border-top-color: var(--brat-lime); }
+.brat-chaos-controls[hidden] { display: none; }
+.brat-chaos-controls { display: flex; flex-wrap: wrap; align-items: baseline; gap: .65rem; }
+.brat-chaos-controls .brat-button { margin: .4rem 0; font: inherit; font-weight: 800; cursor: pointer; max-width: 100%; }
+.brat-chaos-controls .brat-secondary { background: var(--brat-lime); }
+.brat-chaos-controls p { flex-basis: 100%; margin: .2rem 0; }
+.brat-chaos-status, .brat-counter { font-size: .9rem; }
+.brat-counter span { font: 700 1.15rem monospace; color: var(--brat-lime); background: #160e1a; border: 1px inset #a5b74d; padding: .15rem .4rem; }
+.brat-stamps { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.2rem 0; }
+.brat-stamps span { display: inline-grid; place-items: center; min-width: 6.5rem; padding: .35rem .5rem; border: 3px ridge #ffb5db; background: #381d3d; color: #fff2f8; text-align: center; font: 800 .66rem/1.2 monospace; letter-spacing: .04em; }
+.brat-stamps span:nth-child(even) { border-color: #ddf378; background: #29351a; }
+.brat-chaos-footnote { font-size: .85rem; }
+.home-liora.brat-chaos-on { background-color: #1c1022; background-image: repeating-conic-gradient(#2b1731 0% 25%, #1c1022 0% 50%); background-size: 2rem 2rem; }
+.brat-chaos-on .brat-hero { border: 4px ridge #ff83c9; box-shadow: .4rem .4rem 0 #8b3276, .8rem .8rem 0 #687735; }
+.brat-chaos-on .brat-panel { border: 3px ridge #ff83c9; border-top-color: var(--brat-lime); box-shadow: .2rem .2rem 0 #6c3468; }
+.brat-chaos-on .brat-strip { padding: .6rem; border: 3px dashed #ff83c9; background: #25172c; }
+.brat-chaos-on .brat-stamps span { box-shadow: .2rem .2rem 0 #cf579d; }
+.brat-chaos-on .brat-stamps span:nth-child(even) { box-shadow: .2rem .2rem 0 #839f39; }
+.brat-trail-star { position: fixed; z-index: 999; pointer-events: none; color: #ff83c9; font-size: 1rem; line-height: 1; text-shadow: 0 0 .3rem #ddf378; animation: brat-star-fade .55s ease-out forwards; }
+.brat-trail-star:nth-of-type(even) { color: #ddf378; }
+@keyframes brat-star-fade { from { opacity: .85; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, .5rem) scale(.5); } }
+@media (prefers-reduced-motion: reduce) { .brat-trail-star { display: none; animation: none; } }
