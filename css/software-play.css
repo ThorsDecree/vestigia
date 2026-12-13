@@ -1,8 +1,6 @@
 /* A workshop with a living room: the Software & Play directory. */
 .software-page { background: #101014; color: #c7c5c5; }
 .software-wrap { width: min(calc(100% - 3rem), 74rem); margin-inline: auto; }
-.software-page header { padding-block: 2rem; }
-.software-page header nav ul { flex-wrap: wrap; gap: .75rem 1.5rem; }
 .software-page p { color: #c7c5c5; }
 .software-page .software-kicker, .software-page .project-type {
     color: #d8bc7b; font-size: .875rem; letter-spacing: .1em;
@@ -81,8 +79,6 @@
 }
 @media (max-width: 680px) {
     .software-wrap { width: min(calc(100% - 2rem), 74rem); }
-    .software-page header { padding-block: 1.4rem; }
-    .software-page header nav { gap: 1rem; }.software-page header nav ul { gap: .45rem .9rem; }
     .software-hero { grid-template-columns: 1fr; padding-block: 2rem 3.5rem; }
     .software-hero h1 { font-size: clamp(3.7rem, 14vw, 5rem); }
     .hero-art { min-height: 18rem; max-width: 27rem; width: 100%; margin-inline: auto; }
