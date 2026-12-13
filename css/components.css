@@ -948,10 +948,20 @@ max-width:40rem;
 }
 
 
+/* Main navigation: the brand stays on its own row at every width. */
+.site-nav {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: var(--space-md);
+}
+
 /* Main navigation: wrap whole links, never split an icon from its label. */
-.site-nav ul {
+.site-nav > ul {
+    width: 100%;
     flex-wrap: wrap;
-    gap: .65rem clamp(.9rem, 2.5vw, 2rem);
+    gap: .65rem clamp(.75rem, 2vw, 1.25rem);
     min-width: 0;
     max-width: 100%;
     padding-inline-start: 0;
