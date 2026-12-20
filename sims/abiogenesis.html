@@ -1,0 +1,2975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>ABIOGENESIS — The Unreasonable Soup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Aurora palette tokens */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-5: #b89cf2;
+      --data-6: #f28cb8;
+      --data-context: #415861;
+
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --glass-gradient: radial-gradient(circle at 30% 25%, #132126 0%, #090e10 72%, #06090b 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Shared foundation tokens */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1440px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .lab-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .lab-subtitle {
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 72ch;
+    }
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Typography helpers */
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Metric strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface-variant);
+    }
+    .metric-delta.positive { color: var(--tertiary); }
+    .metric-delta.warning { color: var(--warning); }
+    .metric-delta.error { color: var(--error); }
+
+    /* Status chips */
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+    }
+    .status-chip.cyan {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .status-chip.amber {
+      background: var(--amber-tint);
+      color: var(--data-3);
+      border-color: color-mix(in srgb, var(--data-3) 35%, transparent);
+    }
+    .status-chip.coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+
+    /* Buttons & Inputs */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+    }
+    .btn-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .btn-danger {
+      border-color: color-mix(in srgb, var(--error) 55%, transparent);
+      color: var(--error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--error-tint);
+    }
+    .btn-compact {
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .input-box, .select-box {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .select-box {
+      padding-right: var(--space-xl);
+    }
+    .input-box.compact {
+      min-height: 36px;
+      width: 76px;
+      text-align: right;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 32px;
+      cursor: pointer;
+    }
+
+    /* Main Workbench Grid */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Primordial Ocean Glass Frame */
+    .ocean-panel {
+      padding: var(--space-md);
+      gap: var(--space-md);
+    }
+    .ocean-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .ocean-glass-well {
+      position: relative;
+      background: var(--glass-gradient);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      min-height: 480px;
+      box-shadow: inset 0 0 42px color-mix(in srgb, var(--background) 85%, transparent);
+    }
+    #soup-canvas {
+      display: block;
+      width: 100%;
+      height: 520px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .glass-hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-top: var(--hairline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Control Rail */
+    .control-rail {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .subtab-panel {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .subtab-panel.active {
+      display: flex;
+    }
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Lower Instrumentation Grid */
+    .instrumentation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .viz-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 260px;
+      position: relative;
+      overflow: hidden;
+    }
+    .viz-canvas {
+      display: block;
+      width: 100%;
+      height: 260px;
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+      background: var(--surface-container-low);
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.clickable-row { cursor: pointer; }
+    tr.clickable-row:hover td { background: var(--surface-container); }
+    .num-cell {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Molecule Inspector */
+    .inspector-box {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    #mol-preview-svg {
+      width: 160px;
+      height: 160px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .monomer-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .monomer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+
+    /* Formula & Limitation Blocks */
+    .math-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .code-formula {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-primary-container);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .inline-msg {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      min-height: 1.2em;
+    }
+    .inline-msg.error { color: var(--error); }
+
+    details.math-drawer {
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+    }
+    details.math-drawer summary {
+      cursor: pointer;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    @container (max-width: 440px) {
+      .inspector-box { grid-template-columns: 1fr; }
+    }
+    .inspector-wrap { container-type: inline-size; }
+
+    @media (max-width: 1024px) {
+      .workbench-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+      #soup-canvas { height: 380px; }
+      .ocean-glass-well { min-height: 360px; }
+      .inspector-box { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Header -->
+    <header class="lab-header">
+      <div>
+        <h1 class="lab-title">ABIOGENESIS — The Unreasonable Soup</h1>
+        <p class="lab-subtitle">
+          VESTIGIA Department of Questionable Sciences · An artificial chemistry and emergent organization toy model.
+          Observe whether persistent assemblies, autocatalytic cycles, or candidate templated replications arise from
+          local physics and thermodynamic accounting — nothing is scripted or guaranteed.
+        </p>
+      </div>
+      <div class="header-meta">
+        <span class="status-chip cyan" id="chip-tick">TICK 0</span>
+        <span class="status-chip" id="chip-cycle">HYDRATION 50%</span>
+        <span class="status-chip amber" id="chip-seed">SEED 1337</span>
+      </div>
+    </header>
+
+    <!-- Headline Telemetry Strip -->
+    <section class="metrics-strip" aria-label="Real-time thermodynamic and emergence telemetry">
+      <div class="metric-tile">
+        <span class="data-label">Assemblies / Monomers</span>
+        <span class="metric-value" id="stat-assemblies">0 / 0</span>
+        <span class="metric-delta" id="stat-max-len">Max size: 1 · Mean: 1.00</span>
+      </div>
+      <div class="metric-tile">
+        <span class="data-label">Species Diversity (H')</span>
+        <span class="metric-value" id="stat-diversity">0.00</span>
+        <span class="metric-delta" id="stat-diversity-ctrl">Null control H': 0.00</span>
+      </div>
+      <div class="metric-tile">
+        <span class="data-label">Autocatalytic Cycles</span>
+        <span class="metric-value" id="stat-cycles">0</span>
+        <span class="metric-delta" id="stat-persistent">Persistent (&ge;200t): 0</span>
+      </div>
+      <div class="metric-tile">
+        <span class="data-label">Templated vs Spontaneous</span>
+        <span class="metric-value" id="stat-replication">0 / 0</span>
+        <span class="metric-delta" id="stat-compartments">Compartment enrichment: 1.00x</span>
+      </div>
+      <div class="metric-tile">
+        <span class="data-label">Matter &amp; Energy Drift</span>
+        <span class="metric-value" id="stat-conservation">0.0000</span>
+        <span class="metric-delta positive" id="stat-flux">Influx: 0 · Dissipated: 0.0</span>
+      </div>
+    </section>
+
+    <!-- Primary Workbench: Ocean Tank + Experiment Controls -->
+    <main class="workbench-grid">
+      <!-- Primordial Ocean Beneath Black Laboratory Glass -->
+      <section class="panel ocean-panel" aria-label="Primordial Ocean Simulation Viewport">
+        <div class="ocean-toolbar">
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-play" onclick="togglePlay()">Pause</button>
+            <button type="button" class="btn" id="btn-step" onclick="stepOnce()">+1 Step</button>
+            <button type="button" class="btn" onclick="runBurst(250)">+250 Burst</button>
+            <select class="select-box" id="select-speed" aria-label="Simulation speed multiplier" onchange="setSpeed(this.value)">
+              <option value="1">1&times; Speed</option>
+              <option value="3" selected>3&times; Speed</option>
+              <option value="8">8&times; Speed</option>
+              <option value="16">16&times; Speed</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <label for="select-overlay" class="data-label">Lens</label>
+            <select class="select-box" id="select-overlay" onchange="setOverlay(this.value)">
+              <option value="molecules">Molecules &amp; Bonds</option>
+              <option value="energy">Energy Gradient Field</option>
+              <option value="concentration">Concentration Density</option>
+              <option value="catalysis">Autocatalytic Highlight</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ocean-glass-well">
+          <canvas id="soup-canvas" width="840" height="520" aria-label="Interactive primordial soup molecular canvas"></canvas>
+          <div class="glass-hud">
+            <div class="monomer-legend" id="monomer-legend"></div>
+            <div id="hover-readout">Click any molecule to inspect topology (read-only observer).</div>
+          </div>
+        </div>
+
+        <!-- Localized Interventions Bar -->
+        <div class="ocean-toolbar">
+          <div class="btn-row" role="group" aria-label="Localized canvas tools">
+            <span class="data-label">Tool:</span>
+            <button type="button" class="btn btn-compact btn-active" id="tool-inspect" onclick="setTool('inspect')">Inspect (Passive)</button>
+            <button type="button" class="btn btn-compact" id="tool-heat" onclick="setTool('heat')">Thermal Pulse</button>
+            <button type="button" class="btn btn-compact" id="tool-drop" onclick="setTool('drop')">Nutrient Drop</button>
+            <button type="button" class="btn btn-compact" id="tool-mineral" onclick="setTool('mineral')">Mineral Strip</button>
+            <button type="button" class="btn btn-compact" id="tool-wall" onclick="setTool('wall')">Porous Wall</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-compact" onclick="clearUserWalls()">Clear Barriers</button>
+            <button type="button" class="btn btn-compact" onclick="forkExperiment()">Fork Experiment</button>
+          </div>
+        </div>
+        <div class="inline-msg" id="workbench-msg" aria-live="polite"></div>
+      </section>
+
+      <!-- Experiment Control Rail -->
+      <aside class="panel control-rail" aria-label="Chemistry, Environment, and Experiment Controls">
+        <div class="subtabs" role="tablist" aria-label="Control sections">
+          <button type="button" class="btn btn-compact btn-active" id="tab-env" onclick="switchTab('env')">Environment</button>
+          <button type="button" class="btn btn-compact" id="tab-rules" onclick="switchTab('rules')">Reaction Rules</button>
+          <button type="button" class="btn btn-compact" id="tab-presets" onclick="switchTab('presets')">Presets &amp; Export</button>
+        </div>
+
+        <!-- Tab 1: Environment & Thermodynamics -->
+        <div class="subtab-panel active" id="panel-env">
+          <div class="field-group">
+            <label class="data-label" for="select-preset-quick">Active Chemistry Preset</label>
+            <select class="select-box" id="select-preset-quick" onchange="loadPreset(this.value)">
+              <option value="hydrothermal">1. Hydrothermal Polymer Soup</option>
+              <option value="wetdry">2. Wet/Dry Tidal Condensation</option>
+              <option value="autocat">3. Autocatalytic Cycle Seed</option>
+              <option value="compartment">4. Porous Compartment Protocell</option>
+              <option value="control">5. High-Entropy Equilibrium Control</option>
+            </select>
+          </div>
+
+          <div class="slider-grid">
+            <div class="field-group">
+              <label class="data-label" for="slider-temp">Temperature (kBT)</label>
+              <div class="field-row">
+                <input type="range" id="slider-temp" min="0.15" max="2.50" step="0.05" value="0.75" oninput="syncTempFromSlider(this.value)">
+                <input type="number" class="input-box compact" id="num-temp" min="0.15" max="2.50" step="0.05" value="0.75" oninput="syncTempFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="data-label" for="slider-diff">Diffusion / Agitation</label>
+              <div class="field-row">
+                <input type="range" id="slider-diff" min="0.10" max="2.50" step="0.05" value="1.00" oninput="syncDiffFromSlider(this.value)">
+                <input type="number" class="input-box compact" id="num-diff" min="0.10" max="2.50" step="0.05" value="1.00" oninput="syncDiffFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="data-label" for="slider-gradient">Vent / UV Gradient</label>
+              <div class="field-row">
+                <input type="range" id="slider-gradient" min="0.00" max="2.00" step="0.05" value="0.85" oninput="syncGradFromSlider(this.value)">
+                <input type="number" class="input-box compact" id="num-gradient" min="0.00" max="2.00" step="0.05" value="0.85" oninput="syncGradFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="data-label" for="slider-influx">Nutrient Flux (Open Tank)</label>
+              <div class="field-row">
+                <input type="range" id="slider-influx" min="0" max="8" step="1" value="1" oninput="syncInfluxFromSlider(this.value)">
+                <input type="number" class="input-box compact" id="num-influx" min="0" max="8" step="1" value="1" oninput="syncInfluxFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="data-label" for="slider-wetdry">Wet/Dry Cycle Amplitude</label>
+              <div class="field-row">
+                <input type="range" id="slider-wetdry" min="0.00" max="1.00" step="0.05" value="0.35" oninput="syncWetDryFromSlider(this.value)">
+                <input type="number" class="input-box compact" id="num-wetdry" min="0.00" max="1.00" step="0.05" value="0.35" oninput="syncWetDryFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="data-label" for="slider-mineral">Mineral Catalysis Boost</label>
+              <div class="field-row">
+                <input type="range" id="slider-mineral" min="0.00" max="1.50" step="0.05" value="0.65" oninput="syncMineralFromSlider(this.value)">
+                <input type="number" class="input-box compact" id="num-mineral" min="0.00" max="1.50" step="0.05" value="0.65" oninput="syncMineralFromNumber(this.value)">
+              </div>
+            </div>
+          </div>
+
+          <div class="well">
+            <div class="field-row">
+              <div class="field-group">
+                <label class="data-label" for="input-seed">PRNG Seed (Mulberry32)</label>
+                <input type="number" class="input-box" id="input-seed" value="1337" min="1" max="99999999">
+              </div>
+              <button type="button" class="btn btn-primary" onclick="applySeedReset()">Re-Seed Soup</button>
+            </div>
+          </div>
+
+          <!-- Null Control Switch / Telemetry -->
+          <div class="well">
+            <div class="data-label">Parallel Randomized Control (Null Chemistry)</div>
+            <p style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem; color: var(--on-surface-variant);" id="null-control-summary">
+              Running paired control with identical monomer counts &amp; valencies, but uniform un-catalyzed affinities.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tab 2: Editable Reaction Rules & Species -->
+        <div class="subtab-panel" id="panel-rules">
+          <div class="data-label">Configurable Monomer Building Blocks</div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th class="num-cell">Valency</th>
+                  <th class="num-cell">Mass</th>
+                  <th class="num-cell">Count</th>
+                </tr>
+              </thead>
+              <tbody id="species-config-body"></tbody>
+            </table>
+          </div>
+
+          <div class="data-label">Active Reaction Rules (Reversible A + B &harr; A&ndash;B)</div>
+          <div class="table-scroll" style="max-height: 240px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pair</th>
+                  <th>Cat / Inh</th>
+                  <th class="num-cell">P_fwd</th>
+                  <th class="num-cell">E_bond</th>
+                  <th>State</th>
+                </tr>
+              </thead>
+              <tbody id="rules-table-body"></tbody>
+            </table>
+          </div>
+
+          <!-- Add Custom Rule Form -->
+          <div class="well">
+            <div class="data-label" style="margin-bottom: var(--space-sm);">Add Custom Reaction Rule</div>
+            <div class="slider-grid">
+              <div class="field-group">
+                <label class="data-label" for="rule-a">Monomer A</label>
+                <select class="select-box" id="rule-a">
+                  <option value="0">A (Cyan, v=2)</option>
+                  <option value="1">B (Sage, v=3)</option>
+                  <option value="2">C (Amber, v=2)</option>
+                  <option value="3">D (Coral, v=4)</option>
+                  <option value="4">E (Violet, v=1)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="data-label" for="rule-b">Monomer B</label>
+                <select class="select-box" id="rule-b">
+                  <option value="0">A (Cyan, v=2)</option>
+                  <option value="1" selected>B (Sage, v=3)</option>
+                  <option value="2">C (Amber, v=2)</option>
+                  <option value="3">D (Coral, v=4)</option>
+                  <option value="4">E (Violet, v=1)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="data-label" for="rule-cat">Catalyst Type</label>
+                <select class="select-box" id="rule-cat">
+                  <option value="-1">None</option>
+                  <option value="0">A</option>
+                  <option value="1">B</option>
+                  <option value="2" selected>C</option>
+                  <option value="3">D</option>
+                  <option value="4">E</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="data-label" for="rule-inh">Inhibitor Type</label>
+                <select class="select-box" id="rule-inh">
+                  <option value="-1" selected>None</option>
+                  <option value="0">A</option>
+                  <option value="1">B</option>
+                  <option value="2">C</option>
+                  <option value="3">D</option>
+                  <option value="4">E</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="data-label" for="rule-pfwd">Base Affinity (P)</label>
+                <input type="number" class="input-box" id="rule-pfwd" min="0.05" max="1" step="0.05" value="0.55">
+              </div>
+              <div class="field-group">
+                <label class="data-label" for="rule-ebond">Bond Energy</label>
+                <input type="number" class="input-box" id="rule-ebond" min="0.4" max="4.5" step="0.1" value="2.1">
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top: var(--space-sm);">
+              <button type="button" class="btn btn-primary btn-compact" onclick="addCustomRule()">Add Rule</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Presets, Forks & Snapshots -->
+        <div class="subtab-panel" id="panel-presets">
+          <div class="field-group">
+            <label class="data-label" for="select-preset-full">Documented Chemistry Presets</label>
+            <select class="select-box" id="select-preset-full" onchange="loadPreset(this.value)">
+              <option value="hydrothermal">1. Hydrothermal Polymer Soup (Thermal Gradient + Mineral Shelf)</option>
+              <option value="wetdry">2. Wet/Dry Tidal Condensation (Strong Hydration Oscillation)</option>
+              <option value="autocat">3. Autocatalytic Cycle Seed (Mutual Cross-Catalysis Matrix)</option>
+              <option value="compartment">4. Porous Compartment Protocell (Semi-Permeable Chambers)</option>
+              <option value="control">5. High-Entropy Equilibrium Control (Closed Tank, No Catalysis)</option>
+            </select>
+          </div>
+          <p id="preset-desc" style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);"></p>
+
+          <div class="data-label">Experiment Forks &amp; Persistence</div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-compact" onclick="forkExperiment()">Save Independent Fork</button>
+            <button type="button" class="btn btn-compact" onclick="exportJSONSnapshot()">Export JSON Snapshot</button>
+            <button type="button" class="btn btn-compact" onclick="exportCSVTelemetry()">Export Telemetry CSV</button>
+          </div>
+
+          <div class="field-group">
+            <label class="data-label" for="import-json-input">Restore JSON Snapshot</label>
+            <textarea id="import-json-input" class="input-box" rows="3" placeholder="Paste exported JSON snapshot here to restore exact soup state..."></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn btn-compact" onclick="importJSONSnapshot()">Load Snapshot</button>
+              <button type="button" class="btn btn-compact btn-danger" id="btn-reset-all" onclick="resetDefaults(this)">Reset Factory Defaults</button>
+            </div>
+          </div>
+
+          <div class="data-label">Saved Forks</div>
+          <div class="table-scroll" style="max-height: 180px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fork Label</th>
+                  <th class="num-cell">Tick</th>
+                  <th class="num-cell">H'</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="forks-table-body">
+                <tr><td colspan="4" style="color: var(--on-surface-variant);">No forks saved yet. Click "Save Independent Fork" to branch this run.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Instrumentation Row: Reaction Network, Time Series & Molecule Inspector -->
+    <section class="instrumentation-grid" aria-label="Emergence and Chemistry Instrumentation">
+      <!-- Interactive Reaction Network Diagram -->
+      <article class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+          <div>
+            <h2 class="section-heading">Reaction Network &amp; Autocatalytic Cycles</h2>
+            <span class="data-label">Observed species transitions &amp; catalytic feedback loops</span>
+          </div>
+          <span class="status-chip" id="network-cycle-badge">0 Cycles</span>
+        </div>
+        <div class="viz-well">
+          <svg id="reaction-network-svg" class="viz-canvas" viewBox="0 0 560 260" aria-label="Interactive reaction network graph"></svg>
+        </div>
+        <p style="margin: 0; font-size: 0.85rem; color: var(--on-surface-variant);" id="cycle-detail-text">
+          No closed autocatalytic cycles detected yet. Click nodes to inspect corresponding species.
+        </p>
+      </article>
+
+      <!-- Time Series Chart: Complexity & Energy Accounting -->
+      <article class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+          <div>
+            <h2 class="section-heading">Diversity &amp; Complexity vs. Null Control</h2>
+            <span class="data-label">Live soup (Cyan/Sage) vs. scrambled randomized control (Dashed)</span>
+          </div>
+          <span class="status-chip cyan" id="chart-max-badge">Peak Size: 1</span>
+        </div>
+        <div class="viz-well">
+          <canvas id="timeseries-canvas" class="viz-canvas" width="560" height="260" aria-label="Diversity and complexity time series chart"></canvas>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-family:var(--font-label); font-size:var(--label-size); color:var(--on-surface-variant);">
+          <span id="energy-audit-line">E_total: 0.0 · E_bonds: 0.0 · E_kin: 0.0 · Dissipated: 0.0</span>
+          <span id="reaction-rate-line">Rates (fwd/rev): 0 / 0</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Species Catalog & Molecule Inspector -->
+    <section class="instrumentation-grid" aria-label="Observed Species and Molecule Inspector">
+      <article class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+          <div>
+            <h2 class="section-heading">Recurring Molecular Species</h2>
+            <span class="data-label">Sorted by persistence &amp; structural size (click row to locate &amp; inspect)</span>
+          </div>
+          <span class="data-label" id="species-count-label">0 distinct structures</span>
+        </div>
+        <div class="table-scroll" style="max-height: 280px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Signature</th>
+                <th class="num-cell">Size</th>
+                <th class="num-cell">Count</th>
+                <th class="num-cell">Max Age</th>
+                <th>Origin Class</th>
+              </tr>
+            </thead>
+            <tbody id="species-catalog-body">
+              <tr><td colspan="5" style="color: var(--on-surface-variant);">Waiting for assemblies of size &ge; 2...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel inspector-wrap">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+          <div>
+            <h2 class="section-heading">Read-Only Molecule Inspector</h2>
+            <span class="data-label">Zero-perturbation structural topology &amp; assembly lineage</span>
+          </div>
+          <span class="status-chip" id="inspector-badge">None Selected</span>
+        </div>
+        <div class="inspector-box">
+          <svg id="mol-preview-svg" viewBox="0 0 160 160" aria-label="Selected molecule topology diagram"></svg>
+          <div style="display:flex; flex-direction:column; gap:var(--space-sm);">
+            <div id="inspector-summary" style="font-size:0.9rem; color:var(--on-surface);">
+              Click any particle or polymer in the Primordial Ocean canvas, or click a species row, to examine its bonds, internal energy, and assembly history.
+            </div>
+            <div class="data-label">Assembly History &amp; Replication Audit</div>
+            <div class="well" id="inspector-history" style="font-family:var(--font-label); font-size:0.78rem; color:var(--on-surface-variant); max-height: 120px; overflow-y:auto;">
+              No molecule selected.
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Documented Mathematical Rules & Toy Model Limitations -->
+    <details class="math-drawer" open>
+      <summary>
+        <span>Documented Mathematical Rules, Operational Emergence Criteria &amp; Model Limitations</span>
+        <span class="data-label">Expand / Collapse</span>
+      </summary>
+      <div style="margin-top: var(--space-md); display:flex; flex-direction:column; gap:var(--space-md);">
+        <div class="math-grid">
+          <div>
+            <div class="data-label" style="margin-bottom:var(--space-xs);">1. Reaction Kinetics &amp; Reversible Arrhenius Probability</div>
+            <div class="code-formula">P_bind = P_base * exp(-max(0, Ea_eff - E_kin_pair) / T_local) * wet_condense
+Ea_eff = Ea_base - mineral_boost * is_mineral - cat_boost * has_catalyst + inh_penalty * has_inhibitor
+P_break = P_rev_base * exp(-E_bond / T_local) * wet_hydrolysis</div>
+          </div>
+          <div>
+            <div class="data-label" style="margin-bottom:var(--space-xs);">2. Exact Matter &amp; Energy Conservation Accounting</div>
+            <div class="code-formula">E_total = Sum(0.5 * m_i * v_i^2) - Sum(E_bond_k)
+dE_drift = (E_initial + E_input_heat + E_influx - E_dissipated - E_outflow) - E_total
+dM_drift = (M_initial + M_influx - M_outflow) - M_current</div>
+          </div>
+          <div>
+            <div class="data-label" style="margin-bottom:var(--space-xs);">3. Operational Emergence Criteria (Unscripted)</div>
+            <div class="code-formula">Autocatalytic Cycle: Strongly connected component (len &ge; 2) or self-loop in directed (Substrate &rarr; Product) + (Catalyst &rarr; Product) reaction graph.
+Templated Replication: New polymer of canonical signature S where &ge; 50% of its internal bonds formed within r_cat of an existing intact S molecule.
+Compartment Enrichment: Ratio of polymer mass inside porous pockets to bulk ocean mass.</div>
+          </div>
+        </div>
+        <p style="margin:0; font-size:0.875rem; color:var(--on-surface-variant); max-width:95ch;">
+          <strong>Scientific Scope &amp; Limitations:</strong> This is an artificial chemistry toy model, not a validated simulation of prebiotic Earth geochemistry or molecular dynamics. Particles move in 2D overdamped/Langevin-like thermal motion using a uniform spatial hash grid; bond geometries are spring-constrained graphs rather than quantum orbitals; valencies (1&ndash;4) and reaction rules are coarse abstractions. Observer inspection strictly reads state buffers without mutating RNG state, velocities, or reaction rolls.
+        </p>
+      </div>
+    </details>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // VESTIGIA Department of Questionable Sciences — Artificial Chemistry Engine
+    // Strictly deterministic given seed + user actions; zero scripted outcomes.
+    // =========================================================================
+
+    const MONOMER_SPECS = [
+      { id: 0, code: 'A', name: 'Cyano-Link', valency: 2, mass: 1.0, token: '--data-1' },
+      { id: 1, code: 'B', name: 'Sagi-Branch', valency: 3, mass: 1.3, token: '--data-2' },
+      { id: 2, code: 'C', name: 'Amber-Cat', valency: 2, mass: 1.2, token: '--data-3' },
+      { id: 3, code: 'D', name: 'Coral-Hub', valency: 4, mass: 1.6, token: '--data-4' },
+      { id: 4, code: 'E', name: 'Violet-Cap', valency: 1, mass: 0.9, token: '--data-5' }
+    ];
+
+    const PRESETS = {
+      hydrothermal: {
+        name: `Hydrothermal Polymer Soup`,
+        desc: `Deep thermal gradient at bottom vent with catalytic mineral strip, mild wet/dry cycling, and slow nutrient turnover.`,
+        temp: 0.72, diff: 1.00, gradient: 0.95, influx: 1, wetDryAmp: 0.30, mineralBoost: 0.70,
+        counts: [68, 52, 42, 28, 30],
+        mineralZone: { x: 0.12, y: 0.72, w: 0.76, h: 0.14 },
+        walls: [],
+        rules: [
+          { a: 0, b: 0, cat: 2, inh: -1, pFwd: 0.45, ea: 1.15, eBond: 2.2, enabled: true },
+          { a: 0, b: 1, cat: 2, inh: -1, pFwd: 0.62, ea: 0.95, eBond: 2.5, enabled: true },
+          { a: 1, b: 1, cat: 0, inh: 4,  pFwd: 0.40, ea: 1.20, eBond: 2.3, enabled: true },
+          { a: 1, b: 2, cat: 3, inh: -1, pFwd: 0.55, ea: 1.05, eBond: 2.4, enabled: true },
+          { a: 0, b: 3, cat: 1, inh: -1, pFwd: 0.52, ea: 1.10, eBond: 2.6, enabled: true },
+          { a: 2, b: 3, cat: 0, inh: -1, pFwd: 0.44, ea: 1.25, eBond: 2.1, enabled: true },
+          { a: 3, b: 4, cat: -1, inh: -1, pFwd: 0.35, ea: 0.85, eBond: 1.6, enabled: true }
+        ]
+      },
+      wetdry: {
+        name: `Wet/Dry Tidal Condensation`,
+        desc: `Strong oscillatory hydration cycle: dry phases drive condensation polymers; wet phases hydrolyze weak bonds, testing persistent motifs.`,
+        temp: 0.65, diff: 0.85, gradient: 0.50, influx: 1, wetDryAmp: 0.90, mineralBoost: 0.55,
+        counts: [75, 55, 45, 25, 25],
+        mineralZone: { x: 0.08, y: 0.78, w: 0.84, h: 0.12 },
+        walls: [],
+        rules: [
+          { a: 0, b: 1, cat: 2, inh: -1, pFwd: 0.65, ea: 0.95, eBond: 2.6, enabled: true },
+          { a: 0, b: 2, cat: 1, inh: -1, pFwd: 0.55, ea: 1.00, eBond: 2.3, enabled: true },
+          { a: 1, b: 3, cat: 0, inh: -1, pFwd: 0.58, ea: 1.05, eBond: 2.7, enabled: true },
+          { a: 0, b: 0, cat: 3, inh: 4,  pFwd: 0.48, ea: 1.10, eBond: 2.2, enabled: true },
+          { a: 2, b: 4, cat: -1, inh: -1, pFwd: 0.38, ea: 0.80, eBond: 1.5, enabled: true }
+        ]
+      },
+      autocat: {
+        name: `Autocatalytic Cycle Seed`,
+        desc: `Cross-catalytic triad (A, B, C) where products catalyze complementary bond pairs, allowing closed catalytic loops to compete.`,
+        temp: 0.68, diff: 1.05, gradient: 0.75, influx: 2, wetDryAmp: 0.25, mineralBoost: 0.60,
+        counts: [70, 65, 60, 20, 15],
+        mineralZone: { x: 0.20, y: 0.65, w: 0.60, h: 0.16 },
+        walls: [],
+        rules: [
+          { a: 0, b: 1, cat: 2, inh: -1, pFwd: 0.72, ea: 0.85, eBond: 2.6, enabled: true },
+          { a: 1, b: 2, cat: 0, inh: -1, pFwd: 0.70, ea: 0.88, eBond: 2.5, enabled: true },
+          { a: 0, b: 2, cat: 1, inh: -1, pFwd: 0.68, ea: 0.90, eBond: 2.5, enabled: true },
+          { a: 1, b: 3, cat: 2, inh: 4,  pFwd: 0.50, ea: 1.05, eBond: 2.4, enabled: true },
+          { a: 0, b: 0, cat: 1, inh: -1, pFwd: 0.45, ea: 1.15, eBond: 2.1, enabled: true }
+        ]
+      },
+      compartment: {
+        name: `Porous Compartment Protocell`,
+        desc: `Semi-permeable porous chambers admit free monomers while trapping polymers of size >= 3 inside micro-reactors.`,
+        temp: 0.62, diff: 1.10, gradient: 0.80, influx: 2, wetDryAmp: 0.35, mineralBoost: 0.75,
+        counts: [72, 58, 44, 30, 24],
+        mineralZone: { x: 0.22, y: 0.32, w: 0.56, h: 0.36 },
+        walls: [
+          { x1: 0.22, y1: 0.28, x2: 0.78, y2: 0.28, porous: true },
+          { x1: 0.22, y1: 0.72, x2: 0.78, y2: 0.72, porous: true },
+          { x1: 0.22, y1: 0.28, x2: 0.22, y2: 0.46, porous: true },
+          { x1: 0.22, y1: 0.56, x2: 0.22, y2: 0.72, porous: true },
+          { x1: 0.78, y1: 0.28, x2: 0.78, y2: 0.46, porous: true },
+          { x1: 0.78, y1: 0.56, x2: 0.78, y2: 0.72, porous: true }
+        ],
+        rules: [
+          { a: 0, b: 1, cat: 2, inh: -1, pFwd: 0.65, ea: 0.90, eBond: 2.6, enabled: true },
+          { a: 1, b: 2, cat: 0, inh: -1, pFwd: 0.60, ea: 0.95, eBond: 2.4, enabled: true },
+          { a: 1, b: 3, cat: 1, inh: -1, pFwd: 0.55, ea: 1.00, eBond: 2.7, enabled: true },
+          { a: 0, b: 3, cat: 2, inh: 4,  pFwd: 0.50, ea: 1.05, eBond: 2.5, enabled: true },
+          { a: 3, b: 4, cat: -1, inh: -1, pFwd: 0.30, ea: 0.90, eBond: 1.4, enabled: true }
+        ]
+      },
+      control: {
+        name: `High-Entropy Equilibrium Control`,
+        desc: `Closed vessel (zero influx), high temperature, zero catalysis, and uniform bonding energy — baseline randomized expectation.`,
+        temp: 1.35, diff: 1.40, gradient: 0.00, influx: 0, wetDryAmp: 0.00, mineralBoost: 0.00,
+        counts: [60, 50, 45, 30, 35],
+        mineralZone: null,
+        walls: [],
+        rules: [
+          { a: 0, b: 1, cat: -1, inh: -1, pFwd: 0.25, ea: 1.35, eBond: 1.4, enabled: true },
+          { a: 1, b: 2, cat: -1, inh: -1, pFwd: 0.25, ea: 1.35, eBond: 1.4, enabled: true },
+          { a: 0, b: 2, cat: -1, inh: -1, pFwd: 0.25, ea: 1.35, eBond: 1.4, enabled: true },
+          { a: 1, b: 3, cat: -1, inh: -1, pFwd: 0.25, ea: 1.35, eBond: 1.4, enabled: true }
+        ]
+      }
+    };
+
+    // Palette resolved dynamically from :root tokens
+    let PALETTE = {};
+    function readThemePalette() {
+      const s = getComputedStyle(document.documentElement);
+      const get = (k) => s.getPropertyValue(k).trim();
+      PALETTE = {
+        bg: get('--background'),
+        surface: get('--surface-container'),
+        surfaceHigh: get('--surface-container-high'),
+        text: get('--on-surface'),
+        textMuted: get('--on-surface-variant'),
+        outline: get('--outline'),
+        outlineVar: get('--outline-variant'),
+        primary: get('--primary'),
+        tertiary: get('--tertiary'),
+        error: get('--error'),
+        species: [
+          get('--data-1'),
+          get('--data-2'),
+          get('--data-3'),
+          get('--data-4'),
+          get('--data-5')
+        ],
+        context: get('--data-context')
+      };
+    }
+
+    // Seeded Mulberry32 PRNG
+    function createRNG(seed) {
+      let a = (seed >>> 0) || 1;
+      return function() {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Simulation global state
+    const WORLD_W = 840;
+    const WORLD_H = 520;
+    const CELL_SIZE = 28;
+    const GRID_COLS = Math.ceil(WORLD_W / CELL_SIZE);
+    const GRID_ROWS = Math.ceil(WORLD_H / CELL_SIZE);
+    const MAX_PARTICLES = 360;
+
+    let sim = null;
+    let ctrlSim = null; // Paired null-control chemistry
+    let isRunning = true;
+    let simSpeed = 3;
+    let activeOverlay = 'molecules';
+    let activeTool = 'inspect';
+    let selectedMoleculeId = null;
+    let selectedSignature = null;
+    let savedForks = [];
+    let activePresetKey = 'hydrothermal';
+    let rafId = null;
+    let saveDebounceTimer = null;
+
+    // Spatial Hash Buffer (reused each tick for speed)
+    const gridBuckets = Array.from({ length: GRID_COLS * GRID_ROWS }, () => []);
+
+    function buildSimState(presetKey, seedVal) {
+      const p = PRESETS[presetKey] || PRESETS.hydrothermal;
+      const rng = createRNG(seedVal);
+      const particles = [];
+      let nextPid = 1;
+
+      for (let t = 0; t < MONOMER_SPECS.length; t++) {
+        const count = p.counts[t] || 0;
+        for (let i = 0; i < count; i++) {
+          const ang = rng() * Math.PI * 2;
+          const speed = Math.sqrt(p.temp) * (0.4 + rng() * 0.8);
+          particles.push({
+            id: nextPid++,
+            type: t,
+            x: 24 + rng() * (WORLD_W - 48),
+            y: 24 + rng() * (WORLD_H - 48),
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed,
+            bonds: [], // array of bondIds
+            molId: 0,
+            templatedScore: 0
+          });
+        }
+      }
+
+      // Initial kinetic energy accounting
+      let initKin = 0;
+      for (const pt of particles) {
+        const m = MONOMER_SPECS[pt.type].mass;
+        initKin += 0.5 * m * (pt.vx * pt.vx + pt.vy * pt.vy);
+      }
+
+      const walls = (p.walls || []).map(w => ({
+        x1: w.x1 * WORLD_W, y1: w.y1 * WORLD_H,
+        x2: w.x2 * WORLD_W, y2: w.y2 * WORLD_H,
+        porous: !!w.porous
+      }));
+
+      const mineralZone = p.mineralZone ? {
+        x: p.mineralZone.x * WORLD_W,
+        y: p.mineralZone.y * WORLD_H,
+        w: p.mineralZone.w * WORLD_W,
+        h: p.mineralZone.h * WORLD_H
+      } : null;
+
+      return {
+        seed: seedVal,
+        rngState: seedVal >>> 0,
+        rng: rng,
+        tick: 0,
+        nextPid: nextPid,
+        nextBid: 1,
+        params: {
+          temp: p.temp,
+          diff: p.diff,
+          gradient: p.gradient,
+          influx: p.influx,
+          wetDryAmp: p.wetDryAmp,
+          mineralBoost: p.mineralBoost
+        },
+        counts: [...p.counts],
+        rules: p.rules.map(r => ({ ...r })),
+        mineralZone: mineralZone,
+        walls: walls,
+        pulses: [], // transient visual energy pulses
+        particles: particles,
+        bonds: [], // { id, a, b, eBond, createdAt, nearTemplate }
+        molecules: [], // computed clusters
+        speciesMemory: {}, // sig -> { sig, size, count, maxAge, firstSeen, templated, spontaneous, sampleHistory }
+        reactionEdges: {}, // "sigA->sigB" -> { from, to, count, catalyzedBy: Set }
+        cycles: [],
+        metrics: {
+          eInitial: initKin,
+          eInputHeat: 0,
+          eInflux: 0,
+          eDissipated: 0,
+          eOutflow: 0,
+          eKinetic: initKin,
+          eBonds: 0,
+          mInitial: particles.length,
+          mInflux: 0,
+          mOutflow: 0,
+          fwdCount: 0,
+          revCount: 0,
+          templatedEvents: 0,
+          spontaneousEvents: 0,
+          diversity: 0,
+          maxLen: 1,
+          meanLen: 1,
+          persistentCount: 0,
+          compartmentRatio: 1.0,
+          history: [] // { tick, hLive, hCtrl, maxLive, maxCtrl, eTotal }
+        },
+        previousMolAges: {} // particle-set key -> birthTick
+      };
+    }
+
+    function buildControlState(liveSim) {
+      const ctrl = buildSimState(activePresetKey, (liveSim.seed ^ 0x9E3779B9) >>> 0);
+      ctrl.params = { ...liveSim.params, mineralBoost: 0 };
+      ctrl.walls = [];
+      ctrl.mineralZone = null;
+      // Scramble / neutralize catalysis & inhibition for null control
+      ctrl.rules = liveSim.rules.map(r => ({
+        a: r.a,
+        b: r.b,
+        cat: -1,
+        inh: -1,
+        pFwd: 0.30,
+        ea: 1.25,
+        eBond: 1.6,
+        enabled: r.enabled
+      }));
+      return ctrl;
+    }
+
+    function findRule(rules, tA, tB) {
+      for (let i = 0; i < rules.length; i++) {
+        const r = rules[i];
+        if (!r.enabled) continue;
+        if ((r.a === tA && r.b === tB) || (r.a === tB && r.b === tA)) return r;
+      }
+      return null;
+    }
+
+    function localTemperature(s, x, y) {
+      const base = s.params.temp;
+      const grad = s.params.gradient;
+      // Bottom hydrothermal vent + top UV surface gradient
+      const bottomHeat = Math.exp(-Math.pow((WORLD_H - y) / 140, 2)) * grad * 0.9;
+      const topUv = Math.exp(-Math.pow(y / 110, 2)) * grad * 0.35;
+      let pulseHeat = 0;
+      for (let i = 0; i < s.pulses.length; i++) {
+        const pl = s.pulses[i];
+        const dx = x - pl.x, dy = y - pl.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < pl.r * pl.r) {
+          pulseHeat += pl.power * (1 - Math.sqrt(d2) / pl.r);
+        }
+      }
+      return Math.max(0.1, base + bottomHeat + topUv + pulseHeat);
+    }
+
+    function isInMineralZone(s, x, y) {
+      const mz = s.mineralZone;
+      if (!mz) return false;
+      return x >= mz.x && x <= mz.x + mz.w && y >= mz.y && y <= mz.y + mz.h;
+    }
+
+    function hydrationFactor(s) {
+      if (s.params.wetDryAmp <= 0.01) return 0.5;
+      return 0.5 + 0.5 * s.params.wetDryAmp * Math.sin(s.tick * 0.025);
+    }
+
+    function stepSimulation(s, isControl) {
+      s.tick += 1;
+      const rng = s.rng;
+      const particles = s.particles;
+      const pMap = new Map();
+      for (let i = 0; i < particles.length; i++) pMap.set(particles[i].id, particles[i]);
+
+      // Decay visual pulses
+      for (let i = s.pulses.length - 1; i >= 0; i--) {
+        s.pulses[i].ttl -= 1;
+        if (s.pulses[i].ttl <= 0) s.pulses.splice(i, 1);
+      }
+
+      // 1. Nutrient Influx & Outflow (Open Tank, Exact Matter/Energy Accounting)
+      if (!isControl && s.params.influx > 0 && s.tick % 12 === 0) {
+        const nAdd = s.params.influx;
+        for (let k = 0; k < nAdd; k++) {
+          if (particles.length >= MAX_PARTICLES) {
+            // Remove oldest unbonded monomer first, else oldest particle
+            let rmIdx = particles.findIndex(pt => pt.bonds.length === 0);
+            if (rmIdx === -1) rmIdx = 0;
+            const rm = particles[rmIdx];
+            // Break any bonds attached to rm cleanly
+            for (let bIdx = s.bonds.length - 1; bIdx >= 0; bIdx--) {
+              const bd = s.bonds[bIdx];
+              if (bd.a === rm.id || bd.b === rm.id) {
+                const other = pMap.get(bd.a === rm.id ? bd.b : bd.a);
+                if (other) other.bonds = other.bonds.filter(id => id !== bd.id);
+                s.metrics.eOutflow -= bd.eBond;
+                s.bonds.splice(bIdx, 1);
+              }
+            }
+            const m = MONOMER_SPECS[rm.type].mass;
+            s.metrics.eOutflow += 0.5 * m * (rm.vx * rm.vx + rm.vy * rm.vy);
+            s.metrics.mOutflow += 1;
+            pMap.delete(rm.id);
+            particles.splice(rmIdx, 1);
+          }
+          // Weighted random monomer type from initial counts
+          const totalW = s.counts.reduce((acc, v) => acc + v, 0) || 1;
+          let rPick = rng() * totalW;
+          let chosenType = 0;
+          for (let t = 0; t < s.counts.length; t++) {
+            rPick -= s.counts[t];
+            if (rPick <= 0) { chosenType = t; break; }
+          }
+          const ang = rng() * Math.PI * 2;
+          const spd = Math.sqrt(s.params.temp) * 0.7;
+          const np = {
+            id: s.nextPid++,
+            type: chosenType,
+            x: 30 + rng() * (WORLD_W - 60),
+            y: 30 + rng() * (WORLD_H - 60),
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            bonds: [],
+            molId: 0,
+            templatedScore: 0
+          };
+          particles.push(np);
+          pMap.set(np.id, np);
+          const m = MONOMER_SPECS[chosenType].mass;
+          s.metrics.eInflux += 0.5 * m * (np.vx * np.vx + np.vy * np.vy);
+          s.metrics.mInflux += 1;
+        }
+      }
+
+      // 2. Spatial Hash Grid Population
+      for (let i = 0; i < gridBuckets.length; i++) gridBuckets[i].length = 0;
+      for (let i = 0; i < particles.length; i++) {
+        const pt = particles[i];
+        const gx = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(pt.x / CELL_SIZE)));
+        const gy = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(pt.y / CELL_SIZE)));
+        gridBuckets[gy * GRID_COLS + gx].push(pt);
+      }
+
+      // 3. Bond Spring Forces & Thermal Langevin Integration (Explicit Energy Accounting)
+      const bondRest = 17;
+      const bondK = 0.08;
+      for (let i = 0; i < s.bonds.length; i++) {
+        const b = s.bonds[i];
+        const pa = pMap.get(b.a);
+        const pb = pMap.get(b.b);
+        if (!pa || !pb) continue;
+        const dx = pb.x - pa.x;
+        const dy = pb.y - pa.y;
+        const dist = Math.hypot(dx, dy) || 0.001;
+        const force = (dist - bondRest) * bondK;
+        const fx = (dx / dist) * force;
+        const fy = (dy / dist) * force;
+        const ma = MONOMER_SPECS[pa.type].mass;
+        const mb = MONOMER_SPECS[pb.type].mass;
+        // Track exact work/energy exchange via velocity delta after step
+        const keBefore = 0.5 * ma * (pa.vx * pa.vx + pa.vy * pa.vy) + 0.5 * mb * (pb.vx * pb.vx + pb.vy * pb.vy);
+        pa.vx += fx / ma;
+        pa.vy += fy / ma;
+        pb.vx -= fx / mb;
+        pb.vy -= fy / mb;
+        const keAfter = 0.5 * ma * (pa.vx * pa.vx + pa.vy * pa.vy) + 0.5 * mb * (pb.vx * pb.vx + pb.vy * pb.vy);
+        s.metrics.eInputHeat += (keAfter - keBefore);
+      }
+
+      const wet = hydrationFactor(s); // 0 = dry, 1 = wet
+      const dragBase = 0.94;
+
+      for (let i = 0; i < particles.length; i++) {
+        const pt = particles[i];
+        const m = MONOMER_SPECS[pt.type].mass;
+        const inMin = isInMineralZone(s, pt.x, pt.y);
+        const drag = inMin ? dragBase * 0.88 : dragBase;
+
+        // Dissipate via viscous drag
+        const kePreDrag = 0.5 * m * (pt.vx * pt.vx + pt.vy * pt.vy);
+        pt.vx *= drag;
+        pt.vy *= drag;
+        const kePostDrag = 0.5 * m * (pt.vx * pt.vx + pt.vy * pt.vy);
+        s.metrics.eDissipated += (kePreDrag - kePostDrag);
+
+        // Thermal kick from local bath
+        const tLoc = localTemperature(s, pt.x, pt.y);
+        const kickAmp = Math.sqrt(tLoc * s.params.diff / m) * 0.24 * (inMin ? 0.65 : 1.0);
+        const dvx = (rng() - 0.5) * 2 * kickAmp;
+        const dvy = (rng() - 0.5) * 2 * kickAmp;
+        const kePreKick = 0.5 * m * (pt.vx * pt.vx + pt.vy * pt.vy);
+        pt.vx += dvx;
+        pt.vy += dvy;
+        const kePostKick = 0.5 * m * (pt.vx * pt.vx + pt.vy * pt.vy);
+        s.metrics.eInputHeat += (kePostKick - kePreKick);
+
+        // Soft repulsion against nearby particles to prevent overlap
+        const gx = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(pt.x / CELL_SIZE)));
+        const gy = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(pt.y / CELL_SIZE)));
+        for (let oy = -1; oy <= 1; oy++) {
+          const ny = gy + oy;
+          if (ny < 0 || ny >= GRID_ROWS) continue;
+          for (let ox = -1; ox <= 1; ox++) {
+            const nx = gx + ox;
+            if (nx < 0 || nx >= GRID_COLS) continue;
+            const cell = gridBuckets[ny * GRID_COLS + nx];
+            for (let c = 0; c < cell.length; c++) {
+              const other = cell[c];
+              if (other.id <= pt.id) continue;
+              const dx = other.x - pt.x;
+              const dy = other.y - pt.y;
+              const d2 = dx * dx + dy * dy;
+              if (d2 > 0.001 && d2 < 144) {
+                const d = Math.sqrt(d2);
+                const push = (12 - d) * 0.03;
+                const px = (dx / d) * push;
+                const py = (dy / d) * push;
+                const keB = 0.5 * m * (pt.vx * pt.vx + pt.vy * pt.vy) + 0.5 * MONOMER_SPECS[other.type].mass * (other.vx * other.vx + other.vy * other.vy);
+                pt.vx -= px / m;
+                pt.vy -= py / m;
+                other.vx += px / MONOMER_SPECS[other.type].mass;
+                other.vy += py / MONOMER_SPECS[other.type].mass;
+                const keA = 0.5 * m * (pt.vx * pt.vx + pt.vy * pt.vy) + 0.5 * MONOMER_SPECS[other.type].mass * (other.vx * other.vx + other.vy * other.vy);
+                s.metrics.eInputHeat += (keA - keB);
+              }
+            }
+          }
+        }
+
+        const nextX = pt.x + pt.vx;
+        const nextY = pt.y + pt.vy;
+
+        // Check porous walls: free monomers (bonds === 0) pass porous barriers; polymers bounce!
+        let blocked = false;
+        if (s.walls.length > 0 && (!pt.bonds || pt.bonds.length >= 1)) {
+          for (let w = 0; w < s.walls.length; w++) {
+            const wall = s.walls[w];
+            if (!wall.porous || pt.bonds.length >= 2) {
+              if (segmentsIntersect(pt.x, pt.y, nextX, nextY, wall.x1, wall.y1, wall.x2, wall.y2)) {
+                blocked = true;
+                break;
+              }
+            }
+          }
+        }
+
+        if (blocked) {
+          pt.vx *= -0.9;
+          pt.vy *= -0.9;
+        } else {
+          pt.x = nextX;
+          pt.y = nextY;
+        }
+
+        // Reactor Glass Walls (elastic reflection)
+        if (pt.x < 14) { pt.x = 14; pt.vx = Math.abs(pt.vx); }
+        if (pt.x > WORLD_W - 14) { pt.x = WORLD_W - 14; pt.vx = -Math.abs(pt.vx); }
+        if (pt.y < 14) { pt.y = 14; pt.vy = Math.abs(pt.vy); }
+        if (pt.y > WORLD_H - 14) { pt.y = WORLD_H - 14; pt.vy = -Math.abs(pt.vy); }
+      }
+
+      // 4. Local Reaction Engine: Assembly (Bond Formation)
+      // Condensation favored in drier phase (1.35 - 0.7 * wet)
+      const wetCondense = 1.35 - 0.7 * wet;
+      const rReact = 24;
+      const rReact2 = rReact * rReact;
+      const rCat2 = 38 * 38;
+
+      // Map of existing polymer signatures for template-proximity checks
+      const molSigByMolId = new Map();
+      for (let i = 0; i < s.molecules.length; i++) {
+        molSigByMolId.set(s.molecules[i].id, s.molecules[i]);
+      }
+
+      for (let i = 0; i < particles.length; i++) {
+        const pa = particles[i];
+        if (pa.bonds.length >= MONOMER_SPECS[pa.type].valency) continue;
+        const gx = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(pa.x / CELL_SIZE)));
+        const gy = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(pa.y / CELL_SIZE)));
+
+        for (let oy = -1; oy <= 1; oy++) {
+          const ny = gy + oy;
+          if (ny < 0 || ny >= GRID_ROWS) continue;
+          for (let ox = -1; ox <= 1; ox++) {
+            const nx = gx + ox;
+            if (nx < 0 || nx >= GRID_COLS) continue;
+            const cell = gridBuckets[ny * GRID_COLS + nx];
+            for (let c = 0; c < cell.length; c++) {
+              const pb = cell[c];
+              if (pb.id <= pa.id) continue;
+              if (pb.bonds.length >= MONOMER_SPECS[pb.type].valency) continue;
+
+              const dx = pb.x - pa.x;
+              const dy = pb.y - pa.y;
+              if (dx * dx + dy * dy > rReact2) continue;
+
+              // Check not already bonded to each other
+              let already = false;
+              for (let b = 0; b < pa.bonds.length; b++) {
+                const bd = s.bonds.find(x => x.id === pa.bonds[b]);
+                if (bd && (bd.a === pb.id || bd.b === pb.id)) { already = true; break; }
+              }
+              if (already) continue;
+
+              const rule = findRule(s.rules, pa.type, pb.type);
+              if (!rule) continue;
+
+              const midX = 0.5 * (pa.x + pb.x);
+              const midY = 0.5 * (pa.y + pb.y);
+              const tLoc = localTemperature(s, midX, midY);
+              const onMineral = isInMineralZone(s, midX, midY);
+
+              // Scan local neighborhood for catalyst, inhibitor, or template molecule
+              let hasCat = false;
+              let hasInh = false;
+              let nearTemplate = false;
+              for (let cy = -1; cy <= 1; cy++) {
+                const cny = gy + cy;
+                if (cny < 0 || cny >= GRID_ROWS) continue;
+                for (let cx = -1; cx <= 1; cx++) {
+                  const cnx = gx + cx;
+                  if (cnx < 0 || cnx >= GRID_COLS) continue;
+                  const nCell = gridBuckets[cny * GRID_COLS + cnx];
+                  for (let k = 0; k < nCell.length; k++) {
+                    const pc = nCell[k];
+                    if (pc.id === pa.id || pc.id === pb.id) continue;
+                    const cdx = pc.x - midX, cdy = pc.y - midY;
+                    if (cdx * cdx + cdy * cdy <= rCat2) {
+                      if (rule.cat !== -1 && pc.type === rule.cat) hasCat = true;
+                      if (rule.inh !== -1 && pc.type === rule.inh) hasInh = true;
+                      if (pc.molId && pc.molId !== pa.molId && pc.molId !== pb.molId) {
+                        const neighborMol = molSigByMolId.get(pc.molId);
+                        if (neighborMol && neighborMol.size >= 3 && (pc.type === pa.type || pc.type === pb.type)) {
+                          nearTemplate = true;
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+
+              const eaEff = Math.max(0.05,
+                rule.ea
+                - (onMineral ? s.params.mineralBoost * 0.65 : 0)
+                - (hasCat ? 0.58 : 0)
+                - (nearTemplate ? 0.25 : 0)
+                + (hasInh ? 0.85 : 0)
+              );
+
+              const ma = MONOMER_SPECS[pa.type].mass;
+              const mb = MONOMER_SPECS[pb.type].mass;
+              const eKinPair = 0.5 * ma * (pa.vx * pa.vx + pa.vy * pa.vy) + 0.5 * mb * (pb.vx * pb.vx + pb.vy * pb.vy);
+              const prob = Math.min(0.95, rule.pFwd * 0.16 * wetCondense * Math.exp(-Math.max(0, eaEff - eKinPair * 0.5) / tLoc));
+
+              if (rng() < prob) {
+                const bid = s.nextBid++;
+                const bondObj = {
+                  id: bid,
+                  a: pa.id,
+                  b: pb.id,
+                  eBond: rule.eBond,
+                  createdAt: s.tick,
+                  nearTemplate: nearTemplate,
+                  catType: hasCat ? rule.cat : -1
+                };
+                s.bonds.push(bondObj);
+                pa.bonds.push(bid);
+                pb.bonds.push(bid);
+                if (nearTemplate) {
+                  pa.templatedScore += 1;
+                  pb.templatedScore += 1;
+                }
+                s.metrics.fwdCount += 1;
+                // Exothermic release into thermal bath (dissipated) to maintain exact energy accounting:
+                // E_potential drops by eBond -> released heat counted in eDissipated
+                s.metrics.eDissipated += rule.eBond;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // 5. Fragmentation / Reversible Bond Cleavage
+      const wetHydro = 0.65 + 0.85 * wet;
+      for (let i = s.bonds.length - 1; i >= 0; i--) {
+        const bd = s.bonds[i];
+        const pa = pMap.get(bd.a);
+        const pb = pMap.get(bd.b);
+        if (!pa || !pb) {
+          s.bonds.splice(i, 1);
+          continue;
+        }
+        const midX = 0.5 * (pa.x + pb.x);
+        const midY = 0.5 * (pa.y + pb.y);
+        const tLoc = localTemperature(s, midX, midY);
+        const pBreak = Math.min(0.45, 0.032 * wetHydro * Math.exp(-bd.eBond / (tLoc * 1.15)));
+        if (rng() < pBreak) {
+          pa.bonds = pa.bonds.filter(id => id !== bd.id);
+          pb.bonds = pb.bonds.filter(id => id !== bd.id);
+          // Endothermic cleavage draws bond energy from environment bath
+          s.metrics.eInputHeat += bd.eBond;
+          s.metrics.revCount += 1;
+          s.bonds.splice(i, 1);
+        }
+      }
+
+      // 6. Connected Components, Canonical Signatures & Emergence Detection
+      analyzeEmergence(s, pMap, isControl);
+    }
+
+    function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+      const ccw = (p1x, p1y, p2x, p2y, p3x, p3y) => (p3y - p1y) * (p2x - p1x) > (p2y - p1y) * (p3x - p1x);
+      return ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy)
+          && ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy);
+    }
+
+    function analyzeEmergence(s, pMap, isControl) {
+      const visited = new Set();
+      const bondMap = new Map();
+      for (let i = 0; i < s.bonds.length; i++) bondMap.set(s.bonds[i].id, s.bonds[i]);
+
+      const molecules = [];
+      let nextMolId = 1;
+      const newMolAges = {};
+
+      for (let i = 0; i < s.particles.length; i++) {
+        const start = s.particles[i];
+        if (visited.has(start.id)) continue;
+
+        const queue = [start];
+        visited.add(start.id);
+        const nodes = [];
+        const localBondIds = new Set();
+
+        while (queue.length > 0) {
+          const cur = queue.shift();
+          nodes.push(cur);
+          for (let b = 0; b < cur.bonds.length; b++) {
+            const bid = cur.bonds[b];
+            localBondIds.add(bid);
+            const bd = bondMap.get(bid);
+            if (!bd) continue;
+            const nbId = bd.a === cur.id ? bd.b : bd.a;
+            if (!visited.has(nbId)) {
+              const nb = pMap.get(nbId);
+              if (nb) {
+                visited.add(nbId);
+                queue.push(nb);
+              }
+            }
+          }
+        }
+
+        // Canonical signature: degree-sorted monomer codes + cycle flag
+        const degCodes = nodes.map(n => {
+          const code = MONOMER_SPECS[n.type].code;
+          return `${code}${n.bonds.length}`;
+        }).sort();
+        const isCyclic = localBondIds.size >= nodes.length && nodes.length >= 3;
+        const isBranched = nodes.some(n => n.bonds.length >= 3);
+        const sig = nodes.length === 1
+          ? MONOMER_SPECS[nodes[0].type].code
+          : `${degCodes.join('-')}${isCyclic ? '[ring]' : (isBranched ? '[br]' : '')}`;
+
+        const mid = nextMolId++;
+        let cx = 0, cy = 0, eBondSum = 0, templatedBonds = 0;
+        const pIds = [];
+        for (let k = 0; k < nodes.length; k++) {
+          nodes[k].molId = mid;
+          cx += nodes[k].x;
+          cy += nodes[k].y;
+          pIds.push(nodes[k].id);
+        }
+        cx /= nodes.length;
+        cy /= nodes.length;
+
+        const localBonds = [];
+        localBondIds.forEach(bid => {
+          const bd = bondMap.get(bid);
+          if (bd) {
+            localBonds.push(bd);
+            eBondSum += bd.eBond;
+            if (bd.nearTemplate) templatedBonds += 1;
+          }
+        });
+
+        pIds.sort((a, b) => a - b);
+        const setKey = pIds.join(',');
+        const birthTick = s.previousMolAges[setKey] !== undefined ? s.previousMolAges[setKey] : s.tick;
+        newMolAges[setKey] = birthTick;
+        const age = s.tick - birthTick;
+
+        const templatedOrigin = nodes.length >= 3 && localBonds.length > 0 && (templatedBonds / localBonds.length) >= 0.5;
+
+        molecules.push({
+          id: mid,
+          sig: sig,
+          size: nodes.length,
+          nodes: nodes,
+          bonds: localBonds,
+          cx: cx,
+          cy: cy,
+          age: age,
+          eBondSum: eBondSum,
+          isCyclic: isCyclic,
+          isBranched: isBranched,
+          templatedOrigin: templatedOrigin
+        });
+      }
+
+      s.previousMolAges = newMolAges;
+      s.molecules = molecules;
+
+      // Exact kinetic & bond energy snapshot
+      let eKin = 0, eBonds = 0;
+      for (let i = 0; i < s.particles.length; i++) {
+        const pt = s.particles[i];
+        const m = MONOMER_SPECS[pt.type].mass;
+        eKin += 0.5 * m * (pt.vx * pt.vx + pt.vy * pt.vy);
+      }
+      for (let i = 0; i < s.bonds.length; i++) eBonds += s.bonds[i].eBond;
+      s.metrics.eKinetic = eKin;
+      s.metrics.eBonds = eBonds;
+
+      // Species counts, Shannon Diversity H', Max Length, Persistent Count
+      const countsBySig = {};
+      let maxLen = 1, sumLen = 0, persistentCount = 0;
+      for (let i = 0; i < molecules.length; i++) {
+        const mol = molecules[i];
+        countsBySig[mol.sig] = (countsBySig[mol.sig] || 0) + 1;
+        if (mol.size > maxLen) maxLen = mol.size;
+        sumLen += mol.size;
+        if (mol.size >= 3 && mol.age >= 200) persistentCount += 1;
+
+        if (!isControl && mol.size >= 2) {
+          let mem = s.speciesMemory[mol.sig];
+          if (!mem) {
+            mem = {
+              sig: mol.sig,
+              size: mol.size,
+              count: 0,
+              maxAge: 0,
+              firstSeen: s.tick,
+              templated: 0,
+              spontaneous: 0
+            };
+            s.speciesMemory[mol.sig] = mem;
+          }
+          if (mol.age > mem.maxAge) mem.maxAge = mol.age;
+          // Detect newly completed assemblies at birth tick
+          if (mol.age === 0 && mol.size >= 3) {
+            if (mol.templatedOrigin) {
+              mem.templated += 1;
+              s.metrics.templatedEvents += 1;
+            } else {
+              mem.spontaneous += 1;
+              s.metrics.spontaneousEvents += 1;
+            }
+          }
+        }
+      }
+
+      if (!isControl) {
+        // Update live counts in speciesMemory
+        for (const sig in s.speciesMemory) {
+          s.speciesMemory[sig].count = countsBySig[sig] || 0;
+        }
+      }
+
+      let h = 0;
+      const totalMols = molecules.length || 1;
+      for (const sig in countsBySig) {
+        const p = countsBySig[sig] / totalMols;
+        if (p > 0) h -= p * Math.log(p);
+      }
+
+      s.metrics.diversity = h;
+      s.metrics.maxLen = maxLen;
+      s.metrics.meanLen = sumLen / totalMols;
+      s.metrics.persistentCount = persistentCount;
+
+      // Compartment Enrichment Calculation (inside porous bounding box vs outside)
+      if (!isControl && s.walls.length >= 3) {
+        let minX = WORLD_W, maxX = 0, minY = WORLD_H, maxY = 0;
+        for (const w of s.walls) {
+          minX = Math.min(minX, w.x1, w.x2);
+          maxX = Math.max(maxX, w.x1, w.x2);
+          minY = Math.min(minY, w.y1, w.y2);
+          maxY = Math.max(maxY, w.y1, w.y2);
+        }
+        const areaIn = Math.max(1, (maxX - minX) * (maxY - minY));
+        const areaOut = Math.max(1, WORLD_W * WORLD_H - areaIn);
+        let polyIn = 0, polyOut = 0;
+        for (const mol of molecules) {
+          if (mol.size >= 3) {
+            if (mol.cx >= minX && mol.cx <= maxX && mol.cy >= minY && mol.cy <= maxY) polyIn += mol.size;
+            else polyOut += mol.size;
+          }
+        }
+        const densIn = polyIn / areaIn;
+        const densOut = polyOut / areaOut;
+        s.metrics.compartmentRatio = densOut > 0 ? densIn / densOut : (densIn > 0 ? 9.99 : 1.0);
+      } else if (!isControl) {
+        s.metrics.compartmentRatio = 1.0;
+      }
+
+      // Reaction Graph & Autocatalytic Cycle Detection (every 10 ticks on live sim)
+      if (!isControl && s.tick % 10 === 0) {
+        detectAutocatalyticCycles(s);
+      }
+    }
+
+    function detectAutocatalyticCycles(s) {
+      // Build empirical directed graph over polymer & monomer signatures from active bonds + rules
+      const adj = new Map();
+      const addEdge = (u, v) => {
+        if (!adj.has(u)) adj.set(u, new Set());
+        adj.get(u).add(v);
+      };
+
+      // From live polymers: each monomer/catalyst type present inside polymer S -> enables reactions forming S
+      const activePolymers = s.molecules.filter(m => m.size >= 2);
+      const uniqueSigs = Array.from(new Set(activePolymers.map(m => m.sig))).slice(0, 18);
+
+      for (const mol of activePolymers) {
+        const typesInMol = new Set(mol.nodes.map(n => n.type));
+        for (const r of s.rules) {
+          if (!r.enabled) continue;
+          // If molecule contains catalyst for rule r, it catalyzes formation of products containing (r.a, r.b)
+          if (r.cat !== -1 && typesInMol.has(r.cat)) {
+            const catCode = MONOMER_SPECS[r.cat].code;
+            const prodA = MONOMER_SPECS[r.a].code;
+            const prodB = MONOMER_SPECS[r.b].code;
+            for (const target of uniqueSigs) {
+              if (target.includes(prodA) && target.includes(prodB)) {
+                addEdge(mol.sig, target);
+                const key = `${mol.sig}->${target}`;
+                if (!s.reactionEdges[key]) s.reactionEdges[key] = { from: mol.sig, to: target, weight: 0, cat: catCode };
+                s.reactionEdges[key].weight += 1;
+              }
+            }
+          }
+        }
+      }
+
+      // Find simple cycles (length 1..4) in adj using bounded DFS
+      const cycles = [];
+      const seenCycles = new Set();
+      const nodes = Array.from(adj.keys());
+
+      for (const start of nodes) {
+        const stack = [[start, [start]]];
+        while (stack.length > 0) {
+          const [curr, path] = stack.pop();
+          const nbrs = adj.get(curr);
+          if (!nbrs) continue;
+          for (const nxt of nbrs) {
+            if (nxt === start) {
+              const canon = [...path].sort().join('|');
+              if (!seenCycles.has(canon)) {
+                seenCycles.add(canon);
+                cycles.push([...path]);
+              }
+            } else if (path.length < 4 && !path.includes(nxt)) {
+              stack.push([nxt, [...path, nxt]]);
+            }
+          }
+        }
+      }
+      s.cycles = cycles;
+    }
+
+    // =========================================================================
+    // Rendering: Ocean Canvas, Reaction Network SVG, Time Series, Inspector
+    // =========================================================================
+    function renderOceanCanvas() {
+      const canvas = document.getElementById('soup-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, WORLD_W, WORLD_H);
+
+      // 1. Optional Environmental Field Overlay
+      if (activeOverlay === 'energy') {
+        const step = 28;
+        for (let y = 0; y < WORLD_H; y += step) {
+          const t = localTemperature(sim, WORLD_W * 0.5, y);
+          const norm = Math.min(1, Math.max(0, (t - 0.3) / 1.8));
+          ctx.fillStyle = norm > 0.5
+            ? `rgba(240, 140, 112, ${(norm - 0.3) * 0.38})`
+            : `rgba(99, 199, 214, ${norm * 0.25})`;
+          ctx.fillRect(0, y, WORLD_W, step);
+        }
+      } else if (activeOverlay === 'concentration') {
+        for (let gy = 0; gy < GRID_ROWS; gy++) {
+          for (let gx = 0; gx < GRID_COLS; gx++) {
+            const cnt = gridBuckets[gy * GRID_COLS + gx].length;
+            if (cnt > 0) {
+              const alpha = Math.min(0.6, cnt * 0.1);
+              ctx.fillStyle = `rgba(135, 214, 155, ${alpha})`;
+              ctx.fillRect(gx * CELL_SIZE, gy * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+            }
+          }
+        }
+      }
+
+      // 2. Mineral Catalysis Zone
+      if (sim.mineralZone) {
+        const mz = sim.mineralZone;
+        ctx.fillStyle = 'rgba(232, 185, 84, 0.08)';
+        ctx.fillRect(mz.x, mz.y, mz.w, mz.h);
+        ctx.strokeStyle = 'rgba(232, 185, 84, 0.38)';
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(mz.x, mz.y, mz.w, mz.h);
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(232, 185, 84, 0.65)';
+        ctx.font = '11px "Geist Mono", monospace';
+        ctx.fillText('MINERAL CATALYTIC SURFACE', mz.x + 8, mz.y + 15);
+      }
+
+      // 3. Porous Compartment Walls
+      for (const w of sim.walls) {
+        ctx.beginPath();
+        ctx.moveTo(w.x1, w.y1);
+        ctx.lineTo(w.x2, w.y2);
+        ctx.strokeStyle = PALETTE.primary;
+        ctx.lineWidth = 3;
+        if (w.porous) ctx.setLineDash([6, 6]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 4. Transient Thermal Pulses
+      for (const pl of sim.pulses) {
+        ctx.beginPath();
+        ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(240, 140, 112, ${pl.ttl / 45})`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Build map of autocatalytic signatures for overlay highlight
+      const autoSigs = new Set();
+      for (const cyc of sim.cycles) {
+        for (const sig of cyc) autoSigs.add(sig);
+      }
+
+      // 5. Delicate Covalent Bonds
+      const pMap = new Map();
+      for (const pt of sim.particles) pMap.set(pt.id, pt);
+
+      for (const bd of sim.bonds) {
+        const pa = pMap.get(bd.a);
+        const pb = pMap.get(bd.b);
+        if (!pa || !pb) continue;
+        const isSel = selectedMoleculeId && pa.molId === selectedMoleculeId;
+        ctx.beginPath();
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+        if (isSel) {
+          ctx.strokeStyle = PALETTE.primary;
+          ctx.lineWidth = 2.8;
+        } else if (bd.nearTemplate) {
+          ctx.strokeStyle = PALETTE.tertiary;
+          ctx.lineWidth = 2.1;
+        } else {
+          ctx.strokeStyle = 'rgba(237, 243, 245, 0.42)';
+          ctx.lineWidth = 1.5;
+        }
+        ctx.stroke();
+      }
+
+      // 6. Luminous Polymer Halos
+      for (const mol of sim.molecules) {
+        if (mol.size < 3) continue;
+        const isAuto = autoSigs.has(mol.sig);
+        const isSel = mol.id === selectedMoleculeId || (selectedSignature && mol.sig === selectedSignature);
+        if (isSel || (activeOverlay === 'catalysis' && isAuto) || mol.age >= 200) {
+          ctx.beginPath();
+          ctx.arc(mol.cx, mol.cy, 12 + mol.size * 3.5, 0, Math.PI * 2);
+          ctx.strokeStyle = isSel ? PALETTE.primary : (isAuto ? PALETTE.species[2] : 'rgba(135, 214, 155, 0.35)');
+          ctx.lineWidth = isSel ? 2 : 1.2;
+          ctx.stroke();
+        }
+      }
+
+      // 7. Monomer Particles
+      for (const pt of sim.particles) {
+        const col = PALETTE.species[pt.type] || PALETTE.primary;
+        const r = 3.6 + MONOMER_SPECS[pt.type].valency * 0.7;
+        const isSel = selectedMoleculeId && pt.molId === selectedMoleculeId;
+
+        // Soft bioluminescent aura
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r + 3, 0, Math.PI * 2);
+        ctx.fillStyle = col + '26';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+
+        if (isSel) {
+          ctx.strokeStyle = PALETTE.text;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    function renderReactionNetwork() {
+      const svg = document.getElementById('reaction-network-svg');
+      if (!svg) return;
+      const badge = document.getElementById('network-cycle-badge');
+      const detail = document.getElementById('cycle-detail-text');
+
+      const edges = Object.values(sim.reactionEdges)
+        .sort((a, b) => b.weight - a.weight)
+        .slice(0, 18);
+
+      const nodeSet = new Set();
+      for (const e of edges) { nodeSet.add(e.from); nodeSet.add(e.to); }
+      // Fallback: show top active polymer species if no catalytic edges yet
+      if (nodeSet.size === 0) {
+        const top = Object.values(sim.speciesMemory).sort((a, b) => b.count - a.count).slice(0, 8);
+        for (const sp of top) nodeSet.add(sp.sig);
+      }
+
+      const nodes = Array.from(nodeSet).slice(0, 12);
+      if (nodes.length === 0) {
+        svg.innerHTML = `<text x="280" y="130" text-anchor="middle" fill="${PALETTE.textMuted}" font-family="Geist Mono, monospace" font-size="12">Waiting for multi-monomer assemblies...</text>`;
+        if (badge) badge.textContent = '0 Cycles';
+        return;
+      }
+
+      const autoSet = new Set();
+      for (const cyc of sim.cycles) for (const s of cyc) autoSet.add(s);
+
+      const W = 560, H = 260, cx = W / 2, cy = H / 2, rx = 205, ry = 92;
+      const pos = {};
+      nodes.forEach((sig, idx) => {
+        const ang = (idx / nodes.length) * Math.PI * 2 - Math.PI / 2;
+        pos[sig] = { x: cx + Math.cos(ang) * rx, y: cy + Math.sin(ang) * ry };
+      });
+
+      let html = `<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${PALETTE.outline}"/></marker><marker id="arrow-hot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${PALETTE.species[2]}"/></marker></defs>`;
+
+      for (const e of edges) {
+        const p1 = pos[e.from], p2 = pos[e.to];
+        if (!p1 || !p2) continue;
+        const inCycle = autoSet.has(e.from) && autoSet.has(e.to);
+        if (e.from === e.to) {
+          html += `<circle cx="${p1.x}" cy="${p1.y - 16}" r="12" fill="none" stroke="${inCycle ? PALETTE.species[2] : PALETTE.outline}" stroke-width="1.5"/>`;
+        } else {
+          const dx = p2.x - p1.x, dy = p2.y - p1.y;
+          const d = Math.hypot(dx, dy) || 1;
+          const x2 = p2.x - (dx / d) * 16, y2 = p2.y - (dy / d) * 16;
+          html += `<line x1="${p1.x}" y1="${p1.y}" x2="${x2}" y2="${y2}" stroke="${inCycle ? PALETTE.species[2] : PALETTE.outline}" stroke-width="${inCycle ? 2 : 1.2}" marker-end="url(#${inCycle ? 'arrow-hot' : 'arrow'})" opacity="0.85"/>`;
+        }
+      }
+
+      for (const sig of nodes) {
+        const p = pos[sig];
+        const isCycle = autoSet.has(sig);
+        const isSel = selectedSignature === sig;
+        const shortSig = sig.length > 12 ? sig.slice(0, 11) + '…' : sig;
+        html += `<g style="cursor:pointer" onclick="selectSpeciesBySig('${sig.replace(/'/g, '')}')">
+          <circle cx="${p.x}" cy="${p.y}" r="${isCycle ? 14 : 11}" fill="${isCycle ? PALETTE.surfaceHigh : PALETTE.surface}" stroke="${isSel ? PALETTE.primary : (isCycle ? PALETTE.species[2] : PALETTE.outline)}" stroke-width="${isSel || isCycle ? 2 : 1.2}"/>
+          <text x="${p.x}" y="${p.y + 24}" text-anchor="middle" fill="${PALETTE.text}" font-family="Geist Mono, monospace" font-size="10">${shortSig}</text>
+        </g>`;
+      }
+
+      svg.innerHTML = html;
+      if (badge) badge.textContent = `${sim.cycles.length} Cycle${sim.cycles.length === 1 ? '' : 's'}`;
+      if (detail) {
+        detail.textContent = sim.cycles.length > 0
+          ? `Detected cycles: ${sim.cycles.slice(0, 3).map(c => c.join(' \u2192 ')).join(' | ')}`
+          : `No closed autocatalytic cycles detected yet. Highlighted amber nodes mark closed catalytic feedback loops.`;
+      }
+    }
+
+    function renderTimeSeries() {
+      const canvas = document.getElementById('timeseries-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const hist = sim.metrics.history;
+      // Gridlines
+      ctx.strokeStyle = PALETTE.outlineVar;
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const y = (H - 28) * (i / 5) + 12;
+        ctx.beginPath();
+        ctx.moveTo(36, y);
+        ctx.lineTo(W - 12, y);
+        ctx.stroke();
+      }
+
+      if (hist.length < 2) return;
+      const maxH = Math.max(2.5, ...hist.map(d => Math.max(d.hLive, d.hCtrl)));
+      const plotW = W - 48;
+      const plotH = H - 36;
+
+      const drawSeries = (vals, color, dashed) => {
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = dashed ? 1.5 : 2.2;
+        if (dashed) ctx.setLineDash([5, 4]);
+        vals.forEach((v, idx) => {
+          const x = 36 + (idx / Math.max(1, vals.length - 1)) * plotW;
+          const y = 12 + plotH * (1 - v / maxH);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+      };
+
+      drawSeries(hist.map(d => d.hCtrl), PALETTE.context, true);
+      drawSeries(hist.map(d => d.hLive), PALETTE.primary, false);
+
+      // Peak size scaled in amber
+      const maxP = Math.max(6, ...hist.map(d => d.maxLive));
+      ctx.beginPath();
+      ctx.strokeStyle = PALETTE.species[2];
+      ctx.lineWidth = 1.6;
+      hist.forEach((d, idx) => {
+        const x = 36 + (idx / Math.max(1, hist.length - 1)) * plotW;
+        const y = 12 + plotH * (1 - d.maxLive / maxP);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = PALETTE.textMuted;
+      ctx.font = '11px "Geist Mono", monospace';
+      ctx.fillText(`H'=${sim.metrics.diversity.toFixed(2)}`, 42, 24);
+      ctx.fillText(`Ctrl=${ctrlSim.metrics.diversity.toFixed(2)}`, 125, 24);
+      ctx.fillStyle = PALETTE.species[2];
+      ctx.fillText(`MaxLen=${sim.metrics.maxLen}`, 215, 24);
+    }
+
+    function renderMoleculeInspector(mol) {
+      const svg = document.getElementById('mol-preview-svg');
+      const badge = document.getElementById('inspector-badge');
+      const summary = document.getElementById('inspector-summary');
+      const history = document.getElementById('inspector-history');
+      if (!svg || !badge || !summary || !history) return;
+
+      if (!mol) {
+        svg.innerHTML = `<text x="80" y="84" text-anchor="middle" fill="${PALETTE.textMuted}" font-family="Geist Mono, monospace" font-size="11">Empty</text>`;
+        badge.textContent = `None Selected`;
+        return;
+      }
+
+      badge.textContent = mol.templatedOrigin ? `Templated Candidate` : (mol.size >= 3 ? `Spontaneous Polymer` : `Dimer / Monomer`);
+
+      // Compute centered local coordinates for preview SVG
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const n of mol.nodes) {
+        minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x);
+        minY = Math.min(minY, n.y); maxY = Math.max(maxY, n.y);
+      }
+      const span = Math.max(24, maxX - minX, maxY - minY);
+      const scale = 104 / span;
+      const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
+
+      const nodePos = new Map();
+      for (const n of mol.nodes) {
+        nodePos.set(n.id, {
+          x: 80 + (n.x - midX) * scale,
+          y: 80 + (n.y - midY) * scale,
+          n: n
+        });
+      }
+
+      let html = '';
+      for (const bd of mol.bonds) {
+        const a = nodePos.get(bd.a), b = nodePos.get(bd.b);
+        if (!a || !b) continue;
+        html += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${bd.nearTemplate ? PALETTE.tertiary : PALETTE.textMuted}" stroke-width="2.2"/>`;
+      }
+      nodePos.forEach(({ x, y, n }) => {
+        const col = PALETTE.species[n.type];
+        html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${col}" stroke="${PALETTE.bg}" stroke-width="1.5"/>`;
+        html += `<text x="${x.toFixed(1)}" y="${y.toFixed(1) + 3.5}" text-anchor="middle" fill="${PALETTE.bg}" font-family="Geist Mono, monospace" font-size="9" font-weight="600">${MONOMER_SPECS[n.type].code}</text>`;
+      });
+      svg.innerHTML = html;
+
+      summary.innerHTML = `<strong>${mol.sig}</strong> &middot; Size ${mol.size} (${mol.bonds.length} bonds, ${mol.isCyclic ? 'cyclic' : (mol.isBranched ? 'branched' : 'linear')}).<br>Age: <strong>${mol.age} ticks</strong> &middot; Stored Bond Energy: <strong>${mol.eBondSum.toFixed(2)}</strong>.`;
+
+      const bondLogs = mol.bonds.slice(0, 12).map(bd => {
+        const catStr = bd.catType !== -1 ? `cat:${MONOMER_SPECS[bd.catType].code}` : `uncat`;
+        const tmplStr = bd.nearTemplate ? `near-template` : `spontaneous`;
+        return `Bond #${bd.id} @ t=${bd.createdAt} (${catStr}, ${tmplStr}, Eb=${bd.eBond.toFixed(1)})`;
+      });
+      history.textContent = bondLogs.length > 0 ? bondLogs.join('\n') : `Single unbonded monomer (ID #${mol.nodes[0].id}).`;
+    }
+
+    function updateTelemetryDOM() {
+      const m = sim.metrics;
+      const cm = ctrlSim.metrics;
+
+      const elAsm = document.getElementById('stat-assemblies');
+      const elMax = document.getElementById('stat-max-len');
+      const elDiv = document.getElementById('stat-diversity');
+      const elDivCtrl = document.getElementById('stat-diversity-ctrl');
+      const elCyc = document.getElementById('stat-cycles');
+      const elPers = document.getElementById('stat-persistent');
+      const elRep = document.getElementById('stat-replication');
+      const elComp = document.getElementById('stat-compartments');
+      const elCons = document.getElementById('stat-conservation');
+      const elFlux = document.getElementById('stat-flux');
+
+      const polyCount = sim.molecules.filter(x => x.size >= 2).length;
+      const monoCount = sim.molecules.filter(x => x.size === 1).length;
+
+      if (elAsm) elAsm.textContent = `${polyCount} / ${monoCount}`;
+      if (elMax) elMax.textContent = `Max size: ${m.maxLen} · Mean: ${m.meanLen.toFixed(2)}`;
+      if (elDiv) elDiv.textContent = m.diversity.toFixed(2);
+      if (elDivCtrl) elDivCtrl.textContent = `Null control H': ${cm.diversity.toFixed(2)}`;
+      if (elCyc) elCyc.textContent = String(sim.cycles.length);
+      if (elPers) elPers.textContent = `Persistent (>=200t): ${m.persistentCount}`;
+      if (elRep) elRep.textContent = `${m.templatedEvents} / ${m.spontaneousEvents}`;
+      if (elComp) elComp.textContent = `Compartment enrichment: ${m.compartmentRatio.toFixed(2)}x`;
+
+      // Conservation audit
+      const eTotalNow = m.eKinetic - m.eBonds;
+      const eExpected = m.eInitial + m.eInputHeat + m.eInflux - m.eDissipated - m.eOutflow;
+      const eDrift = Math.abs(eExpected - eTotalNow);
+      const mDrift = Math.abs((m.mInitial + m.mInflux - m.mOutflow) - sim.particles.length);
+
+      if (elCons) elCons.textContent = `${mDrift}m / ${eDrift.toFixed(3)}E`;
+      if (elFlux) {
+        elFlux.textContent = `Influx: +${m.mInflux}/-${m.mOutflow} · Dissipated: ${m.eDissipated.toFixed(1)}`;
+        elFlux.className = 'metric-delta ' + (eDrift < 0.05 && mDrift === 0 ? 'positive' : 'warning');
+      }
+
+      const cTick = document.getElementById('chip-tick');
+      const cHyd = document.getElementById('chip-cycle');
+      const cSeed = document.getElementById('chip-seed');
+      const badgeMax = document.getElementById('chart-max-badge');
+      const eLine = document.getElementById('energy-audit-line');
+      const rLine = document.getElementById('reaction-rate-line');
+      const nullTxt = document.getElementById('null-control-summary');
+
+      if (cTick) cTick.textContent = `TICK ${sim.tick}`;
+      if (cHyd) cHyd.textContent = `HYDRATION ${Math.round(hydrationFactor(sim) * 100)}%`;
+      if (cSeed) cSeed.textContent = `SEED ${sim.seed}`;
+      if (badgeMax) badgeMax.textContent = `Peak Size: ${m.maxLen}`;
+      if (eLine) eLine.textContent = `E_kin: ${m.eKinetic.toFixed(1)} · E_bonds: ${m.eBonds.toFixed(1)} · Dissipated: ${m.eDissipated.toFixed(1)}`;
+      if (rLine) rLine.textContent = `Bonds formed/broken: ${m.fwdCount} / ${m.revCount}`;
+      if (nullTxt) nullTxt.textContent = `Live H'=${m.diversity.toFixed(2)} (Max=${m.maxLen}) vs Null Control H'=${cm.diversity.toFixed(2)} (Max=${cm.maxLen}).`;
+
+      // Update Species Catalog Table
+      const tbody = document.getElementById('species-catalog-body');
+      const cntLabel = document.getElementById('species-count-label');
+      const list = Object.values(sim.speciesMemory)
+        .filter(sp => sp.count > 0 || sp.maxAge >= 40)
+        .sort((a, b) => (b.count * 2 + b.size) - (a.count * 2 + a.size))
+        .slice(0, 18);
+
+      if (cntLabel) cntLabel.textContent = `${Object.keys(sim.speciesMemory).length} polymer species observed`;
+      if (tbody) {
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="color: var(--on-surface-variant);">Waiting for assemblies of size &ge; 2...</td></tr>`;
+        } else {
+          tbody.innerHTML = list.map(sp => {
+            const origin = sp.templated > 0 ? `Templated (${sp.templated})` : (sp.spontaneous > 0 ? `Spontaneous (${sp.spontaneous})` : `Dimer`);
+            const safeSig = sp.sig.replace(/'/g, '');
+            return `<tr class="clickable-row" onclick="selectSpeciesBySig('${safeSig}')">
+              <td style="font-family:var(--font-label); color:${selectedSignature === sp.sig ? 'var(--primary)' : 'var(--on-surface)'};">${sp.sig}</td>
+              <td class="num-cell">${sp.size}</td>
+              <td class="num-cell">${sp.count}</td>
+              <td class="num-cell">${sp.maxAge}</td>
+              <td style="font-family:var(--font-label); font-size:0.75rem; color:${sp.templated > 0 ? 'var(--tertiary)' : 'var(--on-surface-variant)'};">${origin}</td>
+            </tr>`;
+          }).join('');
+        }
+      }
+
+      if (selectedMoleculeId) {
+        const liveMol = sim.molecules.find(x => x.id === selectedMoleculeId);
+        if (liveMol) renderMoleculeInspector(liveMol);
+      }
+    }
+
+    function renderRulesAndSpeciesTables() {
+      const spBody = document.getElementById('species-config-body');
+      if (spBody) {
+        spBody.innerHTML = MONOMER_SPECS.map((sp, i) => `
+          <tr>
+            <td><span class="swatch-dot" style="background:var(${sp.token}); margin-right:6px;"></span><strong>${sp.code}</strong> · ${sp.name}</td>
+            <td class="num-cell">${sp.valency}</td>
+            <td class="num-cell">${sp.mass.toFixed(1)}</td>
+            <td class="num-cell">${sim.counts[i]}</td>
+          </tr>
+        `).join('');
+      }
+
+      const rulesBody = document.getElementById('rules-table-body');
+      if (rulesBody) {
+        rulesBody.innerHTML = sim.rules.map((r, idx) => {
+          const pair = `${MONOMER_SPECS[r.a].code} + ${MONOMER_SPECS[r.b].code}`;
+          const catStr = r.cat >= 0 ? MONOMER_SPECS[r.cat].code : '-';
+          const inhStr = r.inh >= 0 ? MONOMER_SPECS[r.inh].code : '-';
+          return `<tr>
+            <td style="font-family:var(--font-label);">${pair}</td>
+            <td style="font-family:var(--font-label);">${catStr} / ${inhStr}</td>
+            <td class="num-cell">${r.pFwd.toFixed(2)}</td>
+            <td class="num-cell">${r.eBond.toFixed(1)}</td>
+            <td><button type="button" class="btn btn-compact ${r.enabled ? 'btn-active' : ''}" onclick="toggleRule(${idx})">${r.enabled ? 'On' : 'Off'}</button></td>
+          </tr>`;
+        }).join('');
+      }
+
+      const legend = document.getElementById('monomer-legend');
+      if (legend) {
+        legend.innerHTML = MONOMER_SPECS.map(sp => `
+          <span class="monomer-pill"><span class="swatch-dot" style="background:var(${sp.token});"></span>${sp.code} (v=${sp.valency})</span>
+        `).join('');
+      }
+    }
+
+    function renderForksTable() {
+      const tb = document.getElementById('forks-table-body');
+      if (!tb) return;
+      if (savedForks.length === 0) {
+        tb.innerHTML = `<tr><td colspan="4" style="color: var(--on-surface-variant);">No forks saved yet. Click "Save Independent Fork" to branch this run.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = savedForks.map((f, idx) => `
+        <tr>
+          <td style="font-family:var(--font-label);">${f.label}</td>
+          <td class="num-cell">${f.snapshot.tick}</td>
+          <td class="num-cell">${f.h.toFixed(2)}</td>
+          <td><button type="button" class="btn btn-compact" onclick="loadFork(${idx})">Restore</button></td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // Animation Loop & Step Scheduling
+    // =========================================================================
+    function tickLoop() {
+      if (isRunning) {
+        for (let s = 0; s < simSpeed; s++) {
+          stepSimulation(sim, false);
+          stepSimulation(ctrlSim, true);
+          if (sim.tick % 10 === 0) {
+            sim.metrics.history.push({
+              tick: sim.tick,
+              hLive: sim.metrics.diversity,
+              hCtrl: ctrlSim.metrics.diversity,
+              maxLive: sim.metrics.maxLen,
+              maxCtrl: ctrlSim.metrics.maxLen
+            });
+            if (sim.metrics.history.length > 90) sim.metrics.history.shift();
+          }
+        }
+        renderOceanCanvas();
+        if (sim.tick % 4 === 0) {
+          updateTelemetryDOM();
+          renderTimeSeries();
+        }
+        if (sim.tick % 12 === 0) {
+          renderReactionNetwork();
+        }
+      }
+      rafId = requestAnimationFrame(tickLoop);
+    }
+
+    // =========================================================================
+    // Interactive Handlers (Hoisted function declarations)
+    // =========================================================================
+    function togglePlay() {
+      isRunning = !isRunning;
+      const btn = document.getElementById('btn-play');
+      if (btn) btn.textContent = isRunning ? 'Pause' : 'Play';
+      if (!isRunning) {
+        updateTelemetryDOM();
+        renderReactionNetwork();
+        renderTimeSeries();
+      }
+    }
+
+    function stepOnce() {
+      isRunning = false;
+      const btn = document.getElementById('btn-play');
+      if (btn) btn.textContent = 'Play';
+      stepSimulation(sim, false);
+      stepSimulation(ctrlSim, true);
+      if (sim.tick % 10 === 0) {
+        sim.metrics.history.push({
+          tick: sim.tick,
+          hLive: sim.metrics.diversity,
+          hCtrl: ctrlSim.metrics.diversity,
+          maxLive: sim.metrics.maxLen,
+          maxCtrl: ctrlSim.metrics.maxLen
+        });
+      }
+      renderOceanCanvas();
+      updateTelemetryDOM();
+      renderReactionNetwork();
+      renderTimeSeries();
+    }
+
+    function runBurst(n) {
+      for (let i = 0; i < n; i++) {
+        stepSimulation(sim, false);
+        stepSimulation(ctrlSim, true);
+        if (sim.tick % 10 === 0) {
+          sim.metrics.history.push({
+            tick: sim.tick,
+            hLive: sim.metrics.diversity,
+            hCtrl: ctrlSim.metrics.diversity,
+            maxLive: sim.metrics.maxLen,
+            maxCtrl: ctrlSim.metrics.maxLen
+          });
+          if (sim.metrics.history.length > 90) sim.metrics.history.shift();
+        }
+      }
+      renderOceanCanvas();
+      updateTelemetryDOM();
+      renderReactionNetwork();
+      renderTimeSeries();
+      setMsg(`Completed +${n} deterministic ticks.`);
+    }
+
+    function setSpeed(val) { simSpeed = Math.max(1, parseInt(val, 10) || 1); }
+    function setOverlay(val) { activeOverlay = val; renderOceanCanvas(); }
+
+    function setTool(tool) {
+      activeTool = tool;
+      ['inspect', 'heat', 'drop', 'mineral', 'wall'].forEach(t => {
+        const el = document.getElementById(`tool-${t}`);
+        if (el) el.classList.toggle('btn-active', t === tool);
+      });
+    }
+
+    function switchTab(tab) {
+      ['env', 'rules', 'presets'].forEach(t => {
+        const b = document.getElementById(`tab-${t}`);
+        const p = document.getElementById(`panel-${t}`);
+        if (b) b.classList.toggle('btn-active', t === tab);
+        if (p) p.classList.toggle('active', t === tab);
+      });
+    }
+
+    // Dedicated Dual-Input Sync Handlers (Zero Snap-Back)
+    function syncTempFromSlider(v) { const n = document.getElementById('num-temp'); if (n) n.value = v; sim.params.temp = parseFloat(v); ctrlSim.params.temp = sim.params.temp; schedulePersist(); }
+    function syncTempFromNumber(v) { const s = document.getElementById('slider-temp'); if (s) s.value = v; sim.params.temp = parseFloat(v) || 0.7; ctrlSim.params.temp = sim.params.temp; schedulePersist(); }
+
+    function syncDiffFromSlider(v) { const n = document.getElementById('num-diff'); if (n) n.value = v; sim.params.diff = parseFloat(v); ctrlSim.params.diff = sim.params.diff; schedulePersist(); }
+    function syncDiffFromNumber(v) { const s = document.getElementById('slider-diff'); if (s) s.value = v; sim.params.diff = parseFloat(v) || 1.0; ctrlSim.params.diff = sim.params.diff; schedulePersist(); }
+
+    function syncGradFromSlider(v) { const n = document.getElementById('num-gradient'); if (n) n.value = v; sim.params.gradient = parseFloat(v); schedulePersist(); }
+    function syncGradFromNumber(v) { const s = document.getElementById('slider-gradient'); if (s) s.value = v; sim.params.gradient = parseFloat(v) || 0; schedulePersist(); }
+
+    function syncInfluxFromSlider(v) { const n = document.getElementById('num-influx'); if (n) n.value = v; sim.params.influx = parseInt(v, 10) || 0; schedulePersist(); }
+    function syncInfluxFromNumber(v) { const s = document.getElementById('slider-influx'); if (s) s.value = v; sim.params.influx = parseInt(v, 10) || 0; schedulePersist(); }
+
+    function syncWetDryFromSlider(v) { const n = document.getElementById('num-wetdry'); if (n) n.value = v; sim.params.wetDryAmp = parseFloat(v); schedulePersist(); }
+    function syncWetDryFromNumber(v) { const s = document.getElementById('slider-wetdry'); if (s) s.value = v; sim.params.wetDryAmp = parseFloat(v) || 0; schedulePersist(); }
+
+    function syncMineralFromSlider(v) { const n = document.getElementById('num-mineral'); if (n) n.value = v; sim.params.mineralBoost = parseFloat(v); schedulePersist(); }
+    function syncMineralFromNumber(v) { const s = document.getElementById('slider-mineral'); if (s) s.value = v; sim.params.mineralBoost = parseFloat(v) || 0; schedulePersist(); }
+
+    function syncAllSlidersFromSim() {
+      const p = sim.params;
+      const setPair = (sId, nId, val) => {
+        const s = document.getElementById(sId), n = document.getElementById(nId);
+        if (s) s.value = val;
+        if (n) n.value = val;
+      };
+      setPair('slider-temp', 'num-temp', p.temp);
+      setPair('slider-diff', 'num-diff', p.diff);
+      setPair('slider-gradient', 'num-gradient', p.gradient);
+      setPair('slider-influx', 'num-influx', p.influx);
+      setPair('slider-wetdry', 'num-wetdry', p.wetDryAmp);
+      setPair('slider-mineral', 'num-mineral', p.mineralBoost);
+      const sd = document.getElementById('input-seed');
+      if (sd) sd.value = sim.seed;
+    }
+
+    function loadPreset(key) {
+      activePresetKey = key;
+      const sdEl = document.getElementById('input-seed');
+      const seedVal = sdEl ? (parseInt(sdEl.value, 10) || 1337) : 1337;
+      sim = buildSimState(key, seedVal);
+      ctrlSim = buildControlState(sim);
+      selectedMoleculeId = null;
+      selectedSignature = null;
+      const qSel = document.getElementById('select-preset-quick');
+      const fSel = document.getElementById('select-preset-full');
+      const pDesc = document.getElementById('preset-desc');
+      if (qSel) qSel.value = key;
+      if (fSel) fSel.value = key;
+      if (pDesc) pDesc.textContent = PRESETS[key].desc;
+      syncAllSlidersFromSim();
+      renderRulesAndSpeciesTables();
+      renderMoleculeInspector(null);
+      stepSimulation(sim, false);
+      stepSimulation(ctrlSim, true);
+      renderOceanCanvas();
+      updateTelemetryDOM();
+      renderReactionNetwork();
+      renderTimeSeries();
+      setMsg(`Loaded preset: ${PRESETS[key].name}`);
+      schedulePersist();
+    }
+
+    function applySeedReset() {
+      loadPreset(activePresetKey);
+    }
+
+    function toggleRule(idx) {
+      if (!sim.rules[idx]) return;
+      sim.rules[idx].enabled = !sim.rules[idx].enabled;
+      if (ctrlSim.rules[idx]) ctrlSim.rules[idx].enabled = sim.rules[idx].enabled;
+      renderRulesAndSpeciesTables();
+      schedulePersist();
+    }
+
+    function addCustomRule() {
+      const a = parseInt(document.getElementById('rule-a').value, 10);
+      const b = parseInt(document.getElementById('rule-b').value, 10);
+      const cat = parseInt(document.getElementById('rule-cat').value, 10);
+      const inh = parseInt(document.getElementById('rule-inh').value, 10);
+      const pFwd = Math.min(1, Math.max(0.05, parseFloat(document.getElementById('rule-pfwd').value) || 0.5));
+      const eBond = Math.min(5, Math.max(0.4, parseFloat(document.getElementById('rule-ebond').value) || 2.0));
+      sim.rules.push({ a, b, cat, inh, pFwd, ea: 1.0, eBond, enabled: true });
+      ctrlSim.rules.push({ a, b, cat: -1, inh: -1, pFwd: 0.3, ea: 1.25, eBond: 1.6, enabled: true });
+      renderRulesAndSpeciesTables();
+      setMsg(`Added reaction rule: ${MONOMER_SPECS[a].code} + ${MONOMER_SPECS[b].code}.`);
+      schedulePersist();
+    }
+
+    function clearUserWalls() {
+      sim.walls = [];
+      sim.mineralZone = null;
+      renderOceanCanvas();
+      setMsg(`Cleared compartment barriers and mineral strip.`);
+      schedulePersist();
+    }
+
+    function selectSpeciesBySig(sig) {
+      selectedSignature = sig;
+      const mol = sim.molecules.find(m => m.sig === sig);
+      if (mol) {
+        selectedMoleculeId = mol.id;
+        renderMoleculeInspector(mol);
+      }
+      renderOceanCanvas();
+      renderReactionNetwork();
+    }
+
+    // Canvas Interaction (Inspect or Localized Intervention)
+    let wallDragStart = null;
+    function setupCanvasEvents() {
+      const canvas = document.getElementById('soup-canvas');
+      if (!canvas) return;
+      canvas.addEventListener('pointerdown', function(ev) {
+        const rect = canvas.getBoundingClientRect();
+        const x = (ev.clientX - rect.left) * (WORLD_W / rect.width);
+        const y = (ev.clientY - rect.top) * (WORLD_H / rect.height);
+
+        if (activeTool === 'inspect') {
+          let best = null, bestD2 = 400;
+          for (const pt of sim.particles) {
+            const d2 = (pt.x - x) ** 2 + (pt.y - y) ** 2;
+            if (d2 < bestD2) { bestD2 = d2; best = pt; }
+          }
+          if (best) {
+            const mol = sim.molecules.find(m => m.id === best.molId);
+            selectedMoleculeId = best.molId;
+            selectedSignature = mol ? mol.sig : null;
+            renderMoleculeInspector(mol || null);
+            const ro = document.getElementById('hover-readout');
+            if (ro && mol) ro.textContent = `Inspecting ${mol.sig} (size ${mol.size}, age ${mol.age}t) — zero perturbation.`;
+            renderOceanCanvas();
+          }
+        } else if (activeTool === 'heat') {
+          sim.pulses.push({ x, y, r: 72, power: 1.4, ttl: 45 });
+          setMsg(`Injected localized thermal pulse at (${Math.round(x)}, ${Math.round(y)}).`);
+        } else if (activeTool === 'drop') {
+          const dropCount = 8;
+          for (let i = 0; i < dropCount && sim.particles.length < MAX_PARTICLES; i++) {
+            const t = Math.floor(sim.rng() * MONOMER_SPECS.length);
+            const ang = sim.rng() * Math.PI * 2;
+            const spd = Math.sqrt(sim.params.temp) * 0.7;
+            const np = {
+              id: sim.nextPid++,
+              type: t,
+              x: Math.max(18, Math.min(WORLD_W - 18, x + (sim.rng() - 0.5) * 24)),
+              y: Math.max(18, Math.min(WORLD_H - 18, y + (sim.rng() - 0.5) * 24)),
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              bonds: [],
+              molId: 0,
+              templatedScore: 0
+            };
+            sim.particles.push(np);
+            const m = MONOMER_SPECS[t].mass;
+            sim.metrics.eInflux += 0.5 * m * (np.vx * np.vx + np.vy * np.vy);
+            sim.metrics.mInflux += 1;
+          }
+          setMsg(`Dropped +${dropCount} monomers with exact mass/energy accounting.`);
+          renderOceanCanvas();
+        } else if (activeTool === 'mineral') {
+          sim.mineralZone = {
+            x: Math.max(20, x - 90),
+            y: Math.max(20, y - 30),
+            w: 180,
+            h: 60
+          };
+          renderOceanCanvas();
+          setMsg(`Placed mineral catalytic surface strip.`);
+        } else if (activeTool === 'wall') {
+          wallDragStart = { x, y };
+        }
+      });
+
+      canvas.addEventListener('pointerup', function(ev) {
+        if (activeTool === 'wall' && wallDragStart) {
+          const rect = canvas.getBoundingClientRect();
+          const x = (ev.clientX - rect.left) * (WORLD_W / rect.width);
+          const y = (ev.clientY - rect.top) * (WORLD_H / rect.height);
+          if (Math.hypot(x - wallDragStart.x, y - wallDragStart.y) > 15) {
+            sim.walls.push({ x1: wallDragStart.x, y1: wallDragStart.y, x2: x, y2: y, porous: true });
+            renderOceanCanvas();
+            setMsg(`Added semi-permeable porous barrier (admits monomers, traps polymers).`);
+          }
+          wallDragStart = null;
+        }
+      });
+    }
+
+    // Serialization, Forks, Snapshots & CSV Export
+    function serializeSim(s) {
+      return {
+        preset: activePresetKey,
+        seed: s.seed,
+        tick: s.tick,
+        nextPid: s.nextPid,
+        nextBid: s.nextBid,
+        params: { ...s.params },
+        counts: [...s.counts],
+        rules: s.rules.map(r => ({ ...r })),
+        mineralZone: s.mineralZone ? { ...s.mineralZone } : null,
+        walls: s.walls.map(w => ({ ...w })),
+        particles: s.particles.map(p => ({ id: p.id, type: p.type, x: +p.x.toFixed(2), y: +p.y.toFixed(2), vx: +p.vx.toFixed(4), vy: +p.vy.toFixed(4), bonds: [...p.bonds] })),
+        bonds: s.bonds.map(b => ({ ...b }))
+      };
+    }
+
+    function hydrateSim(snap, newSeed) {
+      const s = buildSimState(snap.preset || 'hydrothermal', newSeed || snap.seed || 1337);
+      s.tick = snap.tick || 0;
+      s.nextPid = snap.nextPid || 500;
+      s.nextBid = snap.nextBid || 1;
+      s.params = { ...snap.params };
+      s.counts = [...snap.counts];
+      s.rules = snap.rules.map(r => ({ ...r }));
+      s.mineralZone = snap.mineralZone ? { ...snap.mineralZone } : null;
+      s.walls = (snap.walls || []).map(w => ({ ...w }));
+      s.particles = snap.particles.map(p => ({ ...p, molId: 0, templatedScore: 0 }));
+      s.bonds = snap.bonds.map(b => ({ ...b }));
+      let eKin = 0;
+      for (const pt of s.particles) {
+        const m = MONOMER_SPECS[pt.type].mass;
+        eKin += 0.5 * m * (pt.vx * pt.vx + pt.vy * pt.vy);
+      }
+      let eBonds = 0;
+      for (const bd of s.bonds) eBonds += bd.eBond;
+      s.metrics.eInitial = eKin - eBonds;
+      s.metrics.eKinetic = eKin;
+      s.metrics.eBonds = eBonds;
+      s.metrics.mInitial = s.particles.length;
+      return s;
+    }
+
+    function forkExperiment() {
+      const newSeed = ((sim.seed * 1664525 + 1013904223) >>> 0) % 999999;
+      const snap = serializeSim(sim);
+      savedForks.unshift({
+        label: `Fork #${savedForks.length + 1} (seed ${newSeed})`,
+        h: sim.metrics.diversity,
+        snapshot: snap,
+        seed: newSeed
+      });
+      if (savedForks.length > 8) savedForks.pop();
+      renderForksTable();
+      setMsg(`Saved independent fork at tick ${sim.tick} with branch seed ${newSeed}.`);
+      schedulePersist();
+    }
+
+    function loadFork(idx) {
+      const f = savedForks[idx];
+      if (!f) return;
+      sim = hydrateSim(f.snapshot, f.seed);
+      ctrlSim = buildControlState(sim);
+      syncAllSlidersFromSim();
+      renderRulesAndSpeciesTables();
+      stepSimulation(sim, false);
+      renderOceanCanvas();
+      updateTelemetryDOM();
+      renderReactionNetwork();
+      setMsg(`Restored ${f.label} at tick ${sim.tick}.`);
+    }
+
+    function exportJSONSnapshot() {
+      const jsonStr = JSON.stringify(serializeSim(sim), null, 2);
+      const box = document.getElementById('import-json-input');
+      if (box) box.value = jsonStr;
+      triggerDownload(jsonStr, 'text/plain', `abiogenesis_soup_t${sim.tick}.json`);
+      setMsg(`Exported full JSON snapshot (${sim.particles.length} particles, ${sim.bonds.length} bonds).`);
+    }
+
+    function importJSONSnapshot() {
+      const box = document.getElementById('import-json-input');
+      if (!box || !box.value.trim()) {
+        setMsg(`Paste a valid JSON snapshot first.`, true);
+        return;
+      }
+      try {
+        const snap = JSON.parse(box.value);
+        if (!Array.isArray(snap.particles) || !Array.isArray(snap.bonds)) throw new Error('Missing arrays');
+        sim = hydrateSim(snap, snap.seed);
+        ctrlSim = buildControlState(sim);
+        syncAllSlidersFromSim();
+        renderRulesAndSpeciesTables();
+        stepSimulation(sim, false);
+        renderOceanCanvas();
+        updateTelemetryDOM();
+        renderReactionNetwork();
+        setMsg(`Restored JSON snapshot at tick ${sim.tick}.`);
+      } catch (err) {
+        setMsg(`Snapshot parse error: ${err.message}`, true);
+      }
+    }
+
+    function exportCSVTelemetry() {
+      const rows = ['tick,diversity_live,diversity_ctrl,max_len_live,max_len_ctrl'];
+      for (const h of sim.metrics.history) {
+        rows.push(`${h.tick},${h.hLive.toFixed(4)},${h.hCtrl.toFixed(4)},${h.maxLive},${h.maxCtrl}`);
+      }
+      const csvStr = rows.join('\n');
+      triggerDownload(csvStr, 'text/csv', `abiogenesis_telemetry_t${sim.tick}.csv`);
+      setMsg(`Exported ${sim.metrics.history.length} telemetry intervals to CSV.`);
+    }
+
+    function triggerDownload(content, contentType, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: contentType,
+          encoding: 'UTF-8',
+          filename: filename
+        });
+      }
+    }
+
+    function resetDefaults(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Confirm Reset?';
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'Reset Factory Defaults';
+      savedForks = [];
+      renderForksTable();
+      loadPreset('hydrothermal');
+    }
+
+    function setMsg(txt, isErr) {
+      const el = document.getElementById('workbench-msg');
+      if (!el) return;
+      el.textContent = txt;
+      el.className = isErr ? 'inline-msg error' : 'inline-msg';
+    }
+
+    // =========================================================================
+    // Host State Persistence (window.notebookAppApi)
+    // =========================================================================
+    function schedulePersist() {
+      if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(persistStateNow, 500);
+    }
+
+    async function persistStateNow() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        await window.notebookAppApi.setAppState({
+          preset: activePresetKey,
+          seed: sim.seed,
+          params: sim.params,
+          rules: sim.rules,
+          savedForks: savedForks.slice(0, 4)
+        });
+      } catch (e) {
+        // Ignore transient host persistence warnings
+      }
+    }
+
+    async function initApp() {
+      readThemePalette();
+      let restored = null;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          restored = await window.notebookAppApi.getAppState();
+        } catch (e) {
+          restored = null;
+        }
+      }
+
+      if (restored && restored.preset && PRESETS[restored.preset]) {
+        activePresetKey = restored.preset;
+        sim = buildSimState(activePresetKey, restored.seed || 1337);
+        if (restored.params) sim.params = { ...sim.params, ...restored.params };
+        if (Array.isArray(restored.rules)) sim.rules = restored.rules;
+        if (Array.isArray(restored.savedForks)) savedForks = restored.savedForks;
+      } else {
+        sim = buildSimState('hydrothermal', 1337);
+      }
+
+      ctrlSim = buildControlState(sim);
+      const qSel = document.getElementById('select-preset-quick');
+      const fSel = document.getElementById('select-preset-full');
+      const pDesc = document.getElementById('preset-desc');
+      if (qSel) qSel.value = activePresetKey;
+      if (fSel) fSel.value = activePresetKey;
+      if (pDesc && PRESETS[activePresetKey]) pDesc.textContent = PRESETS[activePresetKey].desc;
+      syncAllSlidersFromSim();
+      renderRulesAndSpeciesTables();
+      renderForksTable();
+      setupCanvasEvents();
+
+      // Pre-warm 40 deterministic steps so first frame shows lively dynamics
+      for (let i = 0; i < 40; i++) {
+        stepSimulation(sim, false);
+        stepSimulation(ctrlSim, true);
+        if (sim.tick % 10 === 0) {
+          sim.metrics.history.push({
+            tick: sim.tick,
+            hLive: sim.metrics.diversity,
+            hCtrl: ctrlSim.metrics.diversity,
+            maxLive: sim.metrics.maxLen,
+            maxCtrl: ctrlSim.metrics.maxLen
+          });
+        }
+      }
+
+      renderOceanCanvas();
+      updateTelemetryDOM();
+      renderReactionNetwork();
+      renderTimeSeries();
+
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tickLoop);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

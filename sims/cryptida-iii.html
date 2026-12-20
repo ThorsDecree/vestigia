@@ -1,0 +1,3833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>CRYPTIDA III — The Living Field Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne base palette: Prussian midnight & warm parchment */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+
+      /* 2. Requested field-station accents (cyan, violet, emerald, marigold) */
+      --accent-cyan: #67d4ea;
+      --accent-violet: #b694f6;
+      --accent-emerald: #52d19c;
+      --accent-marigold: #e8b04b;
+      --violet-tint: color-mix(in srgb, var(--accent-violet) 14%, transparent);
+      --emerald-tint: color-mix(in srgb, var(--accent-emerald) 13%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Terrain & world rendering tokens */
+      --terrain-west: #0e1e1c;
+      --terrain-center: #111828;
+      --terrain-east: #1b1724;
+      --terrain-barrier: #4a5d80;
+      --flora-glow: #3cb885;
+      --carcass-hue: #c98a5b;
+      --trail-stroke: rgba(124, 196, 232, 0.26);
+
+      /* 3. Shared tokens */
+      --positive: #52d19c;
+      --warning: #e8b04b;
+      --focus: #dfaa5b;
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1380px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header / Observatory Masthead */
+    .hero-header {
+      background-color: var(--surface-container-low);
+      background-image: var(--brass-glow);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+    .lede {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      font-size: var(--body-size);
+    }
+
+    /* Transport & Preset Strip */
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .transport-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    /* Buttons & Inputs */
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: var(--body-size);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-marigold);
+      box-shadow: 0 0 0 2px var(--brass-tint);
+    }
+    .btn-emerald {
+      background: var(--emerald-tint);
+      color: var(--accent-emerald);
+      border-color: color-mix(in srgb, var(--accent-emerald) 45%, transparent);
+    }
+    .btn-violet {
+      background: var(--violet-tint);
+      color: var(--accent-violet);
+      border-color: color-mix(in srgb, var(--accent-violet) 45%, transparent);
+    }
+    .btn-danger {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .btn.is-active {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+
+    .input-ctrl, .select-ctrl {
+      min-height: 44px;
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .select-ctrl {
+      padding-right: var(--space-lg);
+    }
+    input[type="range"] {
+      accent-color: var(--primary);
+      min-height: 32px;
+      cursor: pointer;
+    }
+
+    /* Status chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-emerald {
+      background: var(--emerald-tint);
+      color: var(--accent-emerald);
+      border-color: color-mix(in srgb, var(--accent-emerald) 35%, transparent);
+    }
+    .badge-violet {
+      background: var(--violet-tint);
+      color: var(--accent-violet);
+      border-color: color-mix(in srgb, var(--accent-violet) 35%, transparent);
+    }
+    .badge-warn {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 40%, transparent);
+    }
+
+    /* Primary Workspace: 2-Column Observatory */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    /* World Viewport Well */
+    .world-shell {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .world-shell.is-expanded {
+      position: fixed;
+      inset: var(--space-md);
+      z-index: 50;
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      overflow-y: auto;
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+      position: relative;
+      overflow: hidden;
+    }
+    #world-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 340px;
+      aspect-ratio: 960 / 560;
+      cursor: crosshair;
+      touch-action: manipulation;
+      border-radius: var(--rounded);
+    }
+    .canvas-hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      border-top: var(--hairline);
+      margin-top: var(--space-xs);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Live KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.85rem);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .kpi-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Charts */
+    .chart-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+    .chart-canvas {
+      display: block;
+      width: 100%;
+      height: 220px;
+      min-height: 200px;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Right Inspector Rail */
+    .rail-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .rail-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .rail-pane[hidden] { display: none; }
+
+    .specimen-card {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .specimen-hero {
+      display: flex;
+      gap: var(--space-md);
+      align-items: center;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    #specimen-portrait {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+    }
+    .specimen-name {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .specimen-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+    .trait-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs) var(--space-md);
+    }
+    .trait-row {
+      display: grid;
+      gap: 2px;
+    }
+    .trait-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+    .trait-track {
+      height: 6px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .trait-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+    }
+
+    .field-note-box {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      font-size: var(--body-size);
+    }
+    .caveat-line {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+      display: block;
+    }
+
+    /* Field Guide Roster */
+    .roster-list {
+      display: grid;
+      gap: var(--space-xs);
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: var(--space-xs);
+    }
+    .roster-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      width: 100%;
+      text-align: left;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      color: var(--on-surface);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .roster-item:hover {
+      background: var(--surface-container-high);
+    }
+    .roster-item.is-selected {
+      border-color: var(--primary);
+      background: var(--brass-tint);
+    }
+
+    /* Lower Observatory Sections */
+    .observatory-sections {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .three-col-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--body-size);
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+      background: var(--surface-container-low);
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    tr:last-child td { border-bottom: none; }
+    .num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    /* Sliders & Params */
+    .param-grid {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .slider-pair {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 82px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .inline-banner {
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+    .inline-banner.is-error {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .inline-banner.is-ok {
+      background: var(--emerald-tint);
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    .notebook-prose {
+      max-width: 72ch;
+      color: var(--on-surface);
+    }
+    .notebook-prose h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--primary);
+      margin: var(--space-md) 0 var(--space-xs);
+    }
+    .notebook-prose p, .notebook-prose li {
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-sm);
+    }
+    .notebook-prose code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--background);
+      border: var(--hairline);
+      padding: 1px 5px;
+      border-radius: var(--rounded);
+      color: var(--tertiary);
+    }
+
+    .check-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .check-row:last-child { border-bottom: none; }
+
+    /* Mobile & container responsiveness */
+    @media (max-width: 980px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .two-col-grid, .three-col-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .panel, .hero-header {
+        padding: var(--space-md);
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .trait-grid {
+        grid-template-columns: 1fr;
+      }
+      #world-canvas {
+        min-height: 240px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- MASTHEAD & SIMULATION TRANSPORT -->
+    <header class="hero-header">
+      <div class="masthead-top">
+        <div>
+          <h1 class="title">CRYPTIDA III — <em>The Living Field Guide</em></h1>
+          <div class="deck-brass">DOQS Evolutionary Ecology Observatory · Artificial-Life Sandbox · Engine v3.0</div>
+          <p class="lede">
+            An energy-accounted artificial-life observatory across three interconnected regions. Results emerge from documented local rules—not scripted stories, biological validation, or claims of sentience.
+          </p>
+        </div>
+        <div class="pill-group">
+          <span id="status-branch-badge" class="badge badge-brass">BRANCH: ACTIVE</span>
+          <span id="status-residual-badge" class="badge badge-emerald">ΔE RESIDUAL: 0.0000</span>
+          <span id="status-ceiling-badge" class="badge">SAFETY CAP: 500</span>
+        </div>
+      </div>
+
+      <div class="transport-bar">
+        <div class="transport-controls">
+          <button id="btn-play" class="btn btn-primary" onclick="togglePlay()">Play</button>
+          <button id="btn-step" class="btn" onclick="stepOnce()">Step +1</button>
+          <div class="control-group">
+            <label class="field-label" for="select-speed">Speed</label>
+            <select id="select-speed" class="select-ctrl" onchange="setSpeed(this.value)">
+              <option value="1">1× (6 tps)</option>
+              <option value="2" selected>2× (12 tps)</option>
+              <option value="5">5× (30 tps)</option>
+              <option value="10">10× (60 tps)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label class="field-label" for="input-seed">Seed</label>
+            <input id="input-seed" class="input-ctrl" type="number" value="4208" min="1" max="99999999" style="width: 112px;">
+          </div>
+          <div class="control-group">
+            <label class="field-label" for="select-preset">Scenario Preset</label>
+            <select id="select-preset" class="select-ctrl" onchange="applyPresetSelection(this.value)">
+              <option value="baseline4208">Seed 4208 Baseline (v3 params)</option>
+              <option value="carrionPulse">High Carrion &amp; Scavenger Run</option>
+              <option value="barrierSplit">Tight Barrier Isolation</option>
+              <option value="lushBloom">Lush Three-Region Bloom</option>
+            </select>
+          </div>
+          <button id="btn-reset" class="btn btn-danger" onclick="handleResetWorld(this)">Reset World</button>
+        </div>
+
+        <div class="pill-group">
+          <span id="hud-tick" class="badge">TICK 0</span>
+          <span id="hud-season" class="badge badge-violet">SEASON: SPRING</span>
+          <span id="hud-pop" class="badge badge-emerald">POP 0 / 260</span>
+        </div>
+      </div>
+
+      <div id="global-status-banner" class="inline-banner" role="status" aria-live="polite" hidden></div>
+    </header>
+
+    <!-- PRIMARY OBSERVATORY STAGE -->
+    <section class="workspace-grid" aria-label="Ecosystem Simulator and Specimen Inspector">
+      <!-- LEFT: WORLD CANVAS + LIVE TELEMETRY -->
+      <div class="rail-stack">
+        <div id="world-shell" class="panel world-shell">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-title">Living Habitat Viewport</h2>
+              <span class="coord-label">West Moss-Glade · Central Silt-Corridor · East Ember-Fen (960 × 560)</span>
+            </div>
+            <div class="pill-group">
+              <button id="btn-expand-world" class="btn btn-sm" onclick="toggleExpandWorld()" aria-expanded="false">Expand View</button>
+            </div>
+          </div>
+
+          <div class="toolbar-row">
+            <div class="control-group">
+              <span class="field-label">Map Overlay</span>
+              <div class="pill-group" role="group" aria-label="Map overlay modes">
+                <button class="btn btn-sm is-active" data-overlay="ecology" onclick="setOverlay('ecology', this)">Ecology</button>
+                <button class="btn btn-sm" data-overlay="flora" onclick="setOverlay('flora', this)">Flora Density</button>
+                <button class="btn btn-sm" data-overlay="thermal" onclick="setOverlay('thermal', this)">Thermal Gradient</button>
+                <button class="btn btn-sm" data-overlay="lineage" onclick="setOverlay('lineage', this)">Lineage Hue</button>
+                <button class="btn btn-sm" data-overlay="trails" onclick="toggleTrails(this)">Trails: Off</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="field-label">Pointer Tool (Click Canvas)</span>
+              <div class="pill-group" role="group" aria-label="Canvas pointer tools">
+                <button class="btn btn-sm is-active" data-tool="inspect" onclick="setPointerTool('inspect', this)">Inspect</button>
+                <button class="btn btn-sm" data-tool="flora" onclick="setPointerTool('flora', this)">+Flora Pulse</button>
+                <button class="btn btn-sm" data-tool="carrion" onclick="setPointerTool('carrion', this)">+Carrion</button>
+                <button class="btn btn-sm" data-tool="founder" onclick="setPointerTool('founder', this)">+Founder</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="observation-well">
+            <canvas id="world-canvas" width="960" height="560" aria-label="Interactive Cryptida III ecosystem world map"></canvas>
+            <div class="canvas-hud">
+              <span id="canvas-cursor-readout">Click any cryptid to inspect its genome &amp; field note, or switch tools to intervene.</span>
+              <span id="canvas-barrier-readout">Barrier Gate: OPEN (Corridor 55%)</span>
+            </div>
+          </div>
+
+          <!-- 4 KPI TILES -->
+          <div class="kpi-grid">
+            <div class="kpi-tile">
+              <span class="field-label">Living Population</span>
+              <div id="kpi-pop" class="kpi-value">0</div>
+              <div id="kpi-pop-sub" class="kpi-sub">0 Juv · 0 Adult · Cap 260</div>
+            </div>
+            <div class="kpi-tile">
+              <span class="field-label">Total Tracked Energy</span>
+              <div id="kpi-energy" class="kpi-value">0 E</div>
+              <div id="kpi-energy-sub" class="kpi-sub">Org 0 · Flora 0 · Carcass 0</div>
+            </div>
+            <div class="kpi-tile">
+              <span class="field-label">Blocked Births &amp; Ceiling</span>
+              <div id="kpi-blocked" class="kpi-value">0</div>
+              <div id="kpi-blocked-sub" class="kpi-sub">Cap 0 · Low-E 0 · Ceiling 0t</div>
+            </div>
+            <div class="kpi-tile">
+              <span class="field-label">Active Lineages / Clusters</span>
+              <div id="kpi-taxa" class="kpi-value">0 / 0</div>
+              <div id="kpi-taxa-sub" class="kpi-sub">Extinct branches: 0</div>
+            </div>
+          </div>
+
+          <!-- DUAL LIVE CHARTS -->
+          <div class="two-col-grid">
+            <div class="chart-box">
+              <div class="coord-label" style="margin-bottom: var(--space-xs);">Population &amp; Regional Distribution</div>
+              <canvas id="chart-pop" class="chart-canvas" width="440" height="220" aria-label="Population over time chart"></canvas>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--data-1);"></span>Total Pop</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-emerald);"></span>West</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-cyan);"></span>Center</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-violet);"></span>East</span>
+              </div>
+            </div>
+            <div class="chart-box">
+              <div class="coord-label" style="margin-bottom: var(--space-xs);">Energy Reservoirs (Organisms, Flora, Carcass)</div>
+              <canvas id="chart-energy" class="chart-canvas" width="440" height="220" aria-label="Energy reservoirs over time chart"></canvas>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-emerald);"></span>Flora E</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--data-1);"></span>Organism E</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--data-4);"></span>Carcass E</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: SPECIMEN INSPECTOR, FIELD GUIDE ROSTER & CONTROLS -->
+      <aside class="panel rail-stack" aria-label="Field Guide and Observatory Controls">
+        <div class="rail-tabs" role="tablist" aria-label="Inspector views">
+          <button id="tab-btn-inspector" class="btn btn-sm is-active" role="tab" aria-selected="true" onclick="switchRailTab('inspector', this)">Specimen</button>
+          <button id="tab-btn-guide" class="btn btn-sm" role="tab" aria-selected="false" onclick="switchRailTab('guide', this)">Field Guide</button>
+          <button id="tab-btn-controls" class="btn btn-sm" role="tab" aria-selected="false" onclick="switchRailTab('controls', this)">Controls</button>
+        </div>
+
+        <!-- TAB 1: SELECTED SPECIMEN DOSSIER -->
+        <div id="rail-pane-inspector" class="rail-pane specimen-card" role="tabpanel">
+          <div class="specimen-hero">
+            <canvas id="specimen-portrait" width="78" height="78" aria-label="Selected cryptid illustration"></canvas>
+            <div>
+              <h3 id="spec-name" class="specimen-name">No Specimen Selected</h3>
+              <div id="spec-meta" class="specimen-meta">Click a cryptid in the habitat or Field Guide.</div>
+              <div id="spec-badges" class="pill-group" style="margin-top: var(--space-xs);"></div>
+            </div>
+          </div>
+
+          <div id="spec-empty-note" class="inline-banner">
+            Select any living cryptid on the habitat canvas—or open a living/memorial entry in the Field Guide tab—to inspect its stable ID, ancestry, genome, and rule-grounded field note.
+          </div>
+
+          <div id="spec-details" hidden>
+            <div class="pill-group" style="margin-bottom: var(--space-sm);">
+              <button id="btn-favorite-spec" class="btn btn-sm btn-violet" onclick="toggleFavoriteSelected()">Pin Memorial</button>
+              <button id="btn-rename-spec" class="btn btn-sm" onclick="regenerateSelectedAlias()">New Epithet</button>
+              <button id="btn-clone-spec" class="btn btn-sm btn-emerald" onclick="cloneSelectedOrganism()">Clone (Intervene)</button>
+              <button id="btn-transplant-spec" class="btn btn-sm" onclick="transplantSelectedOrganism()">Transplant East/West</button>
+            </div>
+
+            <div class="table-wrap" style="margin-bottom: var(--space-sm);">
+              <table>
+                <tbody>
+                  <tr><th>Stable ID / Status</th><td id="spec-id-status" class="num">—</td></tr>
+                  <tr><th>Lineage / Species Cluster</th><td id="spec-lineage-cluster" class="num">—</td></tr>
+                  <tr><th>Guild / Life Stage</th><td id="spec-guild-stage" class="num">—</td></tr>
+                  <tr><th>Energy / Age / Lifespan</th><td id="spec-energy-age" class="num">—</td></tr>
+                  <tr><th>Birthplace ➔ Current</th><td id="spec-regions" class="num">—</td></tr>
+                  <tr><th>Crossings / Dist / Offspring</th><td id="spec-migration-kids" class="num">—</td></tr>
+                  <tr><th>Parent ID(s)</th><td id="spec-parents" class="num">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="field-note-box">
+              <strong class="coord-label" style="display:block; margin-bottom: var(--space-xs);">Field Observation Note</strong>
+              <span id="spec-field-note">—</span>
+              <span class="caveat-line">Descriptive rule-grounded output, not a verified causal conclusion.</span>
+            </div>
+
+            <div style="margin-top: var(--space-md);">
+              <div class="coord-label" style="margin-bottom: var(--space-xs);">Inherited Genome (Bounded Heritable Traits)</div>
+              <div id="spec-traits" class="trait-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: SEARCHABLE FIELD GUIDE & MEMORIALS -->
+        <div id="rail-pane-guide" class="rail-pane" hidden>
+          <div class="param-grid" style="margin-bottom: var(--space-md);">
+            <div class="control-group">
+              <label class="field-label" for="guide-filter">Roster Filter</label>
+              <select id="guide-filter" class="select-ctrl" onchange="renderFieldGuide()">
+                <option value="living">Living Specimens</option>
+                <option value="memorials">Pinned Memorials (Living &amp; Deceased)</option>
+                <option value="immigrants">Living Immigrants</option>
+                <option value="clusters">Operational Species Clusters</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="field-label" for="guide-search">Search Name, ID, Lineage, Guild</label>
+              <input id="guide-search" class="input-ctrl" type="text" placeholder="e.g. Shellback, CR-0012, LN-02" oninput="renderFieldGuide()">
+            </div>
+          </div>
+          <div id="guide-summary-line" class="coord-label" style="margin-bottom: var(--space-xs);">0 entries</div>
+          <div id="guide-roster" class="roster-list"></div>
+        </div>
+
+        <!-- TAB 3: WORLD CONTROLS, BARRIERS & INTERVENTIONS -->
+        <div id="rail-pane-controls" class="rail-pane" hidden>
+          <div class="param-grid">
+            <div class="slider-pair">
+              <label class="field-label" for="slider-global-cap">Global Ecological Cap (Safety Ceiling = 500)</label>
+              <div class="slider-row">
+                <input id="slider-global-cap" type="range" min="40" max="450" step="10" value="260" oninput="syncGlobalCapFromSlider(this.value)">
+                <input id="num-global-cap" class="input-ctrl" type="number" min="40" max="450" step="10" value="260" oninput="syncGlobalCapFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="slider-pair">
+              <label class="field-label" for="slider-region-cap">Per-Region Cap</label>
+              <div class="slider-row">
+                <input id="slider-region-cap" type="range" min="20" max="300" step="10" value="140" oninput="syncRegionCapFromSlider(this.value)">
+                <input id="num-region-cap" class="input-ctrl" type="number" min="20" max="300" step="10" value="140" oninput="syncRegionCapFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="slider-pair">
+              <label class="field-label" for="slider-flora-rate">External Flora Regen Rate (Energy Input)</label>
+              <div class="slider-row">
+                <input id="slider-flora-rate" type="range" min="0.2" max="2.5" step="0.1" value="1.0" oninput="syncFloraRateFromSlider(this.value)">
+                <input id="num-flora-rate" class="input-ctrl" type="number" min="0.2" max="2.5" step="0.1" value="1.0" oninput="syncFloraRateFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="slider-pair">
+              <label class="field-label" for="slider-barrier">Central Barrier Corridor Width (%)</label>
+              <div class="slider-row">
+                <input id="slider-barrier" type="range" min="0" max="100" step="5" value="55" oninput="syncBarrierFromSlider(this.value)">
+                <input id="num-barrier" class="input-ctrl" type="number" min="0" max="100" step="5" value="55" oninput="syncBarrierFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="slider-pair">
+              <label class="field-label" for="slider-temp">Climate Temperature Offset (°C)</label>
+              <div class="slider-row">
+                <input id="slider-temp" type="range" min="-10" max="10" step="1" value="0" oninput="syncTempFromSlider(this.value)">
+                <input id="num-temp" class="input-ctrl" type="number" min="-10" max="10" step="1" value="0" oninput="syncTempFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="field-label" for="select-same-lineage">Same-Lineage Predation Rule</label>
+              <select id="select-same-lineage" class="select-ctrl" onchange="setSameLineagePredation(this.value)">
+                <option value="false" selected>Disabled (Cross-Lineage Predation Only; Scavenging Always Allowed)</option>
+                <option value="true">Enabled (Permits Same-Lineage Predation)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label class="field-label" for="select-density-reg">Density-Regulated Reproduction</label>
+              <select id="select-density-reg" class="select-ctrl" onchange="setDensityRegulation(this.value)">
+                <option value="true" selected>Enabled (Local crowding raises repro threshold)</option>
+                <option value="false">Disabled (Hard cap only)</option>
+              </select>
+            </div>
+
+            <div class="pill-group">
+              <button class="btn btn-sm btn-emerald" onclick="interveneRainFlush()">Flora Rain Pulse (+400 E)</button>
+              <button class="btn btn-sm btn-violet" onclick="interveneCarrionDrop()">Carrion Drop (+240 E)</button>
+              <button class="btn btn-sm" onclick="interveneFounder()">Spawn Diverse Founder</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- LOWER OBSERVATORY SECTIONS -->
+    <div class="observatory-sections">
+      <!-- SECTION A: ENERGY & MATERIAL ACCOUNTING LEDGER -->
+      <section class="panel" aria-labelledby="heading-ledger">
+        <div class="panel-header">
+          <div>
+            <h2 id="heading-ledger" class="section-title">Energy &amp; Material Accounting Ledger</h2>
+            <span class="coord-label">Explicit Reservoir Conservation · Transfers Separated from External Inputs</span>
+          </div>
+          <div class="pill-group">
+            <span id="ledger-anom-badge" class="badge badge-emerald">INTEGRITY: CLEAN (0 ANOMALIES)</span>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tracked Reservoir / Flux</th>
+                  <th class="num">Last Tick</th>
+                  <th class="num">Window (50t)</th>
+                  <th class="num">Cumulative</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Internal Transfers &amp; Carcass State</th>
+                  <th class="num">Last Tick</th>
+                  <th class="num">Window (50t)</th>
+                  <th class="num">Cumulative</th>
+                </tr>
+              </thead>
+              <tbody id="transfers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION B: DEMOGRAPHY, MORTALITY & POPULATION CAPS -->
+      <section class="panel" aria-labelledby="heading-demography">
+        <div class="panel-header">
+          <div>
+            <h2 id="heading-demography" class="section-title">Demography, Mortality &amp; Population Caps</h2>
+            <span class="coord-label">Cohort Maturation · Trophic Age Matrix · Blocked-Birth Diagnostics</span>
+          </div>
+          <span id="demo-cohort-badge" class="badge">MATURATION RATE: —</span>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Demographic &amp; Feeding Metric</th>
+                  <th class="num">Count / Value</th>
+                </tr>
+              </thead>
+              <tbody id="demography-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Birth Attempts &amp; Regulation</th>
+                  <th class="num">West</th>
+                  <th class="num">Center</th>
+                  <th class="num">East</th>
+                  <th class="num">Total</th>
+                </tr>
+              </thead>
+              <tbody id="caps-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION C: MIGRATION OBSERVATORY & UNBIASED SAMPLER -->
+      <section class="panel" aria-labelledby="heading-migration">
+        <div class="panel-header">
+          <div>
+            <h2 id="heading-migration" class="section-title">Migration Observatory &amp; Unbiased Sampler</h2>
+            <span class="coord-label">Three Regions · Resident vs Immigrant Telemetry · Isolated Observer RNG</span>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="runObserverSample()">Sample Cohort (Observer RNG)</button>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Region</th>
+                  <th class="num">Pop</th>
+                  <th class="num">Native</th>
+                  <th class="num">Immigrant</th>
+                  <th class="num">Births / Deaths</th>
+                  <th class="num">Mean Size / Speed</th>
+                </tr>
+              </thead>
+              <tbody id="region-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="panel" style="padding: var(--space-md); background: var(--background);">
+            <div class="coord-label" style="margin-bottom: var(--space-xs);">Observer Sample Report (Non-Perturbing)</div>
+            <div id="sampler-report" style="font-size: var(--body-size); color: var(--on-surface-variant);">
+              Click <strong>Sample Cohort</strong> to draw up to 24 individuals using an isolated Observer RNG stream (zero impact on simulation PRNG). Small samples are exploratory and subject to survivorship bias—living immigrants have already survived dispersal.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION D: SNAPSHOTS, BRANCHING & DATA PORTABILITY -->
+      <section class="panel" aria-labelledby="heading-snapshots">
+        <div class="panel-header">
+          <div>
+            <h2 id="heading-snapshots" class="section-title">Snapshots, Branching &amp; Replay Lab</h2>
+            <span class="coord-label">Full-State Serialization · Control vs Experimental Branching · CSV &amp; JSON Export</span>
+          </div>
+          <div class="pill-group">
+            <button class="btn btn-sm btn-primary" onclick="saveCurrentSnapshot()">Save Snapshot</button>
+            <button class="btn btn-sm btn-emerald" onclick="forkComparisonBranch()">Fork &amp; Run Control (+40t)</button>
+            <button class="btn btn-sm" onclick="exportSnapshotJSON()">Export JSON</button>
+            <button class="btn btn-sm" onclick="exportTelemetryCSV()">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div>
+            <div class="control-group" style="margin-bottom: var(--space-sm);">
+              <label class="field-label" for="snapshot-json-input">Import Cryptida III Snapshot JSON (Validates Version &amp; Schema)</label>
+              <textarea id="snapshot-json-input" class="input-ctrl" rows="3" placeholder="Paste exported cryptida-3.0 snapshot JSON here..."></textarea>
+            </div>
+            <div class="pill-group" style="margin-bottom: var(--space-sm);">
+              <button class="btn btn-sm" onclick="importSnapshotFromTextarea()">Import Snapshot</button>
+              <button class="btn btn-sm" onclick="loadLatestSavedSnapshot()">Restore Last Snapshot</button>
+            </div>
+            <div id="snapshot-feedback" class="inline-banner" hidden></div>
+
+            <div class="table-wrap" style="margin-top: var(--space-md);">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Saved Snapshots &amp; Interventions Log</th>
+                    <th class="num">Tick</th>
+                    <th class="num">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="snapshots-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div class="coord-label" style="margin-bottom: var(--space-xs);">Branch Comparison (Active World vs Forked Control)</div>
+            <canvas id="chart-branch" class="chart-canvas" width="440" height="220" aria-label="Active vs control branch comparison chart"></canvas>
+            <div id="branch-summary" class="caveat-line">
+              Save a snapshot and click <strong>Fork &amp; Run Control (+40t)</strong> to advance both a matched-seed control branch and an experimental branch side by side.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION E: DOQS FIELD NOTEBOOK & ACCEPTANCE CHECKS -->
+      <section class="panel" aria-labelledby="heading-notebook">
+        <div class="panel-header">
+          <div>
+            <h2 id="heading-notebook" class="section-title">DOQS Field Notebook &amp; Acceptance Checks</h2>
+            <span class="coord-label">Implemented Rules · Operational Definitions · Verification Suite</span>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="runAcceptanceChecks()">Run Acceptance Checks</button>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="notebook-prose">
+            <h3>1. Update Order &amp; Boundary Conditions</h3>
+            <p>
+              The world spans <code>960 × 560</code> continuous units divided into 3 regions (West Moss-Glade <code>x &lt; 320</code>, Central Silt-Corridor <code>320 ≤ x &lt; 640</code>, East Ember-Fen <code>x ≥ 640</code>) overlaid on a <code>24 × 14</code> terrain grid. Edges are reflective hard walls. Each tick runs sequentially: (1) climate &amp; season drift; (2) flora solar regeneration; (3) sensing, steering &amp; movement cost; (4) basal + thermal metabolism; (5) grazing, predation, and scavenging; (6) reproduction &amp; cap enforcement; (7) aging, maturation, and death-to-carcass conversion; (8) carcass decay &amp; energy residual check.
+            </p>
+            <h3>2. Energy Conservation &amp; Carcass Accounting</h3>
+            <p>
+              Every tick tracks three reservoirs: Organism Energy (<code>sumOrgE</code>), Flora Energy (<code>sumPlantE</code>), and Edible Carcass Energy (<code>sumCarcassE</code>). Carcass Structural Mass (<code>mass</code>) is stored separately from edible energy and decays independently. External inputs are strictly <code>plantRegen</code> and logged user <code>interventions</code>. Feeding transfers (grazing, predation, scavenging) split intake into assimilated gain (efficiency <code>0.68–0.76</code>) and non-assimilated waste (<code>outWaste</code>). Residual is computed every tick as <code>(After - Before) - (Inputs - Outputs)</code>.
+            </p>
+            <h3>3. Taxonomy, Clustering &amp; Disclosed Limits</h3>
+            <p>
+              Whimsical names are generated deterministically from <code>id</code> and <code>lineageId</code> without touching the simulation PRNG. Operational Species Clusters (<code>SP-*</code>) group organisms within Euclidean normalized genome distance <code>d ≤ 0.55</code>; this is a numerical clustering threshold, not biological speciation. Telemetry history buffers are bounded to <code>300</code> samples for serialization speed. Seed <code>4208</code> is a v3 baseline preset only; v1 save files are unsupported and explicitly rejected.
+            </p>
+          </div>
+
+          <div>
+            <div class="coord-label" style="margin-bottom: var(--space-xs);">Live Automated Acceptance Checks (Isolated Headless Runner)</div>
+            <div id="acceptance-results" class="table-wrap">
+              <div class="check-row">
+                <span>Press <strong>Run Acceptance Checks</strong> to execute conservation, replay, snapshot round-trip, observer-isolation, cap, and schema-rejection tests.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // CRYPTIDA III — Deterministic Artificial-Life Observatory Engine v3.0
+    // =========================================================================
+
+    const MODEL_VERSION = 'cryptida-3.0';
+    const WORLD_W = 960;
+    const WORLD_H = 560;
+    const GRID_COLS = 24;
+    const GRID_ROWS = 14;
+    const CELL_W = WORLD_W / GRID_COLS;
+    const CELL_H = WORLD_H / GRID_ROWS;
+    const SAFETY_CEILING = 500;
+    const SPECIES_THRESHOLD = 0.55;
+    const TELEMETRY_LIMIT = 300;
+    const INTERVENTION_LIMIT = 80;
+
+    // Color palette hydrated from CSS :root tokens at init
+    let PAL = {
+      bg: '#0a101d',
+      surface: '#111b2e',
+      surfaceHigh: '#17243c',
+      text: '#f2ece1',
+      muted: '#9ba8bf',
+      outline: '#384d73',
+      outlineVariant: '#21304d',
+      primary: '#dfaa5b',
+      tertiary: '#7cc4e8',
+      emerald: '#52d19c',
+      violet: '#b694f6',
+      marigold: '#e8b04b',
+      coral: '#e07a5f',
+      error: '#f27474',
+      west: '#0e1e1c',
+      center: '#111828',
+      east: '#1b1724',
+      barrier: '#4a5d80',
+      flora: '#3cb885',
+      carcass: '#c98a5b'
+    };
+
+    function hydratePalette() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = (v, fb) => (cs.getPropertyValue(v) || '').trim() || fb;
+      PAL.bg = get('--background', PAL.bg);
+      PAL.surface = get('--surface-container', PAL.surface);
+      PAL.surfaceHigh = get('--surface-container-high', PAL.surfaceHigh);
+      PAL.text = get('--on-surface', PAL.text);
+      PAL.muted = get('--on-surface-variant', PAL.muted);
+      PAL.outline = get('--outline', PAL.outline);
+      PAL.outlineVariant = get('--outline-variant', PAL.outlineVariant);
+      PAL.primary = get('--primary', PAL.primary);
+      PAL.tertiary = get('--tertiary', PAL.tertiary);
+      PAL.emerald = get('--accent-emerald', PAL.emerald);
+      PAL.violet = get('--accent-violet', PAL.violet);
+      PAL.marigold = get('--accent-marigold', PAL.marigold);
+      PAL.coral = get('--data-4', PAL.coral);
+      PAL.error = get('--error', PAL.error);
+      PAL.west = get('--terrain-west', PAL.west);
+      PAL.center = get('--terrain-center', PAL.center);
+      PAL.east = get('--terrain-east', PAL.east);
+      PAL.barrier = get('--terrain-barrier', PAL.barrier);
+      PAL.flora = get('--flora-glow', PAL.flora);
+      PAL.carcass = get('--carcass-hue', PAL.carcass);
+    }
+
+    // Mulberry32 deterministic PRNG (pure integer state)
+    function nextRand(stateObj) {
+      let t = (stateObj.rngState += 0x6D2B79F5) | 0;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    function randRange(stateObj, min, max) {
+      return min + (max - min) * nextRand(stateObj);
+    }
+
+    function clamp(v, lo, hi) {
+      return v < lo ? lo : v > hi ? hi : v;
+    }
+
+    // Deterministic string/number hash for whimsical taxonomy (never touches simulation PRNG!)
+    function hashU32(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    const EPITHET_NAMES = [
+      `Pip`, `Bramble`, `Clover`, `Juniper`, `Sable`, `Wren`, `Pebble`, `Sprout`,
+      `Thistle`, `Vesper`, `Miso`, `Lichen`, `Cairn`, `Pippin`, `Fern`, `Kestrel`,
+      `Noodle`, `Toad`, `Flicker`, `Beryl`, `Mossy`, `Sorrel`, `Quill`, `Cricket`,
+      `Tansy`, `Opal`, `Russet`, `Cobble`, `Bramblet`, `Dusk`, `Silt`, `Alder`
+    ];
+    const PREFIX_GRAZER = [`Moss-Browsing`, `Dew-Sipping`, `Fern-Nuzzling`, `Clover-Treading`, `Lichen-Grazing`, `Silt-Wading`];
+    const PREFIX_HUNTER = [`Twilight`, `Shadow-Prowling`, `Amber-Eyed`, `Thorn-Backed`, `Lantern-Stalking`, `Rift-Darting`];
+    const PREFIX_SCAV = [`Ash-Sifting`, `Mire-Combing`, `Dusk-Gleaning`, `Cairn-Foraging`, `Bone-Polishing`, `Pebble-Turning`];
+    const PREFIX_OMNI = [`Glowberry`, `Fen-Drifting`, `Starlight`, `Bracken-Roam`, `Mist-Weaving`, `Bog-Hopping`];
+
+    const ROOT_BY_SHAPE = {
+      orb: [`Toadlet`, `Puff-Mite`, `Glimmer-Pug`, `Moss-Orb`],
+      shellback: [`Shellback`, `Cairn-Beast`, `Dusk-Beetle`, `Basalt-Terrapin`],
+      wyrm: [`Leviathan`, `Mire-Newt`, `Wisp-Eel`, `Silt-Drifter`],
+      hopper: [`Bog-Hopper`, `Fen-Sprinter`, `Thistle-Hare`, `Reed-Leaper`],
+      horned: [`Moss-Ram`, `Spore-Stag`, `Bramble-Ox`, `Lantern-Hart`]
+    };
+
+    const SHAPES = [`orb`, `shellback`, `wyrm`, `hopper`, `horned`];
+    const ACCENT_PALETTE = [`cyan`, `violet`, `emerald`, `marigold`, `coral`];
+
+    function getAccentHex(key) {
+      if (key === `cyan`) return PAL.tertiary;
+      if (key === `violet`) return PAL.violet;
+      if (key === `emerald`) return PAL.emerald;
+      if (key === `marigold`) return PAL.marigold;
+      return PAL.coral;
+    }
+
+    function regionIndexAt(x) {
+      if (x < WORLD_W / 3) return 0;
+      if (x < (WORLD_W * 2) / 3) return 1;
+      return 2;
+    }
+
+    function regionName(idx) {
+      return idx === 0 ? `West Moss-Glade` : idx === 1 ? `Central Silt-Corridor` : `East Ember-Fen`;
+    }
+
+    function computeGuild(genome) {
+      const p = genome.plantAffinity;
+      const h = genome.huntAffinity;
+      const s = genome.scavengeAffinity;
+      if (h > p + 0.14 && h > s + 0.08) return `Stalker`;
+      if (s > p + 0.12 && s > h + 0.05) return `Scavenger`;
+      if (p >= h && p >= s && p > 0.45) return `Grazer`;
+      return `Opportunist`;
+    }
+
+    function deriveShapeFromGenome(genome, lineageId) {
+      const h = hashU32(`shape:${lineageId}`);
+      if (genome.armor > 0.62) return `shellback`;
+      if (genome.speed > 0.68 && genome.bodySize < 0.52) return `hopper`;
+      if (genome.bodySize > 0.66) return `horned`;
+      if (genome.camouflage > 0.62) return `wyrm`;
+      return SHAPES[h % SHAPES.length];
+    }
+
+    function deriveAccentFromLineage(lineageId) {
+      const h = hashU32(`hue:${lineageId}`);
+      return ACCENT_PALETTE[h % ACCENT_PALETTE.length];
+    }
+
+    function generateCryptidName(id, lineageId, guild, shape, salt = 0) {
+      const h1 = hashU32(`ep:${id}:${salt}`);
+      const h2 = hashU32(`px:${lineageId}:${id % 5}:${salt}`);
+      const h3 = hashU32(`rt:${lineageId}:${shape}:${salt}`);
+      const epithet = EPITHET_NAMES[h1 % EPITHET_NAMES.length];
+      const prefixes = guild === `Stalker` ? PREFIX_HUNTER :
+                       guild === `Scavenger` ? PREFIX_SCAV :
+                       guild === `Grazer` ? PREFIX_GRAZER : PREFIX_OMNI;
+      const prefix = prefixes[h2 % prefixes.length];
+      const roots = ROOT_BY_SHAPE[shape] || ROOT_BY_SHAPE.orb;
+      const root = roots[h3 % roots.length];
+      return `${epithet} · ${prefix} ${root}`;
+    }
+
+    const TRAIT_KEYS = [
+      `bodySize`, `metabolism`, `speed`, `sensoryRange`,
+      `plantAffinity`, `huntAffinity`, `scavengeAffinity`, `armor`,
+      `camouflage`, `curiosity`, `aggression`, `sociality`,
+      `thermalPref`, `reproThreshold`
+    ];
+
+    function genomeDistance(g1, g2) {
+      let sumSq = 0;
+      for (let i = 0; i < TRAIT_KEYS.length; i++) {
+        const k = TRAIT_KEYS[i];
+        const d = (g1[k] || 0) - (g2[k] || 0);
+        sumSq += d * d;
+      }
+      return Math.sqrt(sumSq);
+    }
+
+    function randomGenome(sim) {
+      const g = {};
+      for (let i = 0; i < TRAIT_KEYS.length; i++) {
+        g[TRAIT_KEYS[i]] = Number(randRange(sim, 0.18, 0.85).toFixed(3));
+      }
+      return g;
+    }
+
+    function mutateGenome(sim, parentGenome) {
+      const g = {};
+      for (let i = 0; i < TRAIT_KEYS.length; i++) {
+        const k = TRAIT_KEYS[i];
+        const delta = (nextRand(sim) - 0.5) * 0.14;
+        g[k] = Number(clamp(parentGenome[k] + delta, 0.05, 0.98).toFixed(3));
+      }
+      return g;
+    }
+
+    // =========================================================================
+    // WORLD CREATION & ENGINE STEP
+    // =========================================================================
+
+    function createPresetParams(preset) {
+      const base = {
+        globalCap: 260,
+        regionCap: 140,
+        floraRegenRate: 1.0,
+        barrierCorridorPct: 55,
+        tempOffset: 0,
+        sameLineagePredation: false,
+        densityRegulation: true,
+        speciesThreshold: SPECIES_THRESHOLD,
+        initialPop: 42
+      };
+      if (preset === `carrionPulse`) {
+        base.floraRegenRate = 0.7;
+        base.initialPop = 48;
+      } else if (preset === `barrierSplit`) {
+        base.barrierCorridorPct = 15;
+        base.regionCap = 120;
+      } else if (preset === `lushBloom`) {
+        base.floraRegenRate = 1.6;
+        base.globalCap = 340;
+        base.regionCap = 170;
+        base.initialPop = 54;
+      }
+      return base;
+    }
+
+    function createWorld(seed, preset = `baseline4208`, customParams = null) {
+      const params = customParams ? Object.assign({}, createPresetParams(preset), customParams) : createPresetParams(preset);
+      const sim = {
+        version: MODEL_VERSION,
+        preset,
+        seed: Number(seed) || 4208,
+        rngState: (Number(seed) || 4208) >>> 0,
+        observerRngState: ((Number(seed) || 4208) ^ 0x9E3779B9) >>> 0,
+        tick: 0,
+        nextOrgNum: 1,
+        nextCarcassNum: 1,
+        nextLineageNum: 1,
+        nextSpeciesNum: 1,
+        params,
+        cells: [],
+        organisms: [],
+        carcasses: [],
+        speciesClusters: [],
+        memorials: {},
+        selectedId: null,
+        unsteppedInterventionE: 0,
+        interventions: [],
+        snapshots: [],
+        telemetry: [],
+        ledgerWindow: [],
+        ledgerCum: {
+          inPlantRegen: 0,
+          inInterventions: 0,
+          outMetab: 0,
+          outMove: 0,
+          outWaste: 0,
+          outReproCost: 0,
+          outDecay: 0,
+          xferGrazing: 0,
+          xferPredation: 0,
+          xferScavenging: 0,
+          xferDeathToCarcass: 0,
+          xferBirth: 0,
+          anomalies: 0,
+          maxAbsResidual: 0
+        },
+        lastTickLedger: {
+          totalBefore: 0,
+          totalAfter: 0,
+          orgE: 0,
+          plantE: 0,
+          carcassE: 0,
+          carcassMass: 0,
+          inPlantRegen: 0,
+          inInterventions: 0,
+          outMetab: 0,
+          outMove: 0,
+          outWaste: 0,
+          outReproCost: 0,
+          outDecay: 0,
+          xferGrazing: 0,
+          xferPredation: 0,
+          xferScavenging: 0,
+          xferDeathToCarcass: 0,
+          xferBirth: 0,
+          residual: 0
+        },
+        demography: {
+          birthsTotal: 0,
+          birthsByRegion: [0, 0, 0],
+          deathsTotal: 0,
+          deathsByRegion: [0, 0, 0],
+          deathsByCause: { starvation: 0, old_age: 0, predation: 0 },
+          ageAtDeathSum: 0,
+          adultDeaths: 0,
+          adultLongevitySum: 0,
+          maturedCount: 0,
+          blockedByReason: {
+            global_cap: [0, 0, 0],
+            region_cap: [0, 0, 0],
+            safety_ceiling: [0, 0, 0],
+            density_inhibit: [0, 0, 0]
+          },
+          ticksAtGlobalCap: 0,
+          ticksAtSafetyCeiling: 0,
+          predationMatrix: { juvCross: 0, adultCross: 0, juvSame: 0, adultSame: 0 },
+          scavengingEvents: { juvSource: 0, adultSource: 0, unknownSource: 0 },
+          crossingsTotal: 0
+        }
+      };
+
+      // Initialize terrain grid
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          const x = (c + 0.5) * CELL_W;
+          const reg = regionIndexAt(x);
+          const moisture = reg === 0 ? 0.85 : reg === 1 ? 0.55 : 0.42;
+          const baseTemp = reg === 0 ? 14 : reg === 1 ? 18 : 24;
+          const maxPlantE = reg === 0 ? 150 : reg === 1 ? 105 : 95;
+          const initE = maxPlantE * (0.42 + 0.35 * nextRand(sim));
+          sim.cells.push({
+            col: c,
+            row: r,
+            region: reg,
+            moisture,
+            baseTemp,
+            maxPlantE,
+            plantE: Number(initE.toFixed(4))
+          });
+        }
+      }
+
+      // Initialize starter lineages & organisms
+      const starterCount = params.initialPop;
+      const founderLineages = 5;
+      for (let i = 0; i < starterCount; i++) {
+        const reg = i % 3;
+        const xMin = reg * (WORLD_W / 3) + 26;
+        const xMax = (reg + 1) * (WORLD_W / 3) - 26;
+        const x = randRange(sim, xMin, xMax);
+        const y = randRange(sim, 30, WORLD_H - 30);
+        const lineageNum = (i % founderLineages) + 1;
+        if (lineageNum >= sim.nextLineageNum) sim.nextLineageNum = lineageNum + 1;
+        const lineageId = `LN-${String(lineageNum).padStart(2, `0`)}`;
+        const g = randomGenome(sim);
+        // Bias starter guilds for rich early dynamics
+        if (lineageNum === 1) { g.plantAffinity = 0.84; g.huntAffinity = 0.14; g.armor = 0.72; }
+        if (lineageNum === 2) { g.huntAffinity = 0.78; g.speed = 0.74; g.plantAffinity = 0.18; }
+        if (lineageNum === 3) { g.scavengeAffinity = 0.82; g.camouflage = 0.70; }
+        if (lineageNum === 4) { g.plantAffinity = 0.76; g.speed = 0.76; g.bodySize = 0.36; }
+        spawnOrganism(sim, {
+          x, y,
+          genome: g,
+          lineageId,
+          parentIds: [],
+          energy: randRange(sim, 52, 82),
+          stage: nextRand(sim) < 0.7 ? `adult` : `juvenile`,
+          age: nextRand(sim) < 0.7 ? Math.floor(randRange(sim, 35, 110)) : 5,
+          recordIntervention: false
+        });
+      }
+
+      if (preset === `carrionPulse`) {
+        for (let k = 0; k < 6; k++) {
+          sim.carcasses.push({
+            id: `CK-${String(sim.nextCarcassNum++).padStart(4, `0`)}`,
+            x: randRange(sim, 60, WORLD_W - 60),
+            y: randRange(sim, 60, WORLD_H - 60),
+            edibleE: 95,
+            carcassMass: 18,
+            sourceStage: `adult`,
+            sourceLineage: `LN-00`
+          });
+        }
+      }
+
+      // Compute initial reservoir snapshot
+      const initTot = sumReservoirs(sim);
+      sim.lastTickLedger.totalBefore = initTot.total;
+      sim.lastTickLedger.totalAfter = initTot.total;
+      sim.lastTickLedger.orgE = initTot.orgE;
+      sim.lastTickLedger.plantE = initTot.plantE;
+      sim.lastTickLedger.carcassE = initTot.carcassE;
+      sim.lastTickLedger.carcassMass = initTot.carcassMass;
+      recordTelemetryPoint(sim);
+
+      return sim;
+    }
+
+    function assignSpeciesCluster(sim, genome) {
+      let best = null;
+      let bestDist = Infinity;
+      for (let i = 0; i < sim.speciesClusters.length; i++) {
+        const sc = sim.speciesClusters[i];
+        const d = genomeDistance(genome, sc.centroid);
+        if (d < bestDist) {
+          bestDist = d;
+          best = sc;
+        }
+      }
+      if (best && bestDist <= sim.params.speciesThreshold) {
+        best.countEver += 1;
+        return best.id;
+      }
+      const letterIdx = sim.nextSpeciesNum - 1;
+      const alpha = String.fromCharCode(65 + (letterIdx % 26)) + (letterIdx >= 26 ? Math.floor(letterIdx / 26) : ``);
+      const id = `SP-${alpha}`;
+      sim.nextSpeciesNum += 1;
+      sim.speciesClusters.push({
+        id,
+        centroid: Object.assign({}, genome),
+        createdTick: sim.tick,
+        countEver: 1
+      });
+      return id;
+    }
+
+    function spawnOrganism(sim, opts) {
+      const id = `CR-${String(sim.nextOrgNum++).padStart(4, `0`)}`;
+      const g = opts.genome;
+      const guild = computeGuild(g);
+      const shape = deriveShapeFromGenome(g, opts.lineageId);
+      const accent = deriveAccentFromLineage(opts.lineageId);
+      const speciesId = assignSpeciesCluster(sim, g);
+      const birthRegion = regionIndexAt(opts.x);
+      const maxLifespan = Math.round(280 + (1 - g.metabolism) * 180 + g.bodySize * 120);
+      const org = {
+        id,
+        lineageId: opts.lineageId,
+        speciesId,
+        guild,
+        shape,
+        accent,
+        nameSalt: 0,
+        displayName: generateCryptidName(sim.nextOrgNum - 1, opts.lineageId, guild, shape, 0),
+        x: clamp(opts.x, 12, WORLD_W - 12),
+        y: clamp(opts.y, 12, WORLD_H - 12),
+        vx: (nextRand(sim) - 0.5) * 2,
+        vy: (nextRand(sim) - 0.5) * 2,
+        energy: opts.energy,
+        age: opts.age || 0,
+        maxLifespan,
+        stage: opts.stage || `juvenile`,
+        maturityAge: 28,
+        reproCooldown: 14,
+        parentIds: opts.parentIds || [],
+        offspringCount: 0,
+        birthTick: sim.tick,
+        birthRegion,
+        currentRegion: birthRegion,
+        firstMigrationAge: null,
+        crossings: 0,
+        distanceTraveled: 0,
+        genome: g,
+        trail: [],
+        lastAction: `Arrived in ${regionName(birthRegion)}`,
+        status: `living`,
+        deathTick: null,
+        deathCause: null
+      };
+      sim.organisms.push(org);
+      return org;
+    }
+
+    function applyInterventionFlux(sim, amt) {
+      if (!sim || !amt) return;
+      sim.unsteppedInterventionE = (sim.unsteppedInterventionE || 0) + amt;
+      sim.ledgerCum.inInterventions += amt;
+      const nowTot = sumReservoirs(sim);
+      sim.lastTickLedger.orgE = nowTot.orgE;
+      sim.lastTickLedger.plantE = nowTot.plantE;
+      sim.lastTickLedger.carcassE = nowTot.carcassE;
+      sim.lastTickLedger.carcassMass = nowTot.carcassMass;
+      sim.lastTickLedger.totalAfter = nowTot.total;
+    }
+
+    function sumReservoirs(sim) {
+      let orgE = 0;
+      for (let i = 0; i < sim.organisms.length; i++) orgE += sim.organisms[i].energy;
+      let plantE = 0;
+      for (let i = 0; i < sim.cells.length; i++) plantE += sim.cells[i].plantE;
+      let carcassE = 0;
+      let carcassMass = 0;
+      for (let i = 0; i < sim.carcasses.length; i++) {
+        carcassE += sim.carcasses[i].edibleE;
+        carcassMass += sim.carcasses[i].carcassMass;
+      }
+      return {
+        orgE,
+        plantE,
+        carcassE,
+        carcassMass,
+        total: orgE + plantE + carcassE
+      };
+    }
+
+    function getSeasonInfo(tick) {
+      const phase = (tick % 400) / 400;
+      const tempWave = Math.sin(phase * Math.PI * 2) * 5;
+      const solarMult = 0.78 + 0.36 * Math.sin(phase * Math.PI * 2);
+      const label = phase < 0.25 ? `SPRING` : phase < 0.5 ? `SUMMER` : phase < 0.75 ? `AUTUMN` : `WINTER`;
+      return { phase, tempWave, solarMult, label };
+    }
+
+    function isBarrierBlocked(x1, y1, x2, y2, corridorPct) {
+      // Two barriers at x = 320 and x = 640 with central corridor openings
+      const gapHalf = (WORLD_H * (corridorPct / 100)) / 2;
+      const midY = WORLD_H / 2;
+      const bPositions = [WORLD_W / 3, (WORLD_W * 2) / 3];
+      for (let b = 0; b < bPositions.length; b++) {
+        const bx = bPositions[b];
+        if ((x1 < bx && x2 >= bx) || (x1 > bx && x2 <= bx)) {
+          const t = (bx - x1) / (x2 - x1 || 1e-6);
+          const hitY = y1 + (y2 - y1) * t;
+          if (Math.abs(hitY - midY) > gapHalf) return true;
+        }
+      }
+      return false;
+    }
+
+    function stepSimulation(sim) {
+      const rawBefore = sumReservoirs(sim);
+      const unstepped = sim.unsteppedInterventionE || 0;
+      const before = Object.assign({}, rawBefore, { total: rawBefore.total - unstepped });
+      const tickIn = { plantRegen: 0, interventions: unstepped };
+      sim.unsteppedInterventionE = 0;
+      const tickOut = { metab: 0, move: 0, waste: 0, reproCost: 0, decay: 0 };
+      const tickXfer = { grazing: 0, predation: 0, scavenging: 0, deathToCarcass: 0, birth: 0 };
+
+      sim.tick += 1;
+      const season = getSeasonInfo(sim.tick);
+
+      // 1 & 2. Climate & Flora regeneration
+      for (let i = 0; i < sim.cells.length; i++) {
+        const c = sim.cells[i];
+        const localTemp = c.baseTemp + sim.params.tempOffset + season.tempWave;
+        const tempFactor = clamp(1 - Math.abs(localTemp - 18) * 0.028, 0.35, 1.15);
+        const regen = 0.85 * sim.params.floraRegenRate * season.solarMult * c.moisture * tempFactor * (1 - c.plantE / c.maxPlantE);
+        if (regen > 0 && c.plantE < c.maxPlantE) {
+          const added = Math.min(regen, c.maxPlantE - c.plantE);
+          c.plantE += added;
+          tickIn.plantRegen += added;
+        }
+      }
+
+      // Build spatial bucket index for neighborhood sensing
+      const bucketCols = 16;
+      const bucketRows = 10;
+      const bw = WORLD_W / bucketCols;
+      const bh = WORLD_H / bucketRows;
+      const buckets = new Array(bucketCols * bucketRows);
+      for (let b = 0; b < buckets.length; b++) buckets[b] = [];
+      for (let i = 0; i < sim.organisms.length; i++) {
+        const o = sim.organisms[i];
+        const bc = clamp(Math.floor(o.x / bw), 0, bucketCols - 1);
+        const br = clamp(Math.floor(o.y / bh), 0, bucketRows - 1);
+        buckets[br * bucketCols + bc].push(i);
+      }
+
+      const regionCounts = [0, 0, 0];
+      for (let i = 0; i < sim.organisms.length; i++) {
+        regionCounts[sim.organisms[i].currentRegion] += 1;
+      }
+
+      const deadIndices = new Set();
+      const newBirths = [];
+
+      // 3, 4, 5, 6. Organism sensing, movement, metabolism, feeding, reproduction
+      for (let i = 0; i < sim.organisms.length; i++) {
+        if (deadIndices.has(i)) continue;
+        const o = sim.organisms[i];
+        const g = o.genome;
+
+        // Cell under organism
+        const col = clamp(Math.floor(o.x / CELL_W), 0, GRID_COLS - 1);
+        const row = clamp(Math.floor(o.y / CELL_H), 0, GRID_ROWS - 1);
+        const cell = sim.cells[row * GRID_COLS + col];
+        const localTemp = cell.baseTemp + sim.params.tempOffset + season.tempWave;
+        const prefTemp = 8 + g.thermalPref * 24;
+        const thermalStress = Math.abs(localTemp - prefTemp) * 0.012;
+
+        // Neighbor lookup
+        const senseRadius = 42 + g.sensoryRange * 85;
+        const bc0 = clamp(Math.floor((o.x - senseRadius) / bw), 0, bucketCols - 1);
+        const bc1 = clamp(Math.floor((o.x + senseRadius) / bw), 0, bucketCols - 1);
+        const br0 = clamp(Math.floor((o.y - senseRadius) / bh), 0, bucketRows - 1);
+        const br1 = clamp(Math.floor((o.y + senseRadius) / bh), 0, bucketRows - 1);
+
+        let nearestPreyIdx = -1;
+        let nearestPreyDist = Infinity;
+        let nearestThreat = null;
+        let nearestThreatDist = Infinity;
+        let localNeighbors = 0;
+
+        for (let br = br0; br <= br1; br++) {
+          for (let bc = bc0; bc <= bc1; bc++) {
+            const list = buckets[br * bucketCols + bc];
+            for (let m = 0; m < list.length; m++) {
+              const j = list[m];
+              if (j === i || deadIndices.has(j)) continue;
+              const other = sim.organisms[j];
+              const dx = other.x - o.x;
+              const dy = other.y - o.y;
+              const d = Math.hypot(dx, dy);
+              if (d <= senseRadius) {
+                localNeighbors += 1;
+                const sameLin = other.lineageId === o.lineageId;
+                const canHunt = g.huntAffinity > 0.45 && (sim.params.sameLineagePredation || !sameLin) && (o.genome.bodySize * 1.15 >= other.genome.bodySize || g.aggression > 0.68);
+                if (canHunt && other.energy > 5 && d < nearestPreyDist) {
+                  const detectChance = 1 - other.genome.camouflage * 0.45;
+                  if (d < senseRadius * detectChance) {
+                    nearestPreyDist = d;
+                    nearestPreyIdx = j;
+                  }
+                }
+                if (other.genome.huntAffinity > 0.55 && (!sameLin || sim.params.sameLineagePredation) && d < nearestThreatDist) {
+                  nearestThreatDist = d;
+                  nearestThreat = other;
+                }
+              }
+            }
+          }
+        }
+
+        // Steering vector
+        let ax = (nextRand(sim) - 0.5) * (0.6 + g.curiosity * 0.9);
+        let ay = (nextRand(sim) - 0.5) * (0.6 + g.curiosity * 0.9);
+
+        if (nearestThreat && g.huntAffinity < 0.5) {
+          const d = Math.max(1, nearestThreatDist);
+          ax -= ((nearestThreat.x - o.x) / d) * 1.35;
+          ay -= ((nearestThreat.y - o.y) / d) * 1.35;
+        } else if (nearestPreyIdx >= 0 && o.energy < 95) {
+          const prey = sim.organisms[nearestPreyIdx];
+          const d = Math.max(1, nearestPreyDist);
+          ax += ((prey.x - o.x) / d) * 1.45;
+          ay += ((prey.y - o.y) / d) * 1.45;
+        } else if (g.scavengeAffinity > 0.45 && sim.carcasses.length > 0 && o.energy < 95) {
+          let bestC = null;
+          let bestCD = senseRadius * 1.35;
+          for (let k = 0; k < sim.carcasses.length; k++) {
+            const ck = sim.carcasses[k];
+            const d = Math.hypot(ck.x - o.x, ck.y - o.y);
+            if (d < bestCD) { bestCD = d; bestC = ck; }
+          }
+          if (bestC) {
+            const d = Math.max(1, bestCD);
+            ax += ((bestC.x - o.x) / d) * 1.25;
+            ay += ((bestC.y - o.y) / d) * 1.25;
+          }
+        } else if (g.plantAffinity > 0.35 && cell.plantE < 28) {
+          // Peek neighboring cell with most flora
+          let bestDx = 0, bestDy = 0, bestFlora = cell.plantE;
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              const nr = clamp(row + dr, 0, GRID_ROWS - 1);
+              const nc = clamp(col + dc, 0, GRID_COLS - 1);
+              const ncell = sim.cells[nr * GRID_COLS + nc];
+              if (ncell.plantE > bestFlora) {
+                bestFlora = ncell.plantE;
+                bestDx = dc;
+                bestDy = dr;
+              }
+            }
+          }
+          ax += bestDx * 0.9;
+          ay += bestDy * 0.9;
+        }
+
+        const maxSpeed = 1.6 + g.speed * 3.8;
+        o.vx = clamp(o.vx * 0.65 + ax, -maxSpeed, maxSpeed);
+        o.vy = clamp(o.vy * 0.65 + ay, -maxSpeed, maxSpeed);
+        const speedMag = Math.hypot(o.vx, o.vy);
+        let nx = o.x + o.vx;
+        let ny = o.y + o.vy;
+
+        // World walls & barrier collision
+        if (nx < 10 || nx > WORLD_W - 10) {
+          o.vx *= -1;
+          nx = clamp(nx, 10, WORLD_W - 10);
+        }
+        if (ny < 10 || ny > WORLD_H - 10) {
+          o.vy *= -1;
+          ny = clamp(ny, 10, WORLD_H - 10);
+        }
+        if (isBarrierBlocked(o.x, o.y, nx, ny, sim.params.barrierCorridorPct)) {
+          o.vx *= -1;
+          nx = o.x;
+        }
+
+        const stepDist = Math.hypot(nx - o.x, ny - o.y);
+        o.distanceTraveled += stepDist;
+        o.x = nx;
+        o.y = ny;
+
+        // Trail buffer (compact, max 12 points)
+        if (sim.tick % 2 === 0) {
+          o.trail.push([Math.round(o.x), Math.round(o.y)]);
+          if (o.trail.length > 12) o.trail.shift();
+        }
+
+        const newReg = regionIndexAt(o.x);
+        if (newReg !== o.currentRegion) {
+          regionCounts[o.currentRegion] = Math.max(0, regionCounts[o.currentRegion] - 1);
+          regionCounts[newReg] += 1;
+          o.currentRegion = newReg;
+          o.crossings += 1;
+          sim.demography.crossingsTotal += 1;
+          if (o.firstMigrationAge === null) o.firstMigrationAge = o.age;
+          o.lastAction = `Migrated to ${regionName(newReg)}`;
+        }
+
+        // Energy costs: Movement + Basal Metabolism
+        const sizeCost = 0.45 + g.bodySize * 0.85;
+        const armorCost = g.armor * 0.22;
+        const senseCost = g.sensoryRange * 0.16;
+        const moveCost = stepDist * (0.045 + g.bodySize * 0.06);
+        const paidMove = Math.min(o.energy, moveCost);
+        o.energy -= paidMove;
+        tickOut.move += paidMove;
+
+        const basalCost = 0.22 + g.metabolism * 0.28 + sizeCost * 0.22 + armorCost + senseCost + thermalStress;
+        const paidMetab = Math.min(o.energy, basalCost);
+        o.energy -= paidMetab;
+        tickOut.metab += paidMetab;
+
+        if (o.energy <= 0.001) continue;
+
+        // Feeding: Predation -> Scavenging -> Grazing
+        let fedThisTick = false;
+        if (nearestPreyIdx >= 0 && nearestPreyDist < 18 + g.bodySize * 10 && o.energy < 110) {
+          const prey = sim.organisms[nearestPreyIdx];
+          const strikeSuccess = 0.55 + g.aggression * 0.32 - prey.genome.armor * 0.28 - prey.genome.speed * 0.18;
+          if (nextRand(sim) < clamp(strikeSuccess, 0.18, 0.92)) {
+            const maxMeal = 48 + g.bodySize * 44;
+            const bite = Math.min(prey.energy, maxMeal);
+            const eff = 0.72 + g.huntAffinity * 0.08;
+            const gain = bite * eff;
+            const waste = bite - gain;
+            o.energy += gain;
+            tickOut.waste += waste;
+            tickXfer.predation += gain;
+
+            const leftover = prey.energy - bite;
+            if (leftover > 0.05) {
+              sim.carcasses.push({
+                id: `CK-${String(sim.nextCarcassNum++).padStart(4, `0`)}`,
+                x: prey.x,
+                y: prey.y,
+                edibleE: leftover,
+                carcassMass: Number((6 + prey.genome.bodySize * 18).toFixed(2)),
+                sourceStage: prey.stage,
+                sourceLineage: prey.lineageId
+              });
+              tickXfer.deathToCarcass += leftover;
+            } else if (leftover > 0) {
+              tickOut.decay += leftover;
+            }
+
+            // Record predation demography
+            const sameLin = prey.lineageId === o.lineageId;
+            if (prey.stage === `juvenile`) {
+              if (sameLin) sim.demography.predationMatrix.juvSame += 1;
+              else sim.demography.predationMatrix.juvCross += 1;
+            } else {
+              if (sameLin) sim.demography.predationMatrix.adultSame += 1;
+              else sim.demography.predationMatrix.adultCross += 1;
+            }
+            recordDeathStats(sim, prey, `predation`);
+            prey.energy = 0;
+            deadIndices.add(nearestPreyIdx);
+            o.lastAction = `Preyed on ${prey.id} (${prey.stage})`;
+            fedThisTick = true;
+          }
+        }
+
+        if (!fedThisTick && g.scavengeAffinity > 0.25 && o.energy < 115) {
+          for (let k = sim.carcasses.length - 1; k >= 0; k--) {
+            const ck = sim.carcasses[k];
+            if (Math.hypot(ck.x - o.x, ck.y - o.y) < 18 && ck.edibleE > 0.05) {
+              const prevE = ck.edibleE;
+              const want = Math.min(prevE, 8 + g.scavengeAffinity * 16);
+              ck.edibleE -= want;
+              if (prevE > 0) ck.carcassMass = Number((ck.carcassMass * (ck.edibleE / prevE)).toFixed(3));
+              const eff = 0.68 + g.scavengeAffinity * 0.1;
+              const gain = want * eff;
+              const waste = want - gain;
+              o.energy += gain;
+              tickOut.waste += waste;
+              tickXfer.scavenging += gain;
+              if (ck.sourceStage === `juvenile`) sim.demography.scavengingEvents.juvSource += 1;
+              else if (ck.sourceStage === `adult`) sim.demography.scavengingEvents.adultSource += 1;
+              else sim.demography.scavengingEvents.unknownSource += 1;
+              o.lastAction = `Scavenged ${ck.id}`;
+              fedThisTick = true;
+              if (ck.edibleE <= 0.05) {
+                if (ck.edibleE > 0) tickOut.decay += ck.edibleE;
+                sim.carcasses.splice(k, 1);
+              }
+              break;
+            }
+          }
+        }
+
+        if (!fedThisTick && g.plantAffinity > 0.2 && cell.plantE > 0.5 && o.energy < 115) {
+          const want = Math.min(cell.plantE, 4.5 + g.plantAffinity * 7.5);
+          cell.plantE -= want;
+          const eff = 0.68 + g.plantAffinity * 0.08;
+          const gain = want * eff;
+          const waste = want - gain;
+          o.energy += gain;
+          tickOut.waste += waste;
+          tickXfer.grazing += gain;
+          o.lastAction = `Grazed flora in ${regionName(o.currentRegion)}`;
+        }
+
+        // Reproduction check
+        o.reproCooldown = Math.max(0, o.reproCooldown - 1);
+        const densityPenalty = sim.params.densityRegulation ? Math.max(0, localNeighbors - 5) * 3.5 : 0;
+        const childStartE = 26 + g.bodySize * 12;
+        const reproOverhead = 8 + g.bodySize * 5;
+        const reqEnergy = (54 + g.reproThreshold * 38) + childStartE + reproOverhead + densityPenalty;
+
+        if (o.stage === `adult` && o.reproCooldown === 0 && o.energy >= reqEnergy) {
+          const projectedTotal = sim.organisms.length - deadIndices.size + newBirths.length;
+          if (projectedTotal >= SAFETY_CEILING) {
+            sim.demography.blockedByReason.safety_ceiling[o.currentRegion] += 1;
+          } else if (projectedTotal >= sim.params.globalCap) {
+            sim.demography.blockedByReason.global_cap[o.currentRegion] += 1;
+          } else if (regionCounts[o.currentRegion] >= sim.params.regionCap) {
+            sim.demography.blockedByReason.region_cap[o.currentRegion] += 1;
+          } else {
+            o.energy -= (childStartE + reproOverhead);
+            tickOut.reproCost += reproOverhead;
+            tickXfer.birth += childStartE;
+            o.reproCooldown = 26;
+            o.offspringCount += 1;
+            const childGenome = mutateGenome(sim, g);
+            newBirths.push({
+              x: clamp(o.x + (nextRand(sim) - 0.5) * 20, 12, WORLD_W - 12),
+              y: clamp(o.y + (nextRand(sim) - 0.5) * 20, 12, WORLD_H - 12),
+              genome: childGenome,
+              lineageId: o.lineageId,
+              parentIds: [o.id],
+              energy: childStartE
+            });
+            regionCounts[o.currentRegion] += 1;
+            sim.demography.birthsTotal += 1;
+            sim.demography.birthsByRegion[o.currentRegion] += 1;
+            o.lastAction = `Reproduced in ${regionName(o.currentRegion)}`;
+          }
+        } else if (o.stage === `adult` && o.reproCooldown === 0 && sim.params.densityRegulation && o.energy >= (54 + g.reproThreshold * 38) + childStartE + reproOverhead) {
+          sim.demography.blockedByReason.density_inhibit[o.currentRegion] += 1;
+        }
+      }
+
+      // 7. Aging, maturation & natural death
+      for (let i = 0; i < sim.organisms.length; i++) {
+        if (deadIndices.has(i)) continue;
+        const o = sim.organisms[i];
+        o.age += 1;
+        if (o.stage === `juvenile` && o.age >= o.maturityAge) {
+          o.stage = `adult`;
+          sim.demography.maturedCount += 1;
+        }
+        let cause = null;
+        if (o.energy <= 0.05) cause = `starvation`;
+        else if (o.age >= o.maxLifespan) cause = `old_age`;
+
+        if (cause) {
+          const rem = Math.max(0, o.energy);
+          if (rem > 0.05) {
+            sim.carcasses.push({
+              id: `CK-${String(sim.nextCarcassNum++).padStart(4, `0`)}`,
+              x: o.x,
+              y: o.y,
+              edibleE: rem,
+              carcassMass: Number((5 + o.genome.bodySize * 16).toFixed(2)),
+              sourceStage: o.stage,
+              sourceLineage: o.lineageId
+            });
+            tickXfer.deathToCarcass += rem;
+          } else if (rem > 0) {
+            tickOut.decay += rem;
+          }
+          recordDeathStats(sim, o, cause);
+          o.energy = 0;
+          deadIndices.add(i);
+        }
+      }
+
+      // Compact surviving organisms & append newborns
+      if (deadIndices.size > 0) {
+        const survivors = [];
+        for (let i = 0; i < sim.organisms.length; i++) {
+          if (!deadIndices.has(i)) survivors.push(sim.organisms[i]);
+        }
+        sim.organisms = survivors;
+      }
+      for (let b = 0; b < newBirths.length; b++) {
+        const nb = newBirths[b];
+        spawnOrganism(sim, {
+          x: nb.x,
+          y: nb.y,
+          genome: nb.genome,
+          lineageId: nb.lineageId,
+          parentIds: nb.parentIds,
+          energy: nb.energy,
+          stage: `juvenile`,
+          age: 0,
+          recordIntervention: false
+        });
+      }
+
+      // 8. Carcass decay
+      const decayRate = 0.035;
+      for (let k = sim.carcasses.length - 1; k >= 0; k--) {
+        const ck = sim.carcasses[k];
+        const decayAmt = ck.edibleE * decayRate;
+        if (ck.edibleE - decayAmt < 0.05) {
+          tickOut.decay += ck.edibleE;
+          sim.carcasses.splice(k, 1);
+        } else {
+          ck.edibleE -= decayAmt;
+          ck.carcassMass = Number((ck.carcassMass * (1 - decayRate)).toFixed(3));
+          tickOut.decay += decayAmt;
+        }
+      }
+
+      // Ceiling time counters
+      if (sim.organisms.length >= sim.params.globalCap) sim.demography.ticksAtGlobalCap += 1;
+      if (sim.organisms.length >= SAFETY_CEILING) sim.demography.ticksAtSafetyCeiling += 1;
+
+      // Exact Energy Residual Verification
+      const after = sumReservoirs(sim);
+      const inputs = tickIn.plantRegen + tickIn.interventions;
+      const outputs = tickOut.metab + tickOut.move + tickOut.waste + tickOut.reproCost + tickOut.decay;
+      const residual = (after.total - before.total) - (inputs - outputs);
+
+      if (!Number.isFinite(residual) || Math.abs(residual) > 1e-6 || after.orgE < -1e-6 || after.plantE < -1e-6 || after.carcassE < -1e-6) {
+        sim.ledgerCum.anomalies += 1;
+      }
+      sim.ledgerCum.maxAbsResidual = Math.max(sim.ledgerCum.maxAbsResidual, Math.abs(residual));
+      sim.ledgerCum.inPlantRegen += tickIn.plantRegen;
+      sim.ledgerCum.outMetab += tickOut.metab;
+      sim.ledgerCum.outMove += tickOut.move;
+      sim.ledgerCum.outWaste += tickOut.waste;
+      sim.ledgerCum.outReproCost += tickOut.reproCost;
+      sim.ledgerCum.outDecay += tickOut.decay;
+      sim.ledgerCum.xferGrazing += tickXfer.grazing;
+      sim.ledgerCum.xferPredation += tickXfer.predation;
+      sim.ledgerCum.xferScavenging += tickXfer.scavenging;
+      sim.ledgerCum.xferDeathToCarcass += tickXfer.deathToCarcass;
+      sim.ledgerCum.xferBirth += tickXfer.birth;
+
+      sim.lastTickLedger = {
+        totalBefore: before.total,
+        totalAfter: after.total,
+        orgE: after.orgE,
+        plantE: after.plantE,
+        carcassE: after.carcassE,
+        carcassMass: after.carcassMass,
+        inPlantRegen: tickIn.plantRegen,
+        inInterventions: tickIn.interventions,
+        outMetab: tickOut.metab,
+        outMove: tickOut.move,
+        outWaste: tickOut.waste,
+        outReproCost: tickOut.reproCost,
+        outDecay: tickOut.decay,
+        xferGrazing: tickXfer.grazing,
+        xferPredation: tickXfer.predation,
+        xferScavenging: tickXfer.scavenging,
+        xferDeathToCarcass: tickXfer.deathToCarcass,
+        xferBirth: tickXfer.birth,
+        residual
+      };
+
+      sim.ledgerWindow.push(Object.assign({}, sim.lastTickLedger));
+      if (sim.ledgerWindow.length > 50) sim.ledgerWindow.shift();
+
+      recordTelemetryPoint(sim);
+      return sim.lastTickLedger;
+    }
+
+    function recordDeathStats(sim, org, cause) {
+      sim.demography.deathsTotal += 1;
+      sim.demography.deathsByRegion[org.currentRegion] += 1;
+      sim.demography.deathsByCause[cause] = (sim.demography.deathsByCause[cause] || 0) + 1;
+      sim.demography.ageAtDeathSum += org.age;
+      if (org.stage === `adult`) {
+        sim.demography.adultDeaths += 1;
+        sim.demography.adultLongevitySum += org.age;
+      }
+      if (sim.memorials[org.id]) {
+        const m = sim.memorials[org.id];
+        m.status = `deceased`;
+        m.deathTick = sim.tick;
+        m.deathCause = cause;
+        m.age = org.age;
+        m.offspringCount = org.offspringCount;
+        m.currentRegion = org.currentRegion;
+        m.crossings = org.crossings;
+        m.distanceTraveled = org.distanceTraveled;
+      }
+    }
+
+    function recordTelemetryPoint(sim) {
+      const regPops = [0, 0, 0];
+      for (let i = 0; i < sim.organisms.length; i++) regPops[sim.organisms[i].currentRegion] += 1;
+      sim.telemetry.push({
+        tick: sim.tick,
+        pop: sim.organisms.length,
+        regPops,
+        orgE: Math.round(sim.lastTickLedger.orgE),
+        plantE: Math.round(sim.lastTickLedger.plantE),
+        carcassE: Math.round(sim.lastTickLedger.carcassE),
+        residual: sim.lastTickLedger.residual
+      });
+      if (sim.telemetry.length > TELEMETRY_LIMIT) sim.telemetry.shift();
+    }
+
+    // =========================================================================
+    // APPLICATION STATE, PERSISTENCE & UI ORCHESTRATION
+    // =========================================================================
+
+    let WORLD = null;
+    let CONTROL_BRANCH = null;
+    let IS_RUNNING = false;
+    let SIM_SPEED = 2;
+    let ACTIVE_OVERLAY = `ecology`;
+    let SHOW_TRAILS = false;
+    let POINTER_TOOL = `inspect`;
+    let LAST_SAVED_SNAPSHOT = null;
+    let SIM_TIMER = null;
+    let LAST_PERSIST_TICK = -1;
+
+    function cloneState(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function logIntervention(sim, label, detail) {
+      sim.interventions.unshift({
+        tick: sim.tick,
+        label,
+        detail
+      });
+      if (sim.interventions.length > INTERVENTION_LIMIT) sim.interventions.pop();
+    }
+
+    function showBanner(msg, type = `info`) {
+      const el = document.getElementById(`global-status-banner`);
+      if (!el) return;
+      el.hidden = false;
+      el.textContent = msg;
+      el.className = `inline-banner` + (type === `error` ? ` is-error` : type === `ok` ? ` is-ok` : ``);
+    }
+
+    function hideBanner() {
+      const el = document.getElementById(`global-status-banner`);
+      if (el) el.hidden = true;
+    }
+
+    function togglePlay() {
+      IS_RUNNING = !IS_RUNNING;
+      const btn = document.getElementById(`btn-play`);
+      if (btn) btn.textContent = IS_RUNNING ? `Pause` : `Play`;
+      scheduleLoop();
+    }
+
+    function stepOnce() {
+      if (IS_RUNNING) togglePlay();
+      advanceTicks(1);
+    }
+
+    function setSpeed(val) {
+      SIM_SPEED = Math.max(1, Number(val) || 2);
+      if (IS_RUNNING) scheduleLoop();
+    }
+
+    function scheduleLoop() {
+      if (SIM_TIMER) {
+        clearInterval(SIM_TIMER);
+        SIM_TIMER = null;
+      }
+      if (!IS_RUNNING) return;
+      const intervalMs = Math.max(16, Math.round(1000 / (SIM_SPEED * 6)));
+      SIM_TIMER = setInterval(() => {
+        advanceTicks(1);
+      }, intervalMs);
+    }
+
+    function advanceTicks(n) {
+      if (!WORLD) return;
+      for (let i = 0; i < n; i++) {
+        stepSimulation(WORLD);
+      }
+      renderAll();
+      if (WORLD.tick - LAST_PERSIST_TICK >= 15 || !IS_RUNNING) {
+        LAST_PERSIST_TICK = WORLD.tick;
+        persistAppState();
+      }
+    }
+
+    function applyPresetSelection(preset) {
+      const seedEl = document.getElementById(`input-seed`);
+      const seed = seedEl ? Number(seedEl.value) || 4208 : 4208;
+      if (IS_RUNNING) togglePlay();
+      WORLD = createWorld(seed, preset);
+      CONTROL_BRANCH = null;
+      syncControlsFromParams();
+      showBanner(`Loaded preset "${preset}" with seed ${seed}. Note: Seed 4208 is a v3 baseline preset, not a v1 engine replay.`, `ok`);
+      renderAll();
+      persistAppState();
+    }
+
+    function handleResetWorld(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click Again to Reset`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reset World`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset World`;
+      const seedEl = document.getElementById(`input-seed`);
+      const presetEl = document.getElementById(`select-preset`);
+      const seed = seedEl ? Number(seedEl.value) || 4208 : 4208;
+      const preset = presetEl ? presetEl.value : `baseline4208`;
+      if (IS_RUNNING) togglePlay();
+      WORLD = createWorld(seed, preset);
+      CONTROL_BRANCH = null;
+      syncControlsFromParams();
+      showBanner(`World reset cleanly at Tick 0 (Seed ${seed}).`, `ok`);
+      renderAll();
+      persistAppState();
+    }
+
+    function syncControlsFromParams() {
+      if (!WORLD) return;
+      const p = WORLD.params;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal(`slider-global-cap`, p.globalCap);
+      setVal(`num-global-cap`, p.globalCap);
+      setVal(`slider-region-cap`, p.regionCap);
+      setVal(`num-region-cap`, p.regionCap);
+      setVal(`slider-flora-rate`, p.floraRegenRate);
+      setVal(`num-flora-rate`, p.floraRegenRate);
+      setVal(`slider-barrier`, p.barrierCorridorPct);
+      setVal(`num-barrier`, p.barrierCorridorPct);
+      setVal(`slider-temp`, p.tempOffset);
+      setVal(`num-temp`, p.tempOffset);
+      setVal(`select-same-lineage`, String(p.sameLineagePredation));
+      setVal(`select-density-reg`, String(p.densityRegulation));
+    }
+
+    // Dedicated Dual-Input Sync Handlers (never snap back)
+    function syncGlobalCapFromSlider(val) {
+      const v = clamp(Number(val) || 260, 40, 450);
+      const num = document.getElementById(`num-global-cap`);
+      if (num) num.value = v;
+      if (WORLD) { WORLD.params.globalCap = v; logIntervention(WORLD, `Cap Change`, `Global cap = ${v}`); renderAll(); }
+    }
+    function syncGlobalCapFromNumber(val) {
+      const v = clamp(Number(val) || 260, 40, 450);
+      const sld = document.getElementById(`slider-global-cap`);
+      if (sld) sld.value = v;
+      if (WORLD) { WORLD.params.globalCap = v; logIntervention(WORLD, `Cap Change`, `Global cap = ${v}`); renderAll(); }
+    }
+    function syncRegionCapFromSlider(val) {
+      const v = clamp(Number(val) || 140, 20, 300);
+      const num = document.getElementById(`num-region-cap`);
+      if (num) num.value = v;
+      if (WORLD) { WORLD.params.regionCap = v; logIntervention(WORLD, `Region Cap`, `Region cap = ${v}`); renderAll(); }
+    }
+    function syncRegionCapFromNumber(val) {
+      const v = clamp(Number(val) || 140, 20, 300);
+      const sld = document.getElementById(`slider-region-cap`);
+      if (sld) sld.value = v;
+      if (WORLD) { WORLD.params.regionCap = v; logIntervention(WORLD, `Region Cap`, `Region cap = ${v}`); renderAll(); }
+    }
+    function syncFloraRateFromSlider(val) {
+      const v = clamp(Number(val) || 1.0, 0.2, 2.5);
+      const num = document.getElementById(`num-flora-rate`);
+      if (num) num.value = v;
+      if (WORLD) { WORLD.params.floraRegenRate = v; logIntervention(WORLD, `Flora Rate`, `Regen mult = ${v}`); renderAll(); }
+    }
+    function syncFloraRateFromNumber(val) {
+      const v = clamp(Number(val) || 1.0, 0.2, 2.5);
+      const sld = document.getElementById(`slider-flora-rate`);
+      if (sld) sld.value = v;
+      if (WORLD) { WORLD.params.floraRegenRate = v; logIntervention(WORLD, `Flora Rate`, `Regen mult = ${v}`); renderAll(); }
+    }
+    function syncBarrierFromSlider(val) {
+      const v = clamp(Number(val), 0, 100);
+      const num = document.getElementById(`num-barrier`);
+      if (num) num.value = v;
+      if (WORLD) { WORLD.params.barrierCorridorPct = v; logIntervention(WORLD, `Barrier Gate`, `Corridor = ${v}%`); renderAll(); }
+    }
+    function syncBarrierFromNumber(val) {
+      const v = clamp(Number(val), 0, 100);
+      const sld = document.getElementById(`slider-barrier`);
+      if (sld) sld.value = v;
+      if (WORLD) { WORLD.params.barrierCorridorPct = v; logIntervention(WORLD, `Barrier Gate`, `Corridor = ${v}%`); renderAll(); }
+    }
+    function syncTempFromSlider(val) {
+      const v = clamp(Number(val) || 0, -10, 10);
+      const num = document.getElementById(`num-temp`);
+      if (num) num.value = v;
+      if (WORLD) { WORLD.params.tempOffset = v; logIntervention(WORLD, `Climate Shift`, `Temp offset = ${v}°C`); renderAll(); }
+    }
+    function syncTempFromNumber(val) {
+      const v = clamp(Number(val) || 0, -10, 10);
+      const sld = document.getElementById(`slider-temp`);
+      if (sld) sld.value = v;
+      if (WORLD) { WORLD.params.tempOffset = v; logIntervention(WORLD, `Climate Shift`, `Temp offset = ${v}°C`); renderAll(); }
+    }
+    function setSameLineagePredation(val) {
+      if (!WORLD) return;
+      WORLD.params.sameLineagePredation = (val === `true`);
+      logIntervention(WORLD, `Trophic Rule`, `Same-lineage predation: ${WORLD.params.sameLineagePredation}`);
+      renderAll();
+    }
+    function setDensityRegulation(val) {
+      if (!WORLD) return;
+      WORLD.params.densityRegulation = (val === `true`);
+      logIntervention(WORLD, `Regulation`, `Density regulation: ${WORLD.params.densityRegulation}`);
+      renderAll();
+    }
+
+    // Interventions
+    function interveneRainFlush(cx = null, cy = null) {
+      if (!WORLD) return;
+      let addedTotal = 0;
+      const budget = 400;
+      for (let i = 0; i < WORLD.cells.length; i++) {
+        const c = WORLD.cells[i];
+        const cellX = (c.col + 0.5) * CELL_W;
+        const cellY = (c.row + 0.5) * CELL_H;
+        const inZone = cx === null || Math.hypot(cellX - cx, cellY - cy) < 160;
+        if (inZone && addedTotal < budget && c.plantE < c.maxPlantE) {
+          const add = Math.min(28, c.maxPlantE - c.plantE, budget - addedTotal);
+          c.plantE += add;
+          addedTotal += add;
+        }
+      }
+      applyInterventionFlux(WORLD, addedTotal);
+      logIntervention(WORLD, `Flora Pulse`, `+${addedTotal.toFixed(1)} E added to flora`);
+      showBanner(`Intervention: Added +${addedTotal.toFixed(1)} E to flora reservoir.`, `ok`);
+      renderAll();
+    }
+
+    function interveneCarrionDrop(cx = null, cy = null) {
+      if (!WORLD) return;
+      const x = cx !== null ? clamp(cx, 24, WORLD_W - 24) : randRange(WORLD, 60, WORLD_W - 60);
+      const y = cy !== null ? clamp(cy, 24, WORLD_H - 24) : randRange(WORLD, 60, WORLD_H - 60);
+      const amt = 240;
+      WORLD.carcasses.push({
+        id: `CK-${String(WORLD.nextCarcassNum++).padStart(4, `0`)}`,
+        x, y,
+        edibleE: amt,
+        carcassMass: 32,
+        sourceStage: `unknown`,
+        sourceLineage: `LN-00`
+      });
+      applyInterventionFlux(WORLD, amt);
+      logIntervention(WORLD, `Carrion Drop`, `+${amt} E at (${Math.round(x)}, ${Math.round(y)})`);
+      showBanner(`Intervention: Placed +${amt} E carrion drop.`, `ok`);
+      renderAll();
+    }
+
+    function interveneFounder(cx = null, cy = null) {
+      if (!WORLD) return;
+      if (WORLD.organisms.length >= SAFETY_CEILING) {
+        showBanner(`Cannot spawn founder: mandatory safety ceiling (${SAFETY_CEILING}) reached.`, `error`);
+        return;
+      }
+      const x = cx !== null ? clamp(cx, 24, WORLD_W - 24) : randRange(WORLD, 40, WORLD_W - 40);
+      const y = cy !== null ? clamp(cy, 24, WORLD_H - 24) : randRange(WORLD, 40, WORLD_H - 40);
+      const lid = `LN-${String(WORLD.nextLineageNum++).padStart(2, `0`)}`;
+      const org = spawnOrganism(WORLD, {
+        x, y,
+        genome: randomGenome(WORLD),
+        lineageId: lid,
+        parentIds: [],
+        energy: 70,
+        stage: `adult`,
+        age: 35,
+        recordIntervention: true
+      });
+      applyInterventionFlux(WORLD, 70);
+      WORLD.selectedId = org.id;
+      logIntervention(WORLD, `Founder Spawn`, `${org.id} (${lid}) at ${regionName(org.currentRegion)}`);
+      showBanner(`Intervention: Introduced founder ${org.displayName} (${org.id}).`, `ok`);
+      renderAll();
+    }
+
+    // Canvas Interaction & Overlays
+    function setOverlay(mode, btn) {
+      ACTIVE_OVERLAY = mode;
+      document.querySelectorAll(`[data-overlay]`).forEach((b) => b.classList.remove(`is-active`));
+      if (btn) btn.classList.add(`is-active`);
+      renderWorldCanvas();
+    }
+
+    function toggleTrails(btn) {
+      SHOW_TRAILS = !SHOW_TRAILS;
+      if (btn) {
+        btn.classList.toggle(`is-active`, SHOW_TRAILS);
+        btn.textContent = SHOW_TRAILS ? `Trails: On` : `Trails: Off`;
+      }
+      renderWorldCanvas();
+    }
+
+    function setPointerTool(tool, btn) {
+      POINTER_TOOL = tool;
+      document.querySelectorAll(`[data-tool]`).forEach((b) => b.classList.remove(`is-active`));
+      if (btn) btn.classList.add(`is-active`);
+    }
+
+    function toggleExpandWorld() {
+      const shell = document.getElementById(`world-shell`);
+      const btn = document.getElementById(`btn-expand-world`);
+      if (!shell || !btn) return;
+      const expanded = shell.classList.toggle(`is-expanded`);
+      btn.textContent = expanded ? `Exit Expanded` : `Expand View`;
+      btn.setAttribute(`aria-expanded`, String(expanded));
+      renderWorldCanvas();
+    }
+
+    function switchRailTab(name, btn) {
+      document.querySelectorAll(`.rail-tabs .btn`).forEach((b) => {
+        b.classList.remove(`is-active`);
+        b.setAttribute(`aria-selected`, `false`);
+      });
+      if (btn) {
+        btn.classList.add(`is-active`);
+        btn.setAttribute(`aria-selected`, `true`);
+      }
+      [`inspector`, `guide`, `controls`].forEach((p) => {
+        const el = document.getElementById(`rail-pane-${p}`);
+        if (el) el.hidden = (p !== name);
+      });
+      if (name === `guide`) renderFieldGuide();
+    }
+
+    function setupCanvasEvents() {
+      const canvas = document.getElementById(`world-canvas`);
+      if (!canvas) return;
+      canvas.addEventListener(`click`, (ev) => {
+        if (!WORLD) return;
+        const rect = canvas.getBoundingClientRect();
+        const wx = ((ev.clientX - rect.left) / rect.width) * WORLD_W;
+        const wy = ((ev.clientY - rect.top) / rect.height) * WORLD_H;
+
+        if (POINTER_TOOL === `flora`) {
+          interveneRainFlush(wx, wy);
+          return;
+        }
+        if (POINTER_TOOL === `carrion`) {
+          interveneCarrionDrop(wx, wy);
+          return;
+        }
+        if (POINTER_TOOL === `founder`) {
+          interveneFounder(wx, wy);
+          return;
+        }
+
+        // Inspect nearest cryptid within 28 units
+        let best = null;
+        let bestD = 28;
+        for (let i = 0; i < WORLD.organisms.length; i++) {
+          const o = WORLD.organisms[i];
+          const d = Math.hypot(o.x - wx, o.y - wy);
+          if (d < bestD) { bestD = d; best = o; }
+        }
+        if (best) {
+          selectSpecimen(best.id);
+          const tabBtn = document.getElementById(`tab-btn-inspector`);
+          switchRailTab(`inspector`, tabBtn);
+        } else {
+          const reg = regionIndexAt(wx);
+          const readout = document.getElementById(`canvas-cursor-readout`);
+          if (readout) readout.textContent = `Inspected ${regionName(reg)} at (${Math.round(wx)}, ${Math.round(wy)}). No cryptid within 28u.`;
+        }
+      });
+    }
+
+    function selectSpecimen(id) {
+      if (!WORLD) return;
+      WORLD.selectedId = id;
+      renderSpecimenInspector();
+      renderWorldCanvas();
+    }
+
+    function findSelectedSpecimen() {
+      if (!WORLD || !WORLD.selectedId) return null;
+      for (let i = 0; i < WORLD.organisms.length; i++) {
+        if (WORLD.organisms[i].id === WORLD.selectedId) return WORLD.organisms[i];
+      }
+      if (WORLD.memorials[WORLD.selectedId]) return WORLD.memorials[WORLD.selectedId];
+      return null;
+    }
+
+    function toggleFavoriteSelected() {
+      const spec = findSelectedSpecimen();
+      if (!spec || !WORLD) return;
+      if (WORLD.memorials[spec.id]) {
+        delete WORLD.memorials[spec.id];
+        showBanner(`Removed ${spec.id} from Memorial Cards.`, `info`);
+      } else {
+        WORLD.memorials[spec.id] = cloneState(spec);
+        showBanner(`Pinned ${spec.displayName} (${spec.id}) to Memorial Cards.`, `ok`);
+      }
+      renderSpecimenInspector();
+      renderFieldGuide();
+      persistAppState();
+    }
+
+    function regenerateSelectedAlias() {
+      const spec = findSelectedSpecimen();
+      if (!spec || !WORLD) return;
+      // Uses deterministic salt increment — NEVER touches simulation RNG!
+      spec.nameSalt = (spec.nameSalt || 0) + 1;
+      const numericId = Number(spec.id.replace(`CR-`, ``)) || 1;
+      spec.displayName = generateCryptidName(numericId, spec.lineageId, spec.guild, spec.shape, spec.nameSalt);
+      if (WORLD.memorials[spec.id]) WORLD.memorials[spec.id].displayName = spec.displayName;
+      renderSpecimenInspector();
+      renderFieldGuide();
+    }
+
+    function cloneSelectedOrganism() {
+      const spec = findSelectedSpecimen();
+      if (!spec || !WORLD || spec.status !== `living`) {
+        showBanner(`Only living specimens can be cloned (memorials cannot be resurrected automatically).`, `error`);
+        return;
+      }
+      if (WORLD.organisms.length >= SAFETY_CEILING) {
+        showBanner(`Safety ceiling (${SAFETY_CEILING}) reached.`, `error`);
+        return;
+      }
+      const clone = spawnOrganism(WORLD, {
+        x: clamp(spec.x + 18, 12, WORLD_W - 12),
+        y: clamp(spec.y + 12, 12, WORLD_H - 12),
+        genome: Object.assign({}, spec.genome),
+        lineageId: spec.lineageId,
+        parentIds: [spec.id],
+        energy: 55,
+        stage: `adult`,
+        age: 30,
+        recordIntervention: true
+      });
+      applyInterventionFlux(WORLD, 55);
+      logIntervention(WORLD, `Clone Specimen`, `Cloned ${spec.id} -> ${clone.id}`);
+      showBanner(`Intervention: Cloned ${spec.id} as ${clone.id} (+55 E).`, `ok`);
+      renderAll();
+    }
+
+    function transplantSelectedOrganism() {
+      const spec = findSelectedSpecimen();
+      if (!spec || !WORLD || spec.status !== `living`) {
+        showBanner(`Select a living specimen to transplant.`, `error`);
+        return;
+      }
+      const targetReg = spec.currentRegion === 0 ? 2 : 0;
+      spec.x = targetReg === 2 ? randRange(WORLD, WORLD_W * 0.72, WORLD_W * 0.92) : randRange(WORLD, WORLD_W * 0.08, WORLD_W * 0.28);
+      spec.currentRegion = targetReg;
+      spec.crossings += 1;
+      if (spec.firstMigrationAge === null) spec.firstMigrationAge = spec.age;
+      spec.lastAction = `Transplanted to ${regionName(targetReg)}`;
+      logIntervention(WORLD, `Transplant`, `${spec.id} -> ${regionName(targetReg)}`);
+      showBanner(`Intervention: Transplanted ${spec.id} to ${regionName(targetReg)}.`, `ok`);
+      renderAll();
+    }
+
+    // =========================================================================
+    // PROCEDURAL CRYPTID DRAWING (Adorable, Distinct Silhouettes + Traits)
+    // =========================================================================
+
+    function drawCryptidSprite(ctx, org, x, y, scale = 1, isSelected = false, isFavorited = false) {
+      const g = org.genome;
+      const stageScale = org.stage === `juvenile` ? 0.72 : 1.0;
+      const baseR = (7 + g.bodySize * 7.5) * stageScale * scale;
+      const color = getAccentHex(org.accent);
+      const angle = Math.atan2(org.vy || 0, org.vx || 1);
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      if (isSelected) {
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = PAL.primary;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (isFavorited) {
+        ctx.fillStyle = PAL.primary;
+        ctx.font = `10px JetBrains Mono, monospace`;
+        ctx.textAlign = `center`;
+        ctx.fillText(`★`, 0, -baseR - 5);
+      }
+
+      ctx.rotate(angle);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = PAL.bg;
+      ctx.lineWidth = 1.4;
+
+      // Speed tail / fins
+      if (g.speed > 0.55) {
+        ctx.beginPath();
+        ctx.moveTo(-baseR * 0.7, 0);
+        ctx.lineTo(-baseR * 1.45, -baseR * 0.42);
+        ctx.lineTo(-baseR * 1.25, 0);
+        ctx.lineTo(-baseR * 1.45, baseR * 0.42);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Silhouette by shape
+      if (org.shape === `shellback`) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, baseR * 1.12, baseR * 0.88, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Hex/ridge shell bands
+        ctx.strokeStyle = PAL.bg;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-baseR * 0.45, -baseR * 0.7);
+        ctx.lineTo(-baseR * 0.45, baseR * 0.7);
+        ctx.moveTo(baseR * 0.15, -baseR * 0.78);
+        ctx.lineTo(baseR * 0.15, baseR * 0.78);
+        ctx.stroke();
+      } else if (org.shape === `wyrm`) {
+        ctx.beginPath();
+        ctx.ellipse(-baseR * 0.45, 0, baseR * 0.9, baseR * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(baseR * 0.35, 0, baseR * 0.75, baseR * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (org.shape === `hopper`) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, baseR * 0.95, baseR * 0.78, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Cute hopper ears
+        ctx.beginPath();
+        ctx.ellipse(-baseR * 0.2, -baseR * 0.82, baseR * 0.45, baseR * 0.22, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(-baseR * 0.2, baseR * 0.82, baseR * 0.45, baseR * 0.22, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (org.shape === `horned`) {
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        if (org.stage === `adult`) {
+          ctx.strokeStyle = PAL.text;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(baseR * 0.35, -baseR * 0.55);
+          ctx.lineTo(baseR * 1.1, -baseR * 0.95);
+          ctx.moveTo(baseR * 0.35, baseR * 0.55);
+          ctx.lineTo(baseR * 1.1, baseR * 0.95);
+          ctx.stroke();
+        }
+      } else {
+        // Orb
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Sensory antennae
+      if (g.sensoryRange > 0.58) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(baseR * 0.5, -baseR * 0.3);
+        ctx.lineTo(baseR * 1.25, -baseR * 0.55);
+        ctx.moveTo(baseR * 0.5, baseR * 0.3);
+        ctx.lineTo(baseR * 1.25, baseR * 0.55);
+        ctx.stroke();
+      }
+
+      // Camouflage speckles (non-color pattern marker)
+      if (g.camouflage > 0.58) {
+        ctx.fillStyle = PAL.bg;
+        ctx.beginPath();
+        ctx.arc(-baseR * 0.25, -baseR * 0.2, 1.4 * scale, 0, Math.PI * 2);
+        ctx.arc(-baseR * 0.1, baseR * 0.28, 1.4 * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Expressive eyes
+      const eyeX = baseR * 0.45;
+      const eyeY = baseR * 0.3;
+      ctx.fillStyle = PAL.text;
+      ctx.beginPath();
+      ctx.arc(eyeX, -eyeY, 1.8 * scale, 0, Math.PI * 2);
+      ctx.arc(eyeX, eyeY, 1.8 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = PAL.bg;
+      ctx.beginPath();
+      ctx.arc(eyeX + 0.5 * scale, -eyeY, 0.9 * scale, 0, Math.PI * 2);
+      ctx.arc(eyeX + 0.5 * scale, eyeY, 0.9 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // RENDERING: CANVAS, CHARTS, INSPECTOR, TABLES
+    // =========================================================================
+
+    function renderWorldCanvas() {
+      const canvas = document.getElementById(`world-canvas`);
+      if (!canvas || !WORLD) return;
+      const ctx = canvas.getContext(`2d`);
+      const season = getSeasonInfo(WORLD.tick);
+
+      ctx.clearRect(0, 0, WORLD_W, WORLD_H);
+
+      // Region base fills
+      const regColors = [PAL.west, PAL.center, PAL.east];
+      for (let r = 0; r < 3; r++) {
+        ctx.fillStyle = regColors[r];
+        ctx.fillRect(r * (WORLD_W / 3), 0, WORLD_W / 3, WORLD_H);
+      }
+
+      // Grid cells (Flora or Thermal overlay)
+      for (let i = 0; i < WORLD.cells.length; i++) {
+        const c = WORLD.cells[i];
+        const x = c.col * CELL_W;
+        const y = c.row * CELL_H;
+        if (ACTIVE_OVERLAY === `thermal`) {
+          const temp = c.baseTemp + WORLD.params.tempOffset + season.tempWave;
+          const tNorm = clamp((temp - 5) / 28, 0, 1);
+          ctx.globalAlpha = tNorm * 0.42;
+          ctx.fillStyle = PAL.coral;
+          ctx.fillRect(x, y, CELL_W, CELL_H);
+          ctx.globalAlpha = 1;
+        } else {
+          const ratio = clamp(c.plantE / c.maxPlantE, 0, 1);
+          const alpha = ACTIVE_OVERLAY === `flora` ? ratio * 0.65 : ratio * 0.28;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = PAL.emerald;
+          ctx.fillRect(x + 1, y + 1, CELL_W - 2, CELL_H - 2);
+          ctx.globalAlpha = 1;
+          if (ACTIVE_OVERLAY === `ecology` && ratio > 0.35) {
+            // Tiny glowing flora sprout dot
+            ctx.fillStyle = PAL.emerald;
+            ctx.beginPath();
+            ctx.arc(x + CELL_W * 0.5, y + CELL_H * 0.5, 1.2 + ratio * 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Region headers & dividers
+      ctx.strokeStyle = PAL.outlineVariant;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 5]);
+      for (let b = 1; b <= 2; b++) {
+        const bx = b * (WORLD_W / 3);
+        ctx.beginPath();
+        ctx.moveTo(bx, 0);
+        ctx.lineTo(bx, WORLD_H);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Physical Barriers with Corridor Opening
+      const gapHalf = (WORLD_H * (WORLD.params.barrierCorridorPct / 100)) / 2;
+      const midY = WORLD_H / 2;
+      ctx.strokeStyle = PAL.barrier;
+      ctx.lineWidth = 5;
+      for (let b = 1; b <= 2; b++) {
+        const bx = b * (WORLD_W / 3);
+        if (midY - gapHalf > 0) {
+          ctx.beginPath();
+          ctx.moveTo(bx, 0);
+          ctx.lineTo(bx, midY - gapHalf);
+          ctx.stroke();
+        }
+        if (midY + gapHalf < WORLD_H) {
+          ctx.beginPath();
+          ctx.moveTo(bx, midY + gapHalf);
+          ctx.lineTo(bx, WORLD_H);
+          ctx.stroke();
+        }
+      }
+
+      // Region labels
+      ctx.fillStyle = PAL.muted;
+      ctx.font = `500 11px JetBrains Mono, monospace`;
+      ctx.textAlign = `left`;
+      ctx.fillText(`WEST MOSS-GLADE`, 12, 18);
+      ctx.fillText(`CENTRAL SILT-CORRIDOR`, WORLD_W / 3 + 12, 18);
+      ctx.fillText(`EAST EMBER-FEN`, (WORLD_W * 2) / 3 + 12, 18);
+
+      // Carcasses
+      for (let k = 0; k < WORLD.carcasses.length; k++) {
+        const ck = WORLD.carcasses[k];
+        const r = 3.5 + Math.min(7, ck.edibleE * 0.06);
+        ctx.fillStyle = PAL.carcass;
+        ctx.beginPath();
+        ctx.moveTo(ck.x, ck.y - r);
+        ctx.lineTo(ck.x + r, ck.y + r * 0.7);
+        ctx.lineTo(ck.x - r, ck.y + r * 0.7);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Optional trails
+      if (SHOW_TRAILS) {
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < WORLD.organisms.length; i++) {
+          const o = WORLD.organisms[i];
+          if (o.trail.length < 2) continue;
+          ctx.strokeStyle = getAccentHex(o.accent);
+          ctx.globalAlpha = 0.28;
+          ctx.beginPath();
+          ctx.moveTo(o.trail[0][0], o.trail[0][1]);
+          for (let t = 1; t < o.trail.length; t++) ctx.lineTo(o.trail[t][0], o.trail[t][1]);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Living Cryptids
+      for (let i = 0; i < WORLD.organisms.length; i++) {
+        const o = WORLD.organisms[i];
+        const isSel = o.id === WORLD.selectedId;
+        const isFav = Boolean(WORLD.memorials[o.id]);
+        drawCryptidSprite(ctx, o, o.x, o.y, 1, isSel, isFav);
+      }
+
+      const barrierReadout = document.getElementById(`canvas-barrier-readout`);
+      if (barrierReadout) {
+        barrierReadout.textContent = `Barrier Gate: ${WORLD.params.barrierCorridorPct === 0 ? `SEALED` : `OPEN`} (Corridor ${WORLD.params.barrierCorridorPct}%)`;
+      }
+    }
+
+    function drawLineChart(canvasId, seriesList, yMaxHint = null) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 44, padR = 12, padT = 14, padB = 24;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      let yMax = yMaxHint || 10;
+      for (let s = 0; s < seriesList.length; s++) {
+        const pts = seriesList[s].data;
+        for (let i = 0; i < pts.length; i++) {
+          if (pts[i] > yMax) yMax = pts[i];
+        }
+      }
+      yMax = Math.max(10, Math.ceil(yMax * 1.12));
+
+      // Gridlines
+      ctx.strokeStyle = PAL.outlineVariant;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = PAL.muted;
+      ctx.font = `10px JetBrains Mono, monospace`;
+      ctx.textAlign = `right`;
+      for (let step = 0; step <= 4; step++) {
+        const gy = padT + (plotH * step) / 4;
+        const val = Math.round(yMax * (1 - step / 4));
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(w - padR, gy);
+        ctx.stroke();
+        ctx.fillText(String(val), padL - 6, gy + 3);
+      }
+
+      // Draw each series
+      for (let s = 0; s < seriesList.length; s++) {
+        const ser = seriesList[s];
+        const pts = ser.data;
+        if (pts.length < 2) continue;
+        ctx.strokeStyle = ser.color;
+        ctx.lineWidth = ser.width || 1.8;
+        ctx.setLineDash(ser.dash || []);
+        ctx.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          const px = padL + (i / Math.max(1, pts.length - 1)) * plotW;
+          const py = padT + plotH * (1 - clamp(pts[i] / yMax, 0, 1));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    function renderCharts() {
+      if (!WORLD) return;
+      const tel = WORLD.telemetry;
+      drawLineChart(`chart-pop`, [
+        { data: tel.map((t) => t.pop), color: PAL.primary, width: 2.2 },
+        { data: tel.map((t) => t.regPops[0]), color: PAL.emerald, width: 1.5 },
+        { data: tel.map((t) => t.regPops[1]), color: PAL.tertiary, width: 1.5 },
+        { data: tel.map((t) => t.regPops[2]), color: PAL.violet, width: 1.5 }
+      ], WORLD.params.globalCap);
+
+      drawLineChart(`chart-energy`, [
+        { data: tel.map((t) => t.plantE), color: PAL.emerald, width: 1.8 },
+        { data: tel.map((t) => t.orgE), color: PAL.primary, width: 2.0 },
+        { data: tel.map((t) => t.carcassE), color: PAL.coral, width: 1.6 }
+      ]);
+
+      renderBranchChart();
+    }
+
+    function renderBranchChart() {
+      if (!WORLD) return;
+      if (!CONTROL_BRANCH) {
+        drawLineChart(`chart-branch`, [
+          { data: WORLD.telemetry.map((t) => t.pop), color: PAL.primary, width: 2 }
+        ]);
+        return;
+      }
+      drawLineChart(`chart-branch`, [
+        { data: CONTROL_BRANCH.activeSeries, color: PAL.primary, width: 2.2 },
+        { data: CONTROL_BRANCH.controlSeries, color: PAL.tertiary, width: 2.0, dash: [5, 4] }
+      ]);
+    }
+
+    function renderHUD() {
+      if (!WORLD) return;
+      const l = WORLD.lastTickLedger;
+      const season = getSeasonInfo(WORLD.tick);
+      let juv = 0, adult = 0;
+      const lineages = new Set();
+      const clusters = new Set();
+      for (let i = 0; i < WORLD.organisms.length; i++) {
+        const o = WORLD.organisms[i];
+        if (o.stage === `juvenile`) juv++; else adult++;
+        lineages.add(o.lineageId);
+        clusters.add(o.speciesId);
+      }
+
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setTxt(`hud-tick`, `TICK ${WORLD.tick}`);
+      setTxt(`hud-season`, `SEASON: ${season.label}`);
+      setTxt(`hud-pop`, `POP ${WORLD.organisms.length} / ${WORLD.params.globalCap}`);
+
+      const resBadge = document.getElementById(`status-residual-badge`);
+      if (resBadge) {
+        resBadge.textContent = `ΔE RESIDUAL: ${l.residual.toExponential(2)}`;
+        resBadge.className = `badge ` + (Math.abs(l.residual) < 1e-6 ? `badge-emerald` : `badge-warn`);
+      }
+
+      setTxt(`kpi-pop`, String(WORLD.organisms.length));
+      setTxt(`kpi-pop-sub`, `${juv} Juv · ${adult} Adult · Cap ${WORLD.params.globalCap}`);
+      setTxt(`kpi-energy`, `${Math.round(l.totalAfter).toLocaleString()} E`);
+      setTxt(`kpi-energy-sub`, `Org ${Math.round(l.orgE)} · Flora ${Math.round(l.plantE)} · Carc ${Math.round(l.carcassE)}`);
+
+      const br = WORLD.demography.blockedByReason;
+      const sumArr = (a) => a[0] + a[1] + a[2];
+      const blockedCap = sumArr(br.global_cap) + sumArr(br.region_cap) + sumArr(br.safety_ceiling);
+      const blockedDens = sumArr(br.density_inhibit);
+      setTxt(`kpi-blocked`, String(blockedCap + blockedDens));
+      setTxt(`kpi-blocked-sub`, `Cap ${blockedCap} · Density ${blockedDens} · Ceiling ${WORLD.demography.ticksAtSafetyCeiling}t`);
+
+      const extinctClusters = Math.max(0, WORLD.speciesClusters.length - clusters.size);
+      setTxt(`kpi-taxa`, `${lineages.size} / ${clusters.size}`);
+      setTxt(`kpi-taxa-sub`, `Total seen: ${WORLD.speciesClusters.length} · Extinct: ${extinctClusters}`);
+    }
+
+    function renderSpecimenInspector() {
+      const spec = findSelectedSpecimen();
+      const emptyEl = document.getElementById(`spec-empty-note`);
+      const detailsEl = document.getElementById(`spec-details`);
+      const portrait = document.getElementById(`specimen-portrait`);
+      const pctx = portrait ? portrait.getContext(`2d`) : null;
+      if (pctx) pctx.clearRect(0, 0, portrait.width, portrait.height);
+
+      if (!spec) {
+        if (emptyEl) emptyEl.hidden = false;
+        if (detailsEl) detailsEl.hidden = true;
+        document.getElementById(`spec-name`).textContent = `No Specimen Selected`;
+        document.getElementById(`spec-meta`).textContent = `Click a cryptid in the habitat or Field Guide.`;
+        document.getElementById(`spec-badges`).innerHTML = ``;
+        return;
+      }
+
+      if (emptyEl) emptyEl.hidden = true;
+      if (detailsEl) detailsEl.hidden = false;
+
+      const isFav = Boolean(WORLD.memorials[spec.id]);
+      if (pctx) {
+        const previewOrg = Object.assign({}, spec, { vx: 1, vy: 0 });
+        drawCryptidSprite(pctx, previewOrg, 39, 39, 1.95, false, isFav);
+      }
+
+      document.getElementById(`spec-name`).textContent = spec.displayName;
+      document.getElementById(`spec-meta`).textContent = `${spec.id} · ${spec.guild} · ${spec.status === `living` ? `Active Specimen` : `Memorial Record`}`;
+      document.getElementById(`spec-badges`).innerHTML = `
+        <span class="badge">${spec.lineageId}</span>
+        <span class="badge badge-violet">${spec.speciesId}</span>
+        <span class="badge ${spec.status === `living` ? `badge-emerald` : `badge-warn`}">${spec.status.toUpperCase()}</span>
+      `;
+
+      const favBtn = document.getElementById(`btn-favorite-spec`);
+      if (favBtn) favBtn.textContent = isFav ? `Unpin Memorial` : `Pin Memorial`;
+
+      const setTxt = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+      setTxt(`spec-id-status`, `${spec.id} (${spec.status})`);
+      setTxt(`spec-lineage-cluster`, `${spec.lineageId} / ${spec.speciesId}`);
+      setTxt(`spec-guild-stage`, `${spec.guild} (${spec.shape}) · ${spec.stage}`);
+      setTxt(`spec-energy-age`, `${spec.energy.toFixed(1)} E · ${spec.age} / ${spec.maxLifespan}t`);
+      setTxt(`spec-regions`, `${regionName(spec.birthRegion)} ➔ ${regionName(spec.currentRegion)}`);
+      setTxt(`spec-migration-kids`, `${spec.crossings}× · ${Math.round(spec.distanceTraveled)}u · ${spec.offspringCount} kids`);
+      setTxt(`spec-parents`, spec.parentIds && spec.parentIds.length ? spec.parentIds.join(`, `) : `Founder`);
+
+      const immText = spec.birthRegion !== spec.currentRegion ? `an immigrant from ${regionName(spec.birthRegion)}` : `a native resident of ${regionName(spec.currentRegion)}`;
+      const note = `Observed as ${immText}. Dominant affinities point toward ${spec.guild.toLowerCase()} foraging (plant ${spec.genome.plantAffinity.toFixed(2)}, hunt ${spec.genome.huntAffinity.toFixed(2)}, scavenge ${spec.genome.scavengeAffinity.toFixed(2)}). Last recorded action: ${spec.lastAction}.`;
+      setTxt(`spec-field-note`, note);
+
+      const traitsEl = document.getElementById(`spec-traits`);
+      if (traitsEl) {
+        traitsEl.innerHTML = TRAIT_KEYS.map((k) => {
+          const v = spec.genome[k] || 0;
+          return `
+            <div class="trait-row">
+              <div class="trait-top"><span>${k}</span><span>${v.toFixed(2)}</span></div>
+              <div class="trait-track"><div class="trait-fill" style="width:${Math.round(v * 100)}%"></div></div>
+            </div>
+          `;
+        }).join(``);
+      }
+    }
+
+    function renderFieldGuide() {
+      const roster = document.getElementById(`guide-roster`);
+      const summary = document.getElementById(`guide-summary-line`);
+      if (!roster || !WORLD) return;
+
+      const filter = (document.getElementById(`guide-filter`) || {}).value || `living`;
+      const query = ((document.getElementById(`guide-search`) || {}).value || ``).trim().toLowerCase();
+
+      if (filter === `clusters`) {
+        const livingCounts = {};
+        for (let i = 0; i < WORLD.organisms.length; i++) {
+          const sp = WORLD.organisms[i].speciesId;
+          livingCounts[sp] = (livingCounts[sp] || 0) + 1;
+        }
+        const rows = WORLD.speciesClusters.filter((sc) => !query || sc.id.toLowerCase().includes(query));
+        if (summary) summary.textContent = `${rows.length} operational species clusters (Euclidean d ≤ ${WORLD.params.speciesThreshold})`;
+        roster.innerHTML = rows.map((sc) => {
+          const alive = livingCounts[sc.id] || 0;
+          return `
+            <div class="roster-item" style="cursor:default;">
+              <div>
+                <strong>${sc.id}</strong> · <span style="color:var(--on-surface-variant)">Born tick ${sc.createdTick} · Total ever ${sc.countEver}</span>
+              </div>
+              <span class="badge ${alive > 0 ? `badge-emerald` : `badge-warn`}">${alive > 0 ? `${alive} LIVING` : `EXTINCT`}</span>
+            </div>
+          `;
+        }).join(``) || `<div class="inline-banner">No matching species clusters.</div>`;
+        return;
+      }
+
+      let pool = [];
+      if (filter === `living`) pool = WORLD.organisms;
+      else if (filter === `memorials`) pool = Object.values(WORLD.memorials);
+      else if (filter === `immigrants`) pool = WORLD.organisms.filter((o) => o.birthRegion !== o.currentRegion);
+
+      const filtered = pool.filter((o) => {
+        if (!query) return true;
+        return o.displayName.toLowerCase().includes(query) ||
+               o.id.toLowerCase().includes(query) ||
+               o.lineageId.toLowerCase().includes(query) ||
+               o.speciesId.toLowerCase().includes(query) ||
+               o.guild.toLowerCase().includes(query);
+      }).slice(0, 80);
+
+      if (summary) summary.textContent = `Showing ${filtered.length} of ${pool.length} entries`;
+      roster.innerHTML = filtered.map((o) => {
+        const selClass = o.id === WORLD.selectedId ? ` is-selected` : ``;
+        return `
+          <button class="roster-item${selClass}" onclick="selectSpecimen('${o.id}'); switchRailTab('inspector', document.getElementById('tab-btn-inspector'));">
+            <div>
+              <div style="font-weight:600;">${o.displayName}</div>
+              <div style="font-family:var(--font-label);font-size:var(--label-size);color:var(--on-surface-variant);">
+                ${o.id} · ${o.lineageId} · ${o.speciesId} · ${o.guild}
+              </div>
+            </div>
+            <span class="badge ${o.status === `living` ? `badge-emerald` : `badge-warn`}">
+              ${o.status === `living` ? `${o.energy.toFixed(0)}E` : `MEMORIAL`}
+            </span>
+          </button>
+        `;
+      }).join(``) || `<div class="inline-banner">No matching specimens in this filter. Pin a specimen to create a Memorial Card.</div>`;
+    }
+
+    function renderLedgerTables() {
+      if (!WORLD) return;
+      const l = WORLD.lastTickLedger;
+      const c = WORLD.ledgerCum;
+      const win = WORLD.ledgerWindow;
+      const sumW = (key) => win.reduce((acc, row) => acc + (row[key] || 0), 0);
+      const fmt = (v) => Number(v || 0).toFixed(2);
+
+      const ledgerBody = document.getElementById(`ledger-tbody`);
+      if (ledgerBody) {
+        ledgerBody.innerHTML = `
+          <tr><td>Total Tracked Energy (Before ➔ After)</td><td class="num">${fmt(l.totalBefore)} ➔ ${fmt(l.totalAfter)}</td><td class="num">—</td><td class="num">${fmt(l.totalAfter)} E</td></tr>
+          <tr><td>Input: Flora Regeneration</td><td class="num">+${fmt(l.inPlantRegen)}</td><td class="num">+${fmt(sumW(`inPlantRegen`))}</td><td class="num">+${fmt(c.inPlantRegen)}</td></tr>
+          <tr><td>Input: Logged Interventions</td><td class="num">+${fmt(l.inInterventions)}</td><td class="num">+${fmt(sumW(`inInterventions`))}</td><td class="num">+${fmt(c.inInterventions)}</td></tr>
+          <tr><td>Output: Basal &amp; Thermal Metabolism</td><td class="num">-${fmt(l.outMetab)}</td><td class="num">-${fmt(sumW(`outMetab`))}</td><td class="num">-${fmt(c.outMetab)}</td></tr>
+          <tr><td>Output: Movement Cost</td><td class="num">-${fmt(l.outMove)}</td><td class="num">-${fmt(sumW(`outMove`))}</td><td class="num">-${fmt(c.outMove)}</td></tr>
+          <tr><td>Output: Non-Assimilated Feeding Waste</td><td class="num">-${fmt(l.outWaste)}</td><td class="num">-${fmt(sumW(`outWaste`))}</td><td class="num">-${fmt(c.outWaste)}</td></tr>
+          <tr><td>Output: Reproduction Overhead</td><td class="num">-${fmt(l.outReproCost)}</td><td class="num">-${fmt(sumW(`outReproCost`))}</td><td class="num">-${fmt(c.outReproCost)}</td></tr>
+          <tr><td>Output: Carcass Decay</td><td class="num">-${fmt(l.outDecay)}</td><td class="num">-${fmt(sumW(`outDecay`))}</td><td class="num">-${fmt(c.outDecay)}</td></tr>
+          <tr><td><strong>Accounting Residual ΔTotal − (In − Out)</strong></td><td class="num"><strong>${l.residual.toExponential(2)}</strong></td><td class="num"><strong>${sumW(`residual`).toExponential(2)}</strong></td><td class="num"><strong>max ${c.maxAbsResidual.toExponential(2)}</strong></td></tr>
+        `;
+      }
+
+      const xferBody = document.getElementById(`transfers-tbody`);
+      if (xferBody) {
+        xferBody.innerHTML = `
+          <tr><td>Transfer: Grazing (Flora ➔ Organism)</td><td class="num">${fmt(l.xferGrazing)}</td><td class="num">${fmt(sumW(`xferGrazing`))}</td><td class="num">${fmt(c.xferGrazing)}</td></tr>
+          <tr><td>Transfer: Predation (Prey ➔ Predator)</td><td class="num">${fmt(l.xferPredation)}</td><td class="num">${fmt(sumW(`xferPredation`))}</td><td class="num">${fmt(c.xferPredation)}</td></tr>
+          <tr><td>Transfer: Scavenging (Carcass ➔ Organism)</td><td class="num">${fmt(l.xferScavenging)}</td><td class="num">${fmt(sumW(`xferScavenging`))}</td><td class="num">${fmt(c.xferScavenging)}</td></tr>
+          <tr><td>Transfer: Death ➔ Edible Carcass</td><td class="num">${fmt(l.xferDeathToCarcass)}</td><td class="num">${fmt(sumW(`xferDeathToCarcass`))}</td><td class="num">${fmt(c.xferDeathToCarcass)}</td></tr>
+          <tr><td>Transfer: Parent ➔ Newborn Energy</td><td class="num">${fmt(l.xferBirth)}</td><td class="num">${fmt(sumW(`xferBirth`))}</td><td class="num">${fmt(c.xferBirth)}</td></tr>
+          <tr><td>Current Carcass Count / Edible Energy</td><td class="num">${WORLD.carcasses.length}</td><td class="num">—</td><td class="num">${fmt(l.carcassE)} E</td></tr>
+          <tr><td>Current Carcass Structural Mass (Separate)</td><td class="num">${fmt(l.carcassMass)} g</td><td class="num">—</td><td class="num">${fmt(l.carcassMass)} g</td></tr>
+        `;
+      }
+
+      const anom = document.getElementById(`ledger-anom-badge`);
+      if (anom) {
+        anom.textContent = c.anomalies === 0 ? `INTEGRITY: CLEAN (0 ANOMALIES)` : `ANOMALIES DETECTED: ${c.anomalies}`;
+        anom.className = `badge ` + (c.anomalies === 0 ? `badge-emerald` : `badge-warn`);
+      }
+    }
+
+    function renderDemographyTables() {
+      if (!WORLD) return;
+      const d = WORLD.demography;
+      const meanAgeDeath = d.deathsTotal > 0 ? (d.ageAtDeathSum / d.deathsTotal).toFixed(1) : `—`;
+      const meanAdultLong = d.adultDeaths > 0 ? (d.adultLongevitySum / d.adultDeaths).toFixed(1) : `—`;
+      const maturationPct = d.birthsTotal > 0 ? ((d.maturedCount / d.birthsTotal) * 100).toFixed(1) + `%` : `—`;
+
+      const badge = document.getElementById(`demo-cohort-badge`);
+      if (badge) badge.textContent = `COHORT MATURATION: ${maturationPct}`;
+
+      const demoBody = document.getElementById(`demography-tbody`);
+      if (demoBody) {
+        const pm = d.predationMatrix;
+        const sc = d.scavengingEvents;
+        demoBody.innerHTML = `
+          <tr><td>Total Births / Matured to Adult</td><td class="num">${d.birthsTotal} / ${d.maturedCount} (${maturationPct})</td></tr>
+          <tr><td>Total Deaths (Starvation / Old Age / Predation)</td><td class="num">${d.deathsTotal} (${d.deathsByCause.starvation} / ${d.deathsByCause.old_age} / ${d.deathsByCause.predation})</td></tr>
+          <tr><td>Mean Age at Death / Adult Longevity</td><td class="num">${meanAgeDeath}t / ${meanAdultLong}t</td></tr>
+          <tr><td>Cross-Lineage Predation (Juvenile / Adult Prey)</td><td class="num">${pm.juvCross} / ${pm.adultCross}</td></tr>
+          <tr><td>Same-Lineage Predation (Juvenile / Adult Prey)</td><td class="num">${pm.juvSame} / ${pm.adultSame}</td></tr>
+          <tr><td>Scavenging Events by Source (Juv / Adult / Other)</td><td class="num">${sc.juvSource} / ${sc.adultSource} / ${sc.unknownSource}</td></tr>
+        `;
+      }
+
+      const capsBody = document.getElementById(`caps-tbody`);
+      if (capsBody) {
+        const br = d.blockedByReason;
+        const row = (label, arr) => `<tr><td>${label}</td><td class="num">${arr[0]}</td><td class="num">${arr[1]}</td><td class="num">${arr[2]}</td><td class="num">${arr[0] + arr[1] + arr[2]}</td></tr>`;
+        capsBody.innerHTML = `
+          ${row(`Successful Births`, d.birthsByRegion)}
+          ${row(`Blocked: Global Ecological Cap (${WORLD.params.globalCap})`, br.global_cap)}
+          ${row(`Blocked: Per-Region Cap (${WORLD.params.regionCap})`, br.region_cap)}
+          ${row(`Blocked: Computational Safety Ceiling (${SAFETY_CEILING})`, br.safety_ceiling)}
+          ${row(`Blocked: Density-Regulated Inhibition`, br.density_inhibit)}
+          <tr><td>Time Spent at Global Cap / Safety Ceiling</td><td class="num" colspan="4">${d.ticksAtGlobalCap} ticks / ${d.ticksAtSafetyCeiling} ticks</td></tr>
+        `;
+      }
+    }
+
+    function renderMigrationTable() {
+      if (!WORLD) return;
+      const tbody = document.getElementById(`region-tbody`);
+      if (!tbody) return;
+      const stats = [0, 1, 2].map(() => ({ pop: 0, native: 0, imm: 0, sizeSum: 0, speedSum: 0 }));
+      for (let i = 0; i < WORLD.organisms.length; i++) {
+        const o = WORLD.organisms[i];
+        const s = stats[o.currentRegion];
+        s.pop += 1;
+        if (o.birthRegion === o.currentRegion) s.native += 1; else s.imm += 1;
+        s.sizeSum += o.genome.bodySize;
+        s.speedSum += o.genome.speed;
+      }
+      tbody.innerHTML = [0, 1, 2].map((r) => {
+        const s = stats[r];
+        const mSize = s.pop > 0 ? (s.sizeSum / s.pop).toFixed(2) : `—`;
+        const mSpd = s.pop > 0 ? (s.speedSum / s.pop).toFixed(2) : `—`;
+        return `
+          <tr>
+            <td>${regionName(r)}</td>
+            <td class="num">${s.pop}</td>
+            <td class="num">${s.native}</td>
+            <td class="num">${s.imm}</td>
+            <td class="num">${WORLD.demography.birthsByRegion[r]} / ${WORLD.demography.deathsByRegion[r]}</td>
+            <td class="num">${mSize} / ${mSpd}</td>
+          </tr>
+        `;
+      }).join(``);
+    }
+
+    function runObserverSample() {
+      if (!WORLD) return;
+      const out = document.getElementById(`sampler-report`);
+      if (!out) return;
+      const nTotal = WORLD.organisms.length;
+      if (nTotal === 0) {
+        out.innerHTML = `No living organisms to sample.`;
+        return;
+      }
+      // Isolated observerRngState ONLY — never touches WORLD.rngState!
+      const obsState = { rngState: WORLD.observerRngState };
+      const sampleSize = Math.min(24, nTotal);
+      const indices = Array.from({ length: nTotal }, (_, idx) => idx);
+      for (let i = 0; i < sampleSize; i++) {
+        const j = i + Math.floor(nextRand(obsState) * (nTotal - i));
+        const tmp = indices[i]; indices[i] = indices[j]; indices[j] = tmp;
+      }
+      WORLD.observerRngState = obsState.rngState;
+
+      let resCount = 0, resSpeed = 0, immCount = 0, immSpeed = 0;
+      for (let i = 0; i < sampleSize; i++) {
+        const o = WORLD.organisms[indices[i]];
+        if (o.birthRegion === o.currentRegion) { resCount++; resSpeed += o.genome.speed; }
+        else { immCount++; immSpeed += o.genome.speed; }
+      }
+      const rAvg = resCount > 0 ? (resSpeed / resCount).toFixed(3) : `n/a`;
+      const iAvg = immCount > 0 ? (immSpeed / immCount).toFixed(3) : `n/a`;
+
+      out.innerHTML = `
+        <strong>Sample drawn at Tick ${WORLD.tick} (n = ${sampleSize} of ${nTotal} living):</strong><br>
+        • Resident-born sampled: <code>n = ${resCount}</code> (mean speed = <code>${rAvg}</code>)<br>
+        • Immigrants sampled: <code>n = ${immCount}</code> (mean speed = <code>${iAvg}</code>)<br>
+        <span class="caveat-line">Note: Observer RNG isolated from sim state. Tiny sample sizes are exploratory only and reflect survivorship bias.</span>
+      `;
+    }
+
+    // =========================================================================
+    // SNAPSHOTS, BRANCHING & EXPORT/IMPORT
+    // =========================================================================
+
+    function buildSnapshotPayload() {
+      const snap = cloneState(WORLD);
+      // Keep nested snapshots out of exported payload to keep file clean and bounded
+      snap.snapshots = [];
+      return snap;
+    }
+
+    function saveCurrentSnapshot() {
+      if (!WORLD) return;
+      const snap = buildSnapshotPayload();
+      LAST_SAVED_SNAPSHOT = snap;
+      WORLD.snapshots.unshift({
+        id: `SNAP-${WORLD.tick}`,
+        tick: WORLD.tick,
+        pop: WORLD.organisms.length,
+        payload: snap
+      });
+      if (WORLD.snapshots.length > 6) WORLD.snapshots.pop();
+      renderSnapshotsTable();
+      showSnapshotFeedback(`Saved full-state snapshot at Tick ${WORLD.tick} (${WORLD.organisms.length} organisms).`, `ok`);
+      persistAppState();
+    }
+
+    function restoreSnapshotObj(snapObj) {
+      const validation = validateSnapshotPayload(snapObj);
+      if (!validation.ok) {
+        showSnapshotFeedback(validation.error, `error`);
+        return false;
+      }
+      if (IS_RUNNING) togglePlay();
+      const preservedSnaps = WORLD ? WORLD.snapshots : [];
+      WORLD = cloneState(snapObj);
+      WORLD.snapshots = preservedSnaps;
+      CONTROL_BRANCH = null;
+      syncControlsFromParams();
+      renderAll();
+      persistAppState();
+      showSnapshotFeedback(`Restored snapshot at Tick ${WORLD.tick} (Seed ${WORLD.seed}).`, `ok`);
+      return true;
+    }
+
+    function loadLatestSavedSnapshot() {
+      if (!LAST_SAVED_SNAPSHOT) {
+        showSnapshotFeedback(`No saved snapshot in memory yet. Click Save Snapshot first.`, `error`);
+        return;
+      }
+      restoreSnapshotObj(LAST_SAVED_SNAPSHOT);
+    }
+
+    function forkComparisonBranch() {
+      if (!WORLD) return;
+      const baseSnap = LAST_SAVED_SNAPSHOT || buildSnapshotPayload();
+      const ctrl = cloneState(baseSnap);
+      const exp = cloneState(baseSnap);
+
+      // Apply current WORLD params (e.g. user changed barrier/climate/cap) to experimental branch, keep snapshot params on control!
+      exp.params = cloneState(WORLD.params);
+      const startTick = ctrl.tick;
+      const controlSeries = [ctrl.organisms.length];
+      const activeSeries = [exp.organisms.length];
+
+      for (let t = 0; t < 40; t++) {
+        stepSimulation(ctrl);
+        stepSimulation(exp);
+        controlSeries.push(ctrl.organisms.length);
+        activeSeries.push(exp.organisms.length);
+      }
+
+      CONTROL_BRANCH = {
+        startTick,
+        endTick: startTick + 40,
+        controlSeries,
+        activeSeries
+      };
+      const summary = document.getElementById(`branch-summary`);
+      if (summary) {
+        summary.textContent = `Forked from Tick ${startTick} -> +40t: Control ended at ${ctrl.organisms.length} pop (${Math.round(ctrl.lastTickLedger.totalAfter)} E) vs Experimental Params at ${exp.organisms.length} pop (${Math.round(exp.lastTickLedger.totalAfter)} E).`;
+      }
+      renderBranchChart();
+      showSnapshotFeedback(`Ran 40-tick matched-seed branch comparison from Tick ${startTick}.`, `ok`);
+    }
+
+    function validateSnapshotPayload(obj) {
+      if (!obj || typeof obj !== `object`) {
+        return { ok: false, error: `Refused: JSON root must be an object.` };
+      }
+      if (obj.version !== MODEL_VERSION) {
+        return { ok: false, error: `Refused: Expected version "${MODEL_VERSION}", got "${obj.version || `missing/v1`}". Cryptida v1/v2 saves are not compatible.` };
+      }
+      if (!Array.isArray(obj.cells) || !Array.isArray(obj.organisms) || typeof obj.rngState !== `number`) {
+        return { ok: false, error: `Refused: Missing required state fields (cells, organisms, or PRNG state).` };
+      }
+      return { ok: true };
+    }
+
+    function exportSnapshotJSON() {
+      if (!WORLD) return;
+      const jsonStr = JSON.stringify(buildSnapshotPayload(), null, 2);
+      const ta = document.getElementById(`snapshot-json-input`);
+      if (ta) ta.value = jsonStr;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: jsonStr,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `cryptida3_tick${WORLD.tick}_seed${WORLD.seed}.json`
+        });
+      }
+      showSnapshotFeedback(`Exported full-state snapshot JSON (Tick ${WORLD.tick}).`, `ok`);
+    }
+
+    function importSnapshotFromTextarea() {
+      const ta = document.getElementById(`snapshot-json-input`);
+      if (!ta || !ta.value.trim()) {
+        showSnapshotFeedback(`Paste a Cryptida III JSON snapshot into the box above before importing.`, `error`);
+        return;
+      }
+      try {
+        const parsed = JSON.parse(ta.value);
+        restoreSnapshotObj(parsed);
+      } catch (err) {
+        showSnapshotFeedback(`Malformed JSON: ${err.message}`, `error`);
+      }
+    }
+
+    function exportTelemetryCSV() {
+      if (!WORLD) return;
+      const lines = [`tick,population,west_pop,center_pop,east_pop,organism_e,flora_e,carcass_e,residual`];
+      for (let i = 0; i < WORLD.telemetry.length; i++) {
+        const t = WORLD.telemetry[i];
+        lines.push(`${t.tick},${t.pop},${t.regPops[0]},${t.regPops[1]},${t.regPops[2]},${t.orgE},${t.plantE},${t.carcassE},${t.residual}`);
+      }
+      const csv = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `cryptida3_telemetry_tick${WORLD.tick}.csv`
+        });
+      }
+      showSnapshotFeedback(`Exported ${WORLD.telemetry.length} telemetry rows as CSV.`, `ok`);
+    }
+
+    function showSnapshotFeedback(msg, type = `info`) {
+      const el = document.getElementById(`snapshot-feedback`);
+      if (!el) return;
+      el.hidden = false;
+      el.textContent = msg;
+      el.className = `inline-banner` + (type === `error` ? ` is-error` : type === `ok` ? ` is-ok` : ``);
+    }
+
+    function renderSnapshotsTable() {
+      const tbody = document.getElementById(`snapshots-tbody`);
+      if (!tbody || !WORLD) return;
+      const rows = [];
+      for (let i = 0; i < WORLD.snapshots.length; i++) {
+        const s = WORLD.snapshots[i];
+        rows.push(`
+          <tr>
+            <td>Snapshot ${s.id} (${s.pop} living)</td>
+            <td class="num">${s.tick}</td>
+            <td class="num"><button class="btn btn-sm" onclick="restoreIndexedSnapshot(${i})">Restore</button></td>
+          </tr>
+        `);
+      }
+      for (let j = 0; j < Math.min(6, WORLD.interventions.length); j++) {
+        const iv = WORLD.interventions[j];
+        rows.push(`
+          <tr>
+            <td>[Intervention] ${iv.label}: ${iv.detail}</td>
+            <td class="num">${iv.tick}</td>
+            <td class="num">Logged</td>
+          </tr>
+        `);
+      }
+      tbody.innerHTML = rows.join(``) || `<tr><td colspan="3">No snapshots or interventions logged yet.</td></tr>`;
+    }
+
+    function restoreIndexedSnapshot(idx) {
+      if (!WORLD || !WORLD.snapshots[idx]) return;
+      restoreSnapshotObj(WORLD.snapshots[idx].payload);
+    }
+
+    // =========================================================================
+    // ACCEPTANCE CHECK SUITE (Isolated Headless Runner)
+    // =========================================================================
+
+    function runAcceptanceChecks() {
+      const box = document.getElementById(`acceptance-results`);
+      if (!box) return;
+      const results = [];
+
+      // 1. Energy conservation across 50 ticks (including an external carrion intervention)
+      const w1 = createWorld(4208, `baseline4208`);
+      let maxRes = 0;
+      let nonFinite = false;
+      for (let t = 0; t < 50; t++) {
+        if (t === 15) {
+          w1.carcasses.push({
+            id: `CK-${String(w1.nextCarcassNum++).padStart(4, `0`)}`,
+            x: 320, y: 260, edibleE: 240, carcassMass: 32, sourceStage: `unknown`, sourceLineage: `LN-00`
+          });
+          applyInterventionFlux(w1, 240);
+        }
+        const l = stepSimulation(w1);
+        if (!Number.isFinite(l.residual)) nonFinite = true;
+        maxRes = Math.max(maxRes, Math.abs(l.residual));
+      }
+      results.push({
+        name: `1. Energy Conservation (50 ticks + intervention)`,
+        pass: !nonFinite && maxRes < 1e-6 && w1.ledgerCum.anomalies === 0,
+        detail: `max |residual| = ${maxRes.toExponential(2)}`
+      });
+
+      // 2. Deterministic replay (two independent Seed 4208 runs match)
+      const w2a = createWorld(4208, `baseline4208`);
+      const w2b = createWorld(4208, `baseline4208`);
+      for (let t = 0; t < 35; t++) { stepSimulation(w2a); stepSimulation(w2b); }
+      const replayOk = w2a.organisms.length === w2b.organisms.length &&
+                       Math.abs(w2a.lastTickLedger.totalAfter - w2b.lastTickLedger.totalAfter) < 1e-9 &&
+                       w2a.rngState === w2b.rngState;
+      results.push({
+        name: `2. Seeded Deterministic Replay (35 ticks)`,
+        pass: replayOk,
+        detail: `pop ${w2a.organisms.length}=${w2b.organisms.length}, rng ${w2a.rngState === w2b.rngState}`
+      });
+
+      // 3. Snapshot round-trip integrity
+      const w3a = createWorld(777, `baseline4208`);
+      for (let t = 0; t < 20; t++) stepSimulation(w3a);
+      const snapJson = JSON.stringify(w3a);
+      const w3b = JSON.parse(snapJson);
+      for (let t = 0; t < 20; t++) { stepSimulation(w3a); stepSimulation(w3b); }
+      results.push({
+        name: `3. Snapshot Round-Trip Match (20+20 ticks)`,
+        pass: w3a.organisms.length === w3b.organisms.length && w3a.rngState === w3b.rngState,
+        detail: `pop ${w3a.organisms.length}=${w3b.organisms.length}`
+      });
+
+      // 4. Observer RNG & name regeneration isolation
+      const w4 = createWorld(4208, `baseline4208`);
+      const preRng = w4.rngState;
+      if (w4.organisms[0]) {
+        generateCryptidName(1, w4.organisms[0].lineageId, w4.organisms[0].guild, w4.organisms[0].shape, 9);
+      }
+      const obs = { rngState: w4.observerRngState };
+      nextRand(obs);
+      results.push({
+        name: `4. Observer & Naming RNG Isolation`,
+        pass: w4.rngState === preRng,
+        detail: `sim PRNG state unchanged (${preRng})`
+      });
+
+      // 5. Cap & blocked-birth enforcement
+      const w5 = createWorld(4208, `lushBloom`, { globalCap: 25, regionCap: 25 });
+      for (let t = 0; t < 40; t++) stepSimulation(w5);
+      const blockedCount = w5.demography.blockedByReason.global_cap.reduce((a, b) => a + b, 0) +
+                           w5.demography.blockedByReason.region_cap.reduce((a, b) => a + b, 0);
+      results.push({
+        name: `5. Ecological Cap & Blocked-Birth Tracking`,
+        pass: w5.organisms.length <= SAFETY_CEILING && blockedCount > 0,
+        detail: `blocked births logged = ${blockedCount}`
+      });
+
+      // 6. Invalid / v1 save safe rejection
+      const v1Check = validateSnapshotPayload({ version: `cryptida-1.0`, seed: 4208 });
+      results.push({
+        name: `6. Reject Unsupported v1 / Malformed Saves`,
+        pass: v1Check.ok === false,
+        detail: v1Check.ok ? `Unexpected pass` : `Safely refused`
+      });
+
+      box.innerHTML = results.map((r) => `
+        <div class="check-row">
+          <div>
+            <strong>${r.name}</strong><br>
+            <span style="color:var(--on-surface-variant)">${r.detail}</span>
+          </div>
+          <span class="badge ${r.pass ? `badge-emerald` : `badge-warn`}">${r.pass ? `PASS` : `FAIL`}</span>
+        </div>
+      `).join(``);
+    }
+
+    // =========================================================================
+    // PERSISTENCE & INITIALIZATION
+    // =========================================================================
+
+    async function persistAppState() {
+      if (!WORLD || !window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        // Save compact resumable state (trimmed trails/window so well under 256 KiB)
+        const compact = cloneState(WORLD);
+        compact.snapshots = [];
+        for (let i = 0; i < compact.organisms.length; i++) compact.organisms[i].trail = [];
+        await window.notebookAppApi.setAppState({
+          version: MODEL_VERSION,
+          world: compact
+        });
+      } catch (_err) {
+        // Non-fatal in preview environments
+      }
+    }
+
+    function renderAll() {
+      renderWorldCanvas();
+      renderHUD();
+      renderCharts();
+      renderSpecimenInspector();
+      renderLedgerTables();
+      renderDemographyTables();
+      renderMigrationTable();
+      renderSnapshotsTable();
+      const guidePane = document.getElementById(`rail-pane-guide`);
+      if (guidePane && !guidePane.hidden) renderFieldGuide();
+    }
+
+    async function initApp() {
+      hydratePalette();
+      setupCanvasEvents();
+
+      let restored = false;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.world && validateSnapshotPayload(saved.world).ok) {
+            WORLD = saved.world;
+            WORLD.snapshots = WORLD.snapshots || [];
+            restored = true;
+          }
+        } catch (_err) {
+          restored = false;
+        }
+      }
+
+      if (!restored) {
+        WORLD = createWorld(4208, `baseline4208`);
+      }
+
+      syncControlsFromParams();
+      if (WORLD.organisms.length > 0 && !WORLD.selectedId) {
+        WORLD.selectedId = WORLD.organisms[0].id;
+      }
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

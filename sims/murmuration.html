@@ -1,0 +1,4401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="neon_noir">
+  <title>MURMURATION — An Ecology of Attention | VESTIGIA Institute</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: hierarchy by lightness, darkest at the base */
+      --background: #0a0a12;
+      --surface-container-low: #111118;
+      --surface-container: #141422;
+      --surface-container-high: #1e1e30;
+
+      /* Text */
+      --on-surface: #e8e0f0;
+      --on-surface-variant: #a098b0;
+
+      /* Lines */
+      --outline: #5a5068;
+      --outline-variant: #302840;
+
+      /* Neon accents: cyan, magenta, violet, amber */
+      --primary: #ff2d78;
+      --on-primary: #1a0010;
+      --primary-container: #b3004e;
+      --on-primary-container: #ffe0ec;
+      --secondary: #00ffcc;
+      --on-secondary: #00201a;
+      --tertiary: #ffbe3b;
+      --on-tertiary: #221400;
+      --violet: #b388ff;
+      --error: #ff4444;
+      --on-error: #1a0000;
+
+      /* Semantic tokens */
+      --positive: #00ffcc;
+      --warning: #ffbe3b;
+      --focus: #ff2d78;
+
+      /* Data series */
+      --data-1: #ff2d78;
+      --data-2: #00ffcc;
+      --data-3: #ffbe3b;
+      --data-4: #b388ff;
+      --data-context: #6e6680;
+
+      /* Fonts */
+      --font-headline: 'Sora', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Neon Noir effects */
+      --glow-text: 0 0 8px currentColor;
+      --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+      --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+      --glow-tertiary: 0 0 14px color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --glow-violet: 0 0 14px color-mix(in srgb, var(--violet) 35%, transparent);
+      --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+      --neon-border-cyan: 1px solid color-mix(in srgb, var(--secondary) 32%, transparent);
+      --neon-border-violet: 1px solid color-mix(in srgb, var(--violet) 32%, transparent);
+      --neon-border-amber: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+      --neon-inset-cyan: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+      --glow-line: drop-shadow(0 0 4px currentColor);
+      --scanlines: repeating-linear-gradient(
+        to bottom,
+        transparent 0 3px,
+        color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px
+      );
+      --panel-hairline: 1px solid var(--outline-variant);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      background-image: var(--scanlines);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-md);
+      padding: var(--space-lg);
+      max-width: 1380px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Masthead */
+    .obs-header {
+      display: grid;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--panel-hairline);
+    }
+    .obs-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .subtitle {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      max-width: 65ch;
+    }
+    .subtitle em {
+      color: var(--tertiary);
+      font-style: italic;
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      margin: 0 0 var(--space-sm) 0;
+    }
+    h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    /* Transport Bar */
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--panel-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn-neon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background: var(--surface-container);
+      color: var(--primary);
+      border: var(--neon-border-lit);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      cursor: pointer;
+      transition: box-shadow var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn-neon:hover:not(:disabled) {
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+      text-shadow: var(--glow-text);
+    }
+    .btn-neon:active:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn-neon:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-neon.is-cyan {
+      color: var(--secondary);
+      border-color: color-mix(in srgb, var(--secondary) 50%, transparent);
+    }
+    .btn-neon.is-cyan:hover:not(:disabled) {
+      border-color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+    .btn-neon.is-amber {
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--tertiary) 50%, transparent);
+    }
+    .btn-neon.is-amber:hover:not(:disabled) {
+      border-color: var(--tertiary);
+      box-shadow: var(--glow-tertiary);
+    }
+    .btn-neon.is-violet {
+      color: var(--violet);
+      border-color: color-mix(in srgb, var(--violet) 50%, transparent);
+    }
+    .btn-neon.is-violet:hover:not(:disabled) {
+      border-color: var(--violet);
+      box-shadow: var(--glow-violet);
+    }
+    .btn-neon.is-active {
+      background: var(--surface-container-high);
+      box-shadow: var(--glow-primary);
+      border-color: var(--primary);
+    }
+    .btn-neon.is-cyan.is-active {
+      box-shadow: var(--glow-secondary);
+      border-color: var(--secondary);
+    }
+    .btn-neon.is-compact {
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+    }
+
+    /* Inputs & Selects */
+    .input-hud, .select-hud, .textarea-hud {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 2px solid var(--secondary);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      transition: border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .select-hud {
+      padding-right: var(--space-lg);
+    }
+    .input-hud:focus, .select-hud:focus, .textarea-hud:focus {
+      border-bottom-color: var(--primary);
+      box-shadow: var(--glow-primary);
+      outline: none;
+    }
+    .textarea-hud {
+      width: 100%;
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    /* Notice Ticker */
+    .notice-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border: var(--neon-border-amber);
+      border-radius: var(--rounded-lg);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+    .notice-tag {
+      color: var(--tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .notice-text {
+      flex: 1;
+      color: var(--on-surface);
+    }
+    .branch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--neon-border-violet);
+      border-radius: var(--rounded);
+      color: var(--violet);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      border: var(--panel-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .kpi-tile.is-focal {
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+      display: block;
+      margin-top: 2px;
+    }
+    .kpi-tile.is-focal .kpi-value {
+      color: var(--primary);
+    }
+    .kpi-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Tab Navigation */
+    .tab-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--panel-hairline);
+      padding-bottom: var(--space-xs);
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: 2px solid transparent;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+    }
+    .tab-btn.is-active {
+      color: var(--primary);
+      text-shadow: var(--glow-text);
+      border-bottom-color: var(--primary);
+      background: var(--surface-container);
+    }
+
+    .tab-panel {
+      display: none;
+      gap: var(--space-lg);
+    }
+    .tab-panel.is-active {
+      display: grid;
+    }
+
+    /* Neon Panels */
+    .neon-panel {
+      background: var(--surface-container);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .neon-panel.is-cyan {
+      border: var(--neon-border-cyan);
+      box-shadow: var(--neon-inset-cyan);
+    }
+    .neon-panel.is-violet {
+      border: var(--neon-border-violet);
+      box-shadow: inset 0 0 12px color-mix(in srgb, var(--violet) 10%, transparent);
+    }
+    .neon-panel.is-amber {
+      border: var(--neon-border-amber);
+      box-shadow: inset 0 0 12px color-mix(in srgb, var(--tertiary) 10%, transparent);
+    }
+    .plain-panel {
+      background: var(--surface-container-low);
+      border: var(--panel-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    /* Vivarium Layout */
+    .vivarium-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .vivarium-layout.is-expanded {
+      grid-template-columns: 1fr;
+    }
+    .vivarium-main {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .toolbar-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--panel-hairline);
+      border-radius: var(--rounded-lg);
+    }
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .chip-toggle.is-on {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      box-shadow: inset 0 0 8px color-mix(in srgb, var(--secondary) 16%, transparent);
+    }
+    .chip-toggle.is-on-pink {
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: inset 0 0 8px color-mix(in srgb, var(--primary) 16%, transparent);
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      min-height: 460px;
+      aspect-ratio: 1000 / 640;
+      background: var(--background);
+      border: var(--neon-border-cyan);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+    }
+    .vivarium-layout.is-expanded .canvas-stage {
+      min-height: 620px;
+    }
+    .canvas-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .canvas-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      padding-top: var(--space-xs);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    .dot-cyan { background: var(--secondary); }
+    .dot-pink { background: var(--primary); }
+    .dot-violet { background: var(--violet); }
+    .dot-amber { background: var(--tertiary); }
+
+    /* Inspector */
+    .inspector-box {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .inspector-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--panel-hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .meter-row {
+      display: grid;
+      gap: 4px;
+    }
+    .meter-label-line {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .meter-track {
+      height: 8px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      background: var(--secondary);
+      transition: width var(--dur-micro) var(--ease-out);
+    }
+    .meter-fill.is-pink { background: var(--primary); }
+    .meter-fill.is-amber { background: var(--tertiary); }
+    .meter-fill.is-violet { background: var(--violet); }
+
+    .trait-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs) var(--space-sm);
+    }
+    .mini-list {
+      display: grid;
+      gap: 6px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+    .mini-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 6px var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .mini-item-btn {
+      background: transparent;
+      border: none;
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      padding: 2px 4px;
+      text-align: left;
+    }
+    .mini-item-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* Badges */
+    .badge-neon {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border: 1px solid var(--secondary);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+    }
+    .badge-neon.is-pink { border-color: var(--primary); color: var(--primary); }
+    .badge-neon.is-amber { border-color: var(--tertiary); color: var(--tertiary); }
+    .badge-neon.is-violet { border-color: var(--violet); color: var(--violet); }
+
+    /* Adaptive Multi-Column Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Sliders */
+    .slider-field {
+      display: grid;
+      gap: 4px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .slider-val {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 28px;
+    }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 230px;
+      height: 240px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .chart-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .chart-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+      min-height: 1.4em;
+    }
+    .heatmap-box {
+      width: 100%;
+      min-height: 170px;
+      aspect-ratio: 50 / 32;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .heatmap-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--panel-hairline);
+      border-radius: var(--rounded-lg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--body-size);
+    }
+    th {
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--panel-hairline);
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    tr:nth-child(even) td {
+      background: var(--surface-container-low);
+    }
+    tr.is-selected td {
+      background: var(--surface-container-high);
+      border-left: 3px solid var(--primary);
+    }
+
+    /* Notebook Feed */
+    .notebook-feed {
+      display: grid;
+      gap: var(--space-xs);
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    .log-entry {
+      display: grid;
+      gap: 4px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--secondary);
+      border-radius: var(--rounded);
+    }
+    .log-entry.is-intervention { border-left-color: var(--primary); }
+    .log-entry.is-note { border-left-color: var(--tertiary); }
+    .log-entry.is-emergence { border-left-color: var(--violet); }
+    .log-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .equation-block {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      overflow-x: auto;
+      line-height: 1.65;
+    }
+
+    .inline-msg {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      min-height: 1.3em;
+    }
+    .inline-msg.is-warn { color: var(--tertiary); }
+    .inline-msg.is-err { color: var(--error); }
+
+    .obs-footer {
+      border-top: var(--panel-hairline);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-sm);
+      }
+      .vivarium-layout {
+        grid-template-columns: 1fr;
+      }
+      .canvas-stage {
+        min-height: 300px;
+      }
+      .trait-grid {
+        grid-template-columns: 1fr;
+      }
+      .transport-bar {
+        padding: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="obs-header">
+      <div class="obs-title-row">
+        <div>
+          <p class="kicker">VESTIGIA Institute for Experimental Cryptid Ecology</p>
+          <h1>MURMURATION</h1>
+          <p class="subtitle">An Ecology of Attention — <em>“Nobody told them to dance.”</em></p>
+        </div>
+        <div class="branch-pill" id="active-branch-pill">Branch: Control (Main)</div>
+      </div>
+
+      <div class="transport-bar" role="region" aria-label="Simulation transport controls">
+        <div class="control-group">
+          <span class="control-label">Playback</span>
+          <div class="btn-row">
+            <button type="button" class="btn-neon" id="btn-play-pause" onclick="togglePlayPause()">Pause</button>
+            <button type="button" class="btn-neon is-cyan" id="btn-step" onclick="stepOnce()">Step +1</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="select-speed">Speed</label>
+          <select id="select-speed" class="select-hud" onchange="setSpeed(this.value)">
+            <option value="0.5">0.5× (Slow)</option>
+            <option value="1" selected>1× (Real-time)</option>
+            <option value="2">2× (Brisk)</option>
+            <option value="4">4× (Fast)</option>
+            <option value="8">8× (Turbo)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="input-seed">Seed</label>
+          <div class="btn-row">
+            <input type="text" id="input-seed" class="input-hud" value="VESTIGIA-77" style="width: 132px;">
+            <button type="button" class="btn-neon is-violet" onclick="randomizeSeed()">New Seed</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="select-pop">Cryptids</label>
+          <select id="select-pop" class="select-hud" onchange="setAgentCount(this.value)">
+            <option value="200">200</option>
+            <option value="240" selected>240</option>
+            <option value="320">320</option>
+            <option value="400">400</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">World</span>
+          <div class="btn-row">
+            <button type="button" class="btn-neon is-amber" id="btn-reset-world" onclick="resetWorld(this)">Reset World</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="notice-banner" role="status" aria-live="polite">
+        <span class="notice-tag">Observational Notice</span>
+        <span class="notice-text" id="observational-notice">Initializing terrarium telemetry…</span>
+        <span class="kpi-sub" id="notice-tick">Tick 0</span>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-tile is-focal">
+          <span class="kpi-label">Simulation Tick</span>
+          <span class="kpi-value" id="kpi-tick">0</span>
+          <span class="kpi-sub" id="kpi-pop">240 cryptids</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Mean Attention</span>
+          <span class="kpi-value" id="kpi-attention">100%</span>
+          <span class="kpi-sub" id="kpi-overstim">0% overstimulated</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Interaction Freq</span>
+          <span class="kpi-value" id="kpi-interactions">0.00</span>
+          <span class="kpi-sub">events / agent / 10t</span>
+        </div>
+        <div class="kpi-tile is-focal">
+          <span class="kpi-label">Modularity (Q)</span>
+          <span class="kpi-value" id="kpi-modularity">0.00</span>
+          <span class="kpi-sub" id="kpi-communities">0 communities</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Spatial Clustering</span>
+          <span class="kpi-value" id="kpi-clustering">0.00</span>
+          <span class="kpi-sub">local density index</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Movement Align</span>
+          <span class="kpi-value" id="kpi-alignment">0.00</span>
+          <span class="kpi-sub" id="kpi-entropy">H = 0.00 bits</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tab-nav" role="tablist" aria-label="Observatory views">
+      <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" id="tabbtn-vivarium" onclick="switchTab('vivarium')">Vivarium</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tabbtn-relations" onclick="switchTab('relations')">Relations</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tabbtn-memory" onclick="switchTab('memory')">Memory</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tabbtn-dynamics" onclick="switchTab('dynamics')">Dynamics</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tabbtn-experiments" onclick="switchTab('experiments')">Experiments</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tabbtn-fieldguide" onclick="switchTab('fieldguide')">Field Guide</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tabbtn-notebook" onclick="switchTab('notebook')">Lab Notebook</button>
+    </nav>
+
+    <!-- TAB 1: VIVARIUM -->
+    <section class="tab-panel is-active" id="tab-vivarium" role="tabpanel">
+      <div class="vivarium-layout" id="vivarium-layout">
+        <div class="vivarium-main">
+          <div class="toolbar-strip">
+            <div class="btn-row" role="group" aria-label="Map overlays">
+              <button type="button" class="chip-toggle is-on" id="ov-signals" onclick="toggleOverlay('signals')">Signals</button>
+              <button type="button" class="chip-toggle is-on" id="ov-traces" onclick="toggleOverlay('traces')">Traces</button>
+              <button type="button" class="chip-toggle is-on" id="ov-attention" onclick="toggleOverlay('attention')">Attention</button>
+              <button type="button" class="chip-toggle" id="ov-trails" onclick="toggleOverlay('trails')">Trails</button>
+              <button type="button" class="chip-toggle" id="ov-affinities" onclick="toggleOverlay('affinities')">Affinities</button>
+              <button type="button" class="chip-toggle is-on-pink" id="ov-communities" onclick="toggleOverlay('communities')">Communities</button>
+            </div>
+            <button type="button" class="btn-neon is-cyan is-compact" id="btn-expand-map" onclick="toggleExpandMap()">Expand Map</button>
+          </div>
+
+          <div class="toolbar-strip">
+            <div class="btn-row" role="group" aria-label="Canvas interaction tool">
+              <button type="button" class="btn-neon is-compact is-active" id="tool-inspect" onclick="setCanvasTool('inspect')">Inspect</button>
+              <button type="button" class="btn-neon is-compact is-violet" id="tool-barrier" onclick="setCanvasTool('barrier')">Paint Barrier</button>
+              <button type="button" class="btn-neon is-compact is-cyan" id="tool-passage" onclick="setCanvasTool('passage')">Open Passage</button>
+              <button type="button" class="btn-neon is-compact is-amber" id="tool-beacon" onclick="setCanvasTool('beacon')">Signal Beacon</button>
+              <button type="button" class="btn-neon is-compact" id="tool-erase" onclick="setCanvasTool('erase')">Erase Trace</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-neon is-compact is-violet" onclick="clearEnvironmentObjects()">Clear Walls/Beacons</button>
+            </div>
+          </div>
+
+          <div class="canvas-stage" id="vivarium-stage">
+            <canvas id="vivarium-canvas" aria-label="Interactive cryptid terrarium simulation"></canvas>
+          </div>
+
+          <div class="canvas-legend">
+            <span><span class="legend-dot dot-cyan"></span>Calm / Resonant</span>
+            <span><span class="legend-dot dot-violet"></span>Curious / Exploring</span>
+            <span><span class="legend-dot dot-amber"></span>High-Trace / Beacon</span>
+            <span><span class="legend-dot dot-pink"></span>Overstimulated / Withdrawing</span>
+          </div>
+        </div>
+
+        <aside class="neon-panel inspector-box" id="agent-inspector">
+          <div class="inspector-header">
+            <div>
+              <span class="kicker">Agent Inspector</span>
+              <h3 id="insp-name">No Cryptid Selected</h3>
+            </div>
+            <div class="btn-row" id="insp-actions" style="display: none;">
+              <button type="button" class="btn-neon is-compact is-amber" id="btn-fav-agent" onclick="toggleFavoriteSelected()">★ Star</button>
+              <button type="button" class="btn-neon is-compact is-cyan" id="btn-follow-agent" onclick="toggleFollowSelected()">Follow</button>
+            </div>
+          </div>
+
+          <div id="insp-empty" class="plain-panel">
+            <p style="margin: 0; color: var(--on-surface-variant);">
+              Click or tap any cryptid inside the Vivarium to inspect its traits, finite attention reserve, remembered encounters, and strongest pairwise affinities.
+            </p>
+          </div>
+
+          <div id="insp-body" style="display: none;" class="inspector-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span class="badge-neon" id="insp-state-badge">Attentive</span>
+              <span class="kpi-sub" id="insp-coords">x: 0, y: 0</span>
+            </div>
+
+            <div class="meter-row">
+              <div class="meter-label-line">
+                <span>Attention Reserve</span>
+                <span id="insp-attn-text">1.00 / 1.00</span>
+              </div>
+              <div class="meter-track"><div class="meter-fill" id="insp-attn-bar" style="width: 100%;"></div></div>
+            </div>
+
+            <div class="meter-row">
+              <div class="meter-label-line">
+                <span>Stimulation Load</span>
+                <span id="insp-stim-text">0.00 / 0.80</span>
+              </div>
+              <div class="meter-track"><div class="meter-fill is-pink" id="insp-stim-bar" style="width: 0%;"></div></div>
+            </div>
+
+            <div>
+              <span class="control-label">Retrospective Community</span>
+              <div id="insp-community" style="font-family: var(--font-label); font-size: var(--label-size); color: var(--violet); margin-top: 2px;">Unaligned (Solo Drift)</div>
+            </div>
+
+            <div>
+              <span class="control-label">Individual Traits</span>
+              <div class="trait-grid" id="insp-traits"></div>
+            </div>
+
+            <div>
+              <span class="control-label">Strongest Pairwise Affinities</span>
+              <div class="mini-list" id="insp-affinities"></div>
+            </div>
+
+            <div>
+              <span class="control-label">Individual Memory (Recent Encounters)</span>
+              <div class="mini-list" id="insp-memories"></div>
+            </div>
+
+            <div>
+              <span class="control-label">Movement History (Recent Trail)</span>
+              <div class="plain-panel" style="padding: var(--space-xs) var(--space-sm);">
+                <div class="meter-label-line"><span>Trail Span / Heading</span><span id="insp-move-stats">0 px · 0°</span></div>
+                <div id="insp-trail-coords" style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant); margin-top: 4px; word-break: break-word;">—</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: RELATIONS -->
+    <section class="tab-panel" id="tab-relations" role="tabpanel">
+      <div class="vivarium-layout">
+        <div class="vivarium-main">
+          <div class="toolbar-strip">
+            <div class="btn-row">
+              <div class="control-group">
+                <label class="control-label" for="rel-layout-mode">Graph Projection</label>
+                <select id="rel-layout-mode" class="select-hud" onchange="renderRelations()">
+                  <option value="force" selected>Force-Directed Topology</option>
+                  <option value="spatial">Terrarium Coordinates</option>
+                </select>
+              </div>
+              <div class="control-group" style="min-width: 180px;">
+                <div class="slider-head">
+                  <label class="control-label" for="rel-threshold">Edge Threshold</label>
+                  <span class="slider-val" id="rel-thresh-val">0.12</span>
+                </div>
+                <input type="range" id="rel-threshold" min="0.05" max="0.60" step="0.01" value="0.12" oninput="updateRelThreshold(this.value)">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="chip-toggle is-on-pink" id="rel-show-neg" onclick="toggleRelNegative()">Show Aversion Edges</button>
+              <button type="button" class="btn-neon is-compact is-cyan" onclick="reseedForceLayout()">Relax Layout</button>
+            </div>
+          </div>
+
+          <div class="canvas-stage" id="relations-stage">
+            <canvas id="relations-canvas" aria-label="Interactive affinity network graph"></canvas>
+          </div>
+        </div>
+
+        <aside class="neon-panel is-cyan inspector-box" id="relation-inspector">
+          <span class="kicker">Network Topology</span>
+          <h3>Pairwise Affinity Graph</h3>
+          <p style="margin: 0; color: var(--on-surface-variant); font-size: var(--body-size);">
+            Edges represent active relational memory links. Cyan lines indicate positive resonance; magenta lines indicate aversive/overstimulated history. Community colors reflect retrospective detection—agents never read these labels.
+          </p>
+          <div class="plain-panel">
+            <div class="meter-label-line"><span>Active Affinity Links</span><span id="rel-stat-edges">0</span></div>
+            <div class="meter-label-line"><span>Positive / Aversive</span><span id="rel-stat-ratio">0 / 0</span></div>
+            <div class="meter-label-line"><span>Mean Positive Weight</span><span id="rel-stat-mean">0.00</span></div>
+            <div class="meter-label-line"><span>Network Modularity Q</span><span id="rel-stat-mod">0.00</span></div>
+          </div>
+          <div id="rel-ego-box" class="plain-panel">
+            <span class="control-label">Selected Node Ego-Net</span>
+            <p id="rel-ego-text" style="margin: 6px 0 0 0; font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">
+              Click any node in the graph to inspect its local relational neighborhood.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: MEMORY -->
+    <section class="tab-panel" id="tab-memory" role="tabpanel">
+      <div class="grid-3">
+        <!-- Individual Memory -->
+        <div class="neon-panel is-cyan" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div>
+            <span class="kicker">Memory System I</span>
+            <h3>Individual Memory</h3>
+            <p style="margin: 0; color: var(--on-surface-variant);">
+              Per-cryptid buffers storing up to 16 recent encounter partners, coordinates, and affective valence. Guides attraction toward rewarding spots and avoidance of overstimulation sites.
+            </p>
+          </div>
+          <div class="plain-panel">
+            <div class="meter-label-line"><span>Status</span><span id="mem-ind-status">Enabled</span></div>
+            <div class="meter-label-line"><span>Stored Encounters</span><span id="mem-ind-count">0</span></div>
+            <div class="meter-label-line"><span>Mean Salience</span><span id="mem-ind-salience">0.00</span></div>
+          </div>
+          <div class="slider-field">
+            <div class="slider-head">
+              <label class="control-label" for="slider-ind-decay">Individual Decay Rate</label>
+              <span class="slider-val" id="val-ind-decay">1.0×</span>
+            </div>
+            <input type="range" id="slider-ind-decay" min="0" max="4" step="0.1" value="1.0" oninput="setParam('indDecayScale', this.value)">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-neon is-cyan is-compact" id="btn-toggle-ind" onclick="toggleMemorySystem('individual')">Disable</button>
+            <button type="button" class="btn-neon is-compact" id="btn-erase-ind" onclick="eraseMemorySystem('individual', this)">Erase Individual</button>
+          </div>
+        </div>
+
+        <!-- Relational Memory -->
+        <div class="neon-panel" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div>
+            <span class="kicker">Memory System II</span>
+            <h3>Relational Memory</h3>
+            <p style="margin: 0; color: var(--on-surface-variant);">
+              Pairwise affinities between specific cryptids. Strengthened by resonant low-stress encounters; eroded by overstimulation; decays slowly without contact.
+            </p>
+          </div>
+          <div class="plain-panel">
+            <div class="meter-label-line"><span>Status</span><span id="mem-rel-status">Enabled</span></div>
+            <div class="meter-label-line"><span>Active Pair Links</span><span id="mem-rel-count">0</span></div>
+            <div class="meter-label-line"><span>Mean |Affinity|</span><span id="mem-rel-mean">0.00</span></div>
+          </div>
+          <div class="slider-field">
+            <div class="slider-head">
+              <label class="control-label" for="slider-rel-decay">Relational Decay Rate</label>
+              <span class="slider-val" id="val-rel-decay">0.0025</span>
+            </div>
+            <input type="range" id="slider-rel-decay" min="0" max="0.02" step="0.0005" value="0.0025" oninput="setParam('relDecay', this.value)">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-neon is-compact" id="btn-toggle-rel" onclick="toggleMemorySystem('relational')">Disable</button>
+            <button type="button" class="btn-neon is-amber is-compact" id="btn-erase-rel" onclick="eraseMemorySystem('relational', this)">Erase Relational</button>
+          </div>
+        </div>
+
+        <!-- Environmental Memory -->
+        <div class="neon-panel is-amber" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div>
+            <span class="kicker">Memory System III</span>
+            <h3>Environmental Traces</h3>
+            <p style="margin: 0; color: var(--on-surface-variant);">
+              Shared spatial stigmergy field deposited by cryptid movement and interaction. Traces diffuse outward and decay over time, creating ephemeral desire paths.
+            </p>
+          </div>
+          <div class="heatmap-box">
+            <canvas id="trace-preview-canvas" aria-label="Environmental trace field heatmap"></canvas>
+          </div>
+          <div class="plain-panel">
+            <div class="meter-label-line"><span>Status</span><span id="mem-env-status">Enabled</span></div>
+            <div class="meter-label-line"><span>Total Trace Mass</span><span id="mem-env-mass">0.0</span></div>
+            <div class="meter-label-line"><span>Peak Cell Density</span><span id="mem-env-peak">0.00</span></div>
+          </div>
+          <div class="slider-field">
+            <div class="slider-head">
+              <label class="control-label" for="slider-trace-diff">Trace Diffusion</label>
+              <span class="slider-val" id="val-trace-diff">0.08</span>
+            </div>
+            <input type="range" id="slider-trace-diff" min="0" max="0.25" step="0.01" value="0.08" oninput="setParam('traceDiffusion', this.value)">
+          </div>
+          <div class="slider-field">
+            <div class="slider-head">
+              <label class="control-label" for="slider-trace-decay">Trace Decay</label>
+              <span class="slider-val" id="val-trace-decay">0.015</span>
+            </div>
+            <input type="range" id="slider-trace-decay" min="0.002" max="0.08" step="0.002" value="0.015" oninput="setParam('traceDecay', this.value)">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-neon is-amber is-compact" id="btn-toggle-env" onclick="toggleMemorySystem('environmental')">Disable</button>
+            <button type="button" class="btn-neon is-compact" id="btn-erase-env" onclick="eraseMemorySystem('environmental', this)">Erase Traces</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DYNAMICS -->
+    <section class="tab-panel" id="tab-dynamics" role="tabpanel">
+      <div class="grid-2">
+        <div class="neon-panel is-cyan">
+          <h3>Attention &amp; Interaction Dynamics</h3>
+          <div class="chart-box">
+            <canvas id="chart-attention"></canvas>
+          </div>
+          <div class="chart-readout" id="readout-attention">Hover or tap chart to inspect historical values.</div>
+        </div>
+
+        <div class="neon-panel">
+          <h3>Relational Modularity vs. Spatial Clustering</h3>
+          <div class="chart-box">
+            <canvas id="chart-structure"></canvas>
+          </div>
+          <div class="chart-readout" id="readout-structure">Distinguishes persistent affinity organization (Q) from raw physical crowding.</div>
+        </div>
+
+        <div class="neon-panel is-violet">
+          <h3>Community Lifetime &amp; Membership Turnover</h3>
+          <div class="chart-box">
+            <canvas id="chart-communities"></canvas>
+          </div>
+          <div class="chart-readout" id="readout-communities">Mean age (ticks) and Jaccard churn per detection interval.</div>
+        </div>
+
+        <div class="neon-panel is-amber">
+          <h3>Signal Entropy &amp; Movement Alignment</h3>
+          <div class="chart-box">
+            <canvas id="chart-entropy"></canvas>
+          </div>
+          <div class="chart-readout" id="readout-entropy">Shannon signal diversity (bits) and local Vicsek heading alignment.</div>
+        </div>
+      </div>
+
+      <div class="plain-panel">
+        <h3>Metric Definitions (Measured Every 10 Ticks)</h3>
+        <div class="grid-2" style="margin-top: var(--space-sm);">
+          <div class="equation-block">
+            <strong>Mean Attention:</strong> (1/N) &Sigma; (A_i / A_cap,i) &isin; [0, 1].<br>
+            <strong>Interaction Frequency:</strong> Total close encounters per agent per 10-tick window.<br>
+            <strong>Network Modularity Q:</strong> (1/2m) &Sigma;_ij [w_ij - (k_i k_j)/(2m)] &delta;(c_i, c_j) on positive affinity edges (w_ij &gt; 0.12).<br>
+            <strong>Spatial Clustering:</strong> Fraction of agents with &ge;3 physical neighbors within r = 45 units.
+          </div>
+          <div class="equation-block">
+            <strong>Community Lifetime:</strong> Mean age in ticks of active retrospective communities (size &ge; 4).<br>
+            <strong>Membership Turnover:</strong> Mean 1 - |M_t &cap; M_{t-1}| / |M_t &cup; M_{t-1}| across persisting communities.<br>
+            <strong>Signal Entropy:</strong> -&Sigma; p_b log2(p_b) across 8 frequency bins of active emissions.<br>
+            <strong>Movement Alignment:</strong> (1/N) &Sigma;_i |&Sigma;_{j&isin;N_i} v&#770;_j| / |N_i| (local polar order).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: EXPERIMENTS -->
+    <section class="tab-panel" id="tab-experiments" role="tabpanel">
+      <!-- Preset Experiments -->
+      <div class="neon-panel is-violet">
+        <span class="kicker">Reproducible Protocols</span>
+        <h3>Preset Paired Experiments (Control vs. Intervention Branch)</h3>
+        <p style="margin: 0 0 var(--space-md) 0; color: var(--on-surface-variant);">
+          Each preset captures an identical baseline snapshot, creates an untouched <strong>Control</strong> branch and an <strong>Intervention</strong> branch from the exact same RNG state, and runs an immediate 120-tick comparative trial so you can inspect divergence directly.
+        </p>
+        <div class="btn-row">
+          <button type="button" class="btn-neon is-cyan" onclick="runPresetExperiment('ablation')">1. Memory Ablation</button>
+          <button type="button" class="btn-neon is-amber" onclick="runPresetExperiment('disruption')">2. Environmental Disruption</button>
+          <button type="button" class="btn-neon is-violet" onclick="runPresetExperiment('turnover')">3. Membership Turnover (35%)</button>
+          <button type="button" class="btn-neon" onclick="runPresetExperiment('scarcity')">4. Attention Scarcity</button>
+        </div>
+        <div class="inline-msg" id="preset-status" style="margin-top: var(--space-sm);"></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Direct Interventions -->
+        <div class="neon-panel" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div>
+            <span class="kicker">Direct Interventions</span>
+            <h3>Signal, Population &amp; Field Perturbations</h3>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-neon is-compact" id="btn-mute-emit" onclick="toggleSignalGate('emit')">Mute Signal Emission</button>
+            <button type="button" class="btn-neon is-compact is-cyan" id="btn-mute-recv" onclick="toggleSignalGate('recv')">Mute Signal Reception</button>
+          </div>
+
+          <div class="slider-field">
+            <div class="slider-head">
+              <label class="control-label" for="slider-attn-scarcity">Attention Scarcity Multiplier</label>
+              <span class="slider-val" id="val-attn-scarcity">1.0×</span>
+            </div>
+            <input type="range" id="slider-attn-scarcity" min="0.2" max="3.5" step="0.1" value="1.0" oninput="setParam('attentionScarcity', this.value)">
+          </div>
+
+          <div class="slider-field">
+            <div class="slider-head">
+              <label class="control-label" for="slider-sig-noise">Signal Noise</label>
+              <span class="slider-val" id="val-sig-noise">0.05</span>
+            </div>
+            <input type="range" id="slider-sig-noise" min="0" max="0.6" step="0.02" value="0.05" oninput="setParam('signalNoise', this.value)">
+          </div>
+
+          <div class="plain-panel" style="display: grid; gap: var(--space-sm);">
+            <div class="slider-field">
+              <div class="slider-head">
+                <label class="control-label" for="slider-pop-pct">Population Turnover / Removal %</label>
+                <span class="slider-val" id="val-pop-pct">25%</span>
+              </div>
+              <input type="range" id="slider-pop-pct" min="5" max="75" step="5" value="25" oninput="updatePopPctLabel(this.value)">
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-neon is-compact is-amber" onclick="interveneRemovePct()">Remove %</button>
+              <button type="button" class="btn-neon is-compact is-violet" onclick="interveneReplacePct()">Replace % w/ Random</button>
+              <button type="button" class="btn-neon is-compact is-cyan" onclick="interveneAddRandom(20)">+20 Random Cryptids</button>
+            </div>
+          </div>
+
+          <div class="plain-panel" style="display: grid; gap: var(--space-sm);">
+            <label class="control-label" for="select-transplant-comm">Community Transplantation into Clean Environment</label>
+            <select id="select-transplant-comm" class="select-hud">
+              <option value="">No active community detected yet…</option>
+            </select>
+            <div class="btn-row">
+              <button type="button" class="chip-toggle is-on" id="chk-keep-ind" onclick="toggleTransplantOption('ind')">Keep Individual Memory</button>
+              <button type="button" class="chip-toggle is-on-pink" id="chk-keep-rel" onclick="toggleTransplantOption('rel')">Keep Internal Affinities</button>
+            </div>
+            <button type="button" class="btn-neon is-cyan" onclick="transplantSelectedCommunity()">Transplant Community</button>
+            <div class="inline-msg" id="transplant-msg"></div>
+          </div>
+        </div>
+
+        <!-- Snapshots & Branches -->
+        <div class="neon-panel is-cyan" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div>
+            <span class="kicker">Snapshots &amp; Branching</span>
+            <h3>State Capture &amp; Branch Comparison</h3>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-neon is-cyan is-compact" onclick="saveSnapshot()">Save Snapshot</button>
+            <button type="button" class="btn-neon is-amber is-compact" id="btn-restore-snap" onclick="restoreSnapshot()" disabled>Restore Snapshot</button>
+          </div>
+          <div class="inline-msg" id="snap-status">No snapshot saved yet.</div>
+
+          <div class="control-group">
+            <label class="control-label" for="input-branch-name">Create Branch from Saved Snapshot</label>
+            <div class="btn-row">
+              <input type="text" id="input-branch-name" class="input-hud" value="Experiment-A" style="flex: 1;">
+              <button type="button" class="btn-neon is-violet is-compact" onclick="createBranchFromSnapshot()">Branch</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="control-label">Active Branches (Click to Switch)</span>
+            <div class="mini-list" id="branch-list" style="margin-top: var(--space-xs);"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Branch</th>
+                  <th>Tick</th>
+                  <th>Attn</th>
+                  <th>Mod Q</th>
+                  <th>Cluster</th>
+                  <th>Comms</th>
+                </tr>
+              </thead>
+              <tbody id="branch-compare-body"></tbody>
+            </table>
+          </div>
+
+          <div class="chart-box" style="min-height: 150px;">
+            <canvas id="chart-branch-compare" aria-label="Branch Modularity Q comparison chart"></canvas>
+          </div>
+
+          <div class="plain-panel" style="display: grid; gap: var(--space-xs);">
+            <span class="control-label">Full JSON Serialization (Agents, Memories, Traces, RNG)</span>
+            <div class="btn-row">
+              <button type="button" class="btn-neon is-compact is-cyan" onclick="exportWorldJSON()">Export JSON</button>
+              <button type="button" class="btn-neon is-compact is-violet" onclick="importWorldJSON()">Import JSON</button>
+            </div>
+            <label class="control-label" for="json-io-box">State Payload</label>
+            <textarea id="json-io-box" class="textarea-hud" placeholder="Exported JSON appears here, or paste a saved JSON payload and click Import JSON."></textarea>
+            <div class="inline-msg" id="json-status"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: FIELD GUIDE -->
+    <section class="tab-panel" id="tab-fieldguide" role="tabpanel">
+      <div class="vivarium-layout">
+        <div class="vivarium-main">
+          <div class="toolbar-strip">
+            <div>
+              <span class="kicker">Retrospective Emergence</span>
+              <h3 style="margin: 0;">Discovered Communities</h3>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="chip-toggle is-on" id="fg-filter-active" onclick="toggleCommunityFilter()">Active Only</button>
+            </div>
+          </div>
+          <div class="grid-2" id="community-cards"></div>
+        </div>
+
+        <aside class="neon-panel is-amber" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div>
+            <span class="kicker">Cryptid Roster</span>
+            <h3>Favorite Cryptids</h3>
+            <div class="mini-list" id="favorite-list" style="margin-top: var(--space-xs);"></div>
+          </div>
+
+          <div class="plain-panel" style="display: grid; gap: var(--space-xs);">
+            <span class="kicker">Scientific Integrity</span>
+            <h3>Rules vs. Emergence</h3>
+            <p style="margin: 0; color: var(--on-surface-variant); font-size: var(--label-size); font-family: var(--font-label);">
+              <strong>Encoded Rules:</strong> Local signal emission, finite attention depletion/recovery, overstimulation withdrawal, pairwise affinity updates, and spatial trace gradients.
+            </p>
+            <p style="margin: 0; color: var(--on-surface-variant); font-size: var(--label-size); font-family: var(--font-label);">
+              <strong>Measured Observations:</strong> Network modularity Q, spatial clustering, community age, Jaccard membership turnover, signal entropy, and local alignment.
+            </p>
+            <p style="margin: 0; color: var(--on-surface-variant); font-size: var(--label-size); font-family: var(--font-label);">
+              <strong>Epistemic Limit:</strong> Detected communities are strictly retrospective labels computed by the observatory. Cryptids have no access to community names, centroids, or global network metrics. Nothing here demonstrates consciousness or validates external theories.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 7: LAB NOTEBOOK -->
+    <section class="tab-panel" id="tab-notebook" role="tabpanel">
+      <div class="grid-2">
+        <div class="neon-panel is-cyan" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: var(--space-sm);">
+            <div>
+              <span class="kicker">Chronicle</span>
+              <h3>Timestamped Lab Notebook</h3>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="nb-filter">Filter Entries</label>
+              <select id="nb-filter" class="select-hud" onchange="renderNotebook()">
+                <option value="all" selected>All Entries</option>
+                <option value="emergence">Emergence Events</option>
+                <option value="intervention">Interventions</option>
+                <option value="note">Researcher Notes</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="nb-note-input">Add Field Observation</label>
+            <div class="btn-row">
+              <input type="text" id="nb-note-input" class="input-hud" style="flex: 1;" placeholder="Record an observation at current tick…">
+              <button type="button" class="btn-neon is-amber is-compact" onclick="addResearcherNote()">Log Note</button>
+            </div>
+          </div>
+
+          <div class="notebook-feed" id="notebook-feed"></div>
+        </div>
+
+        <div class="neon-panel is-violet" style="display: grid; gap: var(--space-md); align-content: start;">
+          <div>
+            <span class="kicker">Model Specification</span>
+            <h3>Actual Behavioral Equations &amp; Assumptions</h3>
+          </div>
+          <div class="equation-block">
+            <strong>1. Attention &amp; Overstimulation</strong><br>
+            load_i = &Sigma;_{j&isin;N_i} signal_j &middot; (1 / (1 + d_ij / 30)) &middot; sens_i + noise<br>
+            &Delta;A_i = recovery_i &middot; max(0, 1 - load_i / tol_i) - 0.032 &middot; scarcity &middot; load_i<br>
+            Overstimulated when stim_ema_i &gt; tol_i OR A_i &lt; 0.05 &middot; A_cap,i.<br>
+            Clears when A_i &ge; 0.45 &middot; A_cap,i AND stim_ema_i &lt; 0.65 &middot; tol_i.
+          </div>
+          <div class="equation-block">
+            <strong>2. Steering &amp; Movement</strong><br>
+            F_i = w_persist v&#770;_i + F_social(aff_ij, novelty) + F_ind_mem + F_trace(&nabla;T) + F_wander(curiosity)<br>
+            If overstimulated: F_social reverses to repulsion away from local neighbors and emission drops by 80%.
+          </div>
+          <div class="equation-block">
+            <strong>3. Three Memory Updates</strong><br>
+            <em>Individual:</em> Stores (j, x, y, valence, salience=memStrength) in 16-slot ring buffer; salience decays as exp(-0.008 &middot; indDecayScale).<br>
+            <em>Relational:</em> On positive encounter: a_ij &larr; a_ij + 0.045(1 - |a_ij|). On overstimulated encounter: a_ij &larr; a_ij - 0.065(1 + a_ij). Global decay: a_ij &larr; a_ij &middot; (1 - relDecay).<br>
+            <em>Environmental:</em> T(x,y) += 0.06 + 0.04 &middot; activity; diffused via 4-neighbor Laplacian D = traceDiffusion and decayed by (1 - traceDecay).
+          </div>
+          <div class="equation-block">
+            <strong>4. Retrospective Community Detection (Every 10 Ticks)</strong><br>
+            Graph G = (V, E) where w_ij = a_ij for a_ij &gt; 0.12. Deterministic Label Propagation (6 passes, seeded tie-break) extracts components of size &ge; 4. Communities are matched across intervals via Jaccard similarity J(M_t, M_{t-1}) &ge; 0.30 to classify persistence, formation, merging, and fragmentation.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="obs-footer">
+      <span>“For science. Probably.” 🐸</span>
+      <span>VESTIGIA Institute for Experimental Cryptid Ecology · Deterministic Local-State Simulation</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       MURMURATION — Deterministic Artificial-Life Simulator
+       VESTIGIA Institute for Experimental Cryptid Ecology
+       ========================================================================= */
+
+    // ---- CSS Token Palette Reader (keeps Canvas2D synchronized with :root) ----
+    function readPalette() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = (v, fb) => (cs.getPropertyValue(v) || fb).trim();
+      return {
+        bg: get('--background', '#0a0a12'),
+        surfaceLow: get('--surface-container-low', '#111118'),
+        surface: get('--surface-container', '#141422'),
+        surfaceHigh: get('--surface-container-high', '#1e1e30'),
+        text: get('--on-surface', '#e8e0f0'),
+        muted: get('--on-surface-variant', '#a098b0'),
+        outline: get('--outline', '#5a5068'),
+        outlineVar: get('--outline-variant', '#302840'),
+        pink: get('--primary', '#ff2d78'),
+        cyan: get('--secondary', '#00ffcc'),
+        amber: get('--tertiary', '#ffbe3b'),
+        violet: get('--violet', '#b388ff'),
+        error: get('--error', '#ff4444'),
+        ctx: get('--data-context', '#6e6680')
+      };
+    }
+
+    // ---- Deterministic PRNG (cyrb128 seed hash + Mulberry32) ----
+    function hashSeed(str) {
+      let h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
+      for (let i = 0; i < str.length; i++) {
+        const k = str.charCodeAt(i);
+        h1 = h2 ^ Math.imul(h1 ^ k, 597399067);
+        h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+        h3 = h4 ^ Math.imul(h3 ^ k, 951274213);
+        h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+      }
+      return (h1 ^ h2 ^ h3 ^ h4) >>> 0;
+    }
+
+    function nextRand(stateObj) {
+      stateObj.rngState = (stateObj.rngState + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(stateObj.rngState ^ (stateObj.rngState >>> 15), 1 | stateObj.rngState);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    // ---- Procedural Whimsical Naming ----
+    const CRYPTID_PREFIX = [
+      'Moth', 'Moss', 'Glimmer', 'Puddle', 'Velvet', 'Glowcap', 'Lantern',
+      'Cinder', 'Crumb', 'Dew', 'Ripple', 'Bramble', 'Static', 'Thistle',
+      'Tangle', 'Ferret', 'Silt', 'Spark', 'Wisp', 'Hearth'
+    ];
+    const CRYPTID_SUFFIX = [
+      'Pip', 'Wiggle', 'Blip', 'Nudge', 'Sprout', 'Mote', 'Skitter', 'Bink',
+      'Fuzz', 'Drift', 'Plink', 'Hop', 'Flicker', 'Snoot', 'Squeak', 'Whirl',
+      'Loom', 'Bean', 'Curl', 'Toad'
+    ];
+    const COMM_ADJECTIVES = [
+      'Suspiciously Organized', 'Unscheduled', 'Mildly Startled', 'Moss-Adjacent',
+      'Chronically Curious', 'Polite Yet Chaotic', 'Lantern-Hypnotized', 'Sleep-Deprived',
+      'Vaguely Symmetrical', 'Over-Caffeinated', 'Whisper-Bound', 'Static-Laced',
+      'Accidental', 'Cozy-Recursive', 'Glowcap-Certified', 'Friction-Tolerant'
+    ];
+    const COMM_NOUNS = [
+      'Crumbs', 'Wiggle', 'Puddle Consensus', 'Snack Parliament', 'Antennae Bureau',
+      'Frog Committee', 'Moth Choir', 'Nap Guild', 'Sigh Syndicate', 'Doodle Assembly',
+      'Drift Society', 'Hearth-Squatters', 'Glitch Quorum', 'Beanbag Covenant'
+    ];
+
+    function makeAgentName(id, rng) {
+      const p = CRYPTID_PREFIX[Math.floor(rng() * CRYPTID_PREFIX.length)];
+      const s = CRYPTID_SUFFIX[Math.floor(rng() * CRYPTID_SUFFIX.length)];
+      return `${p}-${s} #${id}`;
+    }
+
+    function makeCommunityName(seedVal) {
+      const a = COMM_ADJECTIVES[seedVal % COMM_ADJECTIVES.length];
+      const n = COMM_NOUNS[Math.floor(seedVal / COMM_ADJECTIVES.length) % COMM_NOUNS.length];
+      return (seedVal % 3 === 0) ? `Order of the ${a} ${n}` : `${a} ${n}`;
+    }
+
+    // ---- Constants ----
+    const WORLD_W = 1000;
+    const WORLD_H = 640;
+    const GRID_COLS = 50;
+    const GRID_ROWS = 32;
+    const CELL_W = WORLD_W / GRID_COLS;
+    const CELL_H = WORLD_H / GRID_ROWS;
+    const SENSE_RADIUS = 65;
+    const CLUSTER_RADIUS = 45;
+    const MAX_IND_MEM = 16;
+
+    // ---- Application State ----
+    let world = null;
+    let savedSnapshot = null;
+    let branches = [];
+    let activeBranchId = 'main';
+
+    let uiState = {
+      running: true,
+      speed: 1,
+      activeTab: 'vivarium',
+      expandedMap: false,
+      canvasTool: 'inspect',
+      selectedAgentId: null,
+      followedAgentId: null,
+      favoriteIds: [],
+      relThreshold: 0.12,
+      relShowNeg: true,
+      popActionPct: 25,
+      transplantKeepInd: true,
+      transplantKeepRel: true,
+      communityFilterActive: true,
+      overlays: {
+        signals: true,
+        traces: true,
+        attention: true,
+        trails: false,
+        affinities: false,
+        communities: true
+      }
+    };
+
+    let relLayout = {
+      positions: new Map(),
+      initialized: false
+    };
+
+    let palette = readPalette();
+    let animFrameId = 0;
+    let lastTimestamp = 0;
+    let tickAccumulator = 0;
+    let saveDebounceTimer = null;
+    let isPointerDown = false;
+    let lastNoticeTick = -100;
+
+    // ---- World Factory ----
+    function createWorld(seedStr, agentCount) {
+      const cleanSeed = String(seedStr || 'VESTIGIA-77').trim() || 'VESTIGIA-77';
+      const count = Math.max(200, Math.min(400, parseInt(agentCount, 10) || 240));
+      const w = {
+        seed: cleanSeed,
+        rngState: hashSeed(cleanSeed),
+        tick: 0,
+        nextAgentId: 0,
+        agentCountTarget: count,
+        params: {
+          indDecayScale: 1.0,
+          relDecay: 0.0025,
+          traceDiffusion: 0.08,
+          traceDecay: 0.015,
+          attentionScarcity: 1.0,
+          signalNoise: 0.05
+        },
+        memoryEnabled: {
+          individual: true,
+          relational: true,
+          environmental: true
+        },
+        signalGate: {
+          emit: true,
+          recv: true
+        },
+        agents: [],
+        affinities: new Map(), // key "minId:maxId" -> float [-1, 1]
+        traceGrid: new Float32Array(GRID_COLS * GRID_ROWS),
+        barrierGrid: new Uint8Array(GRID_COLS * GRID_ROWS),
+        beacons: [], // {x, y, strength, freq, ttl}
+        ripples: [], // visual signal ripples {x, y, r, maxR, colorType, alpha}
+        communities: [], // active detected communities
+        communityHistory: [], // all observed communities (active + dissolved/merged/fragmented)
+        nextCommunitySeq: 1,
+        metricsHistory: [], // array of metric snapshots every 10 ticks
+        windowInteractions: 0,
+        notebook: []
+      };
+
+      const rng = () => nextRand(w);
+      for (let i = 0; i < count; i++) {
+        w.agents.push(spawnAgent(w, rng, null));
+      }
+
+      addNotebookEntry(w, 'emergence', `Terrarium initialized with ${count} cryptids under seed "${cleanSeed}".`);
+      detectCommunitiesAndMetrics(w);
+      return w;
+    }
+
+    function spawnAgent(w, rng, forcedPos) {
+      const id = w.nextAgentId++;
+      const x = forcedPos ? forcedPos.x : 40 + rng() * (WORLD_W - 80);
+      const y = forcedPos ? forcedPos.y : 40 + rng() * (WORLD_H - 80);
+      const heading = rng() * Math.PI * 2;
+      const attnCap = 0.7 + rng() * 0.85;
+      return {
+        id,
+        name: makeAgentName(id, rng),
+        x,
+        y,
+        vx: Math.cos(heading) * 1.8,
+        vy: Math.sin(heading) * 1.8,
+        heading,
+        attention: attnCap * (0.75 + 0.25 * rng()),
+        stimulation: 0,
+        overstimulated: false,
+        lastSignalStrength: 0,
+        lastSignalFreq: rng(),
+        communityId: null,
+        trail: [{ x, y }],
+        encounters: [], // {otherId, otherName, x, y, valence, salience, tick}
+        traits: {
+          curiosity: 0.15 + rng() * 0.85,
+          noveltyPref: rng(),
+          signalEmit: 0.2 + rng() * 0.8,
+          signalSens: 0.25 + rng() * 0.75,
+          attractThresh: 0.08 + rng() * 0.35,
+          averseThresh: -(0.08 + rng() * 0.35),
+          attnCap,
+          attnRecovery: 0.012 + rng() * 0.028,
+          movePersist: 0.60 + rng() * 0.32,
+          memStrength: 0.35 + rng() * 0.65,
+          memDecay: 0.004 + rng() * 0.014,
+          traceSens: 0.15 + rng() * 0.85,
+          stimTolerance: 0.40 + rng() * 0.75
+        }
+      };
+    }
+
+    function affKey(a, b) {
+      return a < b ? `${a}:${b}` : `${b}:${a}`;
+    }
+
+    function getAffinity(w, a, b) {
+      if (!w.memoryEnabled.relational) return 0;
+      return w.affinities.get(affKey(a, b)) || 0;
+    }
+
+    function adjustAffinity(w, a, b, delta) {
+      if (!w.memoryEnabled.relational || a === b) return;
+      const key = affKey(a, b);
+      const prev = w.affinities.get(key) || 0;
+      const next = Math.max(-1, Math.min(1, prev + delta));
+      if (Math.abs(next) < 0.004) {
+        w.affinities.delete(key);
+      } else {
+        w.affinities.set(key, next);
+      }
+    }
+
+    function addNotebookEntry(w, kind, text) {
+      w.notebook.unshift({
+        tick: w.tick,
+        kind,
+        text
+      });
+      if (w.notebook.length > 180) w.notebook.pop();
+    }
+
+    // ---- Simulation Tick Step (Fixed dt = 1) ----
+    function stepWorld(w) {
+      const rng = () => nextRand(w);
+      w.tick += 1;
+
+      // 1. Spatial Hash Grid for O(N) neighbor queries
+      const shSize = 68;
+      const shCols = Math.ceil(WORLD_W / shSize);
+      const shRows = Math.ceil(WORLD_H / shSize);
+      const buckets = new Array(shCols * shRows);
+      for (let i = 0; i < buckets.length; i++) buckets[i] = [];
+
+      const agents = w.agents;
+      const n = agents.length;
+      for (let i = 0; i < n; i++) {
+        const a = agents[i];
+        const cx = Math.max(0, Math.min(shCols - 1, Math.floor(a.x / shSize)));
+        const cy = Math.max(0, Math.min(shRows - 1, Math.floor(a.y / shSize)));
+        buckets[cy * shCols + cx].push(i);
+      }
+
+      // 2. Update temporary beacons
+      for (let b = w.beacons.length - 1; b >= 0; b--) {
+        w.beacons[b].ttl -= 1;
+        if (w.beacons[b].ttl <= 0) w.beacons.splice(b, 1);
+      }
+
+      // 3. Emit signals
+      for (let i = 0; i < n; i++) {
+        const a = agents[i];
+        if (!w.signalGate.emit) {
+          a.lastSignalStrength = 0;
+          continue;
+        }
+        const attnFrac = a.attention / a.traits.attnCap;
+        const quietScale = a.overstimulated ? 0.18 : (0.35 + 0.65 * attnFrac);
+        a.lastSignalStrength = a.traits.signalEmit * quietScale;
+        a.lastSignalFreq = Math.max(0, Math.min(1,
+          0.5 * a.traits.curiosity + 0.35 * attnFrac + (a.overstimulated ? 0.25 : 0) + (rng() - 0.5) * w.params.signalNoise
+        ));
+
+        if (rng() < 0.045 * a.traits.signalEmit && !a.overstimulated && w.ripples.length < 70) {
+          w.ripples.push({
+            x: a.x,
+            y: a.y,
+            r: 4,
+            maxR: 28 + a.traits.signalEmit * 22,
+            colorType: a.traits.curiosity > 0.6 ? 'violet' : 'cyan',
+            alpha: 0.55
+          });
+        }
+      }
+
+      // 4. Local perception, attention, interactions, and steering
+      const nextHeadings = new Float32Array(n);
+      const nextSpeeds = new Float32Array(n);
+      const r2 = SENSE_RADIUS * SENSE_RADIUS;
+      const intR2 = 24 * 24;
+
+      for (let i = 0; i < n; i++) {
+        const a = agents[i];
+        const cx = Math.max(0, Math.min(shCols - 1, Math.floor(a.x / shSize)));
+        const cy = Math.max(0, Math.min(shRows - 1, Math.floor(a.y / shSize)));
+
+        let signalLoad = 0;
+        let fx = Math.cos(a.heading) * a.traits.movePersist;
+        let fy = Math.sin(a.heading) * a.traits.movePersist;
+        let neighborCount = 0;
+
+        for (let dy = -1; dy <= 1; dy++) {
+          const ny = cy + dy;
+          if (ny < 0 || ny >= shRows) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = cx + dx;
+            if (nx < 0 || nx >= shCols) continue;
+            const cell = buckets[ny * shCols + nx];
+            for (let k = 0; k < cell.length; k++) {
+              const j = cell[k];
+              if (j === i) continue;
+              const b = agents[j];
+              const rx = b.x - a.x;
+              const ry = b.y - a.y;
+              const d2 = rx * rx + ry * ry;
+              if (d2 > r2 || d2 < 0.001) continue;
+
+              const d = Math.sqrt(d2);
+              const ux = rx / d;
+              const uy = ry / d;
+              neighborCount++;
+
+              // Signal reception
+              let perceivedSig = 0;
+              if (w.signalGate.recv) {
+                const atten = 1 / (1 + d / 30);
+                perceivedSig = b.lastSignalStrength * atten * a.traits.signalSens;
+                signalLoad += perceivedSig;
+              }
+
+              // Pairwise affinity & novelty
+              const aff = getAffinity(w, a.id, b.id);
+              const freqDiff = Math.abs(a.lastSignalFreq - b.lastSignalFreq);
+              const noveltyBonus = (aff === 0 ? 0.14 * a.traits.noveltyPref : 0);
+
+              if (a.overstimulated) {
+                // Withdrawal: flee crowded local neighbors
+                const repulse = 1.35 * (1 - d / SENSE_RADIUS);
+                fx -= ux * repulse;
+                fy -= uy * repulse;
+              } else {
+                // Social steering
+                let pull = 0;
+                if (aff > a.traits.attractThresh) {
+                  pull = (0.45 + aff * 0.75) * (d < 16 ? -0.9 : 1.0);
+                } else if (aff < a.traits.averseThresh) {
+                  pull = -0.85 * (1 - d / SENSE_RADIUS);
+                } else {
+                  const resonance = Math.max(-0.2, 0.35 - freqDiff) * perceivedSig;
+                  pull = (resonance + noveltyBonus) * (d < 14 ? -0.8 : 1.0);
+                }
+                fx += ux * pull;
+                fy += uy * pull;
+              }
+
+              // Close encounter processing (only process pair i < j once per tick)
+              if (i < j && d2 < intR2) {
+                w.windowInteractions += 1;
+                const eitherOver = a.overstimulated || b.overstimulated;
+                const valence = eitherOver ? -1 : (0.5 - freqDiff + 0.25 * (a.attention / a.traits.attnCap));
+                const positive = valence >= 0;
+
+                if (positive) {
+                  adjustAffinity(w, a.id, b.id, 0.045 * (1 - Math.abs(getAffinity(w, a.id, b.id))));
+                } else {
+                  adjustAffinity(w, a.id, b.id, -0.065 * (1 + Math.max(0, getAffinity(w, a.id, b.id))));
+                }
+
+                // Store individual memory (throttled per pair to every 6 ticks for meaningful history)
+                if (w.memoryEnabled.individual && (w.tick + a.id + b.id) % 6 === 0) {
+                  recordEncounter(a, b, valence, w.tick);
+                  recordEncounter(b, a, valence, w.tick);
+                }
+              }
+            }
+          }
+        }
+
+        // Temporary Signal Beacons
+        if (w.signalGate.recv) {
+          for (let bIdx = 0; bIdx < w.beacons.length; bIdx++) {
+            const bc = w.beacons[bIdx];
+            const rx = bc.x - a.x;
+            const ry = bc.y - a.y;
+            const d2 = rx * rx + ry * ry;
+            if (d2 < 140 * 140 && d2 > 4) {
+              const d = Math.sqrt(d2);
+              const atten = 1 / (1 + d / 45);
+              signalLoad += bc.strength * atten * a.traits.signalSens * 0.7;
+              if (!a.overstimulated) {
+                const pull = 0.55 * a.traits.curiosity * atten;
+                fx += (rx / d) * pull;
+                fy += (ry / d) * pull;
+              }
+            }
+          }
+        }
+
+        // Environmental noise contribution
+        signalLoad += w.params.signalNoise * 0.45;
+
+        // Update stimulation EMA & finite attention
+        a.stimulation = a.stimulation * 0.85 + signalLoad * 0.15;
+        const attnCost = 0.032 * w.params.attentionScarcity * signalLoad;
+        const quietFactor = Math.max(0, 1 - signalLoad / Math.max(0.2, a.traits.stimTolerance));
+        const attnRec = a.traits.attnRecovery * quietFactor * (a.overstimulated ? 1.35 : 1.0);
+        a.attention = Math.max(0, Math.min(a.traits.attnCap, a.attention + attnRec - attnCost));
+
+        // Overstimulation hysteresis
+        const attnRatio = a.attention / a.traits.attnCap;
+        if (!a.overstimulated && (a.stimulation > a.traits.stimTolerance || attnRatio < 0.05)) {
+          a.overstimulated = true;
+        } else if (a.overstimulated && attnRatio >= 0.45 && a.stimulation < 0.65 * a.traits.stimTolerance) {
+          a.overstimulated = false;
+        }
+
+        // Individual memory spatial pull & decay
+        if (w.memoryEnabled.individual && a.encounters.length > 0) {
+          let bestMem = null;
+          let bestScore = 0;
+          for (let m = a.encounters.length - 1; m >= 0; m--) {
+            const mem = a.encounters[m];
+            mem.salience *= Math.exp(-mem.decayRate * w.params.indDecayScale);
+            if (mem.salience < 0.04) {
+              a.encounters.splice(m, 1);
+              continue;
+            }
+            const score = Math.abs(mem.valence) * mem.salience;
+            if (score > bestScore) {
+              bestScore = score;
+              bestMem = mem;
+            }
+          }
+          if (bestMem && !a.overstimulated) {
+            const mx = bestMem.x - a.x;
+            const my = bestMem.y - a.y;
+            const md = Math.hypot(mx, my);
+            if (md > 18 && md < 220) {
+              const dirSign = bestMem.valence >= 0 ? 1 : -1;
+              const memForce = 0.24 * bestMem.salience * dirSign;
+              fx += (mx / md) * memForce;
+              fy += (my / md) * memForce;
+            }
+          }
+        }
+
+        // Environmental trace gradient steering
+        if (w.memoryEnabled.environmental && !a.overstimulated) {
+          const gx = Math.max(1, Math.min(GRID_COLS - 2, Math.floor(a.x / CELL_W)));
+          const gy = Math.max(1, Math.min(GRID_ROWS - 2, Math.floor(a.y / CELL_H)));
+          const gradX = w.traceGrid[gy * GRID_COLS + (gx + 1)] - w.traceGrid[gy * GRID_COLS + (gx - 1)];
+          const gradY = w.traceGrid[(gy + 1) * GRID_COLS + gx] - w.traceGrid[(gy - 1) * GRID_COLS + gx];
+          const traceForce = a.traits.traceSens * 1.45;
+          fx += gradX * traceForce;
+          fy += gradY * traceForce;
+        }
+
+        // Stochastic exploration
+        const jitterAngle = a.heading + (rng() - 0.5) * (1.25 + a.traits.curiosity * 1.4 + w.params.signalNoise);
+        const exploreW = 0.22 + 0.38 * a.traits.curiosity;
+        fx += Math.cos(jitterAngle) * exploreW;
+        fy += Math.sin(jitterAngle) * exploreW;
+
+        // Soft wall avoidance near borders
+        const margin = 36;
+        if (a.x < margin) fx += (margin - a.x) / margin * 1.2;
+        if (a.x > WORLD_W - margin) fx -= (a.x - (WORLD_W - margin)) / margin * 1.2;
+        if (a.y < margin) fy += (margin - a.y) / margin * 1.2;
+        if (a.y > WORLD_H - margin) fy -= (a.y - (WORLD_H - margin)) / margin * 1.2;
+
+        nextHeadings[i] = Math.atan2(fy, fx);
+        const baseSpd = 1.45 + 0.75 * a.traits.curiosity + (a.overstimulated ? 0.65 : 0);
+        nextSpeeds[i] = baseSpd * (neighborCount > 0 ? 0.94 : 1.05);
+      }
+
+      // 5. Move agents & handle barrier collisions + trace deposition
+      for (let i = 0; i < n; i++) {
+        const a = agents[i];
+        a.heading = nextHeadings[i];
+        const spd = nextSpeeds[i];
+        let nx = a.x + Math.cos(a.heading) * spd;
+        let ny = a.y + Math.sin(a.heading) * spd;
+
+        // World bounds
+        if (nx < 8) { nx = 8; a.heading = Math.PI - a.heading; }
+        if (nx > WORLD_W - 8) { nx = WORLD_W - 8; a.heading = Math.PI - a.heading; }
+        if (ny < 8) { ny = 8; a.heading = -a.heading; }
+        if (ny > WORLD_H - 8) { ny = WORLD_H - 8; a.heading = -a.heading; }
+
+        // Barrier grid check
+        const cgx = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(nx / CELL_W)));
+        const cgy = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(ny / CELL_H)));
+        if (w.barrierGrid[cgy * GRID_COLS + cgx] === 1) {
+          // Reflect back along heading
+          a.heading = a.heading + Math.PI * (0.75 + 0.5 * rng());
+          nx = a.x;
+          ny = a.y;
+        }
+
+        a.vx = nx - a.x;
+        a.vy = ny - a.y;
+        a.x = nx;
+        a.y = ny;
+
+        if (w.tick % 2 === 0) {
+          a.trail.push({ x: a.x, y: a.y });
+          if (a.trail.length > 22) a.trail.shift();
+        }
+
+        // Deposit environmental trace
+        if (w.memoryEnabled.environmental) {
+          const idx = cgy * GRID_COLS + cgx;
+          const deposit = (0.045 + 0.04 * a.lastSignalStrength) * (a.overstimulated ? 0.3 : 1.0);
+          w.traceGrid[idx] = Math.min(2.5, w.traceGrid[idx] + deposit);
+        }
+      }
+
+      // 6. Relational affinity global decay
+      if (w.memoryEnabled.relational && w.params.relDecay > 0) {
+        const decayFactor = 1 - w.params.relDecay;
+        for (const [k, v] of w.affinities.entries()) {
+          const nv = v * decayFactor;
+          if (Math.abs(nv) < 0.004) w.affinities.delete(k);
+          else w.affinities.set(k, nv);
+        }
+      }
+
+      // 7. Environmental trace diffusion & decay
+      if (w.memoryEnabled.environmental) {
+        diffuseAndDecayTraces(w);
+      }
+
+      // 8. Visual ripple expansion
+      for (let r = w.ripples.length - 1; r >= 0; r--) {
+        const rp = w.ripples[r];
+        rp.r += 1.4;
+        rp.alpha *= 0.93;
+        if (rp.r >= rp.maxR || rp.alpha < 0.03) w.ripples.splice(r, 1);
+      }
+
+      // 9. Retrospective Community Detection & Metrics every 10 ticks
+      if (w.tick % 10 === 0) {
+        detectCommunitiesAndMetrics(w);
+        maybeEmitObservationalNotice(w);
+      }
+    }
+
+    function recordEncounter(agent, other, valence, tick) {
+      agent.encounters.push({
+        otherId: other.id,
+        otherName: other.name,
+        x: agent.x,
+        y: agent.y,
+        valence,
+        salience: agent.traits.memStrength,
+        decayRate: agent.traits.memDecay,
+        tick
+      });
+      if (agent.encounters.length > MAX_IND_MEM) {
+        agent.encounters.shift();
+      }
+    }
+
+    function diffuseAndDecayTraces(w) {
+      const src = w.traceGrid;
+      const next = new Float32Array(src.length);
+      const D = w.params.traceDiffusion;
+      const keep = Math.max(0, 1 - w.params.traceDecay);
+      for (let y = 0; y < GRID_ROWS; y++) {
+        const rowOff = y * GRID_COLS;
+        for (let x = 0; x < GRID_COLS; x++) {
+          const idx = rowOff + x;
+          if (w.barrierGrid[idx] === 1) {
+            next[idx] = 0;
+            continue;
+          }
+          const c = src[idx];
+          const l = x > 0 ? src[idx - 1] : c;
+          const r = x < GRID_COLS - 1 ? src[idx + 1] : c;
+          const u = y > 0 ? src[idx - GRID_COLS] : c;
+          const d = y < GRID_ROWS - 1 ? src[idx + GRID_COLS] : c;
+          const avg = (l + r + u + d) * 0.25;
+          const val = (c + D * (avg - c)) * keep;
+          next[idx] = val < 0.0005 ? 0 : val;
+        }
+      }
+      w.traceGrid = next;
+    }
+
+    // ---- Retrospective Community Detection & Metrics ----
+    function detectCommunitiesAndMetrics(w) {
+      const agents = w.agents;
+      const n = agents.length;
+      if (n === 0) return;
+
+      const idToIdx = new Map();
+      for (let i = 0; i < n; i++) idToIdx.set(agents[i].id, i);
+
+      // Build positive affinity adjacency list (relational network)
+      const adj = Array.from({ length: n }, () => []);
+      let totalWeight = 0;
+      const degrees = new Float64Array(n);
+
+      if (w.memoryEnabled.relational) {
+        for (const [key, val] of w.affinities.entries()) {
+          if (val <= 0.12) continue;
+          const parts = key.split(':');
+          const idA = parseInt(parts[0], 10);
+          const idB = parseInt(parts[1], 10);
+          const i = idToIdx.get(idA);
+          const j = idToIdx.get(idB);
+          if (i === undefined || j === undefined) continue;
+          adj[i].push({ j, w: val });
+          adj[j].push({ j: i, w: val });
+          degrees[i] += val;
+          degrees[j] += val;
+          totalWeight += val;
+        }
+      }
+
+      // Deterministic Label Propagation (6 passes)
+      const labels = new Int32Array(n);
+      for (let i = 0; i < n; i++) labels[i] = i;
+
+      const order = new Int32Array(n);
+      for (let i = 0; i < n; i++) order[i] = i;
+      const rng = () => nextRand(w);
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+      }
+
+      for (let pass = 0; pass < 6; pass++) {
+        for (let k = 0; k < n; k++) {
+          const i = order[k];
+          const nbrs = adj[i];
+          if (nbrs.length === 0) continue;
+          const scores = new Map();
+          for (let e = 0; e < nbrs.length; e++) {
+            const lbl = labels[nbrs[e].j];
+            scores.set(lbl, (scores.get(lbl) || 0) + nbrs[e].w);
+          }
+          let bestLbl = labels[i];
+          let bestScore = -1;
+          for (const [lbl, sc] of scores.entries()) {
+            if (sc > bestScore || (sc === bestScore && lbl < bestLbl)) {
+              bestScore = sc;
+              bestLbl = lbl;
+            }
+          }
+          labels[i] = bestLbl;
+        }
+      }
+
+      // Group into candidate communities (size >= 4)
+      const groups = new Map();
+      for (let i = 0; i < n; i++) {
+        if (adj[i].length === 0) continue;
+        const lbl = labels[i];
+        if (!groups.has(lbl)) groups.set(lbl, []);
+        groups.get(lbl).push(i);
+      }
+
+      const detected = [];
+      for (const membersIdx of groups.values()) {
+        if (membersIdx.length < 4) continue;
+        const memberIds = membersIdx.map(idx => agents[idx].id);
+        let cx = 0, cy = 0;
+        for (const idx of membersIdx) {
+          cx += agents[idx].x;
+          cy += agents[idx].y;
+        }
+        cx /= membersIdx.length;
+        cy /= membersIdx.length;
+        let spread = 0;
+        for (const idx of membersIdx) {
+          spread += Math.hypot(agents[idx].x - cx, agents[idx].y - cy);
+        }
+        spread /= membersIdx.length;
+
+        // Internal affinity density
+        const memberSet = new Set(memberIds);
+        let internalSum = 0, internalPairs = 0;
+        for (let a = 0; a < membersIdx.length; a++) {
+          const u = membersIdx[a];
+          for (const edge of adj[u]) {
+            if (edge.j > u && memberSet.has(agents[edge.j].id)) {
+              internalSum += edge.w;
+              internalPairs++;
+            }
+          }
+        }
+        const maxPairs = (membersIdx.length * (membersIdx.length - 1)) / 2;
+        detected.push({
+          memberIds,
+          memberSet,
+          cx,
+          cy,
+          spread,
+          internalCohesion: maxPairs > 0 ? internalSum / maxPairs : 0,
+          internalEdges: internalPairs
+        });
+      }
+
+      // Network Modularity Q
+      let modularityQ = 0;
+      const twoM = totalWeight * 2;
+      if (twoM > 0.0001) {
+        let qSum = 0;
+        for (let i = 0; i < n; i++) {
+          if (adj[i].length === 0) continue;
+          const li = labels[i];
+          for (const edge of adj[i]) {
+            if (labels[edge.j] === li) {
+              qSum += edge.w - (degrees[i] * degrees[edge.j]) / twoM;
+            }
+          }
+        }
+        // Subtract intra-community degree pair penalty for non-adjacent nodes in same group
+        const commDegSum = new Map();
+        for (let i = 0; i < n; i++) {
+          if (adj[i].length === 0) continue;
+          commDegSum.set(labels[i], (commDegSum.get(labels[i]) || 0) + degrees[i]);
+        }
+        // Exact Newman-Girvan: Q = sum_c [ (L_c / m) - (D_c / 2m)^2 ]
+        let qExact = 0;
+        const commInternal = new Map();
+        for (let i = 0; i < n; i++) {
+          const li = labels[i];
+          for (const edge of adj[i]) {
+            if (edge.j > i && labels[edge.j] === li) {
+              commInternal.set(li, (commInternal.get(li) || 0) + edge.w);
+            }
+          }
+        }
+        for (const [lbl, degSum] of commDegSum.entries()) {
+          const lIn = commInternal.get(lbl) || 0;
+          qExact += (lIn / totalWeight) - Math.pow(degSum / twoM, 2);
+        }
+        modularityQ = Math.max(-0.5, Math.min(1, qExact));
+      }
+
+      // Match against previous active communities for persistence, merge, split, turnover
+      const prevComms = w.communities;
+      const matchedPrevCounts = new Map();
+      const matchedNewCounts = new Map();
+      const overlapPairs = [];
+
+      for (let p = 0; p < prevComms.length; p++) {
+        for (let c = 0; c < detected.length; c++) {
+          let inter = 0;
+          for (const id of detected[c].memberIds) {
+            if (prevComms[p].memberSet.has(id)) inter++;
+          }
+          const union = prevComms[p].memberIds.length + detected[c].memberIds.length - inter;
+          const jaccard = union > 0 ? inter / union : 0;
+          if (jaccard >= 0.30) {
+            overlapPairs.push({ p, c, jaccard, inter });
+            matchedPrevCounts.set(p, (matchedPrevCounts.get(p) || 0) + 1);
+            matchedNewCounts.set(c, (matchedNewCounts.get(c) || 0) + 1);
+          }
+        }
+      }
+
+      // Sort strongest overlap first
+      overlapPairs.sort((a, b) => b.jaccard - a.jaccard);
+      const assignedNew = new Set();
+      const assignedPrev = new Set();
+      const newCommunities = [];
+      let turnoverSum = 0;
+      let turnoverCount = 0;
+
+      for (const pair of overlapPairs) {
+        if (assignedNew.has(pair.c) || assignedPrev.has(pair.p)) continue;
+        assignedNew.add(pair.c);
+        assignedPrev.add(pair.p);
+
+        const prev = prevComms[pair.p];
+        const det = detected[pair.c];
+        const turnover = 1 - pair.jaccard;
+        turnoverSum += turnover;
+        turnoverCount++;
+
+        const isMerge = (matchedNewCounts.get(pair.c) || 0) > 1;
+        if (isMerge && w.tick > 10) {
+          addNotebookEntry(w, 'emergence', `Community merge into "${prev.name}" (${det.memberIds.length} cryptids).`);
+        }
+
+        const updated = {
+          uid: prev.uid,
+          name: prev.name,
+          status: 'Active',
+          birthTick: prev.birthTick,
+          lastSeenTick: w.tick,
+          age: w.tick - prev.birthTick + 10,
+          memberIds: det.memberIds,
+          memberSet: det.memberSet,
+          cx: det.cx,
+          cy: det.cy,
+          spread: det.spread,
+          internalCohesion: det.internalCohesion,
+          turnover
+        };
+        newCommunities.push(updated);
+        syncHistoryRecord(w, updated);
+      }
+
+      // Handle newly formed or split communities
+      for (let c = 0; c < detected.length; c++) {
+        if (assignedNew.has(c)) continue;
+        const det = detected[c];
+        const uid = `C-${w.nextCommunitySeq++}`;
+        const nameSeed = det.memberIds.slice(0, 3).reduce((acc, v) => acc + v * 17, w.tick);
+        const name = makeCommunityName(nameSeed);
+        const rec = {
+          uid,
+          name,
+          status: 'Active',
+          birthTick: w.tick,
+          lastSeenTick: w.tick,
+          age: 10,
+          memberIds: det.memberIds,
+          memberSet: det.memberSet,
+          cx: det.cx,
+          cy: det.cy,
+          spread: det.spread,
+          internalCohesion: det.internalCohesion,
+          turnover: 0
+        };
+        newCommunities.push(rec);
+        syncHistoryRecord(w, rec);
+        if (w.tick > 0) {
+          addNotebookEntry(w, 'emergence', `New community emerged: "${name}" (${det.memberIds.length} members).`);
+        }
+      }
+
+      // Mark disappeared / fragmented prior communities
+      for (let p = 0; p < prevComms.length; p++) {
+        if (assignedPrev.has(p)) continue;
+        const prev = prevComms[p];
+        const isSplit = (matchedPrevCounts.get(p) || 0) > 1;
+        const endStatus = isSplit ? 'Fragmented' : 'Dissolved';
+        markHistoryStatus(w, prev.uid, endStatus, w.tick);
+        if (prev.age >= 30) {
+          addNotebookEntry(w, 'emergence', `"${prev.name}" ${endStatus.toLowerCase()} after ${prev.age} ticks.`);
+        }
+      }
+
+      w.communities = newCommunities;
+
+      // Tag agents retrospectively (for display ONLY — never used in simulation rules)
+      const memberToComm = new Map();
+      for (const comm of newCommunities) {
+        for (const id of comm.memberIds) memberToComm.set(id, comm.uid);
+      }
+      for (let i = 0; i < n; i++) {
+        agents[i].communityId = memberToComm.get(agents[i].id) || null;
+      }
+
+      // Compute remaining 6 metrics
+      let attnSum = 0, overCount = 0;
+      const cr2 = CLUSTER_RADIUS * CLUSTER_RADIUS;
+      let clusteredCount = 0;
+      let alignSum = 0;
+      const freqBins = new Int32Array(8);
+      let activeEmitCount = 0;
+
+      for (let i = 0; i < n; i++) {
+        const a = agents[i];
+        attnSum += a.attention / a.traits.attnCap;
+        if (a.overstimulated) overCount++;
+        if (a.lastSignalStrength > 0.05) {
+          const bin = Math.min(7, Math.floor(a.lastSignalFreq * 8));
+          freqBins[bin]++;
+          activeEmitCount++;
+        }
+
+        let physNbrs = 0;
+        let sumVx = Math.cos(a.heading);
+        let sumVy = Math.sin(a.heading);
+        let alignCount = 1;
+        for (let j = 0; j < n; j++) {
+          if (i === j) continue;
+          const b = agents[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 <= cr2) {
+            physNbrs++;
+            sumVx += Math.cos(b.heading);
+            sumVy += Math.sin(b.heading);
+            alignCount++;
+          }
+        }
+        if (physNbrs >= 3) clusteredCount++;
+        alignSum += Math.hypot(sumVx, sumVy) / alignCount;
+      }
+
+      let sigEntropy = 0;
+      if (activeEmitCount > 0) {
+        for (let b = 0; b < 8; b++) {
+          if (freqBins[b] === 0) continue;
+          const p = freqBins[b] / activeEmitCount;
+          sigEntropy -= p * Math.log2(p);
+        }
+      }
+
+      const meanAge = newCommunities.length > 0
+        ? newCommunities.reduce((s, c) => s + c.age, 0) / newCommunities.length
+        : 0;
+      const meanTurnover = turnoverCount > 0 ? turnoverSum / turnoverCount : 0;
+
+      const snapshotMetric = {
+        tick: w.tick,
+        meanAttention: n > 0 ? attnSum / n : 0,
+        overstimPct: n > 0 ? overCount / n : 0,
+        interactionFreq: n > 0 ? w.windowInteractions / n : 0,
+        modularity: modularityQ,
+        spatialClustering: n > 0 ? clusteredCount / n : 0,
+        communityCount: newCommunities.length,
+        communityLifetime: meanAge,
+        membershipTurnover: meanTurnover,
+        signalEntropy: sigEntropy,
+        movementAlignment: n > 0 ? alignSum / n : 0
+      };
+
+      w.windowInteractions = 0;
+      w.metricsHistory.push(snapshotMetric);
+      if (w.metricsHistory.length > 240) w.metricsHistory.shift();
+    }
+
+    function syncHistoryRecord(w, comm) {
+      const idx = w.communityHistory.findIndex(c => c.uid === comm.uid);
+      const copy = {
+        uid: comm.uid,
+        name: comm.name,
+        status: comm.status,
+        birthTick: comm.birthTick,
+        lastSeenTick: comm.lastSeenTick,
+        age: comm.age,
+        size: comm.memberIds.length,
+        spread: comm.spread,
+        internalCohesion: comm.internalCohesion,
+        turnover: comm.turnover
+      };
+      if (idx >= 0) w.communityHistory[idx] = copy;
+      else w.communityHistory.unshift(copy);
+      if (w.communityHistory.length > 80) w.communityHistory.pop();
+    }
+
+    function markHistoryStatus(w, uid, status, tick) {
+      const rec = w.communityHistory.find(c => c.uid === uid);
+      if (rec) {
+        rec.status = status;
+        rec.lastSeenTick = tick;
+      }
+    }
+
+    // ---- Grounded Observational Notices ----
+    function maybeEmitObservationalNotice(w) {
+      if (w.tick - lastNoticeTick < 40 && w.tick > 20) return;
+      const m = w.metricsHistory[w.metricsHistory.length - 1];
+      if (!m) return;
+      lastNoticeTick = w.tick;
+
+      let msg = '';
+      if (m.overstimPct > 0.30) {
+        msg = `Tick ${w.tick}: ${Math.round(m.overstimPct * 100)}% of cryptids are overstimulated and retreating to quiet corners.`;
+      } else if (!w.memoryEnabled.relational && m.spatialClustering > 0.45) {
+        msg = `Tick ${w.tick}: Relational memory is offline, yet spatial clustering is ${(m.spatialClustering * 100).toFixed(0)}%. Proximity without memory confirmed.`;
+      } else if (w.communities.length > 0 && m.modularity > 0.35) {
+        const oldest = w.communities.reduce((best, c) => c.age > best.age ? c : best, w.communities[0]);
+        msg = `Tick ${w.tick}: "${oldest.name}" has persisted for ${oldest.age} ticks without a single scheduled meeting.`;
+      } else if (m.movementAlignment > 0.68) {
+        msg = `Tick ${w.tick}: Local alignment reached ${m.movementAlignment.toFixed(2)}. Nobody told them to dance, yet here we are.`;
+      } else if (w.beacons.length > 0) {
+        msg = `Tick ${w.tick}: ${w.beacons.length} active signal beacon(s) attracting curious wanderers—attention reserves depleting near emitters.`;
+      } else {
+        msg = `Tick ${w.tick}: ${w.communities.length} active relational communities; signal entropy at ${m.signalEntropy.toFixed(2)} bits.`;
+      }
+
+      const el = document.getElementById('observational-notice');
+      const tk = document.getElementById('notice-tick');
+      if (el) el.textContent = msg;
+      if (tk) tk.textContent = `Tick ${w.tick}`;
+    }
+
+    // ---- Rendering: Vivarium Canvas ----
+    function renderVivarium() {
+      const canvas = document.getElementById('vivarium-canvas');
+      if (!canvas || !world) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.floor(rect.width * dpr);
+      const targetH = Math.floor(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext('2d');
+      const sx = targetW / WORLD_W;
+      const sy = targetH / WORLD_H;
+
+      ctx.save();
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(0, 0, targetW, targetH);
+
+      // Subtle HUD coordinate grid
+      ctx.strokeStyle = palette.outlineVar;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.35;
+      for (let gx = 100; gx < WORLD_W; gx += 100) {
+        ctx.beginPath();
+        ctx.moveTo(gx * sx, 0);
+        ctx.lineTo(gx * sx, targetH);
+        ctx.stroke();
+      }
+      for (let gy = 80; gy < WORLD_H; gy += 80) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy * sy);
+        ctx.lineTo(targetW, gy * sy);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // 1. Environmental Traces overlay
+      if (uiState.overlays.traces && world.memoryEnabled.environmental) {
+        for (let y = 0; y < GRID_ROWS; y++) {
+          for (let x = 0; x < GRID_COLS; x++) {
+            const v = world.traceGrid[y * GRID_COLS + x];
+            if (v < 0.03) continue;
+            const alpha = Math.min(0.42, v * 0.22);
+            ctx.fillStyle = palette.amber;
+            ctx.globalAlpha = alpha;
+            ctx.fillRect(x * CELL_W * sx, y * CELL_H * sy, CELL_W * sx + 0.5, CELL_H * sy + 0.5);
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Barriers
+      for (let y = 0; y < GRID_ROWS; y++) {
+        for (let x = 0; x < GRID_COLS; x++) {
+          if (world.barrierGrid[y * GRID_COLS + x] === 1) {
+            ctx.fillStyle = palette.surfaceHigh;
+            ctx.fillRect(x * CELL_W * sx, y * CELL_H * sy, CELL_W * sx, CELL_H * sy);
+            ctx.strokeStyle = palette.violet;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x * CELL_W * sx, y * CELL_H * sy, CELL_W * sx, CELL_H * sy);
+          }
+        }
+      }
+
+      // Beacons
+      for (const bc of world.beacons) {
+        const bx = bc.x * sx;
+        const by = bc.y * sy;
+        ctx.strokeStyle = palette.amber;
+        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath();
+        ctx.arc(bx, by, (24 + (world.tick % 20)) * sx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = palette.amber;
+        ctx.beginPath();
+        ctx.arc(bx, by, 5 * sx, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Community retrospective hulls
+      if (uiState.overlays.communities) {
+        const commColors = [palette.cyan, palette.pink, palette.violet, palette.amber];
+        for (let c = 0; c < world.communities.length; c++) {
+          const comm = world.communities[c];
+          const color = commColors[c % commColors.length];
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 4]);
+          ctx.globalAlpha = 0.45;
+          ctx.beginPath();
+          ctx.arc(comm.cx * sx, comm.cy * sy, Math.max(26, comm.spread + 12) * sx, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 0.06;
+          ctx.fill();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 0.85;
+          ctx.font = `${Math.max(10, Math.round(11 * dpr))}px "Space Mono", monospace`;
+          ctx.fillText(comm.name, (comm.cx - 40) * sx, (comm.cy - Math.max(26, comm.spread + 12) - 4) * sy);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // 3. Affinity filaments overlay
+      if (uiState.overlays.affinities && world.memoryEnabled.relational) {
+        const idMap = new Map();
+        for (const a of world.agents) idMap.set(a.id, a);
+        ctx.lineWidth = 1;
+        for (const [key, val] of world.affinities.entries()) {
+          if (Math.abs(val) < 0.16) continue;
+          const parts = key.split(':');
+          const a = idMap.get(parseInt(parts[0], 10));
+          const b = idMap.get(parseInt(parts[1], 10));
+          if (!a || !b) continue;
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist > 140) continue;
+          ctx.strokeStyle = val >= 0 ? palette.cyan : palette.pink;
+          ctx.globalAlpha = Math.min(0.65, Math.abs(val) * 0.7);
+          ctx.beginPath();
+          ctx.moveTo(a.x * sx, a.y * sy);
+          ctx.lineTo(b.x * sx, b.y * sy);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // 4. Signal ripples
+      if (uiState.overlays.signals) {
+        for (const rp of world.ripples) {
+          ctx.strokeStyle = rp.colorType === 'violet' ? palette.violet : palette.cyan;
+          ctx.globalAlpha = rp.alpha;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(rp.x * sx, rp.y * sy, rp.r * sx, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // 5. Movement trails
+      if (uiState.overlays.trails) {
+        ctx.lineWidth = 1.2;
+        for (const a of world.agents) {
+          if (a.trail.length < 2) continue;
+          ctx.strokeStyle = a.overstimulated ? palette.pink : palette.violet;
+          ctx.globalAlpha = 0.25;
+          ctx.beginPath();
+          ctx.moveTo(a.trail[0].x * sx, a.trail[0].y * sy);
+          for (let t = 1; t < a.trail.length; t++) {
+            ctx.lineTo(a.trail[t].x * sx, a.trail[t].y * sy);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // 6. Cryptids (body, antennae, eyes, attention halo)
+      const favSet = new Set(uiState.favoriteIds);
+      for (const a of world.agents) {
+        const ax = a.x * sx;
+        const ay = a.y * sy;
+        const attnRatio = a.attention / a.traits.attnCap;
+        const bodyColor = a.overstimulated
+          ? palette.pink
+          : (a.traits.curiosity > 0.65 ? palette.violet : (a.traits.traceSens > 0.65 ? palette.amber : palette.cyan));
+
+        // Attention Halo
+        if (uiState.overlays.attention) {
+          ctx.strokeStyle = bodyColor;
+          ctx.globalAlpha = 0.14 + 0.35 * attnRatio;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(ax, ay, (7 + 4 * attnRatio) * sx, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // Cute Cryptid Silhouette (rotated by heading)
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(a.heading);
+
+        const rad = 4.8 * sx;
+        const bob = Math.sin((world.tick * 0.25) + a.id) * 0.8 * sx;
+
+        // Antennae
+        ctx.strokeStyle = bodyColor;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(rad * 0.4, -rad * 0.4);
+        ctx.quadraticCurveTo(rad * 1.1, -rad * 1.2 + bob, rad * 1.5, -rad * 0.9 + bob);
+        ctx.moveTo(rad * 0.4, rad * 0.4);
+        ctx.quadraticCurveTo(rad * 1.1, rad * 1.2 - bob, rad * 1.5, rad * 0.9 - bob);
+        ctx.stroke();
+
+        // Body
+        ctx.fillStyle = bodyColor;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rad * 1.15, rad * 0.88, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eyes
+        ctx.fillStyle = palette.bg;
+        ctx.beginPath();
+        ctx.arc(rad * 0.45, -rad * 0.32, rad * 0.24, 0, Math.PI * 2);
+        ctx.arc(rad * 0.45, rad * 0.32, rad * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = palette.text;
+        ctx.beginPath();
+        ctx.arc(rad * 0.52, -rad * 0.32, rad * 0.11, 0, Math.PI * 2);
+        ctx.arc(rad * 0.52, rad * 0.32, rad * 0.11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // Favorite star or Selected reticle
+        if (favSet.has(a.id)) {
+          ctx.fillStyle = palette.amber;
+          ctx.font = `${Math.round(11 * dpr)}px "Space Mono", monospace`;
+          ctx.fillText('★', ax - 4 * sx, ay - 9 * sy);
+        }
+
+        if (a.id === uiState.selectedAgentId || a.id === uiState.followedAgentId) {
+          ctx.strokeStyle = a.id === uiState.followedAgentId ? palette.cyan : palette.pink;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(ax, ay, 13 * sx, 0, Math.PI * 2);
+          ctx.stroke();
+          if (a.id === uiState.followedAgentId) {
+            ctx.fillStyle = palette.cyan;
+            ctx.font = `${Math.round(10 * dpr)}px "Space Mono", monospace`;
+            ctx.fillText(a.name, ax + 15 * sx, ay - 6 * sy);
+          }
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // ---- Rendering: Relations Network Graph ----
+    function renderRelations() {
+      const canvas = document.getElementById('relations-canvas');
+      if (!canvas || !world) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.floor(rect.width * dpr);
+      const targetH = Math.floor(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const modeEl = document.getElementById('rel-layout-mode');
+      const mode = modeEl ? modeEl.value : 'force';
+      const thresh = uiState.relThreshold;
+
+      const agents = world.agents;
+      const n = agents.length;
+      const idToAgent = new Map();
+      for (const a of agents) idToAgent.set(a.id, a);
+
+      // Initialize or sync force positions
+      for (const a of agents) {
+        if (!relLayout.positions.has(a.id)) {
+          relLayout.positions.set(a.id, { x: a.x, y: a.y, vx: 0, vy: 0 });
+        }
+      }
+
+      // Collect edges above threshold
+      const edges = [];
+      let posCount = 0, negCount = 0, posSum = 0;
+      if (world.memoryEnabled.relational) {
+        for (const [key, val] of world.affinities.entries()) {
+          if (Math.abs(val) < thresh) continue;
+          if (val < 0 && !uiState.relShowNeg) continue;
+          const parts = key.split(':');
+          const idA = parseInt(parts[0], 10);
+          const idB = parseInt(parts[1], 10);
+          if (!idToAgent.has(idA) || !idToAgent.has(idB)) continue;
+          edges.push({ a: idA, b: idB, w: val });
+          if (val >= 0) { posCount++; posSum += val; }
+          else negCount++;
+        }
+      }
+
+      // Lightweight force-directed relaxation step
+      if (mode === 'force') {
+        const cx = WORLD_W * 0.5;
+        const cy = WORLD_H * 0.5;
+        for (let i = 0; i < n; i++) {
+          const p = relLayout.positions.get(agents[i].id);
+          p.vx = (p.vx + (cx - p.x) * 0.0018) * 0.85;
+          p.vy = (p.vy + (cy - p.y) * 0.0018) * 0.85;
+        }
+        // Sampled repulsion for mobile speed
+        const stride = Math.max(1, Math.floor(n / 80));
+        for (let i = 0; i < n; i++) {
+          const p1 = relLayout.positions.get(agents[i].id);
+          for (let j = (i + 1) % stride; j < n; j += stride) {
+            if (i === j) continue;
+            const p2 = relLayout.positions.get(agents[j].id);
+            const dx = p1.x - p2.x;
+            const dy = p1.y - p2.y;
+            const d2 = dx * dx + dy * dy + 16;
+            if (d2 < 9000) {
+              const f = 140 / d2;
+              p1.vx += dx * f;
+              p1.vy += dy * f;
+            }
+          }
+        }
+        for (const e of edges) {
+          if (e.w <= 0) continue;
+          const p1 = relLayout.positions.get(e.a);
+          const p2 = relLayout.positions.get(e.b);
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const f = 0.03 * e.w;
+          p1.vx += dx * f; p1.vy += dy * f;
+          p2.vx -= dx * f; p2.vy -= dy * f;
+        }
+        for (let i = 0; i < n; i++) {
+          const p = relLayout.positions.get(agents[i].id);
+          p.x = Math.max(24, Math.min(WORLD_W - 24, p.x + p.vx));
+          p.y = Math.max(24, Math.min(WORLD_H - 24, p.y + p.vy));
+        }
+      }
+
+      const ctx = canvas.getContext('2d');
+      const sx = targetW / WORLD_W;
+      const sy = targetH / WORLD_H;
+
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(0, 0, targetW, targetH);
+
+      const getPos = (a) => mode === 'spatial' ? { x: a.x, y: a.y } : relLayout.positions.get(a.id);
+
+      // Draw edges
+      for (const e of edges) {
+        const a = idToAgent.get(e.a);
+        const b = idToAgent.get(e.b);
+        const p1 = getPos(a);
+        const p2 = getPos(b);
+        const isEgo = uiState.selectedAgentId === e.a || uiState.selectedAgentId === e.b;
+        ctx.strokeStyle = e.w >= 0 ? palette.cyan : palette.pink;
+        ctx.lineWidth = isEgo ? 2.2 : 1;
+        ctx.globalAlpha = isEgo ? 0.9 : Math.min(0.45, Math.abs(e.w) * 0.7);
+        ctx.beginPath();
+        ctx.moveTo(p1.x * sx, p1.y * sy);
+        ctx.lineTo(p2.x * sx, p2.y * sy);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Community colors map
+      const commColorMap = new Map();
+      const commCols = [palette.cyan, palette.pink, palette.violet, palette.amber];
+      world.communities.forEach((c, idx) => commColorMap.set(c.uid, commCols[idx % commCols.length]));
+
+      // Draw nodes
+      for (const a of agents) {
+        const p = getPos(a);
+        const px = p.x * sx;
+        const py = p.y * sy;
+        const isSel = a.id === uiState.selectedAgentId;
+        const nodeCol = a.communityId ? (commColorMap.get(a.communityId) || palette.cyan) : palette.ctx;
+
+        ctx.fillStyle = nodeCol;
+        ctx.beginPath();
+        ctx.arc(px, py, (isSel ? 7 : 4) * sx, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isSel) {
+          ctx.strokeStyle = palette.text;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+
+      // Update side stats
+      const elEdges = document.getElementById('rel-stat-edges');
+      const elRatio = document.getElementById('rel-stat-ratio');
+      const elMean = document.getElementById('rel-stat-mean');
+      const elMod = document.getElementById('rel-stat-mod');
+      if (elEdges) elEdges.textContent = String(edges.length);
+      if (elRatio) elRatio.textContent = `${posCount} / ${negCount}`;
+      if (elMean) elMean.textContent = posCount > 0 ? (posSum / posCount).toFixed(3) : '0.000';
+      const latest = world.metricsHistory[world.metricsHistory.length - 1];
+      if (elMod && latest) elMod.textContent = latest.modularity.toFixed(3);
+    }
+
+    // ---- Rendering: Memory Trace Preview ----
+    function renderTracePreview() {
+      const canvas = document.getElementById('trace-preview-canvas');
+      if (!canvas || !world) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const cw = canvas.width / GRID_COLS;
+      const ch = canvas.height / GRID_ROWS;
+      let totalMass = 0;
+      let peak = 0;
+
+      for (let y = 0; y < GRID_ROWS; y++) {
+        for (let x = 0; x < GRID_COLS; x++) {
+          const v = world.traceGrid[y * GRID_COLS + x];
+          totalMass += v;
+          if (v > peak) peak = v;
+          if (v > 0.01) {
+            ctx.fillStyle = palette.amber;
+            ctx.globalAlpha = Math.min(0.95, v * 0.55);
+            ctx.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5);
+          }
+          if (world.barrierGrid[y * GRID_COLS + x] === 1) {
+            ctx.fillStyle = palette.violet;
+            ctx.globalAlpha = 0.7;
+            ctx.fillRect(x * cw, y * ch, cw, ch);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      const elMass = document.getElementById('mem-env-mass');
+      const elPeak = document.getElementById('mem-env-peak');
+      if (elMass) elMass.textContent = totalMass.toFixed(1);
+      if (elPeak) elPeak.textContent = peak.toFixed(2);
+    }
+
+    // ---- Rendering: Dynamics Time-Series Charts ----
+    const chartHoverState = {};
+
+    function drawTimeChart(canvasId, seriesList, maxYOverride, readoutId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || !world) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const padL = 42 * dpr, padR = 14 * dpr, padT = 18 * dpr, padB = 26 * dpr;
+
+      ctx.fillStyle = palette.surfaceLow;
+      ctx.fillRect(0, 0, W, H);
+
+      const data = world.metricsHistory;
+      if (data.length < 2) {
+        ctx.fillStyle = palette.muted;
+        ctx.font = `${Math.round(11 * dpr)}px "Space Mono", monospace`;
+        ctx.fillText('Collecting samples (10-tick intervals)…', padL, H / 2);
+        return;
+      }
+
+      let maxY = maxYOverride || 1;
+      if (!maxYOverride) {
+        maxY = 0.1;
+        for (const pt of data) {
+          for (const s of seriesList) {
+            if (pt[s.key] > maxY) maxY = pt[s.key];
+          }
+        }
+        maxY *= 1.15;
+      }
+
+      // Gridlines
+      ctx.strokeStyle = palette.outlineVar;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = palette.muted;
+      ctx.font = `${Math.round(10 * dpr)}px "Space Mono", monospace`;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + ((H - padT - padB) * g) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        const val = (maxY * (4 - g)) / 4;
+        ctx.fillText(val >= 10 ? val.toFixed(0) : val.toFixed(2), 4 * dpr, y + 3 * dpr);
+      }
+
+      // Series lines
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      for (const s of seriesList) {
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2 * dpr;
+        ctx.beginPath();
+        for (let i = 0; i < data.length; i++) {
+          const x = padL + (i / (data.length - 1)) * plotW;
+          const v = Math.max(0, Math.min(maxY, data[i][s.key]));
+          const y = padT + plotH - (v / maxY) * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Interactive crosshair if hovering/tapping
+      const hoverNorm = chartHoverState[canvasId];
+      if (hoverNorm !== undefined && hoverNorm !== null) {
+        const idx = Math.max(0, Math.min(data.length - 1, Math.round(hoverNorm * (data.length - 1))));
+        const hx = padL + (idx / (data.length - 1)) * plotW;
+        ctx.strokeStyle = palette.text;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(hx, padT);
+        ctx.lineTo(hx, padT + plotH);
+        ctx.stroke();
+
+        const pt = data[idx];
+        const parts = [`t=${pt.tick}`];
+        for (const s of seriesList) {
+          const v = pt[s.key];
+          const hy = padT + plotH - (Math.max(0, Math.min(maxY, v)) / maxY) * plotH;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(hx, hy, 3.5 * dpr, 0, Math.PI * 2);
+          ctx.fill();
+          parts.push(`${s.label}: ${v >= 10 ? v.toFixed(1) : v.toFixed(2)}`);
+        }
+        if (readoutId) {
+          const rEl = document.getElementById(readoutId);
+          if (rEl) rEl.textContent = parts.join(' · ');
+        }
+      }
+
+      // Legend at top
+      let lx = padL;
+      for (const s of seriesList) {
+        ctx.fillStyle = s.color;
+        ctx.fillRect(lx, 6 * dpr, 10 * dpr, 3 * dpr);
+        ctx.fillStyle = palette.text;
+        const latestVal = data[data.length - 1][s.key];
+        const lbl = `${s.label}: ${latestVal >= 10 ? latestVal.toFixed(1) : latestVal.toFixed(2)}`;
+        ctx.fillText(lbl, lx + 14 * dpr, 11 * dpr);
+        lx += ctx.measureText(lbl).width + 26 * dpr;
+      }
+
+      // X axis ticks
+      ctx.fillStyle = palette.muted;
+      ctx.fillText(`t=${data[0].tick}`, padL, H - 7 * dpr);
+      const endLbl = `t=${data[data.length - 1].tick}`;
+      ctx.fillText(endLbl, W - padR - ctx.measureText(endLbl).width, H - 7 * dpr);
+    }
+
+    function renderAllCharts() {
+      drawTimeChart('chart-attention', [
+        { key: 'meanAttention', label: 'Mean Attn', color: palette.cyan },
+        { key: 'overstimPct', label: 'Overstim %', color: palette.pink },
+        { key: 'interactionFreq', label: 'Interact/10t', color: palette.amber }
+      ], null, 'readout-attention');
+
+      drawTimeChart('chart-structure', [
+        { key: 'modularity', label: 'Modularity Q', color: palette.pink },
+        { key: 'spatialClustering', label: 'Spatial Cluster', color: palette.cyan }
+      ], 1.0, 'readout-structure');
+
+      drawTimeChart('chart-communities', [
+        { key: 'communityLifetime', label: 'Mean Age (t)', color: palette.violet },
+        { key: 'communityCount', label: 'Active Comms', color: palette.cyan }
+      ], null, 'readout-communities');
+
+      drawTimeChart('chart-entropy', [
+        { key: 'signalEntropy', label: 'Entropy (bits)', color: palette.amber },
+        { key: 'movementAlignment', label: 'Alignment', color: palette.cyan }
+      ], 3.2, 'readout-entropy');
+    }
+
+    function renderBranchCompareChart() {
+      const canvas = document.getElementById('chart-branch-compare');
+      if (!canvas || !world) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const padL = 38 * dpr, padR = 12 * dpr, padT = 20 * dpr, padB = 20 * dpr;
+      ctx.fillStyle = palette.surfaceLow;
+      ctx.fillRect(0, 0, W, H);
+
+      const cols = [palette.cyan, palette.pink, palette.amber, palette.violet];
+      let maxLen = 2;
+      for (const b of branches) {
+        const wObj = b.id === activeBranchId ? world : b.data;
+        if (wObj.metricsHistory.length > maxLen) maxLen = wObj.metricsHistory.length;
+      }
+
+      ctx.strokeStyle = palette.outlineVar;
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 2; g++) {
+        const y = padT + ((H - padT - padB) * g) / 2;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      }
+      ctx.fillStyle = palette.muted;
+      ctx.font = `${Math.round(9 * dpr)}px "Space Mono", monospace`;
+      ctx.fillText('Q=1.0', 4 * dpr, padT + 4 * dpr);
+      ctx.fillText('Q=0.0', 4 * dpr, H - padB);
+
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      let lx = padL;
+      branches.forEach((b, bIdx) => {
+        const wObj = b.id === activeBranchId ? world : b.data;
+        const hist = wObj.metricsHistory;
+        const col = cols[bIdx % cols.length];
+        if (hist.length >= 2) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2 * dpr;
+          ctx.beginPath();
+          for (let i = 0; i < hist.length; i++) {
+            const x = padL + (i / (maxLen - 1)) * plotW;
+            const y = padT + plotH - Math.max(0, Math.min(1, hist[i].modularity)) * plotH;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.fillStyle = col;
+        ctx.fillRect(lx, 6 * dpr, 8 * dpr, 3 * dpr);
+        ctx.fillStyle = palette.text;
+        const shortLbl = b.label.slice(0, 18);
+        ctx.fillText(shortLbl, lx + 11 * dpr, 11 * dpr);
+        lx += ctx.measureText(shortLbl).width + 20 * dpr;
+      });
+    }
+
+    // ---- UI Update Functions ----
+    function updateTelemetryHUD() {
+      if (!world) return;
+      const m = world.metricsHistory[world.metricsHistory.length - 1];
+      const setText = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setText('kpi-tick', String(world.tick));
+      setText('kpi-pop', `${world.agents.length} cryptids`);
+      if (m) {
+        setText('kpi-attention', `${Math.round(m.meanAttention * 100)}%`);
+        setText('kpi-overstim', `${Math.round(m.overstimPct * 100)}% overstimulated`);
+        setText('kpi-interactions', m.interactionFreq.toFixed(2));
+        setText('kpi-modularity', m.modularity.toFixed(2));
+        setText('kpi-communities', `${m.communityCount} communities`);
+        setText('kpi-clustering', m.spatialClustering.toFixed(2));
+        setText('kpi-alignment', m.movementAlignment.toFixed(2));
+        setText('kpi-entropy', `H = ${m.signalEntropy.toFixed(2)} bits`);
+      }
+
+      // Update Memory Tab KPIs
+      let totalEnc = 0, salSum = 0;
+      for (const a of world.agents) {
+        totalEnc += a.encounters.length;
+        for (const e of a.encounters) salSum += e.salience;
+      }
+      setText('mem-ind-count', String(totalEnc));
+      setText('mem-ind-salience', totalEnc > 0 ? (salSum / totalEnc).toFixed(2) : '0.00');
+      setText('mem-ind-status', world.memoryEnabled.individual ? 'Enabled' : 'Disabled');
+
+      let relSum = 0;
+      for (const v of world.affinities.values()) relSum += Math.abs(v);
+      setText('mem-rel-count', String(world.affinities.size));
+      setText('mem-rel-mean', world.affinities.size > 0 ? (relSum / world.affinities.size).toFixed(3) : '0.000');
+      setText('mem-rel-status', world.memoryEnabled.relational ? 'Enabled' : 'Disabled');
+      setText('mem-env-status', world.memoryEnabled.environmental ? 'Enabled' : 'Disabled');
+
+      updateInspector();
+    }
+
+    function updateInspector() {
+      const emptyBox = document.getElementById('insp-empty');
+      const bodyBox = document.getElementById('insp-body');
+      const actionsBox = document.getElementById('insp-actions');
+      const titleEl = document.getElementById('insp-name');
+      if (!emptyBox || !bodyBox || !titleEl || !world) return;
+
+      const agent = world.agents.find(a => a.id === uiState.selectedAgentId);
+      if (!agent) {
+        titleEl.textContent = 'No Cryptid Selected';
+        emptyBox.style.display = 'block';
+        bodyBox.style.display = 'none';
+        if (actionsBox) actionsBox.style.display = 'none';
+        return;
+      }
+
+      emptyBox.style.display = 'none';
+      bodyBox.style.display = 'grid';
+      if (actionsBox) actionsBox.style.display = 'flex';
+      titleEl.textContent = agent.name;
+
+      const isFav = uiState.favoriteIds.includes(agent.id);
+      const favBtn = document.getElementById('btn-fav-agent');
+      if (favBtn) {
+        favBtn.textContent = isFav ? '★ Starred' : '★ Star';
+        favBtn.classList.toggle('is-active', isFav);
+      }
+      const folBtn = document.getElementById('btn-follow-agent');
+      if (folBtn) {
+        const isFol = uiState.followedAgentId === agent.id;
+        folBtn.textContent = isFol ? 'Following' : 'Follow';
+        folBtn.classList.toggle('is-active', isFol);
+      }
+
+      const badge = document.getElementById('insp-state-badge');
+      if (badge) {
+        badge.textContent = agent.overstimulated ? 'Overstimulated (Withdrawing)' : 'Attentive / Exploring';
+        badge.className = agent.overstimulated ? 'badge-neon is-pink' : 'badge-neon';
+      }
+
+      const coords = document.getElementById('insp-coords');
+      if (coords) coords.textContent = `x: ${Math.round(agent.x)}, y: ${Math.round(agent.y)}`;
+
+      const attnPct = Math.round((agent.attention / agent.traits.attnCap) * 100);
+      const attnTxt = document.getElementById('insp-attn-text');
+      const attnBar = document.getElementById('insp-attn-bar');
+      if (attnTxt) attnTxt.textContent = `${agent.attention.toFixed(2)} / ${agent.traits.attnCap.toFixed(2)}`;
+      if (attnBar) attnBar.style.width = `${Math.max(0, Math.min(100, attnPct))}%`;
+
+      const stimPct = Math.round((agent.stimulation / agent.traits.stimTolerance) * 100);
+      const stimTxt = document.getElementById('insp-stim-text');
+      const stimBar = document.getElementById('insp-stim-bar');
+      if (stimTxt) stimTxt.textContent = `${agent.stimulation.toFixed(2)} / ${agent.traits.stimTolerance.toFixed(2)}`;
+      if (stimBar) stimBar.style.width = `${Math.max(0, Math.min(100, stimPct))}%`;
+
+      const commEl = document.getElementById('insp-community');
+      if (commEl) {
+        const comm = world.communities.find(c => c.uid === agent.communityId);
+        commEl.textContent = comm ? `${comm.name} (${comm.memberIds.length} members)` : 'Unaligned (Solo Drift)';
+      }
+
+      const traitsEl = document.getElementById('insp-traits');
+      if (traitsEl) {
+        const t = agent.traits;
+        const rows = [
+          ['Curiosity', t.curiosity.toFixed(2)],
+          ['Novelty Pref', t.noveltyPref.toFixed(2)],
+          ['Signal Emit', t.signalEmit.toFixed(2)],
+          ['Signal Sens', t.signalSens.toFixed(2)],
+          ['Persistence', t.movePersist.toFixed(2)],
+          ['Trace Sens', t.traceSens.toFixed(2)],
+          ['Mem Strength', t.memStrength.toFixed(2)],
+          ['Recovery', t.attnRecovery.toFixed(3)]
+        ];
+        traitsEl.innerHTML = rows.map(([k, v]) => `
+          <div class="mini-item">
+            <span style="color: var(--on-surface-variant);">${k}</span>
+            <span style="color: var(--secondary);">${v}</span>
+          </div>
+        `).join('');
+      }
+
+      // Strongest Affinities
+      const affEl = document.getElementById('insp-affinities');
+      if (affEl) {
+        const pairs = [];
+        for (const other of world.agents) {
+          if (other.id === agent.id) continue;
+          const v = getAffinity(world, agent.id, other.id);
+          if (Math.abs(v) >= 0.05) pairs.push({ other, v });
+        }
+        pairs.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+        const top = pairs.slice(0, 6);
+        affEl.innerHTML = top.length === 0
+          ? `<div class="mini-item" style="color: var(--on-surface-variant);">No active relational ties yet.</div>`
+          : top.map(p => `
+            <div class="mini-item">
+              <button type="button" class="mini-item-btn" onclick="selectAgent(${p.other.id})">${p.other.name}</button>
+              <span style="color: ${p.v >= 0 ? 'var(--secondary)' : 'var(--primary)'};">${p.v >= 0 ? '+' : ''}${p.v.toFixed(2)}</span>
+            </div>
+          `).join('');
+      }
+
+      // Recent Individual Encounters
+      const memEl = document.getElementById('insp-memories');
+      if (memEl) {
+        const recent = agent.encounters.slice(-6).reverse();
+        memEl.innerHTML = recent.length === 0
+          ? `<div class="mini-item" style="color: var(--on-surface-variant);">Encounter buffer empty.</div>`
+          : recent.map(e => `
+            <div class="mini-item">
+              <button type="button" class="mini-item-btn" onclick="selectAgent(${e.otherId})">${e.otherName}</button>
+              <span style="color: ${e.valence >= 0 ? 'var(--tertiary)' : 'var(--primary)'};">t${e.tick} (${e.valence >= 0 ? '+' : ''}${e.valence.toFixed(1)})</span>
+            </div>
+          `).join('');
+      }
+
+      // Movement History
+      const moveStatsEl = document.getElementById('insp-move-stats');
+      const trailCoordsEl = document.getElementById('insp-trail-coords');
+      if (moveStatsEl && trailCoordsEl) {
+        let pathLen = 0;
+        for (let i = 1; i < agent.trail.length; i++) {
+          const dx = agent.trail[i].x - agent.trail[i - 1].x;
+          const dy = agent.trail[i].y - agent.trail[i - 1].y;
+          if (Math.abs(dx) < WORLD_W * 0.5 && Math.abs(dy) < WORLD_H * 0.5) {
+            pathLen += Math.hypot(dx, dy);
+          }
+        }
+        const deg = Math.round(((Math.atan2(agent.vy, agent.vx) * 180) / Math.PI + 360) % 360);
+        moveStatsEl.textContent = `${Math.round(pathLen)} px (${agent.trail.length} pts) · ${deg}°`;
+        const crumbs = agent.trail.slice(-6).map(pt => `(${Math.round(pt.x)},${Math.round(pt.y)})`).join(' → ');
+        trailCoordsEl.textContent = crumbs || 'No trail recorded yet.';
+      }
+    }
+
+    function renderFieldGuide() {
+      const cardsEl = document.getElementById('community-cards');
+      const favEl = document.getElementById('favorite-list');
+      const transSel = document.getElementById('select-transplant-comm');
+      if (!world) return;
+
+      if (transSel) {
+        const prevVal = transSel.value;
+        transSel.innerHTML = world.communities.length === 0
+          ? `<option value="">No active community detected yet…</option>`
+          : world.communities.map(c => `<option value="${c.uid}">${c.name} (${c.memberIds.length} members, age ${c.age}t)</option>`).join('');
+        if (prevVal && world.communities.some(c => c.uid === prevVal)) transSel.value = prevVal;
+      }
+
+      if (cardsEl) {
+        const list = uiState.communityFilterActive
+          ? world.communityHistory.filter(c => c.status === 'Active')
+          : world.communityHistory;
+
+        if (list.length === 0) {
+          cardsEl.innerHTML = `<div class="plain-panel"><p style="margin: 0; color: var(--on-surface-variant);">No relational communities detected yet. Allow agents to encounter each other and form pairwise affinities.</p></div>`;
+        } else {
+          cardsEl.innerHTML = list.map(c => {
+            const badgeCls = c.status === 'Active' ? 'badge-neon' : (c.status === 'Fragmented' ? 'badge-neon is-amber' : 'badge-neon is-pink');
+            return `
+              <div class="neon-panel is-cyan" style="display: grid; gap: var(--space-sm);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-xs);">
+                  <h3 style="margin: 0; color: var(--on-surface);">${c.name}</h3>
+                  <span class="${badgeCls}">${c.status}</span>
+                </div>
+                <div class="trait-grid" style="font-family: var(--font-label); font-size: var(--label-size);">
+                  <div>Members: <span style="color: var(--secondary);">${c.size}</span></div>
+                  <div>Lifetime: <span style="color: var(--violet);">${c.age} ticks</span></div>
+                  <div>Cohesion: <span style="color: var(--tertiary);">${c.internalCohesion.toFixed(2)}</span></div>
+                  <div>Turnover: <span style="color: var(--primary);">${(c.turnover * 100).toFixed(0)}%</span></div>
+                </div>
+                ${c.status === 'Active' ? `
+                  <div class="btn-row">
+                    <button type="button" class="btn-neon is-compact is-cyan" onclick="highlightCommunityInVivarium('${c.uid}')">Locate in Vivarium</button>
+                    <button type="button" class="btn-neon is-compact is-violet" onclick="quickTransplant('${c.uid}')">Transplant</button>
+                  </div>
+                ` : `<span class="kpi-sub">Born t${c.birthTick} · Last seen t${c.lastSeenTick}</span>`}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      if (favEl) {
+        const favAgents = world.agents.filter(a => uiState.favoriteIds.includes(a.id));
+        favEl.innerHTML = favAgents.length === 0
+          ? `<div class="mini-item" style="color: var(--on-surface-variant);">No favorites starred yet. Click a cryptid in the Vivarium and press ★ Star.</div>`
+          : favAgents.map(a => `
+            <div class="mini-item">
+              <button type="button" class="mini-item-btn" onclick="jumpToAgent(${a.id})">${a.name}</button>
+              <span style="color: var(--tertiary);">${a.overstimulated ? 'Overstim' : 'Calm'}</span>
+            </div>
+          `).join('');
+      }
+    }
+
+    function renderNotebook() {
+      const feed = document.getElementById('notebook-feed');
+      const filterEl = document.getElementById('nb-filter');
+      if (!feed || !world) return;
+      const filter = filterEl ? filterEl.value : 'all';
+      const items = filter === 'all' ? world.notebook : world.notebook.filter(n => n.kind === filter);
+      if (items.length === 0) {
+        feed.innerHTML = `<div class="plain-panel" style="color: var(--on-surface-variant);">No notebook entries match this filter yet.</div>`;
+        return;
+      }
+      feed.innerHTML = items.map(item => `
+        <div class="log-entry is-${item.kind}">
+          <div class="log-meta">
+            <span>${item.kind.toUpperCase()}</span>
+            <span>Tick ${item.tick}</span>
+          </div>
+          <div>${escapeHtml(item.text)}</div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // ---- Serialization & Snapshot / Branching ----
+    function serializeWorld(w) {
+      return {
+        seed: w.seed,
+        rngState: w.rngState,
+        tick: w.tick,
+        nextAgentId: w.nextAgentId,
+        agentCountTarget: w.agentCountTarget,
+        params: { ...w.params },
+        memoryEnabled: { ...w.memoryEnabled },
+        signalGate: { ...w.signalGate },
+        agents: w.agents.map(a => ({
+          ...a,
+          trail: a.trail.slice(-10),
+          encounters: a.encounters.map(e => ({ ...e })),
+          traits: { ...a.traits }
+        })),
+        affinities: Array.from(w.affinities.entries()),
+        traceGrid: Array.from(w.traceGrid),
+        barrierGrid: Array.from(w.barrierGrid),
+        beacons: w.beacons.map(b => ({ ...b })),
+        communities: w.communities.map(c => ({
+          ...c,
+          memberIds: [...c.memberIds]
+        })),
+        communityHistory: w.communityHistory.map(c => ({ ...c })),
+        nextCommunitySeq: w.nextCommunitySeq,
+        metricsHistory: w.metricsHistory.map(m => ({ ...m })),
+        windowInteractions: w.windowInteractions,
+        notebook: w.notebook.slice(0, 80).map(n => ({ ...n }))
+      };
+    }
+
+    function deserializeWorld(data) {
+      const w = {
+        seed: data.seed || 'RESTORED',
+        rngState: data.rngState >>> 0,
+        tick: data.tick || 0,
+        nextAgentId: data.nextAgentId || data.agents.length,
+        agentCountTarget: data.agentCountTarget || data.agents.length,
+        params: { ...data.params },
+        memoryEnabled: { ...data.memoryEnabled },
+        signalGate: { ...data.signalGate },
+        agents: data.agents.map(a => ({
+          ...a,
+          trail: a.trail ? a.trail.map(p => ({ ...p })) : [{ x: a.x, y: a.y }],
+          encounters: a.encounters ? a.encounters.map(e => ({ ...e })) : [],
+          traits: { ...a.traits }
+        })),
+        affinities: new Map(data.affinities || []),
+        traceGrid: new Float32Array(data.traceGrid || new Array(GRID_COLS * GRID_ROWS).fill(0)),
+        barrierGrid: new Uint8Array(data.barrierGrid || new Array(GRID_COLS * GRID_ROWS).fill(0)),
+        beacons: (data.beacons || []).map(b => ({ ...b })),
+        ripples: [],
+        communities: (data.communities || []).map(c => ({
+          ...c,
+          memberIds: [...c.memberIds],
+          memberSet: new Set(c.memberIds)
+        })),
+        communityHistory: (data.communityHistory || []).map(c => ({ ...c })),
+        nextCommunitySeq: data.nextCommunitySeq || 1,
+        metricsHistory: (data.metricsHistory || []).map(m => ({ ...m })),
+        windowInteractions: data.windowInteractions || 0,
+        notebook: (data.notebook || []).map(n => ({ ...n }))
+      };
+      return w;
+    }
+
+    function syncControlsToWorld() {
+      if (!world) return;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      setVal('input-seed', world.seed);
+      setVal('slider-ind-decay', world.params.indDecayScale);
+      setTxt('val-ind-decay', `${Number(world.params.indDecayScale).toFixed(1)}×`);
+      setVal('slider-rel-decay', world.params.relDecay);
+      setTxt('val-rel-decay', Number(world.params.relDecay).toFixed(4));
+      setVal('slider-trace-diff', world.params.traceDiffusion);
+      setTxt('val-trace-diff', Number(world.params.traceDiffusion).toFixed(2));
+      setVal('slider-trace-decay', world.params.traceDecay);
+      setTxt('val-trace-decay', Number(world.params.traceDecay).toFixed(3));
+      setVal('slider-attn-scarcity', world.params.attentionScarcity);
+      setTxt('val-attn-scarcity', `${Number(world.params.attentionScarcity).toFixed(1)}×`);
+      setVal('slider-sig-noise', world.params.signalNoise);
+      setTxt('val-sig-noise', Number(world.params.signalNoise).toFixed(2));
+
+      const btnInd = document.getElementById('btn-toggle-ind');
+      if (btnInd) btnInd.textContent = world.memoryEnabled.individual ? 'Disable' : 'Enable';
+      const btnRel = document.getElementById('btn-toggle-rel');
+      if (btnRel) btnRel.textContent = world.memoryEnabled.relational ? 'Disable' : 'Enable';
+      const btnEnv = document.getElementById('btn-toggle-env');
+      if (btnEnv) btnEnv.textContent = world.memoryEnabled.environmental ? 'Disable' : 'Enable';
+
+      const btnEmit = document.getElementById('btn-mute-emit');
+      if (btnEmit) {
+        btnEmit.textContent = world.signalGate.emit ? 'Mute Signal Emission' : 'Restore Signal Emission';
+        btnEmit.classList.toggle('is-active', !world.signalGate.emit);
+      }
+      const btnRecv = document.getElementById('btn-mute-recv');
+      if (btnRecv) {
+        btnRecv.textContent = world.signalGate.recv ? 'Mute Signal Reception' : 'Restore Signal Reception';
+        btnRecv.classList.toggle('is-active', !world.signalGate.recv);
+      }
+    }
+
+    function renderBranchesUI() {
+      const listEl = document.getElementById('branch-list');
+      const tableEl = document.getElementById('branch-compare-body');
+      const pill = document.getElementById('active-branch-pill');
+
+      const activeB = branches.find(b => b.id === activeBranchId);
+      if (pill && activeB) pill.textContent = `Branch: ${activeB.label}`;
+
+      if (listEl) {
+        listEl.innerHTML = branches.map(b => `
+          <div class="mini-item" style="${b.id === activeBranchId ? 'border-color: var(--primary);' : ''}">
+            <button type="button" class="mini-item-btn" onclick="switchBranch('${b.id}')">${escapeHtml(b.label)}</button>
+            <span style="color: var(--on-surface-variant);">t${b.id === activeBranchId ? world.tick : b.data.tick}</span>
+          </div>
+        `).join('');
+      }
+
+      if (tableEl) {
+        tableEl.innerHTML = branches.map(b => {
+          const wObj = b.id === activeBranchId ? world : b.data;
+          const m = wObj.metricsHistory[wObj.metricsHistory.length - 1] || {
+            meanAttention: 0, modularity: 0, spatialClustering: 0, communityCount: 0
+          };
+          return `
+            <tr class="${b.id === activeBranchId ? 'is-selected' : ''}" onclick="switchBranch('${b.id}')" style="cursor: pointer;">
+              <td>${escapeHtml(b.label)}</td>
+              <td>${wObj.tick}</td>
+              <td>${Math.round(m.meanAttention * 100)}%</td>
+              <td>${m.modularity.toFixed(2)}</td>
+              <td>${m.spatialClustering.toFixed(2)}</td>
+              <td>${m.communityCount}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+      renderBranchCompareChart();
+    }
+
+    // ---- Hoisted Event Handlers (HTML onclick/onchange/oninput) ----
+    function togglePlayPause() {
+      uiState.running = !uiState.running;
+      const btn = document.getElementById('btn-play-pause');
+      if (btn) {
+        btn.textContent = uiState.running ? 'Pause' : 'Resume';
+        btn.classList.toggle('is-active', !uiState.running);
+      }
+      scheduleSaveState();
+    }
+
+    function stepOnce() {
+      if (!world) return;
+      uiState.running = false;
+      const btn = document.getElementById('btn-play-pause');
+      if (btn) {
+        btn.textContent = 'Resume';
+        btn.classList.add('is-active');
+      }
+      stepWorld(world);
+      renderCurrentTab();
+      updateTelemetryHUD();
+    }
+
+    function setSpeed(val) {
+      uiState.speed = parseFloat(val) || 1;
+    }
+
+    function randomizeSeed() {
+      const words = ['SPIRAL', 'GLOWCAP', 'MOTH', 'FROG', 'SIGNAL', 'HEARTH', 'PRISM', 'DRIFT'];
+      const w = words[Math.floor(Math.random() * words.length)];
+      const num = Math.floor(10 + Math.random() * 899);
+      const inp = document.getElementById('input-seed');
+      if (inp) inp.value = `${w}-${num}`;
+      resetWorldImmediate();
+    }
+
+    function setAgentCount(val) {
+      if (world) world.agentCountTarget = parseInt(val, 10) || 240;
+      resetWorldImmediate();
+    }
+
+    function resetWorld(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Confirm Reset?';
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = 'Reset World';
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = 'Reset World';
+      }
+      resetWorldImmediate();
+    }
+
+    function resetWorldImmediate() {
+      const seedEl = document.getElementById('input-seed');
+      const popEl = document.getElementById('select-pop');
+      const seed = seedEl ? seedEl.value : 'VESTIGIA-77';
+      const pop = popEl ? popEl.value : 240;
+
+      world = createWorld(seed, pop);
+      uiState.selectedAgentId = null;
+      uiState.followedAgentId = null;
+      relLayout.positions.clear();
+      branches = [{ id: 'main', label: 'Control (Main)', data: serializeWorld(world) }];
+      activeBranchId = 'main';
+      syncControlsToWorld();
+      renderBranchesUI();
+      renderCurrentTab();
+      updateTelemetryHUD();
+      scheduleSaveState();
+    }
+
+    function switchTab(tabName) {
+      uiState.activeTab = tabName;
+      const tabs = ['vivarium', 'relations', 'memory', 'dynamics', 'experiments', 'fieldguide', 'notebook'];
+      for (const t of tabs) {
+        const panel = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tabbtn-${t}`);
+        if (panel) panel.classList.toggle('is-active', t === tabName);
+        if (btn) {
+          btn.classList.toggle('is-active', t === tabName);
+          btn.setAttribute('aria-selected', t === tabName ? 'true' : 'false');
+        }
+      }
+      renderCurrentTab();
+      scheduleSaveState();
+    }
+
+    function renderCurrentTab() {
+      if (!world) return;
+      if (uiState.activeTab === 'vivarium') renderVivarium();
+      else if (uiState.activeTab === 'relations') renderRelations();
+      else if (uiState.activeTab === 'memory') renderTracePreview();
+      else if (uiState.activeTab === 'dynamics') renderAllCharts();
+      else if (uiState.activeTab === 'experiments') renderBranchesUI();
+      else if (uiState.activeTab === 'fieldguide') renderFieldGuide();
+      else if (uiState.activeTab === 'notebook') renderNotebook();
+    }
+
+    function toggleOverlay(key) {
+      uiState.overlays[key] = !uiState.overlays[key];
+      const btn = document.getElementById(`ov-${key}`);
+      if (btn) {
+        const cls = key === 'communities' ? 'is-on-pink' : 'is-on';
+        btn.classList.toggle(cls, uiState.overlays[key]);
+      }
+      renderVivarium();
+    }
+
+    function toggleExpandMap() {
+      uiState.expandedMap = !uiState.expandedMap;
+      const lay = document.getElementById('vivarium-layout');
+      const btn = document.getElementById('btn-expand-map');
+      if (lay) lay.classList.toggle('is-expanded', uiState.expandedMap);
+      if (btn) btn.textContent = uiState.expandedMap ? 'Dock Inspector' : 'Expand Map';
+      setTimeout(() => renderVivarium(), 50);
+    }
+
+    function setCanvasTool(tool) {
+      uiState.canvasTool = tool;
+      const tools = ['inspect', 'barrier', 'passage', 'beacon', 'erase'];
+      for (const t of tools) {
+        const b = document.getElementById(`tool-${t}`);
+        if (b) b.classList.toggle('is-active', t === tool);
+      }
+    }
+
+    function clearEnvironmentObjects() {
+      if (!world) return;
+      world.barrierGrid.fill(0);
+      world.beacons = [];
+      addNotebookEntry(world, 'intervention', 'Cleared all painted barriers and temporary signal beacons.');
+      renderVivarium();
+      renderNotebook();
+    }
+
+    function selectAgent(id) {
+      uiState.selectedAgentId = id;
+      updateInspector();
+      renderVivarium();
+      if (uiState.activeTab === 'relations') {
+        updateRelationsEgo();
+        renderRelations();
+      }
+    }
+
+    function toggleFavoriteSelected() {
+      if (uiState.selectedAgentId === null) return;
+      const id = uiState.selectedAgentId;
+      const idx = uiState.favoriteIds.indexOf(id);
+      if (idx >= 0) uiState.favoriteIds.splice(idx, 1);
+      else uiState.favoriteIds.push(id);
+      updateInspector();
+      renderFieldGuide();
+      renderVivarium();
+      scheduleSaveState();
+    }
+
+    function toggleFollowSelected() {
+      if (uiState.selectedAgentId === null) return;
+      uiState.followedAgentId = uiState.followedAgentId === uiState.selectedAgentId ? null : uiState.selectedAgentId;
+      updateInspector();
+      renderVivarium();
+    }
+
+    function jumpToAgent(id) {
+      uiState.selectedAgentId = id;
+      uiState.followedAgentId = id;
+      switchTab('vivarium');
+      updateInspector();
+    }
+
+    function updateRelThreshold(val) {
+      uiState.relThreshold = parseFloat(val) || 0.12;
+      const lbl = document.getElementById('rel-thresh-val');
+      if (lbl) lbl.textContent = uiState.relThreshold.toFixed(2);
+      renderRelations();
+    }
+
+    function toggleRelNegative() {
+      uiState.relShowNeg = !uiState.relShowNeg;
+      const btn = document.getElementById('rel-show-neg');
+      if (btn) btn.classList.toggle('is-on-pink', uiState.relShowNeg);
+      renderRelations();
+    }
+
+    function reseedForceLayout() {
+      if (!world) return;
+      for (const a of world.agents) {
+        relLayout.positions.set(a.id, { x: a.x, y: a.y, vx: 0, vy: 0 });
+      }
+      renderRelations();
+    }
+
+    function updateRelationsEgo() {
+      const el = document.getElementById('rel-ego-text');
+      if (!el || !world) return;
+      const a = world.agents.find(x => x.id === uiState.selectedAgentId);
+      if (!a) {
+        el.textContent = 'Click any node in the graph to inspect its local relational neighborhood.';
+        return;
+      }
+      let pos = 0, neg = 0;
+      for (const b of world.agents) {
+        if (b.id === a.id) continue;
+        const v = getAffinity(world, a.id, b.id);
+        if (v >= uiState.relThreshold) pos++;
+        else if (v <= -uiState.relThreshold) neg++;
+      }
+      el.textContent = `${a.name}: ${pos} positive links, ${neg} aversive links (threshold ±${uiState.relThreshold.toFixed(2)}).`;
+    }
+
+    function setParam(key, val) {
+      if (!world) return;
+      world.params[key] = parseFloat(val);
+      syncControlsToWorld();
+    }
+
+    function toggleMemorySystem(sys) {
+      if (!world) return;
+      world.memoryEnabled[sys] = !world.memoryEnabled[sys];
+      const stateWord = world.memoryEnabled[sys] ? 'Enabled' : 'Disabled';
+      addNotebookEntry(world, 'intervention', `${stateWord} ${sys} memory system.`);
+      syncControlsToWorld();
+      updateTelemetryHUD();
+      renderNotebook();
+    }
+
+    function eraseMemorySystem(sys, btn) {
+      if (!world) return;
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        const orig = btn.textContent;
+        btn.dataset.orig = orig;
+        btn.textContent = 'Confirm Erase?';
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = btn.dataset.orig || orig;
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = btn.dataset.orig || 'Erase';
+      }
+
+      if (sys === 'individual') {
+        for (const a of world.agents) a.encounters = [];
+        addNotebookEntry(world, 'intervention', 'Erased ALL individual encounter memories across every cryptid.');
+      } else if (sys === 'relational') {
+        world.affinities.clear();
+        addNotebookEntry(world, 'intervention', 'Erased ALL pairwise relational affinities.');
+      } else if (sys === 'environmental') {
+        world.traceGrid.fill(0);
+        addNotebookEntry(world, 'intervention', 'Erased ALL environmental spatial traces.');
+      }
+      detectCommunitiesAndMetrics(world);
+      updateTelemetryHUD();
+      renderCurrentTab();
+    }
+
+    function toggleSignalGate(kind) {
+      if (!world) return;
+      world.signalGate[kind] = !world.signalGate[kind];
+      addNotebookEntry(world, 'intervention', `${world.signalGate[kind] ? 'Restored' : 'Muted'} signal ${kind === 'emit' ? 'emission' : 'reception'}.`);
+      syncControlsToWorld();
+    }
+
+    function updatePopPctLabel(val) {
+      uiState.popActionPct = parseInt(val, 10) || 25;
+      const lbl = document.getElementById('val-pop-pct');
+      if (lbl) lbl.textContent = `${uiState.popActionPct}%`;
+    }
+
+    function interveneRemovePct() {
+      if (!world || world.agents.length <= 20) return;
+      const rng = () => nextRand(world);
+      const numToRemove = Math.min(world.agents.length - 10, Math.max(1, Math.round(world.agents.length * uiState.popActionPct / 100)));
+      for (let i = 0; i < numToRemove; i++) {
+        const idx = Math.floor(rng() * world.agents.length);
+        const removed = world.agents.splice(idx, 1)[0];
+        for (const k of Array.from(world.affinities.keys())) {
+          if (k.startsWith(`${removed.id}:`) || k.endsWith(`:${removed.id}`)) world.affinities.delete(k);
+        }
+      }
+      addNotebookEntry(world, 'intervention', `Removed ${numToRemove} cryptids (${uiState.popActionPct}% population ablation).`);
+      detectCommunitiesAndMetrics(world);
+      updateTelemetryHUD();
+      renderCurrentTab();
+    }
+
+    function interveneReplacePct() {
+      if (!world) return;
+      const rng = () => nextRand(world);
+      const num = Math.max(1, Math.round(world.agents.length * uiState.popActionPct / 100));
+      for (let i = 0; i < num; i++) {
+        const idx = Math.floor(rng() * world.agents.length);
+        const old = world.agents[idx];
+        for (const k of Array.from(world.affinities.keys())) {
+          if (k.startsWith(`${old.id}:`) || k.endsWith(`:${old.id}`)) world.affinities.delete(k);
+        }
+        world.agents[idx] = spawnAgent(world, rng, null);
+      }
+      addNotebookEntry(world, 'intervention', `Replaced ${num} cryptids (${uiState.popActionPct}%) with randomized-trait newcomers.`);
+      detectCommunitiesAndMetrics(world);
+      updateTelemetryHUD();
+      renderCurrentTab();
+    }
+
+    function interveneAddRandom(count) {
+      if (!world) return;
+      const rng = () => nextRand(world);
+      const cap = Math.min(count, 420 - world.agents.length);
+      for (let i = 0; i < cap; i++) {
+        world.agents.push(spawnAgent(world, rng, null));
+      }
+      addNotebookEntry(world, 'intervention', `Introduced ${cap} cryptids with randomized traits.`);
+      updateTelemetryHUD();
+      renderCurrentTab();
+    }
+
+    function toggleTransplantOption(which) {
+      if (which === 'ind') {
+        uiState.transplantKeepInd = !uiState.transplantKeepInd;
+        const b = document.getElementById('chk-keep-ind');
+        if (b) b.classList.toggle('is-on', uiState.transplantKeepInd);
+      } else {
+        uiState.transplantKeepRel = !uiState.transplantKeepRel;
+        const b = document.getElementById('chk-keep-rel');
+        if (b) b.classList.toggle('is-on-pink', uiState.transplantKeepRel);
+      }
+    }
+
+    function quickTransplant(uid) {
+      switchTab('experiments');
+      const sel = document.getElementById('select-transplant-comm');
+      if (sel) sel.value = uid;
+      transplantSelectedCommunity();
+    }
+
+    function transplantSelectedCommunity() {
+      if (!world) return;
+      const sel = document.getElementById('select-transplant-comm');
+      const msg = document.getElementById('transplant-msg');
+      const uid = sel ? sel.value : '';
+      const comm = world.communities.find(c => c.uid === uid);
+      if (!comm) {
+        if (msg) msg.textContent = 'Select an active community first.';
+        return;
+      }
+
+      saveSnapshot();
+      const memberSet = new Set(comm.memberIds);
+      const keptAgents = world.agents.filter(a => memberSet.has(a.id));
+      const newAff = new Map();
+      if (uiState.transplantKeepRel) {
+        for (const [k, v] of world.affinities.entries()) {
+          const [a, b] = k.split(':').map(Number);
+          if (memberSet.has(a) && memberSet.has(b)) newAff.set(k, v);
+        }
+      }
+
+      // Clean environment: zero traces, barriers, beacons; center transplanted group
+      const rng = () => nextRand(world);
+      for (const a of keptAgents) {
+        a.x = WORLD_W * 0.5 + (rng() - 0.5) * 160;
+        a.y = WORLD_H * 0.5 + (rng() - 0.5) * 140;
+        a.trail = [{ x: a.x, y: a.y }];
+        if (!uiState.transplantKeepInd) a.encounters = [];
+      }
+      world.agents = keptAgents;
+      world.affinities = newAff;
+      world.traceGrid.fill(0);
+      world.barrierGrid.fill(0);
+      world.beacons = [];
+      world.ripples = [];
+      addNotebookEntry(world, 'intervention',
+        `Transplanted "${comm.name}" (${keptAgents.length} cryptids) into clean terrarium. IndMem=${uiState.transplantKeepInd}, RelAff=${uiState.transplantKeepRel}.`
+      );
+      detectCommunitiesAndMetrics(world);
+      if (msg) msg.textContent = `Transplanted "${comm.name}" (${keptAgents.length} members). Snapshot auto-saved.`;
+      updateTelemetryHUD();
+      renderCurrentTab();
+    }
+
+    function highlightCommunityInVivarium(uid) {
+      if (!world) return;
+      const comm = world.communities.find(c => c.uid === uid);
+      if (comm && comm.memberIds.length > 0) {
+        uiState.selectedAgentId = comm.memberIds[0];
+        if (!uiState.overlays.communities) toggleOverlay('communities');
+        switchTab('vivarium');
+        updateInspector();
+      }
+    }
+
+    function toggleCommunityFilter() {
+      uiState.communityFilterActive = !uiState.communityFilterActive;
+      const b = document.getElementById('fg-filter-active');
+      if (b) {
+        b.classList.toggle('is-on', uiState.communityFilterActive);
+        b.textContent = uiState.communityFilterActive ? 'Active Only' : 'All History';
+      }
+      renderFieldGuide();
+    }
+
+    // ---- Snapshot & Branch Management ----
+    function saveSnapshot() {
+      if (!world) return;
+      savedSnapshot = serializeWorld(world);
+      const btn = document.getElementById('btn-restore-snap');
+      const st = document.getElementById('snap-status');
+      if (btn) btn.disabled = false;
+      if (st) st.textContent = `Snapshot captured at Tick ${world.tick} (${world.agents.length} cryptids, seed "${world.seed}").`;
+    }
+
+    function restoreSnapshot() {
+      if (!savedSnapshot) return;
+      world = deserializeWorld(savedSnapshot);
+      const st = document.getElementById('snap-status');
+      if (st) st.textContent = `Restored world to Tick ${world.tick}.`;
+      syncControlsToWorld();
+      renderCurrentTab();
+      updateTelemetryHUD();
+    }
+
+    function createBranchFromSnapshot() {
+      if (!savedSnapshot) saveSnapshot();
+      const inp = document.getElementById('input-branch-name');
+      const rawName = inp ? inp.value.trim() : '';
+      const label = rawName || `Branch-${branches.length}`;
+      const id = `b-${Date.now()}-${branches.length}`;
+
+      // Save current active branch before switching
+      saveActiveBranchBuffer();
+      const cloned = deserializeWorld(savedSnapshot);
+      branches.push({ id, label, data: serializeWorld(cloned) });
+      activeBranchId = id;
+      world = cloned;
+      addNotebookEntry(world, 'intervention', `Branched "${label}" from snapshot at Tick ${world.tick}.`);
+      syncControlsToWorld();
+      renderBranchesUI();
+      updateTelemetryHUD();
+      renderCurrentTab();
+    }
+
+    function saveActiveBranchBuffer() {
+      if (!world) return;
+      const cur = branches.find(b => b.id === activeBranchId);
+      if (cur) cur.data = serializeWorld(world);
+    }
+
+    function switchBranch(branchId) {
+      if (branchId === activeBranchId) return;
+      saveActiveBranchBuffer();
+      const target = branches.find(b => b.id === branchId);
+      if (!target) return;
+      activeBranchId = branchId;
+      world = deserializeWorld(target.data);
+      relLayout.positions.clear();
+      syncControlsToWorld();
+      renderBranchesUI();
+      updateTelemetryHUD();
+      renderCurrentTab();
+    }
+
+    function runPresetExperiment(kind) {
+      if (!world) return;
+      saveSnapshot();
+      const baseSnap = serializeWorld(world);
+      const ctrlWorld = deserializeWorld(baseSnap);
+      const expWorld = deserializeWorld(baseSnap);
+
+      let expLabel = '';
+      if (kind === 'ablation') {
+        expLabel = 'Exp: Relational Memory Ablated';
+        expWorld.memoryEnabled.relational = false;
+        expWorld.affinities.clear();
+        addNotebookEntry(expWorld, 'intervention', 'PRESET [Memory Ablation]: Erased & disabled relational memory.');
+      } else if (kind === 'disruption') {
+        expLabel = 'Exp: Environmental Disruption';
+        expWorld.traceGrid.fill(0);
+        for (let y = 4; y < GRID_ROWS - 4; y++) {
+          expWorld.barrierGrid[y * GRID_COLS + Math.floor(GRID_COLS / 2)] = 1;
+        }
+        addNotebookEntry(expWorld, 'intervention', 'PRESET [Env Disruption]: Wiped traces & bisected terrarium with central barrier.');
+      } else if (kind === 'turnover') {
+        expLabel = 'Exp: 35% Membership Turnover';
+        const rng = () => nextRand(expWorld);
+        const num = Math.round(expWorld.agents.length * 0.35);
+        for (let i = 0; i < num; i++) {
+          const idx = Math.floor(rng() * expWorld.agents.length);
+          const old = expWorld.agents[idx];
+          for (const k of Array.from(expWorld.affinities.keys())) {
+            if (k.startsWith(`${old.id}:`) || k.endsWith(`:${old.id}`)) expWorld.affinities.delete(k);
+          }
+          expWorld.agents[idx] = spawnAgent(expWorld, rng, null);
+        }
+        addNotebookEntry(expWorld, 'intervention', `PRESET [Turnover]: Replaced ${num} agents (35%) with random-trait newcomers.`);
+      } else if (kind === 'scarcity') {
+        expLabel = 'Exp: Attention Scarcity (2.6×)';
+        expWorld.params.attentionScarcity = 2.6;
+        expWorld.params.signalNoise = 0.22;
+        addNotebookEntry(expWorld, 'intervention', 'PRESET [Attention Scarcity]: Scarcity 2.6×, Signal Noise 0.22.');
+      }
+
+      // Advance both branches 120 ticks identically for immediate side-by-side comparison
+      for (let t = 0; t < 120; t++) {
+        stepWorld(ctrlWorld);
+        stepWorld(expWorld);
+      }
+
+      const ctrlId = `ctrl-${Date.now()}`;
+      const expId = `exp-${Date.now() + 1}`;
+      branches = [
+        { id: ctrlId, label: `Control (${kind})`, data: serializeWorld(ctrlWorld) },
+        { id: expId, label: expLabel, data: serializeWorld(expWorld) }
+      ];
+      activeBranchId = expId;
+      world = expWorld;
+      relLayout.positions.clear();
+
+      const st = document.getElementById('preset-status');
+      const cm = ctrlWorld.metricsHistory[ctrlWorld.metricsHistory.length - 1];
+      const em = expWorld.metricsHistory[expWorld.metricsHistory.length - 1];
+      if (st && cm && em) {
+        st.textContent = `Ran 120-tick paired trial: Control Q=${cm.modularity.toFixed(2)} (Attn ${Math.round(cm.meanAttention * 100)}%) vs. ${expLabel} Q=${em.modularity.toFixed(2)} (Attn ${Math.round(em.meanAttention * 100)}%).`;
+      }
+      syncControlsToWorld();
+      renderBranchesUI();
+      updateTelemetryHUD();
+      renderCurrentTab();
+    }
+
+    function exportWorldJSON() {
+      if (!world) return;
+      const payload = JSON.stringify(serializeWorld(world));
+      const box = document.getElementById('json-io-box');
+      const st = document.getElementById('json-status');
+      if (box) box.value = payload;
+      if (st) st.textContent = `Serialized ${payload.length} bytes at Tick ${world.tick}.`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: payload,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: `murmuration_${world.seed}_t${world.tick}.json`
+        });
+      }
+    }
+
+    function importWorldJSON() {
+      const box = document.getElementById('json-io-box');
+      const st = document.getElementById('json-status');
+      if (!box) return;
+      const raw = box.value.trim();
+      if (!raw) {
+        if (st) { st.textContent = 'Paste a JSON payload above before importing.'; st.className = 'inline-msg is-warn'; }
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.agents)) throw new Error('Invalid world structure');
+        world = deserializeWorld(parsed);
+        relLayout.positions.clear();
+        branches = [{ id: 'main', label: 'Imported State', data: serializeWorld(world) }];
+        activeBranchId = 'main';
+        syncControlsToWorld();
+        renderBranchesUI();
+        updateTelemetryHUD();
+        renderCurrentTab();
+        if (st) { st.textContent = `Imported Tick ${world.tick} (${world.agents.length} cryptids, seed "${world.seed}").`; st.className = 'inline-msg'; }
+      } catch (err) {
+        if (st) { st.textContent = `Import failed: ${err.message}`; st.className = 'inline-msg is-err'; }
+      }
+    }
+
+    function addResearcherNote() {
+      if (!world) return;
+      const inp = document.getElementById('nb-note-input');
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
+      addNotebookEntry(world, 'note', txt);
+      inp.value = '';
+      renderNotebook();
+      scheduleSaveState();
+    }
+
+    // ---- Canvas Pointer Interactions ----
+    function setupCanvasEvents() {
+      const viv = document.getElementById('vivarium-canvas');
+      if (viv) {
+        const toWorld = (ev) => {
+          const rect = viv.getBoundingClientRect();
+          return {
+            x: ((ev.clientX - rect.left) / rect.width) * WORLD_W,
+            y: ((ev.clientY - rect.top) / rect.height) * WORLD_H
+          };
+        };
+
+        const applyTool = (pt, isClick) => {
+          if (!world) return;
+          const tool = uiState.canvasTool;
+          if (tool === 'inspect') {
+            if (!isClick) return;
+            let best = null, bestD = 24;
+            for (const a of world.agents) {
+              const d = Math.hypot(a.x - pt.x, a.y - pt.y);
+              if (d < bestD) { bestD = d; best = a; }
+            }
+            selectAgent(best ? best.id : null);
+          } else if (tool === 'barrier' || tool === 'passage' || tool === 'erase') {
+            const gx = Math.max(0, Math.min(GRID_COLS - 1, Math.floor(pt.x / CELL_W)));
+            const gy = Math.max(0, Math.min(GRID_ROWS - 1, Math.floor(pt.y / CELL_H)));
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = gx + dx, ny = gy + dy;
+                if (nx < 0 || nx >= GRID_COLS || ny < 0 || ny >= GRID_ROWS) continue;
+                const idx = ny * GRID_COLS + nx;
+                if (tool === 'barrier') world.barrierGrid[idx] = 1;
+                else if (tool === 'passage') world.barrierGrid[idx] = 0;
+                else if (tool === 'erase') world.traceGrid[idx] = 0;
+              }
+            }
+            renderVivarium();
+          } else if (tool === 'beacon' && isClick) {
+            world.beacons.push({ x: pt.x, y: pt.y, strength: 1.4, freq: 0.5, ttl: 260 });
+            addNotebookEntry(world, 'intervention', `Placed temporary signal beacon at (${Math.round(pt.x)}, ${Math.round(pt.y)}).`);
+            renderVivarium();
+          }
+        };
+
+        viv.addEventListener('pointerdown', (ev) => {
+          isPointerDown = true;
+          applyTool(toWorld(ev), true);
+        });
+        viv.addEventListener('pointermove', (ev) => {
+          if (!isPointerDown) return;
+          applyTool(toWorld(ev), false);
+        });
+        window.addEventListener('pointerup', () => { isPointerDown = false; });
+      }
+
+      const rel = document.getElementById('relations-canvas');
+      if (rel) {
+        rel.addEventListener('pointerdown', (ev) => {
+          if (!world) return;
+          const rect = rel.getBoundingClientRect();
+          const wx = ((ev.clientX - rect.left) / rect.width) * WORLD_W;
+          const wy = ((ev.clientY - rect.top) / rect.height) * WORLD_H;
+          const modeEl = document.getElementById('rel-layout-mode');
+          const mode = modeEl ? modeEl.value : 'force';
+          let best = null, bestD = 26;
+          for (const a of world.agents) {
+            const p = mode === 'spatial' ? a : (relLayout.positions.get(a.id) || a);
+            const d = Math.hypot(p.x - wx, p.y - wy);
+            if (d < bestD) { bestD = d; best = a; }
+          }
+          if (best) {
+            selectAgent(best.id);
+          }
+        });
+      }
+
+      // Interactive hover/tap crosshairs for Dynamics charts
+      const chartIds = ['chart-attention', 'chart-structure', 'chart-communities', 'chart-entropy'];
+      for (const cid of chartIds) {
+        const cEl = document.getElementById(cid);
+        if (!cEl) continue;
+        const updateHover = (ev) => {
+          const rect = cEl.getBoundingClientRect();
+          const padPx = 42;
+          const usableW = Math.max(10, rect.width - padPx - 14);
+          const norm = Math.max(0, Math.min(1, (ev.clientX - rect.left - padPx) / usableW));
+          chartHoverState[cid] = norm;
+          renderAllCharts();
+        };
+        cEl.addEventListener('pointermove', updateHover);
+        cEl.addEventListener('pointerdown', updateHover);
+        cEl.addEventListener('pointerleave', () => {
+          chartHoverState[cid] = null;
+          renderAllCharts();
+        });
+      }
+    }
+
+    // ---- Animation Loop ----
+    function mainLoop(ts) {
+      if (!lastTimestamp) lastTimestamp = ts;
+      const dtMs = Math.min(100, ts - lastTimestamp);
+      lastTimestamp = ts;
+
+      if (uiState.running && world) {
+        tickAccumulator += (dtMs / 33.33) * uiState.speed;
+        const steps = Math.min(10, Math.floor(tickAccumulator));
+        if (steps > 0) {
+          tickAccumulator -= steps;
+          for (let s = 0; s < steps; s++) stepWorld(world);
+          renderCurrentTab();
+          if (world.tick % 5 === 0) updateTelemetryHUD();
+        }
+      }
+      animFrameId = requestAnimationFrame(mainLoop);
+    }
+
+    // ---- State Persistence (notebookAppApi) ----
+    function scheduleSaveState() {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(saveAppStateNow, 700);
+    }
+
+    async function saveAppStateNow() {
+      if (!window.notebookAppApi || !world) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          seed: world.seed,
+          agentCountTarget: world.agentCountTarget,
+          favoriteIds: uiState.favoriteIds,
+          activeTab: uiState.activeTab,
+          overlays: uiState.overlays,
+          customNotes: world.notebook.filter(n => n.kind === 'note').slice(0, 25)
+        });
+      } catch (e) {
+        // Persistence errors must never interrupt simulation
+      }
+    }
+
+    async function initApp() {
+      palette = readPalette();
+      let restored = null;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          restored = await window.notebookAppApi.getAppState();
+        } catch (e) {
+          restored = null;
+        }
+      }
+
+      const initSeed = restored && restored.seed ? restored.seed : 'VESTIGIA-77';
+      const initPop = restored && restored.agentCountTarget ? restored.agentCountTarget : 240;
+      world = createWorld(initSeed, initPop);
+
+      if (restored) {
+        if (Array.isArray(restored.favoriteIds)) uiState.favoriteIds = restored.favoriteIds;
+        if (restored.overlays) uiState.overlays = { ...uiState.overlays, ...restored.overlays };
+        if (Array.isArray(restored.customNotes)) {
+          for (const n of restored.customNotes) world.notebook.push(n);
+        }
+      }
+
+      const popEl = document.getElementById('select-pop');
+      if (popEl) popEl.value = String(initPop);
+
+      branches = [{ id: 'main', label: 'Control (Main)', data: serializeWorld(world) }];
+      activeBranchId = 'main';
+      syncControlsToWorld();
+      renderBranchesUI();
+      setupCanvasEvents();
+
+      // Advance 25 warmup ticks so the terrarium opens with lively initial encounters
+      for (let t = 0; t < 25; t++) stepWorld(world);
+
+      if (restored && restored.activeTab) {
+        switchTab(restored.activeTab);
+      } else {
+        renderCurrentTab();
+      }
+      updateTelemetryHUD();
+      maybeEmitObservationalNotice(world);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+
+      cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(mainLoop);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

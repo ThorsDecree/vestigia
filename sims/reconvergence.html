@@ -1,0 +1,3983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>RECONVERGENCE — The Butterfly Observatory | VESTIGIA Department of Questionable Sciences</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne astronomical observatory surface ramp */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Typography colors */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Emerald & Violet Observatory Instrumentation (User-requested override on Nocturne) */
+      --primary: #34d399;
+      --on-primary: #062118;
+      --primary-container: #0d2e26;
+      --on-primary-container: #a7f3d0;
+
+      --secondary: #687a99;
+
+      --tertiary: #a78bfa;
+      --on-tertiary: #140d2b;
+      --tertiary-container: #221a3d;
+      --on-tertiary-container: #ddd6fe;
+
+      --brass: #dfaa5b;
+      --sky: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --positive: #34d399;
+      --warning: #dfaa5b;
+      --focus: #34d399;
+
+      /* Data visualization series */
+      --data-1: #34d399;
+      --data-2: #a78bfa;
+      --data-3: #dfaa5b;
+      --data-4: #7cc4e8;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape & Hairlines */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --observatory-glow: radial-gradient(circle at 86% 12%, rgba(167, 139, 250, 0.11), transparent 42%), radial-gradient(circle at 14% 18%, rgba(52, 211, 153, 0.09), transparent 40%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+
+      --emerald-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --violet-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --brass-tint: color-mix(in srgb, var(--brass) 14%, transparent);
+      --sky-tint: color-mix(in srgb, var(--sky) 12%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1400px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header / Observatory Masthead */
+    .hero-header {
+      background-color: var(--surface-container-low);
+      background-image: var(--observatory-glow);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 0 0;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .deck-sub {
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: var(--space-xs) 0 0 0;
+      font-size: var(--body-size);
+    }
+
+    .observer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--sky);
+      border: 1px solid color-mix(in srgb, var(--sky) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge-emerald {
+      background: var(--emerald-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-violet {
+      background: var(--violet-tint);
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--brass);
+      border-color: color-mix(in srgb, var(--brass) 38%, transparent);
+    }
+    .badge-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 40%, transparent);
+    }
+
+    /* Playback & Seed Toolbar */
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    .transport-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      box-shadow: 0 0 0 1px var(--outline);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .btn-violet {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-color: color-mix(in srgb, var(--tertiary) 50%, transparent);
+    }
+    .btn-violet:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tertiary) 22%, var(--surface-container));
+    }
+
+    .btn-brass {
+      background: var(--brass-tint);
+      color: var(--brass);
+      border-color: color-mix(in srgb, var(--brass) 45%, transparent);
+    }
+    .btn-brass:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--brass) 24%, var(--surface-container));
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+    }
+
+    .btn-toggle.active {
+      background: var(--emerald-tint);
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+
+    .input-ctrl, .select-ctrl {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .select-ctrl {
+      padding-right: var(--space-lg);
+    }
+
+    /* Preset & Scenario Strip */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-compact {
+      padding: var(--space-md);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .system-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .sys-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .sys-pill:hover {
+      background: var(--surface-container-high);
+      box-shadow: 0 0 0 1px var(--outline);
+    }
+    .sys-pill.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+    .sys-pill-name {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .sys-pill.active .sys-pill-name {
+      color: var(--on-primary-container);
+    }
+    .sys-pill-eq {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+
+    .scenario-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    /* Regime vs Exact Convergence Verdict + Telemetry Strip */
+    .verdict-band {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .verdict-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .verdict-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .verdict-value {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .metric-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .metric-val {
+      font-family: var(--font-label);
+      font-size: 1.05rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .metric-sub {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--secondary);
+    }
+
+    /* Main Asymmetric Lab Workspace */
+    .lab-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .stage-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .branches-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .branch-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .branch-well-a {
+      border-top: 2px solid var(--primary);
+    }
+    .branch-well-b {
+      border-top: 2px solid var(--tertiary);
+    }
+
+    .branch-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0 var(--space-xs);
+    }
+
+    .branch-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .branch-title-a { color: var(--primary); }
+    .branch-title-b { color: var(--tertiary); }
+
+    .branch-coords {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface-variant);
+      padding: 0 var(--space-xs);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      height: 290px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .canvas-box-wide {
+      min-height: 230px;
+      height: 230px;
+    }
+    .canvas-box-tall {
+      min-height: 340px;
+      height: 340px;
+    }
+
+    canvas.obs-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .canvas-overlay-note {
+      position: absolute;
+      bottom: var(--space-xs);
+      left: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      color: var(--on-surface-variant);
+      background: color-mix(in srgb, var(--background) 85%, transparent);
+      padding: 2px 6px;
+      border-radius: var(--rounded);
+      pointer-events: none;
+    }
+
+    /* Controls Rail */
+    .controls-rail {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .control-group {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .control-group-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--brass);
+      margin: 0;
+    }
+
+    .scope-toggle {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .slider-row {
+      display: grid;
+      gap: 4px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .slider-inputs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 82px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .num-input {
+      min-height: 36px;
+      padding: 4px 6px;
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .intervention-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    /* Singularity Alert Box */
+    .singularity-banner {
+      background: var(--error-tint);
+      border: 1px solid color-mix(in srgb, var(--error) 55%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--on-surface);
+      display: none;
+    }
+    .singularity-banner.visible {
+      display: block;
+    }
+    .singularity-banner strong {
+      color: var(--error);
+    }
+
+    /* Snapshots list */
+    .snapshot-list {
+      display: grid;
+      gap: var(--space-xs);
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .snapshot-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+    }
+
+    .snapshot-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    /* Analytical Instruments Rack */
+    .instrument-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .inst-panel {
+      display: none;
+      gap: var(--space-md);
+    }
+    .inst-panel.active {
+      display: grid;
+    }
+
+    .inst-two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .recurrence-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Documentation & Epistemic Notes */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .doc-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .doc-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      color: var(--primary);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .doc-card p, .doc-card li {
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+      line-height: 1.58;
+    }
+
+    .eq-block {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--on-surface);
+      margin: var(--space-sm) 0;
+      overflow-x: auto;
+    }
+
+    .status-toast {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      min-height: 1.2em;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .swatch-emerald { background: var(--data-1); }
+    .swatch-violet { background: var(--data-2); }
+    .swatch-brass { background: var(--data-3); }
+    .swatch-sky { background: var(--data-4); }
+    .swatch-error { background: var(--error); }
+
+    /* Responsive adaptations */
+    @media (max-width: 1024px) {
+      .lab-workspace {
+        grid-template-columns: 1fr;
+      }
+      .inst-two-col {
+        grid-template-columns: 1fr;
+      }
+      .recurrence-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .branches-grid {
+        grid-template-columns: 1fr;
+      }
+      .intervention-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-box {
+        min-height: 240px;
+        height: 240px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="hero-header">
+      <div class="masthead-top">
+        <div>
+          <div class="coord-label">VESTIGIA Department of Questionable Sciences · Dynamical Atlas</div>
+          <h1 class="title">Reconvergence — The <em>Butterfly</em> Observatory</h1>
+          <p class="deck-sub">
+            Side-by-side nonlinear laboratory for investigating trajectory divergence, attractor occupancy, perturbation recovery, hysteresis, and the boundary between exact state lockstep and shared dynamical regimes.
+          </p>
+        </div>
+        <div class="observer-bar">
+          <span class="badge badge-emerald" id="observer-lock-badge">Observer Invariance: Strict Read-Only</span>
+          <span class="badge badge-violet" id="step-counter-badge">Step 0 · t = 0.00</span>
+        </div>
+      </div>
+
+      <div class="transport-bar">
+        <div class="transport-group">
+          <button type="button" class="btn btn-primary" id="btn-play-pause" onclick="togglePlay()">Pause</button>
+          <button type="button" class="btn" id="btn-step" onclick="stepOnce()">Step +1</button>
+          <div class="field-stack">
+            <label class="field-label" for="select-speed">Rate</label>
+            <select class="select-ctrl" id="select-speed" onchange="setSpeed(this.value)">
+              <option value="1">1× Real-Time</option>
+              <option value="2" selected>2× Standard</option>
+              <option value="5">5× Accelerated</option>
+              <option value="15">15× Deep Scan</option>
+            </select>
+          </div>
+          <button type="button" class="btn" id="btn-reset" onclick="resetSimulation()">Reset to Seed</button>
+        </div>
+
+        <div class="transport-group">
+          <div class="field-stack">
+            <label class="field-label" for="input-seed">PRNG Seed</label>
+            <input type="number" class="input-ctrl" id="input-seed" value="137042" min="1" max="99999999" onchange="applySeed(this.value)">
+          </div>
+          <button type="button" class="btn" onclick="applySeed(document.getElementById('input-seed').value)">Re-Seed</button>
+          <button type="button" class="btn btn-brass" onclick="exportCSV()">Export CSV</button>
+        </div>
+      </div>
+      <div class="status-toast" id="status-toast" aria-live="polite"></div>
+    </header>
+
+    <!-- SYSTEM PRESETS & EXPERIMENT SCENARIOS -->
+    <section class="panel panel-compact" aria-label="System Presets and Scenarios">
+      <div class="section-head">
+        <h2 class="section-title">Dynamical System &amp; Scenario Presets</h2>
+        <span class="coord-label" id="active-eq-label">RK4 · Δt = 0.008 · σ = 10, ρ = 28, β = 8/3</span>
+      </div>
+
+      <div class="system-tabs" id="system-tabs">
+        <button type="button" class="sys-pill active" data-sys="lorenz" onclick="selectSystem('lorenz')">
+          <span class="sys-pill-name">1. Lorenz Attractor</span>
+          <span class="sys-pill-eq">3D continuous chaos · RK4</span>
+        </button>
+        <button type="button" class="sys-pill" data-sys="rossler" onclick="selectSystem('rossler')">
+          <span class="sys-pill-name">2. Rössler Attractor</span>
+          <span class="sys-pill-eq">Folded spiral band · RK4</span>
+        </button>
+        <button type="button" class="sys-pill" data-sys="logistic" onclick="selectSystem('logistic')">
+          <span class="sys-pill-name">3. Logistic Map</span>
+          <span class="sys-pill-eq">xₙ₊₁ = r·xₙ(1 − xₙ)</span>
+        </button>
+        <button type="button" class="sys-pill" data-sys="oscillators" onclick="selectSystem('oscillators')">
+          <span class="sys-pill-name">4. Coupled Oscillators</span>
+          <span class="sys-pill-eq">N=16 Kuramoto phase ring</span>
+        </button>
+        <button type="button" class="sys-pill" data-sys="rd" onclick="selectSystem('rd')">
+          <span class="sys-pill-name">5. Reaction-Diffusion</span>
+          <span class="sys-pill-eq">2D Gray-Scott 36×36 PDE</span>
+        </button>
+        <button type="button" class="sys-pill" data-sys="ca" onclick="selectSystem('ca')">
+          <span class="sys-pill-name">6. Cellular Automata</span>
+          <span class="sys-pill-eq">1D Elementary CA (W=80)</span>
+        </button>
+        <button type="button" class="sys-pill" data-sys="rnn" onclick="selectSystem('rnn')">
+          <span class="sys-pill-name">7. Recurrent Network</span>
+          <span class="sys-pill-eq">16-node continuous tanh RNN</span>
+        </button>
+      </div>
+
+      <div class="scenario-row">
+        <span class="field-label">Quick Experiments:</span>
+        <button type="button" class="btn btn-sm" onclick="runScenario('butterfly')">Microscopic δ₀ (10⁻⁶)</button>
+        <button type="button" class="btn btn-sm" onclick="runScenario('kick')">Impulse Kick + Recovery</button>
+        <button type="button" class="btn btn-sm" onclick="runScenario('regime')">Parameter Divergence</button>
+        <button type="button" class="btn btn-sm" onclick="runScenario('partial')">Partial State Reset</button>
+        <button type="button" class="btn btn-sm" onclick="runScenario('damage')">Structural Damage</button>
+        <button type="button" class="btn btn-sm btn-violet" onclick="runScenario('singularity')">Coupling → Singularity</button>
+      </div>
+    </section>
+
+    <!-- TELEMETRY & EXACT VS REGIME CONVERGENCE DIAGNOSTICS -->
+    <section class="panel panel-compact" aria-label="Telemetry and Convergence Diagnostics">
+      <div class="verdict-band">
+        <div class="verdict-card">
+          <div class="verdict-header">
+            <span class="field-label">1 · Exact State Convergence</span>
+            <span class="badge badge-emerald" id="badge-state-conv">Measuring…</span>
+          </div>
+          <div class="verdict-value" id="verdict-state-text">Trajectories separating</div>
+          <div class="metric-sub" id="verdict-state-note">Instantaneous Euclidean separation ‖x_A(t) − x_B(t)‖ across full state vector.</div>
+        </div>
+
+        <div class="verdict-card">
+          <div class="verdict-header">
+            <span class="field-label">2 · Organizational Regime Convergence</span>
+            <span class="badge badge-violet" id="badge-regime-conv">Measuring…</span>
+          </div>
+          <div class="verdict-value" id="verdict-regime-text">Sampling invariant measure</div>
+          <div class="metric-sub" id="verdict-regime-note">Long-term statistical similarity &amp; attractor occupancy across rolling history (independent of exact phase).</div>
+        </div>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="metric-tile">
+          <span class="metric-label">State Distance d(t)</span>
+          <span class="metric-val" id="m-dist">0.0000</span>
+          <span class="metric-sub" id="m-dist-init">δ₀ = 1.00e-6</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Log Divergence ln(d/d₀)</span>
+          <span class="metric-val" id="m-div">+0.00</span>
+          <span class="metric-sub" id="m-div-sub">Separation exponent</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Approx. Lyapunov λ̂₁</span>
+          <span class="metric-val" id="m-lyap">0.000</span>
+          <span class="metric-sub" id="m-lyap-sub">Benettin tangent est.</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Synchronization</span>
+          <span class="metric-val" id="m-sync">0.000</span>
+          <span class="metric-sub" id="m-sync-sub">Cross-correlation / R</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Recurrence (RR / DET)</span>
+          <span class="metric-val" id="m-rec">0.0% / 0.0%</span>
+          <span class="metric-sub">Branch A window (N=90)</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Attractor Occupancy</span>
+          <span class="metric-val" id="m-occ">50% / 50%</span>
+          <span class="metric-sub" id="m-occ-sub">Primary regime share A vs B</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Recovery Time τ_rec</span>
+          <span class="metric-val" id="m-recov">—</span>
+          <span class="metric-sub" id="m-recov-sub">No active perturbation</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Stat. Sim / Hysteresis</span>
+          <span class="metric-val" id="m-stat">0.000 / —</span>
+          <span class="metric-sub">Distribution overlap / Δ_hyst</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN LABORATORY WORKSPACE -->
+    <main class="lab-workspace">
+
+      <!-- LEFT: DUAL SIMULATIONS + BUTTERFLY INTERFERENCE + DISTANCE CHART -->
+      <div class="stage-stack">
+        <section class="panel panel-compact" aria-label="Side-by-side Simulation Canvases">
+          <div class="section-head">
+            <h2 class="section-title">Dual Branch Observation Deck</h2>
+            <div class="observer-bar">
+              <button type="button" class="btn btn-sm btn-toggle active" id="btn-toggle-interference" onclick="toggleInterference()">Butterfly Interference Overlay</button>
+              <button type="button" class="btn btn-sm btn-toggle" id="btn-toggle-shadow" onclick="toggleShadow()">Show Unperturbed Shadow</button>
+            </div>
+          </div>
+
+          <div class="branches-grid">
+            <!-- Branch A -->
+            <div class="branch-well branch-well-a">
+              <div class="branch-head">
+                <span class="branch-title branch-title-a">Branch A · Emerald</span>
+                <div class="observer-bar">
+                  <button type="button" class="btn btn-sm" onclick="forkBranch('AtoB')" title="Copy Branch A state into Branch B">Fork A→B</button>
+                </div>
+              </div>
+              <div class="branch-coords" id="coords-a">x: 0.000 · y: 0.000 · z: 0.000</div>
+              <div class="canvas-box">
+                <canvas class="obs-canvas" id="canvas-a" aria-label="Branch A Simulation Trajectory"></canvas>
+                <div class="canvas-overlay-note" id="overlay-note-a">Drag to rotate · Scroll/Click read-only</div>
+              </div>
+            </div>
+
+            <!-- Branch B -->
+            <div class="branch-well branch-well-b">
+              <div class="branch-head">
+                <span class="branch-title branch-title-b">Branch B · Violet</span>
+                <div class="observer-bar">
+                  <button type="button" class="btn btn-sm" onclick="forkBranch('BtoA')" title="Copy Branch B state into Branch A">Fork B→A</button>
+                </div>
+              </div>
+              <div class="branch-coords" id="coords-b">x: 0.000 · y: 0.000 · z: 0.000</div>
+              <div class="canvas-box">
+                <canvas class="obs-canvas" id="canvas-b" aria-label="Branch B Simulation Trajectory"></canvas>
+                <div class="canvas-overlay-note" id="overlay-note-b">Drag to rotate · Observer-invariant</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interference Overlay -->
+          <div id="interference-container" style="margin-top: var(--space-md);">
+            <div class="branch-head" style="margin-bottom: var(--space-xs);">
+              <span class="coord-label">Butterfly-Wing Interference Lens · Simultaneous A ⊕ B Phase &amp; Chord Projection</span>
+              <div class="legend-row">
+                <span><span class="legend-swatch swatch-emerald"></span>Branch A</span>
+                <span><span class="legend-swatch swatch-violet"></span>Branch B</span>
+                <span><span class="legend-swatch swatch-brass"></span>Unperturbed Shadow / Chords</span>
+              </div>
+            </div>
+            <div class="canvas-box canvas-box-wide">
+              <canvas class="obs-canvas" id="canvas-interference" aria-label="Superimposed interference trajectory plot"></canvas>
+              <div class="canvas-overlay-note" id="overlay-note-int">Simultaneous phase chords reveal divergence vs. regime overlap</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DISTANCE & DIVERGENCE OVER TIME -->
+        <section class="panel panel-compact" aria-label="Distance and Regime Similarity Time Series">
+          <div class="section-head">
+            <h2 class="section-title">Divergence, Synchronization &amp; Regime History</h2>
+            <div class="legend-row">
+              <span><span class="legend-swatch swatch-brass"></span>log₁₀ d(t)</span>
+              <span><span class="legend-swatch swatch-emerald"></span>Regime Similarity S_stat</span>
+              <span><span class="legend-swatch swatch-violet"></span>Synchronization</span>
+              <span><span class="legend-swatch swatch-error"></span>Intervention Event</span>
+            </div>
+          </div>
+          <div class="canvas-box canvas-box-wide">
+            <canvas class="obs-canvas" id="canvas-history" aria-label="Time series of distance, synchronization, and regime similarity"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT: INTERVENTIONS, PARAMETERS & SNAPSHOTS RAIL -->
+      <aside class="controls-rail" aria-label="Experiment Controls and Interventions">
+
+        <!-- Target Scope & Initial Perturbation -->
+        <div class="control-group">
+          <h3 class="control-group-title">Intervention Target &amp; Initial Offset</h3>
+          <div class="field-stack">
+            <span class="field-label">Apply Interventions &amp; Parameter Edits To</span>
+            <div class="scope-toggle">
+              <button type="button" class="btn btn-sm btn-toggle" id="scope-A" onclick="setTargetScope('A')">Branch A</button>
+              <button type="button" class="btn btn-sm btn-toggle active" id="scope-B" onclick="setTargetScope('B')">Branch B</button>
+              <button type="button" class="btn btn-sm btn-toggle" id="scope-BOTH" onclick="setTargetScope('BOTH')">Both (Sync)</button>
+            </div>
+          </div>
+
+          <div class="field-stack">
+            <label class="field-label" for="select-delta0">Microscopic Initial Difference δ₀ (Branch B − A)</label>
+            <select class="select-ctrl" id="select-delta0" onchange="setDelta0(this.value)">
+              <option value="0">0 (Identical Initial State)</option>
+              <option value="1e-9">10⁻⁹ (Sub-microscopic)</option>
+              <option value="1e-6" selected>10⁻⁶ (Butterfly Threshold)</option>
+              <option value="1e-3">10⁻³ (Mesoscopic Offset)</option>
+              <option value="0.05">5 × 10⁻² (Macroscopic Offset)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Perturbations & Structural Interventions -->
+        <div class="control-group">
+          <h3 class="control-group-title">Experimental Interventions</h3>
+          <div class="slider-row">
+            <div class="slider-head">
+              <label class="field-label" for="slider-kick">Disturbance Magnitude</label>
+              <span class="coord-label" id="lbl-kick-val">1.50</span>
+            </div>
+            <div class="slider-inputs">
+              <input type="range" id="slider-kick" min="0.05" max="8.0" step="0.05" value="1.5" oninput="syncKickFromSlider(this.value)">
+              <input type="number" class="num-input" id="num-kick" min="0.05" max="8.0" step="0.05" value="1.5" oninput="syncKickFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="intervention-grid">
+            <button type="button" class="btn btn-sm" onclick="injectDisturbance()">Impulse Kick</button>
+            <button type="button" class="btn btn-sm" onclick="applyPartialReset()">Partial State Reset</button>
+            <button type="button" class="btn btn-sm btn-brass" id="btn-damage" onclick="toggleStructuralDamage()">Inflict Damage</button>
+            <button type="button" class="btn btn-sm" onclick="matchParameters()">Re-Align Params</button>
+          </div>
+        </div>
+
+        <!-- Coupling & Noise -->
+        <div class="control-group">
+          <h3 class="control-group-title">Coupling &amp; Stochasticity</h3>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label class="field-label" for="slider-coupling">Inter-Branch Coupling K</label>
+              <span class="coord-label" id="lbl-coupling-val">0.00</span>
+            </div>
+            <div class="slider-inputs">
+              <input type="range" id="slider-coupling" min="0" max="5.0" step="0.05" value="0" oninput="syncCouplingFromSlider(this.value)">
+              <input type="number" class="num-input" id="num-coupling" min="0" max="5.0" step="0.05" value="0" oninput="syncCouplingFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="singularity-banner" id="singularity-banner">
+            <strong>THE CLINGY BITCH SINGULARITY (K ≥ 2.40):</strong> Extreme mutual coupling overrides autonomous frequency diversity and collapses independent differentiation into forced lockstep.
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label class="field-label" for="slider-noise">Stochastic Noise σ_noise</label>
+              <span class="coord-label" id="lbl-noise-val">0.000</span>
+            </div>
+            <div class="slider-inputs">
+              <input type="range" id="slider-noise" min="0" max="0.25" step="0.005" value="0" oninput="syncNoiseFromSlider(this.value)">
+              <input type="number" class="num-input" id="num-noise" min="0" max="0.25" step="0.005" value="0" oninput="syncNoiseFromNumber(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- System-Specific Parameters (Populated dynamically per preset) -->
+        <div class="control-group" id="dynamic-params-group">
+          <h3 class="control-group-title" id="dynamic-params-title">Lorenz Parameters</h3>
+          <div id="dynamic-params-body" style="display: grid; gap: var(--space-sm);"></div>
+        </div>
+
+        <!-- Snapshots & Fork Ledger -->
+        <div class="control-group">
+          <div class="branch-head" style="padding:0;">
+            <h3 class="control-group-title">Snapshots &amp; Independent Forks</h3>
+            <button type="button" class="btn btn-sm btn-primary" onclick="captureSnapshot()">Capture Snapshot</button>
+          </div>
+          <div class="snapshot-list" id="snapshot-list">
+            <div class="metric-sub">No snapshots archived yet. Capture any dynamical state to test branching histories.</div>
+          </div>
+        </div>
+
+      </aside>
+    </main>
+
+    <!-- ANALYTICAL INSTRUMENT RACK (READ-ONLY OBSERVER INSTRUMENTS) -->
+    <section class="panel" aria-label="Analytical Instruments">
+      <div class="section-head">
+        <div>
+          <span class="coord-label">Observer-Invariant Instrument Rack</span>
+          <h2 class="section-title">Deep Phase, Coupling &amp; Regime Diagnostics</h2>
+        </div>
+        <span class="badge">Zero Dynamic Feedback</span>
+      </div>
+
+      <div class="instrument-tabs" role="tablist">
+        <button type="button" class="btn btn-sm btn-toggle active" role="tab" id="tab-btn-coupling" onclick="switchInstrument('coupling')">Coupling &amp; Singularity Lab</button>
+        <button type="button" class="btn btn-sm btn-toggle" role="tab" id="tab-btn-recurrence" onclick="switchInstrument('recurrence')">Recurrence Plots (R_i,j)</button>
+        <button type="button" class="btn btn-sm btn-toggle" role="tab" id="tab-btn-bifurcation" onclick="switchInstrument('bifurcation')">Bifurcation &amp; Hysteresis Sweep</button>
+        <button type="button" class="btn btn-sm btn-toggle" role="tab" id="tab-btn-basin" onclick="switchInstrument('basin')">Basin of Attraction Map</button>
+      </div>
+
+      <!-- INSTRUMENT 1: COUPLING SWEEP & THE CLINGY BITCH SINGULARITY -->
+      <div class="inst-panel active" id="inst-coupling">
+        <div class="inst-two-col">
+          <div>
+            <div class="branch-head" style="margin-bottom: var(--space-xs);">
+              <span class="coord-label">Coupling Sweep K ∈ [0, 5.0] · Synchronization vs. Differentiation Loss</span>
+              <div class="legend-row">
+                <span><span class="legend-swatch swatch-emerald"></span>Synchronization R(K)</span>
+                <span><span class="legend-swatch swatch-violet"></span>Differentiation Δ(K)</span>
+                <span><span class="legend-swatch swatch-error"></span>THE CLINGY BITCH SINGULARITY</span>
+              </div>
+            </div>
+            <div class="canvas-box canvas-box-tall">
+              <canvas class="obs-canvas" id="canvas-coupling-lab" aria-label="Coupling sweep showing synchronization and The Clingy Bitch Singularity"></canvas>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <h3 class="control-group-title">Oscillator Differentiation Experiment</h3>
+            <p style="margin:0; font-size:0.88rem; color:var(--on-surface-variant);">
+              Gradually ramps inter-branch coupling <em>K</em> between independent oscillators, tracking global phase synchronization <em>R</em> alongside surviving differentiation Δ<sub>diff</sub>.
+            </p>
+            <div class="eq-block">
+              Regime I (0 ≤ K &lt; 0.9): Sovereign Drift<br>
+              Regime II (0.9 ≤ K &lt; 2.4): Resonant Alignment<br>
+              Regime III (K ≥ 2.4): <strong style="color:var(--error);">THE CLINGY BITCH SINGULARITY</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Live Coupling State</span>
+              <span class="metric-val" id="singularity-state-readout">K = 0.00 · Sovereign</span>
+              <span class="metric-sub" id="singularity-diff-readout">Differentiation Δ = 100.0%</span>
+            </div>
+            <div class="intervention-grid">
+              <button type="button" class="btn btn-sm btn-primary" id="btn-auto-ramp" onclick="toggleCouplingRamp()">Start Coupling Ramp</button>
+              <button type="button" class="btn btn-sm btn-violet" onclick="jumpToSingularity()">Jump to Singularity</button>
+              <button type="button" class="btn btn-sm" onclick="recomputeCouplingCurve()">Re-Scan Static Curve</button>
+              <button type="button" class="btn btn-sm" onclick="resetCouplingZero()">Release Coupling (K=0)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INSTRUMENT 2: RECURRENCE PLOTS -->
+      <div class="inst-panel" id="inst-recurrence">
+        <div class="transport-group" style="justify-content: space-between;">
+          <div class="slider-row" style="min-width: 260px; flex: 1;">
+            <div class="slider-head">
+              <label class="field-label" for="slider-rec-eps">Recurrence Threshold Radius ε</label>
+              <span class="coord-label" id="lbl-rec-eps">0.18</span>
+            </div>
+            <div class="slider-inputs">
+              <input type="range" id="slider-rec-eps" min="0.03" max="0.60" step="0.01" value="0.18" oninput="syncRecEpsFromSlider(this.value)">
+              <input type="number" class="num-input" id="num-rec-eps" min="0.03" max="0.60" step="0.01" value="0.18" oninput="syncRecEpsFromNumber(this.value)">
+            </div>
+          </div>
+          <div class="observer-bar">
+            <span class="badge badge-emerald" id="rec-stats-a">A: RR 0% · DET 0%</span>
+            <span class="badge badge-violet" id="rec-stats-b">B: RR 0% · DET 0%</span>
+            <span class="badge badge-brass" id="rec-stats-x">Cross A×B: 0%</span>
+          </div>
+        </div>
+
+        <div class="recurrence-grid">
+          <div class="branch-well branch-well-a">
+            <div class="branch-title branch-title-a">Branch A Auto-Recurrence R_A(i, j)</div>
+            <div class="canvas-box">
+              <canvas class="obs-canvas" id="canvas-rec-a" aria-label="Branch A recurrence plot"></canvas>
+            </div>
+          </div>
+          <div class="branch-well branch-well-b">
+            <div class="branch-title branch-title-b">Branch B Auto-Recurrence R_B(i, j)</div>
+            <div class="canvas-box">
+              <canvas class="obs-canvas" id="canvas-rec-b" aria-label="Branch B recurrence plot"></canvas>
+            </div>
+          </div>
+          <div class="branch-well">
+            <div class="branch-title" style="color: var(--brass);">Cross-Recurrence CR(i, j) · A vs B</div>
+            <div class="canvas-box">
+              <canvas class="obs-canvas" id="canvas-rec-x" aria-label="Cross-recurrence plot between Branch A and Branch B"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INSTRUMENT 3: BIFURCATION, PARAMETER SWEEP & HYSTERESIS -->
+      <div class="inst-panel" id="inst-bifurcation">
+        <div class="inst-two-col">
+          <div>
+            <div class="branch-head" style="margin-bottom: var(--space-xs);">
+              <span class="coord-label" id="bif-title-label">Parameter Sweep &amp; Bifurcation Diagram</span>
+              <div class="legend-row">
+                <span><span class="legend-swatch swatch-emerald"></span>Forward Sweep</span>
+                <span><span class="legend-swatch swatch-violet"></span>Backward Sweep (Hysteresis)</span>
+              </div>
+            </div>
+            <div class="canvas-box canvas-box-tall">
+              <canvas class="obs-canvas" id="canvas-bifurcation" aria-label="Bifurcation and hysteresis sweep diagram"></canvas>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <h3 class="control-group-title">Sweep &amp; Hysteresis Scanner</h3>
+            <p style="margin:0; font-size:0.88rem; color:var(--on-surface-variant);">
+              Scans the primary bifurcation parameter forward and backward, initializing each step from the prior attractor (adiabatic continuation) to expose path-dependent hysteresis loops.
+            </p>
+            <div class="metric-tile">
+              <span class="metric-label">Measured Hysteresis Index Δ_hyst</span>
+              <span class="metric-val" id="bif-hyst-val">0.000</span>
+              <span class="metric-sub" id="bif-range-label">Mean forward−backward regime gap</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" onclick="computeBifurcation(true)">Run Forward + Backward Sweep</button>
+            <button type="button" class="btn btn-sm btn-toggle active" id="btn-show-backward" onclick="toggleBackwardSweep()">Show Backward Hysteresis Overlay</button>
+            <div class="metric-sub">Tip: Click anywhere on the bifurcation canvas to set the active target branch parameter directly.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INSTRUMENT 4: BASIN OF ATTRACTION MAP -->
+      <div class="inst-panel" id="inst-basin">
+        <div class="inst-two-col">
+          <div>
+            <div class="branch-head" style="margin-bottom: var(--space-xs);">
+              <span class="coord-label" id="basin-title-label">2D Initial-Condition Basin of Attraction Slice</span>
+              <div class="legend-row">
+                <span><span class="legend-swatch swatch-emerald"></span>Basin / Wing I</span>
+                <span><span class="legend-swatch swatch-violet"></span>Basin / Wing II</span>
+                <span><span class="legend-swatch swatch-brass"></span>Mixed / Chaotic Boundary</span>
+              </div>
+            </div>
+            <div class="canvas-box canvas-box-tall">
+              <canvas class="obs-canvas" id="canvas-basin" aria-label="Basin of attraction initial-condition map"></canvas>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <h3 class="control-group-title">Initial-Condition Cartography</h3>
+            <p style="margin:0; font-size:0.88rem; color:var(--on-surface-variant);">
+              Integrates an 80×80 grid of initial coordinates to map which asymptotic attractor wing, fixed point, or synchronization basin captures each starting point.
+            </p>
+            <div class="metric-tile">
+              <span class="metric-label">Clicked Coordinate</span>
+              <span class="metric-val" id="basin-coord-val">Click map to seed</span>
+              <span class="metric-sub" id="basin-outcome-val">Seeds active intervention target</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" onclick="computeBasinMap()">Recompute Basin Slice</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- METHODOLOGY, EQUATIONS & EPISTEMIC GUARDRAILS -->
+    <section class="docs-grid" aria-label="Equations, Numerical Methods, and Epistemic Notes">
+      <article class="doc-card">
+        <h3>1 · Documented System Equations &amp; Parameters</h3>
+        <p>All seven dynamical presets run deterministic numerical integrators or discrete maps under a seedable Mulberry32 PRNG.</p>
+        <div class="eq-block">
+          <strong>Lorenz (RK4, Δt = 0.008):</strong><br>
+          ẋ = σ(y − x), ẏ = x(ρ − z) − y, ż = xy − βz<br>
+          Defaults: σ = 10.0, ρ = 28.0, β = 8/3<br><br>
+          <strong>Rössler (RK4, Δt = 0.025):</strong><br>
+          ẋ = −y − z, ẏ = x + ay, ż = b + z(x − c)<br>
+          Defaults: a = 0.2, b = 0.2, c = 5.7<br><br>
+          <strong>Logistic Map:</strong> xₙ₊₁ = r·xₙ(1 − xₙ) + ε_couple·(x_other − xₙ)<br>
+          <strong>Coupled Oscillators (N=16, RK2):</strong> θ̇ᵢ = ωᵢ + (K_self/N)Σ sin(θⱼ−θᵢ) + K·sin(θᵢ_other−θᵢ)<br>
+          <strong>Gray-Scott PDE (36×36, Δt = 1.0):</strong> ∂ₜu = Dᵤ∇²u − uv² + F(1−u), ∂ₜv = Dᵥ∇²v + uv² − (F+k)v<br>
+          <strong>Elementary CA (W=80):</strong> sᵢ(t+1) = Rule(sᵢ₋₁, sᵢ, sᵢ₊₁) with probabilistic coupling &amp; bit-flip noise<br>
+          <strong>Recurrent Network (N=16, RK2):</strong> τ·ḣ = −h + tanh(g·W·h + b) + K(h_other − h)
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <h3>2 · Measurement Assumptions &amp; Observer Invariance</h3>
+        <ul>
+          <li><strong>Approximate Lyapunov (λ̂₁):</strong> Computed via finite-time Benettin tangent renormalization on Branch A (step separation δ_tan = 10⁻⁶). It tracks local exponential expansion over the active trajectory rather than infinite-time asymptotic λ₁. Reported as N/A for discrete binary Cellular Automata.</li>
+          <li><strong>Exact vs. Regime Convergence:</strong> State distance d(t) measures instantaneous Euclidean separation. Regime similarity S_stat(t) computes cosine overlap of 16-bin empirical state histograms over a 160-step rolling window.</li>
+          <li><strong>Recurrence &amp; Determinism:</strong> Computed on normalized rolling windows (M = 90) via Rᵢⱼ = Θ(ε − ‖xᵢ − xⱼ‖). Determinism DET measures the fraction of recurrent points forming diagonal lines of length ≥ 2.</li>
+          <li><strong>Observer Invariance:</strong> Camera drags, tab switches, snapshot inspection, and CSV exports read immutable history buffers without advancing the PRNG or perturbing system state.</li>
+        </ul>
+      </article>
+
+      <article class="doc-card">
+        <h3>3 · Epistemic Guardrails &amp; Limitations</h3>
+        <p>
+          <strong>Do not interpret dynamical similarity as proof of personal identity.</strong> Two branches can exhibit matching attractor geometry, synchronized phase locking, high statistical overlap, and indistinguishable recurrence textures while remaining causally distinct executions with divergent histories.
+        </p>
+        <p>
+          Conversely, macroscopic divergence under microscopic perturbation (δ₀ = 10⁻⁶) does not mean a system has lost its underlying organizational law. And in the extreme-coupling regime—labeled here <em>The Clingy Bitch Singularity</em>—high cross-correlation reflects forced mutual entrainment rather than autonomous convergence.
+        </p>
+        <p>
+          Numerical limitations: finite-precision IEEE-754 floats introduce rounding floors near ~10⁻¹⁶; coarse grids (36×36 Gray-Scott, 80-cell CA, 16-node RNN) trade spatial resolution for interactive real-time frame rates.
+        </p>
+      </article>
+    </section>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    (function () {
+      'use strict';
+    })();
+
+    // =========================================================================
+    // DETERMINISTIC SEEDED PRNG (Mulberry32) — STRICTLY ISOLATED FROM OBSERVER
+    // =========================================================================
+    function createPRNG(seed) {
+      let s = (Number(seed) >>> 0) || 137042;
+      return {
+        getState: function () { return s >>> 0; },
+        setState: function (val) { s = (Number(val) >>> 0) || 1; },
+        next: function () {
+          s = (s + 0x6D2B79F5) >>> 0;
+          let t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        },
+        gaussian: function () {
+          let u1 = Math.max(1e-12, this.next());
+          let u2 = this.next();
+          return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+        }
+      };
+    }
+
+    // =========================================================================
+    // CSS TOKEN COLOR RESOLVER (NO INLINE HEX OUTSIDE :root)
+    // =========================================================================
+    function getCssVar(name, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+
+    let THEME = {};
+    function refreshThemeColors() {
+      THEME = {
+        bg: getCssVar('--background', '#0a101d'),
+        surface: getCssVar('--surface-container', '#111b2e'),
+        onSurface: getCssVar('--on-surface', '#f2ece1'),
+        muted: getCssVar('--on-surface-variant', '#9ba8bf'),
+        grid: getCssVar('--outline-variant', '#21304d'),
+        outline: getCssVar('--outline', '#384d73'),
+        emerald: getCssVar('--data-1', '#34d399'),
+        violet: getCssVar('--data-2', '#a78bfa'),
+        brass: getCssVar('--data-3', '#dfaa5b'),
+        sky: getCssVar('--data-4', '#7cc4e8'),
+        error: getCssVar('--error', '#f27474')
+      };
+    }
+
+    // =========================================================================
+    // SYSTEM DEFINITIONS & PARAMETER SCHEMAS
+    // =========================================================================
+    const SYSTEMS = {
+      lorenz: {
+        name: `Lorenz Attractor`,
+        dt: 0.008,
+        eqLabel: `RK4 · Δt = 0.008 · ẋ=σ(y−x), ẏ=x(ρ−z)−y, ż=xy−βz`,
+        defaultParams: { sigma: 10.0, rho: 28.0, beta: 2.6667 },
+        paramDefs: [
+          { key: 'sigma', label: `Prandtl σ`, min: 2, max: 20, step: 0.2 },
+          { key: 'rho', label: `Rayleigh ρ`, min: 0.5, max: 45, step: 0.2 },
+          { key: 'beta', label: `Geometry β`, min: 0.5, max: 6, step: 0.05 }
+        ],
+        sweptParam: { key: 'rho', min: 10, max: 40, label: `Rayleigh ρ` },
+        scale: 28,
+        regimeNames: [`Right Wing (x ≥ 0)`, `Left Wing (x < 0)`]
+      },
+      rossler: {
+        name: `Rössler Attractor`,
+        dt: 0.025,
+        eqLabel: `RK4 · Δt = 0.025 · ẋ=−y−z, ẏ=x+ay, ż=b+z(x−c)`,
+        defaultParams: { a: 0.2, b: 0.2, c: 5.7 },
+        paramDefs: [
+          { key: 'a', label: `Parameter a`, min: 0.05, max: 0.45, step: 0.01 },
+          { key: 'b', label: `Parameter b`, min: 0.05, max: 1.0, step: 0.02 },
+          { key: 'c', label: `Fold Threshold c`, min: 2.0, max: 8.5, step: 0.1 }
+        ],
+        sweptParam: { key: 'c', min: 2.0, max: 8.0, label: `Threshold c` },
+        scale: 15,
+        regimeNames: [`Fold Spike (z > 1.5)`, `Planar Loop (z ≤ 1.5)`]
+      },
+      logistic: {
+        name: `Logistic Map`,
+        dt: 1.0,
+        eqLabel: `Discrete · xₙ₊₁ = r·xₙ(1 − xₙ) + ε_c(x_other − xₙ)`,
+        defaultParams: { r: 3.828 },
+        paramDefs: [
+          { key: 'r', label: `Growth Rate r`, min: 2.4, max: 3.99, step: 0.005 }
+        ],
+        sweptParam: { key: 'r', min: 2.5, max: 3.99, label: `Growth Rate r` },
+        scale: 1,
+        regimeNames: [`Upper Band (x > 0.5)`, `Lower Band (x ≤ 0.5)`]
+      },
+      oscillators: {
+        name: `Coupled Oscillators`,
+        dt: 0.04,
+        eqLabel: `N=16 Kuramoto · θ̇ᵢ = ωᵢ + (K_self/N)Σsin(Δθ) + K·sin(θᵢ_other−θᵢ)`,
+        defaultParams: { kSelf: 1.2, omegaSpread: 0.65 },
+        paramDefs: [
+          { key: 'kSelf', label: `Intra-Branch K_self`, min: 0, max: 4.0, step: 0.05 },
+          { key: 'omegaSpread', label: `Frequency Diversity Δω`, min: 0.05, max: 1.8, step: 0.05 }
+        ],
+        sweptParam: { key: 'kSelf', min: 0, max: 3.5, label: `Intra-Coupling K_self` },
+        scale: 1.2,
+        regimeNames: [`Coherent Cluster`, `Dispersed Phases`]
+      },
+      rd: {
+        name: `Reaction-Diffusion`,
+        dt: 1.0,
+        eqLabel: `Gray-Scott 36×36 PDE · ∂ₜu = Dᵤ∇²u−uv²+F(1−u), ∂ₜv = Dᵥ∇²v+uv²−(F+k)v`,
+        defaultParams: { F: 0.037, k: 0.060 },
+        paramDefs: [
+          { key: 'F', label: `Feed Rate F`, min: 0.015, max: 0.075, step: 0.001 },
+          { key: 'k', label: `Kill Rate k`, min: 0.045, max: 0.070, step: 0.001 }
+        ],
+        sweptParam: { key: 'k', min: 0.050, max: 0.067, label: `Kill Rate k` },
+        scale: 1,
+        regimeNames: [`Active Pattern (v > 0.15)`, `Quiescent Bath`]
+      },
+      ca: {
+        name: `Cellular Automata`,
+        dt: 1.0,
+        eqLabel: `Elementary 1D CA · W=80 periodic · Probabilistic cross-branch coupling`,
+        defaultParams: { rule: 110 },
+        paramDefs: [
+          { key: 'rule', label: `Wolfram Rule (0–255)`, min: 0, max: 255, step: 1 }
+        ],
+        sweptParam: { key: 'rule', min: 0, max: 255, label: `Rule Number` },
+        scale: 1,
+        regimeNames: [`Active Density`, `Sparse Density`]
+      },
+      rnn: {
+        name: `Recurrent Network`,
+        dt: 0.08,
+        eqLabel: `16-Node Continuous RNN · τḣ = −h + tanh(g·W·h + b) + K(h_other − h)`,
+        defaultParams: { g: 1.55, bias: 0.05 },
+        paramDefs: [
+          { key: 'g', label: `Spectral Gain g`, min: 0.5, max: 2.5, step: 0.05 },
+          { key: 'bias', label: `Drive Bias b`, min: -0.5, max: 0.5, step: 0.02 }
+        ],
+        sweptParam: { key: 'g', min: 0.6, max: 2.4, label: `Spectral Gain g` },
+        scale: 1.5,
+        regimeNames: [`Positive Mode (p₁ ≥ 0)`, `Negative Mode (p₁ < 0)`]
+      }
+    };
+
+    // =========================================================================
+    // GLOBAL LABORATORY STATE
+    // =========================================================================
+    const LAB = {
+      system: 'lorenz',
+      seed: 137042,
+      playing: true,
+      speed: 2,
+      stepCount: 0,
+      time: 0,
+      delta0: 1e-6,
+      targetScope: 'B', // 'A', 'B', 'BOTH'
+      coupling: 0.0,
+      noise: 0.0,
+      kickMag: 1.5,
+      showInterference: true,
+      showShadow: false,
+      activeInstrument: 'coupling',
+      recEps: 0.18,
+      showBackwardHyst: true,
+      couplingRampActive: false,
+      // Camera orientation (pure observer state!)
+      camYaw: 0.65,
+      camPitch: 0.35,
+      dragging: false,
+      lastDragX: 0,
+      lastDragY: 0,
+      // Branches & Shadow
+      A: null,
+      B: null,
+      S: null, // Unperturbed shadow of A
+      prng: null,
+      // History & Metrics
+      history: [], // { step, t, dist, logDiv, lyap, sync, statSim }
+      interventions: [], // { step, label }
+      snapshots: [],
+      lyapSum: 0,
+      lyapSteps: 0,
+      lyapApprox: 0,
+      tangentState: null,
+      recoveryTracker: {
+        active: false,
+        startStep: 0,
+        baselineMacro: null,
+        recoveredStep: null,
+        status: 'Idle'
+      },
+      // Analytical instrument caches
+      couplingCurve: [],
+      bifData: { fwd: [], bwd: [], hyst: 0 },
+      basinData: null
+    };
+
+    const MAX_TRAIL = 360;
+    const MAX_HISTORY = 240;
+    const REC_WIN = 90;
+
+    // =========================================================================
+    // BRANCH INITIALIZATION PER SYSTEM
+    // =========================================================================
+    function cloneParams(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function buildBranchState(sysKey, seedVal, offsetDelta) {
+      const prng = createPRNG(seedVal);
+      const sys = SYSTEMS[sysKey];
+      const base = {
+        params: cloneParams(sys.defaultParams),
+        damaged: false,
+        trail: [],
+        macroHistory: [], // normalized [0..1] scalar or 3D vector for stats & recurrence
+        regimeCount: [0, 0]
+      };
+
+      if (sysKey === 'lorenz') {
+        base.x = -6.12 + offsetDelta;
+        base.y = -8.35;
+        base.z = 20.4;
+      } else if (sysKey === 'rossler') {
+        base.x = -4.2 + offsetDelta;
+        base.y = 2.1;
+        base.z = 0.15;
+      } else if (sysKey === 'logistic') {
+        base.x = Math.min(0.9999, Math.max(0.0001, 0.371234 + offsetDelta));
+        base.prev = base.x;
+        base.prev2 = base.x;
+      } else if (sysKey === 'oscillators') {
+        const N = 16;
+        base.theta = [];
+        base.omegaBase = [];
+        for (let i = 0; i < N; i++) {
+          // Deterministic distinct frequency profile between A and B if seed differs slightly, or shared base + spread
+          const baseW = (i / (N - 1) - 0.5) * 2.0;
+          base.omegaBase.push(baseW);
+          base.theta.push(((i * 0.39) + offsetDelta * (i % 2 === 0 ? 1 : -0.7)) % (2 * Math.PI));
+        }
+      } else if (sysKey === 'rd') {
+        const G = 36;
+        const u = new Float32Array(G * G);
+        const v = new Float32Array(G * G);
+        u.fill(1.0);
+        // Seed 3 spots deterministically
+        for (let s = 0; s < 3; s++) {
+          const cx = Math.floor(10 + prng.next() * 16);
+          const cy = Math.floor(10 + prng.next() * 16);
+          for (let dy = -2; dy <= 2; dy++) {
+            for (let dx = -2; dx <= 2; dx++) {
+              const idx = ((cy + dy + G) % G) * G + ((cx + dx + G) % G);
+              u[idx] = 0.5;
+              v[idx] = 0.25 + (s === 0 && dx === 0 && dy === 0 ? offsetDelta : 0);
+            }
+          }
+        }
+        base.G = G;
+        base.u = u;
+        base.v = v;
+      } else if (sysKey === 'ca') {
+        const W = 80;
+        const cells = new Uint8Array(W);
+        for (let i = 0; i < W; i++) {
+          cells[i] = prng.next() > 0.5 ? 1 : 0;
+        }
+        if (offsetDelta > 0) {
+          cells[Math.floor(W / 2)] ^= 1;
+        }
+        base.W = W;
+        base.cells = cells;
+        base.tape = [Uint8Array.from(cells)];
+      } else if (sysKey === 'rnn') {
+        const N = 16;
+        const W = [];
+        const b = [];
+        const h = [];
+        for (let i = 0; i < N; i++) {
+          const row = [];
+          for (let j = 0; j < N; j++) {
+            row.push(prng.gaussian() / Math.sqrt(N));
+          }
+          W.push(row);
+          b.push(prng.gaussian() * 0.15);
+          h.push(0.2 * Math.sin(i * 1.1) + (i === 0 ? offsetDelta : 0));
+        }
+        base.N = N;
+        base.W = W;
+        base.b = b;
+        base.h = h;
+      }
+      return base;
+    }
+
+    function cloneBranchState(src) {
+      const copy = {
+        params: cloneParams(src.params),
+        damaged: src.damaged,
+        trail: src.trail.map(p => p.slice()),
+        macroHistory: src.macroHistory.map(p => p.slice()),
+        regimeCount: src.regimeCount.slice()
+      };
+      if (src.x !== undefined) { copy.x = src.x; copy.y = src.y; copy.z = src.z; }
+      if (src.prev !== undefined) { copy.prev = src.prev; copy.prev2 = src.prev2; }
+      if (src.theta) { copy.theta = src.theta.slice(); copy.omegaBase = src.omegaBase.slice(); }
+      if (src.u) { copy.G = src.G; copy.u = Float32Array.from(src.u); copy.v = Float32Array.from(src.v); }
+      if (src.cells) { copy.W = src.W; copy.cells = Uint8Array.from(src.cells); copy.tape = src.tape.map(r => Uint8Array.from(r)); }
+      if (src.h) { copy.N = src.N; copy.W = src.W.map(r => r.slice()); copy.b = src.b.slice(); copy.h = src.h.slice(); }
+      return copy;
+    }
+
+    function extractMacro3D(sysKey, br) {
+      if (sysKey === 'lorenz' || sysKey === 'rossler') {
+        return [br.x, br.y, br.z];
+      }
+      if (sysKey === 'logistic') {
+        return [br.x, br.prev, br.prev2];
+      }
+      if (sysKey === 'oscillators') {
+        let cx = 0, cy = 0;
+        const n = br.theta.length;
+        for (let i = 0; i < n; i++) {
+          cx += Math.cos(br.theta[i]);
+          cy += Math.sin(br.theta[i]);
+        }
+        cx /= n; cy /= n;
+        const R = Math.hypot(cx, cy);
+        return [cx, cy, R];
+      }
+      if (sysKey === 'rd') {
+        let su = 0, sv = 0, sv2 = 0;
+        const n = br.v.length;
+        for (let i = 0; i < n; i++) {
+          su += br.u[i];
+          sv += br.v[i];
+          sv2 += br.v[i] * br.v[i];
+        }
+        const mu = su / n, mv = sv / n;
+        const stdv = Math.sqrt(Math.max(0, sv2 / n - mv * mv));
+        return [mu, mv, stdv];
+      }
+      if (sysKey === 'ca') {
+        const W = br.W;
+        const third = Math.floor(W / 3);
+        let d1 = 0, d2 = 0, d3 = 0;
+        for (let i = 0; i < W; i++) {
+          if (i < third) d1 += br.cells[i];
+          else if (i < 2 * third) d2 += br.cells[i];
+          else d3 += br.cells[i];
+        }
+        return [d1 / third, d2 / third, d3 / (W - 2 * third)];
+      }
+      if (sysKey === 'rnn') {
+        return [br.h[0], br.h[1], br.h[2]];
+      }
+      return [0, 0, 0];
+    }
+
+    function classifyRegime(sysKey, br) {
+      if (sysKey === 'lorenz') return br.x >= 0 ? 0 : 1;
+      if (sysKey === 'rossler') return br.z > 1.5 ? 0 : 1;
+      if (sysKey === 'logistic') return br.x > 0.5 ? 0 : 1;
+      if (sysKey === 'oscillators') {
+        const m = extractMacro3D(sysKey, br);
+        return m[2] > 0.55 ? 0 : 1;
+      }
+      if (sysKey === 'rd') {
+        const m = extractMacro3D(sysKey, br);
+        return m[1] > 0.12 ? 0 : 1;
+      }
+      if (sysKey === 'ca') {
+        let sum = 0;
+        for (let i = 0; i < br.W; i++) sum += br.cells[i];
+        return (sum / br.W) > 0.45 ? 0 : 1;
+      }
+      if (sysKey === 'rnn') return br.h[0] >= 0 ? 0 : 1;
+      return 0;
+    }
+
+    // =========================================================================
+    // NUMERICAL STEPPERS (GENUINE UPDATE RULES)
+    // =========================================================================
+    function lorenzDeriv(x, y, z, p, couple, other) {
+      let dx = p.sigma * (y - x);
+      let dy = x * (p.rho - z) - y;
+      let dz = x * y - p.beta * z;
+      if (other && couple > 0) {
+        dx += couple * (other.x - x);
+        dy += couple * (other.y - y);
+        dz += couple * (other.z - z);
+      }
+      return [dx, dy, dz];
+    }
+
+    function rosslerDeriv(x, y, z, p, couple, other) {
+      let dx = -y - z;
+      let dy = x + p.a * y;
+      let dz = p.b + z * (x - p.c);
+      if (other && couple > 0) {
+        dx += couple * (other.x - x);
+        dy += couple * (other.y - y);
+        dz += couple * (other.z - z);
+      }
+      return [dx, dy, dz];
+    }
+
+    function stepContinuousRK4(sysKey, br, other, couple, noiseSigma, prng, dt) {
+      const p = cloneParams(br.params);
+      if (br.damaged) {
+        if (sysKey === 'lorenz') p.rho = Math.max(1.0, p.rho * 0.45);
+        if (sysKey === 'rossler') p.b = 0.02;
+      }
+      const fn = sysKey === 'lorenz' ? lorenzDeriv : rosslerDeriv;
+      const k1 = fn(br.x, br.y, br.z, p, couple, other);
+      const k2 = fn(br.x + 0.5 * dt * k1[0], br.y + 0.5 * dt * k1[1], br.z + 0.5 * dt * k1[2], p, couple, other);
+      const k3 = fn(br.x + 0.5 * dt * k2[0], br.y + 0.5 * dt * k2[1], br.z + 0.5 * dt * k2[2], p, couple, other);
+      const k4 = fn(br.x + dt * k3[0], br.y + dt * k3[1], br.z + dt * k3[2], p, couple, other);
+
+      const nScale = noiseSigma * Math.sqrt(dt) * 4.0;
+      br.x += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]) + (noiseSigma > 0 ? nScale * prng.gaussian() : 0);
+      br.y += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]) + (noiseSigma > 0 ? nScale * prng.gaussian() : 0);
+      br.z += (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]) + (noiseSigma > 0 ? nScale * prng.gaussian() : 0);
+
+      // Finite safety clamp against extreme user parameters
+      if (!Number.isFinite(br.x) || Math.abs(br.x) > 180) br.x = Math.sign(br.x || 1) * 40;
+      if (!Number.isFinite(br.y) || Math.abs(br.y) > 180) br.y = Math.sign(br.y || 1) * 40;
+      if (!Number.isFinite(br.z) || Math.abs(br.z) > 180) br.z = Math.max(0.1, Math.min(100, br.z || 20));
+    }
+
+    function stepBranchPair(A, B, S, sysKey, couple, noise, prng) {
+      const sys = SYSTEMS[sysKey];
+      const dt = sys.dt;
+
+      // Capture snapshot of A & B before coupled update so coupling is symmetric/simultaneous
+      const prevA = cloneBranchState(A);
+      const prevB = cloneBranchState(B);
+
+      if (sysKey === 'lorenz' || sysKey === 'rossler') {
+        stepContinuousRK4(sysKey, A, prevB, couple, noise, prng, dt);
+        stepContinuousRK4(sysKey, B, prevA, couple, noise, prng, dt);
+        if (S) stepContinuousRK4(sysKey, S, null, 0, 0, prng, dt);
+
+        // Update Benettin tangent shadow for approximate Lyapunov exponent on Branch A
+        if (LAB.tangentState) {
+          const eps = 1e-6;
+          const tState = LAB.tangentState;
+          stepContinuousRK4(sysKey, tState, prevB, couple, 0, prng, dt);
+          const dx = tState.x - A.x;
+          const dy = tState.y - A.y;
+          const dz = tState.z - A.z;
+          const d = Math.hypot(dx, dy, dz);
+          if (d > 1e-15 && Number.isFinite(d)) {
+            LAB.lyapSum += Math.log(d / eps);
+            LAB.lyapSteps += dt;
+            LAB.lyapApprox = LAB.lyapSum / Math.max(dt, LAB.lyapSteps);
+            tState.x = A.x + (dx / d) * eps;
+            tState.y = A.y + (dy / d) * eps;
+            tState.z = A.z + (dz / d) * eps;
+          }
+        }
+      } else if (sysKey === 'logistic') {
+        const epsC = 0.5 * (1 - Math.exp(-0.65 * couple));
+        const fA = A.params.r * prevA.x * (1 - prevA.x);
+        const fB = B.params.r * prevB.x * (1 - prevB.x);
+        let nxA = (1 - epsC) * fA + epsC * fB + (noise > 0 ? noise * 0.25 * prng.gaussian() : 0);
+        let nxB = (1 - epsC) * fB + epsC * fA + (noise > 0 ? noise * 0.25 * prng.gaussian() : 0);
+        if (A.damaged) nxA = Math.min(nxA, 0.72);
+        if (B.damaged) nxB = Math.min(nxB, 0.72);
+        A.prev2 = A.prev; A.prev = A.x;
+        B.prev2 = B.prev; B.prev = B.x;
+        A.x = Math.min(0.99999, Math.max(0.00001, nxA));
+        B.x = Math.min(0.99999, Math.max(0.00001, nxB));
+        if (S) {
+          S.prev2 = S.prev; S.prev = S.x;
+          S.x = Math.min(0.99999, Math.max(0.00001, S.params.r * S.x * (1 - S.x)));
+        }
+        // Exact analytical 1D map Lyapunov derivative |r(1 - 2x)|
+        const deriv = Math.abs(A.params.r * (1 - 2 * prevA.x));
+        if (deriv > 1e-12) {
+          LAB.lyapSum += Math.log(deriv);
+          LAB.lyapSteps += 1;
+          LAB.lyapApprox = LAB.lyapSum / LAB.lyapSteps;
+        }
+      } else if (sysKey === 'oscillators') {
+        const N = A.theta.length;
+        function updateOsc(br, otherBr, signShift) {
+          const dTheta = new Array(N);
+          const kSelf = br.damaged ? br.params.kSelf * 0.25 : br.params.kSelf;
+          for (let i = 0; i < N; i++) {
+            // Note: Branch B gets slightly shifted intrinsic omega diversity when uncoupled so coupling collapse is measurable!
+            const w = 1.0 + br.omegaBase[i] * br.params.omegaSpread + signShift * 0.32;
+            let sumSelf = 0;
+            const activeCount = br.damaged ? Math.floor(N / 2) : N;
+            if (i < activeCount) {
+              for (let j = 0; j < activeCount; j++) {
+                sumSelf += Math.sin(br.theta[j] - br.theta[i]);
+              }
+            }
+            const cTerm = otherBr ? couple * Math.sin(otherBr.theta[i] - br.theta[i]) : 0;
+            dTheta[i] = w + (kSelf / N) * sumSelf + cTerm;
+          }
+          for (let i = 0; i < N; i++) {
+            const nTerm = noise > 0 ? noise * Math.sqrt(dt) * 1.5 * prng.gaussian() : 0;
+            br.theta[i] = (br.theta[i] + dt * dTheta[i] + nTerm) % (2 * Math.PI);
+            if (br.theta[i] < 0) br.theta[i] += 2 * Math.PI;
+          }
+        }
+        updateOsc(A, prevB, 0);
+        updateOsc(B, prevA, 1);
+        if (S) updateOsc(S, null, 0);
+
+        // Tangent est for oscillators
+        if (LAB.tangentState) {
+          const eps = 1e-5;
+          const tS = LAB.tangentState;
+          updateOsc(tS, prevB, 0);
+          let sq = 0;
+          for (let i = 0; i < N; i++) {
+            let diff = tS.theta[i] - A.theta[i];
+            if (diff > Math.PI) diff -= 2 * Math.PI;
+            if (diff < -Math.PI) diff += 2 * Math.PI;
+            sq += diff * diff;
+          }
+          const d = Math.sqrt(sq);
+          if (d > 1e-12) {
+            LAB.lyapSum += Math.log(d / eps);
+            LAB.lyapSteps += dt;
+            LAB.lyapApprox = LAB.lyapSum / Math.max(dt, LAB.lyapSteps);
+            for (let i = 0; i < N; i++) {
+              let diff = tS.theta[i] - A.theta[i];
+              if (diff > Math.PI) diff -= 2 * Math.PI;
+              if (diff < -Math.PI) diff += 2 * Math.PI;
+              tS.theta[i] = A.theta[i] + (diff / d) * eps;
+            }
+          }
+        }
+      } else if (sysKey === 'rd') {
+        const G = A.G;
+        const Du = 0.16, Dv = 0.08;
+        function stepRD(br, otherBr) {
+          const u = br.u, v = br.v;
+          const nu = new Float32Array(G * G);
+          const nv = new Float32Array(G * G);
+          const F = br.params.F;
+          const k = br.params.k;
+          const cRate = Math.min(0.25, couple * 0.05);
+          for (let y = 0; y < G; y++) {
+            const ym = (y - 1 + G) % G, yp = (y + 1) % G;
+            for (let x = 0; x < G; x++) {
+              const xm = (x - 1 + G) % G, xp = (x + 1) % G;
+              const idx = y * G + x;
+              const lapU =
+                0.2 * (u[y * G + xm] + u[y * G + xp] + u[ym * G + x] + u[yp * G + x]) +
+                0.05 * (u[ym * G + xm] + u[ym * G + xp] + u[yp * G + xm] + u[yp * G + xp]) -
+                u[idx];
+              const lapV =
+                0.2 * (v[y * G + xm] + v[y * G + xp] + v[ym * G + x] + v[yp * G + x]) +
+                0.05 * (v[ym * G + xm] + v[ym * G + xp] + v[yp * G + xm] + v[yp * G + xp]) -
+                v[idx];
+              const uvv = u[idx] * v[idx] * v[idx];
+              let nextU = u[idx] + Du * lapU - uvv + F * (1 - u[idx]);
+              let nextV = v[idx] + Dv * lapV + uvv - (F + k) * v[idx];
+              if (otherBr && cRate > 0) {
+                nextV += cRate * (otherBr.v[idx] - v[idx]);
+              }
+              if (noise > 0) {
+                nextV += noise * 0.02 * prng.gaussian();
+              }
+              if (br.damaged && x > 13 && x < 22 && y > 13 && y < 22) {
+                nextV *= 0.6;
+              }
+              nu[idx] = Math.min(1, Math.max(0, nextU));
+              nv[idx] = Math.min(1, Math.max(0, nextV));
+            }
+          }
+          br.u = nu;
+          br.v = nv;
+        }
+        // Run 3 PDE sub-iterations per step for crisp visual evolution
+        for (let sub = 0; sub < 3; sub++) {
+          const pA_v = sub === 0 ? prevA : { v: A.v };
+          const pB_v = sub === 0 ? prevB : { v: B.v };
+          stepRD(A, pB_v);
+          stepRD(B, pA_v);
+          if (S) stepRD(S, null);
+        }
+        LAB.lyapApprox = 0.02 * (A.params.F * 10 - A.params.k * 5); // Proxy growth indicator; exact tangent tracked via macro
+      } else if (sysKey === 'ca') {
+        const W = A.W;
+        const pCouple = 1 - Math.exp(-0.45 * couple);
+        function stepCA(br, otherBr) {
+          const rule = Math.max(0, Math.min(255, Math.round(br.params.rule)));
+          const next = new Uint8Array(W);
+          for (let i = 0; i < W; i++) {
+            if (br.damaged && i >= 34 && i < 46) {
+              next[i] = 0;
+              continue;
+            }
+            const l = br.cells[(i - 1 + W) % W];
+            const c = br.cells[i];
+            const r = br.cells[(i + 1) % W];
+            const pat = (l << 2) | (c << 1) | r;
+            let bit = (rule >> pat) & 1;
+            if (otherBr && pCouple > 0 && prng.next() < pCouple) {
+              bit = otherBr.cells[i];
+            }
+            if (noise > 0 && prng.next() < noise * 0.35) {
+              bit ^= 1;
+            }
+            next[i] = bit;
+          }
+          br.cells = next;
+          br.tape.push(next);
+          if (br.tape.length > 72) br.tape.shift();
+        }
+        stepCA(A, prevB);
+        stepCA(B, prevA);
+        if (S) stepCA(S, null);
+        LAB.lyapApprox = null; // N/A for discrete CA
+      } else if (sysKey === 'rnn') {
+        const N = A.N;
+        function stepRNN(br, otherBr) {
+          const nh = new Array(N);
+          const g = br.params.g;
+          const bias = br.params.bias;
+          for (let i = 0; i < N; i++) {
+            let act = br.b[i] + bias;
+            const limit = br.damaged ? Math.floor(N * 0.65) : N;
+            for (let j = 0; j < limit; j++) {
+              act += g * br.W[i][j] * br.h[j];
+            }
+            let dh = -br.h[i] + Math.tanh(act);
+            if (otherBr && couple > 0) {
+              dh += couple * (otherBr.h[i] - br.h[i]);
+            }
+            const nTerm = noise > 0 ? noise * Math.sqrt(dt) * 0.8 * prng.gaussian() : 0;
+            nh[i] = Math.max(-2.5, Math.min(2.5, br.h[i] + dt * dh + nTerm));
+          }
+          br.h = nh;
+        }
+        stepRNN(A, prevB);
+        stepRNN(B, prevA);
+        if (S) stepRNN(S, null);
+
+        if (LAB.tangentState) {
+          const eps = 1e-6;
+          const tS = LAB.tangentState;
+          stepRNN(tS, prevB);
+          let sq = 0;
+          for (let i = 0; i < N; i++) {
+            const d = tS.h[i] - A.h[i];
+            sq += d * d;
+          }
+          const dist = Math.sqrt(sq);
+          if (dist > 1e-14) {
+            LAB.lyapSum += Math.log(dist / eps);
+            LAB.lyapSteps += dt;
+            LAB.lyapApprox = LAB.lyapSum / Math.max(dt, LAB.lyapSteps);
+            for (let i = 0; i < N; i++) {
+              tS.h[i] = A.h[i] + ((tS.h[i] - A.h[i]) / dist) * eps;
+            }
+          }
+        }
+      }
+
+      // Record trails, macroHistory, regime occupancy
+      [A, B, S].forEach(br => {
+        if (!br) return;
+        const m = extractMacro3D(sysKey, br);
+        br.trail.push(m);
+        if (br.trail.length > MAX_TRAIL) br.trail.shift();
+        br.macroHistory.push(m);
+        if (br.macroHistory.length > 180) br.macroHistory.shift();
+        const reg = classifyRegime(sysKey, br);
+        br.regimeCount[reg] = (br.regimeCount[reg] || 0) + 1;
+      });
+    }
+
+    // =========================================================================
+    // FULL-STATE DISTANCE & STATISTICAL MEASUREMENTS
+    // =========================================================================
+    function computeFullDistance(sysKey, A, B) {
+      if (sysKey === 'lorenz' || sysKey === 'rossler') {
+        return Math.hypot(A.x - B.x, A.y - B.y, A.z - B.z);
+      }
+      if (sysKey === 'logistic') {
+        return Math.abs(A.x - B.x);
+      }
+      if (sysKey === 'oscillators') {
+        let sq = 0;
+        const n = A.theta.length;
+        for (let i = 0; i < n; i++) {
+          let d = Math.abs(A.theta[i] - B.theta[i]);
+          if (d > Math.PI) d = 2 * Math.PI - d;
+          sq += d * d;
+        }
+        return Math.sqrt(sq / n);
+      }
+      if (sysKey === 'rd') {
+        let sq = 0;
+        const n = A.v.length;
+        for (let i = 0; i < n; i++) {
+          const d = A.v[i] - B.v[i];
+          sq += d * d;
+        }
+        return Math.sqrt(sq / n);
+      }
+      if (sysKey === 'ca') {
+        let diff = 0;
+        for (let i = 0; i < A.W; i++) {
+          if (A.cells[i] !== B.cells[i]) diff++;
+        }
+        return diff / A.W;
+      }
+      if (sysKey === 'rnn') {
+        let sq = 0;
+        for (let i = 0; i < A.N; i++) {
+          const d = A.h[i] - B.h[i];
+          sq += d * d;
+        }
+        return Math.sqrt(sq / A.N);
+      }
+      return 0;
+    }
+
+    function computeSynchronization(sysKey, A, B) {
+      if (sysKey === 'oscillators') {
+        // Phase alignment between A and B pairs: 1/N |Σ e^{i(θ_A - θ_B)}|
+        let cx = 0, cy = 0;
+        const n = A.theta.length;
+        for (let i = 0; i < n; i++) {
+          cx += Math.cos(A.theta[i] - B.theta[i]);
+          cy += Math.sin(A.theta[i] - B.theta[i]);
+        }
+        return Math.hypot(cx / n, cy / n);
+      }
+      const win = Math.min(60, A.macroHistory.length, B.macroHistory.length);
+      if (win < 6) {
+        const d = computeFullDistance(sysKey, A, B);
+        return Math.exp(-d);
+      }
+      // Pearson correlation of primary coordinate x(t)
+      let sx = 0, sy = 0;
+      const aSlice = A.macroHistory.slice(-win).map(v => v[0]);
+      const bSlice = B.macroHistory.slice(-win).map(v => v[0]);
+      for (let i = 0; i < win; i++) { sx += aSlice[i]; sy += bSlice[i]; }
+      const mx = sx / win, my = sy / win;
+      let num = 0, da = 0, db = 0;
+      for (let i = 0; i < win; i++) {
+        const va = aSlice[i] - mx, vb = bSlice[i] - my;
+        num += va * vb;
+        da += va * va;
+        db += vb * vb;
+      }
+      if (da < 1e-12 && db < 1e-12) return 1.0;
+      if (da < 1e-12 || db < 1e-12) return 0.0;
+      return Math.max(-1, Math.min(1, num / Math.sqrt(da * db)));
+    }
+
+    function computeStatisticalSimilarity(A, B) {
+      const n = Math.min(A.macroHistory.length, B.macroHistory.length);
+      if (n < 12) return 1.0;
+      const bins = 14;
+      const valsA = A.macroHistory.map(p => p[0]);
+      const valsB = B.macroHistory.map(p => p[0]);
+      let minV = Infinity, maxV = -Infinity;
+      for (let i = 0; i < valsA.length; i++) {
+        if (valsA[i] < minV) minV = valsA[i];
+        if (valsA[i] > maxV) maxV = valsA[i];
+      }
+      for (let i = 0; i < valsB.length; i++) {
+        if (valsB[i] < minV) minV = valsB[i];
+        if (valsB[i] > maxV) maxV = valsB[i];
+      }
+      const span = maxV - minV;
+      if (span < 1e-9) return 1.0;
+      const hA = new Array(bins).fill(0);
+      const hB = new Array(bins).fill(0);
+      valsA.forEach(v => {
+        const idx = Math.min(bins - 1, Math.max(0, Math.floor(((v - minV) / span) * bins)));
+        hA[idx]++;
+      });
+      valsB.forEach(v => {
+        const idx = Math.min(bins - 1, Math.max(0, Math.floor(((v - minV) / span) * bins)));
+        hB[idx]++;
+      });
+      // Cosine similarity of empirical distributions
+      let dot = 0, nA = 0, nB = 0;
+      for (let i = 0; i < bins; i++) {
+        dot += hA[i] * hB[i];
+        nA += hA[i] * hA[i];
+        nB += hB[i] * hB[i];
+      }
+      return (nA > 0 && nB > 0) ? dot / Math.sqrt(nA * nB) : 0;
+    }
+
+    function computeRecurrenceMetrics(histA, histB, eps) {
+      const m = Math.min(REC_WIN, histA.length);
+      if (m < 8) return { rrA: 0, detA: 0, rrB: 0, detB: 0, rrX: 0, matA: null, matB: null, matX: null };
+
+      const sliceA = histA.slice(-m);
+      const sliceB = histB ? histB.slice(-m) : sliceA;
+
+      // Normalize by global spread of sliceA+sliceB so eps in [0.03..0.6] is scale-invariant
+      let minV = [Infinity, Infinity, Infinity], maxV = [-Infinity, -Infinity, -Infinity];
+      const allPts = sliceA.concat(sliceB);
+      for (let i = 0; i < allPts.length; i++) {
+        for (let k = 0; k < 3; k++) {
+          if (allPts[i][k] < minV[k]) minV[k] = allPts[i][k];
+          if (allPts[i][k] > maxV[k]) maxV[k] = allPts[i][k];
+        }
+      }
+      const range = [
+        Math.max(1e-6, maxV[0] - minV[0]),
+        Math.max(1e-6, maxV[1] - minV[1]),
+        Math.max(1e-6, maxV[2] - minV[2])
+      ];
+
+      function buildMatrix(s1, s2, isAuto) {
+        const mat = new Uint8Array(m * m);
+        let ones = 0;
+        for (let i = 0; i < m; i++) {
+          for (let j = 0; j < m; j++) {
+            const dx = (s1[i][0] - s2[j][0]) / range[0];
+            const dy = (s1[i][1] - s2[j][1]) / range[1];
+            const dz = (s1[i][2] - s2[j][2]) / range[2];
+            const dist = Math.sqrt((dx * dx + dy * dy + dz * dz) / 3);
+            if (dist <= eps) {
+              mat[i * m + j] = 1;
+              ones++;
+            }
+          }
+        }
+        // Determinism: fraction of off-diagonal recurrent points on diagonals of length >= 2
+        let diagPts = 0, totalOff = 0;
+        for (let i = 0; i < m; i++) {
+          for (let j = 0; j < m; j++) {
+            if (isAuto && i === j) continue;
+            if (mat[i * m + j]) {
+              totalOff++;
+              const prevDiag = (i > 0 && j > 0) ? mat[(i - 1) * m + (j - 1)] : 0;
+              const nextDiag = (i < m - 1 && j < m - 1) ? mat[(i + 1) * m + (j + 1)] : 0;
+              if (prevDiag || nextDiag) diagPts++;
+            }
+          }
+        }
+        return {
+          mat: mat,
+          size: m,
+          rr: (ones / (m * m)) * 100,
+          det: totalOff > 0 ? (diagPts / totalOff) * 100 : 0
+        };
+      }
+
+      const resA = buildMatrix(sliceA, sliceA, true);
+      const resB = buildMatrix(sliceB, sliceB, true);
+      const resX = buildMatrix(sliceA, sliceB, false);
+      return {
+        rrA: resA.rr, detA: resA.det, matA: resA.mat,
+        rrB: resB.rr, detB: resB.det, matB: resB.mat,
+        rrX: resX.rr, matX: resX.mat, size: m
+      };
+    }
+
+    // =========================================================================
+    // SIMULATION LIFECYCLE & TICK LOOP
+    // =========================================================================
+    function initSystem(sysKey, keepParams) {
+      LAB.system = sysKey;
+      LAB.prng = createPRNG(LAB.seed);
+      LAB.stepCount = 0;
+      LAB.time = 0;
+      LAB.history = [];
+      LAB.interventions = [];
+      LAB.lyapSum = 0;
+      LAB.lyapSteps = 0;
+      LAB.lyapApprox = 0;
+      LAB.recoveryTracker = { active: false, startStep: 0, baselineMacro: null, recoveredStep: null, status: 'Idle' };
+
+      const prevParamsA = keepParams && LAB.A ? LAB.A.params : null;
+      const prevParamsB = keepParams && LAB.B ? LAB.B.params : null;
+
+      LAB.A = buildBranchState(sysKey, LAB.seed, 0);
+      LAB.B = buildBranchState(sysKey, LAB.seed, LAB.delta0);
+      LAB.S = buildBranchState(sysKey, LAB.seed, 0);
+      LAB.tangentState = buildBranchState(sysKey, LAB.seed, 1e-6);
+
+      if (prevParamsA) LAB.A.params = cloneParams(prevParamsA);
+      if (prevParamsB) LAB.B.params = cloneParams(prevParamsB);
+
+      // Push initial frame to trails
+      [LAB.A, LAB.B, LAB.S].forEach(br => {
+        const m = extractMacro3D(sysKey, br);
+        br.trail.push(m);
+        br.macroHistory.push(m);
+      });
+
+      recordTelemetryPoint();
+      buildDynamicParamUI();
+      updateUIControls();
+      renderAllCanvases();
+      if (LAB.activeInstrument === 'bifurcation') computeBifurcation(false);
+      if (LAB.activeInstrument === 'basin') computeBasinMap();
+      if (LAB.activeInstrument === 'coupling') recomputeCouplingCurve();
+    }
+
+    function recordTelemetryPoint() {
+      const dist = computeFullDistance(LAB.system, LAB.A, LAB.B);
+      const d0 = Math.max(1e-12, LAB.delta0 || 1e-6);
+      const logDiv = Math.log(Math.max(1e-12, dist) / d0);
+      const sync = computeSynchronization(LAB.system, LAB.A, LAB.B);
+      const statSim = computeStatisticalSimilarity(LAB.A, LAB.B);
+
+      // Recovery tracking after temporary disturbance or partial reset
+      if (LAB.recoveryTracker.active && LAB.S) {
+        const dShadow = computeFullDistance(LAB.system, LAB.A, LAB.S);
+        const macroA = extractMacro3D(LAB.system, LAB.A);
+        const base = LAB.recoveryTracker.baselineMacro;
+        const dm = Math.hypot(macroA[0] - base[0], macroA[1] - base[1], macroA[2] - base[2]);
+        const thresh = SYSTEMS[LAB.system].scale * 0.14;
+        const elapsed = LAB.stepCount - LAB.recoveryTracker.startStep;
+        if (elapsed > 6 && (dShadow < thresh || dm < thresh * 0.7)) {
+          LAB.recoveryTracker.recoveredStep = elapsed;
+          LAB.recoveryTracker.active = false;
+          LAB.recoveryTracker.status = `${elapsed} steps`;
+        } else if (elapsed > 450) {
+          LAB.recoveryTracker.active = false;
+          LAB.recoveryTracker.status = `>450 steps (New orbit)`;
+        }
+      }
+
+      LAB.history.push({
+        step: LAB.stepCount,
+        t: LAB.time,
+        dist: dist,
+        logDiv: logDiv,
+        lyap: LAB.lyapApprox,
+        sync: sync,
+        statSim: statSim
+      });
+      if (LAB.history.length > MAX_HISTORY) LAB.history.shift();
+    }
+
+    function advanceOneStep() {
+      if (LAB.couplingRampActive) {
+        LAB.coupling = Math.min(5.0, LAB.coupling + 0.015);
+        syncCouplingInputsUI(LAB.coupling);
+      }
+      stepBranchPair(LAB.A, LAB.B, LAB.S, LAB.system, LAB.coupling, LAB.noise, LAB.prng);
+      LAB.stepCount += 1;
+      LAB.time += SYSTEMS[LAB.system].dt;
+      recordTelemetryPoint();
+    }
+
+    let animLoopId = null;
+    let frameCounter = 0;
+    function tickLoop() {
+      if (LAB.playing) {
+        for (let i = 0; i < LAB.speed; i++) {
+          advanceOneStep();
+        }
+        frameCounter++;
+        updateTelemetryUI();
+        renderAllCanvases();
+        if (frameCounter % 6 === 0) {
+          renderActiveInstrument();
+        }
+      }
+      animLoopId = requestAnimationFrame(tickLoop);
+    }
+
+    // =========================================================================
+    // CANVAS RENDERING ENGINE (LUMINOUS TRAJECTORIES + BUTTERFLY INTERFERENCE)
+    // =========================================================================
+    function sizeCanvas(canvas) {
+      if (!canvas) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(120, Math.floor(rect.width));
+      const h = Math.max(120, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx: ctx, w: w, h: h };
+    }
+
+    function project3D(pt, sysKey, w, h) {
+      let x = pt[0], y = pt[1], z = pt[2];
+      if (sysKey === 'lorenz') { z -= 25; }
+      else if (sysKey === 'rossler') { z -= 4; }
+      const scale = Math.min(w, h) / (SYSTEMS[sysKey].scale * 2.35);
+
+      const cy = Math.cos(LAB.camYaw), sy = Math.sin(LAB.camYaw);
+      const cp = Math.cos(LAB.camPitch), sp = Math.sin(LAB.camPitch);
+
+      const rx = x * cy - y * sy;
+      const ry0 = x * sy + y * cy;
+      const rz = ry0 * sp + z * cp;
+
+      return [w * 0.5 + rx * scale, h * 0.54 - rz * scale];
+    }
+
+    function drawPhaseBranch(canvasId, br, color, shadowBr) {
+      const sized = sizeCanvas(document.getElementById(canvasId));
+      if (!sized) return;
+      const { ctx, w, h } = sized;
+      const sysKey = LAB.system;
+
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle observatory reticle grid
+      ctx.strokeStyle = THEME.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 10); ctx.lineTo(w / 2, h - 10);
+      ctx.moveTo(10, h / 2); ctx.lineTo(w - 10, h / 2);
+      ctx.stroke();
+
+      if (sysKey === 'lorenz' || sysKey === 'rossler' || sysKey === 'rnn') {
+        if (shadowBr && LAB.showShadow && shadowBr.trail.length > 1) {
+          ctx.strokeStyle = THEME.brass;
+          ctx.globalAlpha = 0.32;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          shadowBr.trail.forEach((p, idx) => {
+            const xy = project3D(p, sysKey, w, h);
+            if (idx === 0) ctx.moveTo(xy[0], xy[1]);
+            else ctx.lineTo(xy[0], xy[1]);
+          });
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        if (br.trail.length > 1) {
+          for (let i = 1; i < br.trail.length; i++) {
+            const alpha = 0.12 + 0.88 * (i / br.trail.length);
+            const p0 = project3D(br.trail[i - 1], sysKey, w, h);
+            const p1 = project3D(br.trail[i], sysKey, w, h);
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = 1.2 + 1.1 * (i / br.trail.length);
+            ctx.beginPath();
+            ctx.moveTo(p0[0], p0[1]);
+            ctx.lineTo(p1[0], p1[1]);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+          const head = project3D(br.trail[br.trail.length - 1], sysKey, w, h);
+          ctx.fillStyle = THEME.onSurface;
+          ctx.beginPath();
+          ctx.arc(head[0], head[1], 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (sysKey === 'logistic') {
+        // Cobweb / Return map (x_n, x_{n+1})
+        const pad = 26;
+        const size = Math.min(w - pad * 2, h - pad * 2);
+        const ox = (w - size) / 2, oy = (h - size) / 2;
+
+        ctx.strokeStyle = THEME.outline;
+        ctx.strokeRect(ox, oy, size, size);
+
+        // Identity line y = x
+        ctx.strokeStyle = THEME.grid;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy + size);
+        ctx.lineTo(ox + size, oy);
+        ctx.stroke();
+
+        // Parabola y = r x (1 - x)
+        ctx.strokeStyle = THEME.muted;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 60; i++) {
+          const x = i / 60;
+          const y = br.params.r * x * (1 - x);
+          const px = ox + x * size;
+          const py = oy + size - Math.min(1, y) * size;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Cobweb trajectory
+        const pts = br.trail.slice(-36);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const px = ox + p[1] * size;
+          const py = oy + size - p[0] * size;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        const last = pts[pts.length - 1];
+        if (last) {
+          ctx.fillStyle = THEME.onSurface;
+          ctx.beginPath();
+          ctx.arc(ox + last[1] * size, oy + size - last[0] * size, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (sysKey === 'oscillators') {
+        const cx = w / 2, cy = h / 2;
+        const rad = Math.min(w, h) * 0.36;
+        ctx.strokeStyle = THEME.outline;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Trail of order parameter vector Z inside unit disk
+        if (br.trail.length > 1) {
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          br.trail.forEach((p, idx) => {
+            const px = cx + p[0] * rad;
+            const py = cy - p[1] * rad;
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // 16 individual oscillator beads on the ring
+        for (let i = 0; i < br.theta.length; i++) {
+          const ang = br.theta[i];
+          const px = cx + Math.cos(ang) * rad;
+          const py = cy - Math.sin(ang) * rad;
+          ctx.fillStyle = (br.damaged && i >= 8) ? THEME.error : color;
+          ctx.beginPath();
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Order parameter vector arrow
+        const m = extractMacro3D(sysKey, br);
+        ctx.strokeStyle = THEME.onSurface;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + m[0] * rad, cy - m[1] * rad);
+        ctx.stroke();
+      } else if (sysKey === 'rd') {
+        const G = br.G;
+        const cellW = w / G, cellH = h / G;
+        const isA = (canvasId === 'canvas-a');
+        for (let y = 0; y < G; y++) {
+          for (let x = 0; x < G; x++) {
+            const val = br.v[y * G + x];
+            if (val > 0.015) {
+              ctx.fillStyle = color;
+              ctx.globalAlpha = Math.min(1, val * 2.2);
+              ctx.fillRect(x * cellW, y * cellH, cellW + 0.6, cellH + 0.6);
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+        if (br.damaged) {
+          ctx.strokeStyle = THEME.error;
+          ctx.strokeRect((14 / G) * w, (14 / G) * h, (8 / G) * w, (8 / G) * h);
+        }
+      } else if (sysKey === 'ca') {
+        const rows = br.tape.length;
+        const W = br.W;
+        const cw = w / W;
+        const ch = h / 72;
+        for (let r = 0; r < rows; r++) {
+          const row = br.tape[r];
+          for (let c = 0; c < W; c++) {
+            if (row[c] === 1) {
+              ctx.fillStyle = color;
+              ctx.globalAlpha = 0.25 + 0.75 * ((r + 1) / rows);
+              ctx.fillRect(c * cw, r * ch, cw + 0.4, ch + 0.4);
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function drawInterferenceCanvas() {
+      const container = document.getElementById('interference-container');
+      if (!container) return;
+      container.style.display = LAB.showInterference ? 'block' : 'none';
+      if (!LAB.showInterference) return;
+
+      const sized = sizeCanvas(document.getElementById('canvas-interference'));
+      if (!sized) return;
+      const { ctx, w, h } = sized;
+      const sysKey = LAB.system;
+
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = THEME.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 8); ctx.lineTo(w / 2, h - 8);
+      ctx.moveTo(8, h / 2); ctx.lineTo(w - 8, h / 2);
+      ctx.stroke();
+
+      if (sysKey === 'lorenz' || sysKey === 'rossler' || sysKey === 'rnn') {
+        // Draw simultaneous butterfly-wing interference chords connecting A(t_i) to B(t_i)
+        const n = Math.min(LAB.A.trail.length, LAB.B.trail.length);
+        for (let i = 0; i < n; i += 4) {
+          const pA = project3D(LAB.A.trail[i], sysKey, w, h);
+          const pB = project3D(LAB.B.trail[i], sysKey, w, h);
+          ctx.strokeStyle = THEME.brass;
+          ctx.globalAlpha = 0.08 + 0.14 * (i / n);
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(pA[0], pA[1]);
+          ctx.lineTo(pB[0], pB[1]);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        function strokeTrail(br, col) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          br.trail.forEach((p, idx) => {
+            const xy = project3D(p, sysKey, w, h);
+            if (idx === 0) ctx.moveTo(xy[0], xy[1]);
+            else ctx.lineTo(xy[0], xy[1]);
+          });
+          ctx.stroke();
+        }
+        if (LAB.showShadow && LAB.S) {
+          ctx.globalAlpha = 0.35;
+          strokeTrail(LAB.S, THEME.brass);
+          ctx.globalAlpha = 1;
+        }
+        strokeTrail(LAB.A, THEME.emerald);
+        strokeTrail(LAB.B, THEME.violet);
+      } else if (sysKey === 'logistic') {
+        // Time trace of x_A(n) vs x_B(n)
+        const n = Math.min(LAB.A.trail.length, LAB.B.trail.length);
+        const pad = 22;
+        function drawSeries(br, col) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          for (let i = 0; i < n; i++) {
+            const px = pad + (i / Math.max(1, n - 1)) * (w - 2 * pad);
+            const py = h - pad - br.trail[i][0] * (h - 2 * pad);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        drawSeries(LAB.A, THEME.emerald);
+        drawSeries(LAB.B, THEME.violet);
+      } else if (sysKey === 'oscillators') {
+        // Overlaid polar rings + synchronization chords
+        const cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.38;
+        ctx.strokeStyle = THEME.outline;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.stroke();
+        const N = LAB.A.theta.length;
+        for (let i = 0; i < N; i++) {
+          const ax = cx + Math.cos(LAB.A.theta[i]) * rad;
+          const ay = cy - Math.sin(LAB.A.theta[i]) * rad;
+          const bx = cx + Math.cos(LAB.B.theta[i]) * rad * 0.86;
+          const by = cy - Math.sin(LAB.B.theta[i]) * rad * 0.86;
+          ctx.strokeStyle = THEME.brass;
+          ctx.globalAlpha = 0.45;
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = THEME.emerald;
+          ctx.beginPath(); ctx.arc(ax, ay, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = THEME.violet;
+          ctx.beginPath(); ctx.arc(bx, by, 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (sysKey === 'rd') {
+        // Spatial difference |v_A - v_B| interference map
+        const G = LAB.A.G;
+        const cw = w / G, ch = h / G;
+        for (let y = 0; y < G; y++) {
+          for (let x = 0; x < G; x++) {
+            const idx = y * G + x;
+            const diff = Math.abs(LAB.A.v[idx] - LAB.B.v[idx]);
+            if (diff > 0.01) {
+              ctx.fillStyle = THEME.brass;
+              ctx.globalAlpha = Math.min(1, diff * 3.0);
+              ctx.fillRect(x * cw, y * ch, cw + 0.6, ch + 0.6);
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+      } else if (sysKey === 'ca') {
+        // XOR butterfly interference cone (A ^ B)
+        const rows = Math.min(LAB.A.tape.length, LAB.B.tape.length);
+        const W = LAB.A.W;
+        const cw = w / W, ch = h / 72;
+        for (let r = 0; r < rows; r++) {
+          const rA = LAB.A.tape[r], rB = LAB.B.tape[r];
+          for (let c = 0; c < W; c++) {
+            if (rA[c] !== rB[c]) {
+              ctx.fillStyle = THEME.brass;
+              ctx.fillRect(c * cw, r * ch, cw + 0.4, ch + 0.4);
+            }
+          }
+        }
+      }
+    }
+
+    function drawHistoryChart() {
+      const sized = sizeCanvas(document.getElementById('canvas-history'));
+      if (!sized) return;
+      const { ctx, w, h } = sized;
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 44, padR = 16, padT = 16, padB = 26;
+      const pw = w - padL - padR, ph = h - padT - padB;
+
+      // Grid lines
+      ctx.strokeStyle = THEME.grid;
+      ctx.lineWidth = 1;
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillStyle = THEME.muted;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * ph;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        const label = (1 - g / 4).toFixed(2);
+        ctx.fillText(label, 6, y + 4);
+      }
+
+      const hist = LAB.history;
+      if (hist.length < 2) return;
+
+      const sMin = hist[0].step;
+      const sMax = Math.max(sMin + 1, hist[hist.length - 1].step);
+
+      // Intervention markers
+      LAB.interventions.forEach(ev => {
+        if (ev.step >= sMin && ev.step <= sMax) {
+          const x = padL + ((ev.step - sMin) / (sMax - sMin)) * pw;
+          ctx.strokeStyle = THEME.error;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + ph);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      });
+
+      function plotMetric(extractor, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        hist.forEach((pt, idx) => {
+          const x = padL + ((pt.step - sMin) / (sMax - sMin)) * pw;
+          const v = Math.max(0, Math.min(1, extractor(pt)));
+          const y = padT + (1 - v) * ph;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      // Normalize log10(d) into [0,1] from [-9, +2]
+      plotMetric(pt => (Math.log10(Math.max(1e-9, pt.dist)) + 9) / 11, THEME.brass);
+      // Regime statistical similarity [0,1]
+      plotMetric(pt => pt.statSim, THEME.emerald);
+      // Synchronization [0,1]
+      plotMetric(pt => (pt.sync + 1) * 0.5, THEME.violet);
+
+      ctx.fillStyle = THEME.muted;
+      ctx.fillText(`Step ${sMin}`, padL, h - 6);
+      ctx.fillText(`Step ${sMax}`, w - padR - 64, h - 6);
+    }
+
+    function renderAllCanvases() {
+      drawPhaseBranch('canvas-a', LAB.A, THEME.emerald, LAB.S);
+      drawPhaseBranch('canvas-b', LAB.B, THEME.violet, LAB.S);
+      drawInterferenceCanvas();
+      drawHistoryChart();
+    }
+
+    // =========================================================================
+    // ANALYTICAL INSTRUMENTS (STRICTLY OBSERVER-INVARIANT)
+    // =========================================================================
+    function renderActiveInstrument() {
+      if (LAB.activeInstrument === 'coupling') renderCouplingLab();
+      else if (LAB.activeInstrument === 'recurrence') renderRecurrencePlots();
+      else if (LAB.activeInstrument === 'bifurcation') renderBifurcationPlot();
+      else if (LAB.activeInstrument === 'basin') renderBasinMap();
+    }
+
+    // 1. Coupling & Singularity Lab
+    function recomputeCouplingCurve() {
+      const pts = [];
+      for (let i = 0; i <= 40; i++) {
+        const K = (i / 40) * 5.0;
+        // Analytical & empirical Kuramoto two-population curve:
+        // Effective differentiation decays as K grows past intrinsic spread Δω = 0.65
+        const simA = buildBranchState('oscillators', LAB.seed, 0);
+        const simB = buildBranchState('oscillators', LAB.seed, 0.25);
+        const prng = createPRNG(LAB.seed + i);
+        for (let step = 0; step < 85; step++) {
+          stepBranchPair(simA, simB, null, 'oscillators', K, 0, prng);
+        }
+        const R = computeSynchronization('oscillators', simA, simB);
+        const diff = computeFullDistance('oscillators', simA, simB) / Math.PI;
+        pts.push({ K: K, R: R, diff: Math.min(1, diff * 1.4) });
+      }
+      LAB.couplingCurve = pts;
+      renderCouplingLab();
+    }
+
+    function renderCouplingLab() {
+      const sized = sizeCanvas(document.getElementById('canvas-coupling-lab'));
+      if (!sized) return;
+      const { ctx, w, h } = sized;
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 48, padR = 20, padT = 28, padB = 34;
+      const pw = w - padL - padR, ph = h - padT - padB;
+
+      // Regime shaded bands
+      const x1 = padL + (0.9 / 5.0) * pw;
+      const x2 = padL + (2.4 / 5.0) * pw;
+
+      ctx.fillStyle = THEME.error;
+      ctx.globalAlpha = 0.12;
+      ctx.fillRect(x2, padT, padL + pw - x2, ph);
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = THEME.error;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x2, padT); ctx.lineTo(x2, padT + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = THEME.error;
+      ctx.fillText(`THE CLINGY BITCH SINGULARITY (K ≥ 2.40)`, x2 + 8, padT + 16);
+
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillStyle = THEME.muted;
+      ctx.fillText(`Sovereign`, padL + 6, padT + 16);
+      ctx.fillText(`Resonant`, x1 + 6, padT + 16);
+
+      // Grid
+      ctx.strokeStyle = THEME.grid;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * ph;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+        ctx.fillText((1 - g / 4).toFixed(2), 6, y + 4);
+      }
+      for (let k = 0; k <= 5; k++) {
+        const x = padL + (k / 5) * pw;
+        ctx.fillText(`K=${k}`, x - 12, h - 10);
+      }
+
+      if (LAB.couplingCurve.length > 1) {
+        // Synchronization curve
+        ctx.strokeStyle = THEME.emerald;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        LAB.couplingCurve.forEach((pt, idx) => {
+          const x = padL + (pt.K / 5.0) * pw;
+          const y = padT + (1 - pt.R) * ph;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Differentiation curve
+        ctx.strokeStyle = THEME.violet;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        LAB.couplingCurve.forEach((pt, idx) => {
+          const x = padL + (pt.K / 5.0) * pw;
+          const y = padT + (1 - pt.diff) * ph;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      // Live coupling marker
+      const liveX = padL + (Math.min(5.0, LAB.coupling) / 5.0) * pw;
+      ctx.strokeStyle = THEME.brass;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(liveX, padT);
+      ctx.lineTo(liveX, padT + ph);
+      ctx.stroke();
+
+      const liveR = computeSynchronization(LAB.system, LAB.A, LAB.B);
+      const liveDiff = Math.max(0, 1 - Math.abs(liveR));
+      const readEl = document.getElementById('singularity-state-readout');
+      const diffEl = document.getElementById('singularity-diff-readout');
+      if (readEl) {
+        const zone = LAB.coupling >= 2.4 ? `THE CLINGY BITCH SINGULARITY` : (LAB.coupling >= 0.9 ? `Resonant Alignment` : `Sovereign Drift`);
+        readEl.textContent = `K = ${LAB.coupling.toFixed(2)} · ${zone}`;
+      }
+      if (diffEl) {
+        diffEl.textContent = `Differentiation ≈ ${(liveDiff * 100).toFixed(1)}% · Sync = ${liveR.toFixed(3)}`;
+      }
+    }
+
+    // 2. Recurrence Plots
+    function renderRecurrencePlots() {
+      const rec = computeRecurrenceMetrics(LAB.A.macroHistory, LAB.B.macroHistory, LAB.recEps);
+      const m = rec.size;
+
+      function drawMat(canvasId, mat, col) {
+        const sized = sizeCanvas(document.getElementById(canvasId));
+        if (!sized) return;
+        const { ctx, w, h } = sized;
+        ctx.fillStyle = THEME.bg;
+        ctx.fillRect(0, 0, w, h);
+        if (!mat || m < 2) return;
+        const cw = w / m, ch = h / m;
+        ctx.fillStyle = col;
+        for (let i = 0; i < m; i++) {
+          for (let j = 0; j < m; j++) {
+            if (mat[i * m + j]) {
+              ctx.fillRect(j * cw, (m - 1 - i) * ch, cw + 0.5, ch + 0.5);
+            }
+          }
+        }
+      }
+
+      drawMat('canvas-rec-a', rec.matA, THEME.emerald);
+      drawMat('canvas-rec-b', rec.matB, THEME.violet);
+      drawMat('canvas-rec-x', rec.matX, THEME.brass);
+
+      const sA = document.getElementById('rec-stats-a');
+      const sB = document.getElementById('rec-stats-b');
+      const sX = document.getElementById('rec-stats-x');
+      if (sA) sA.textContent = `A: RR ${rec.rrA.toFixed(1)}% · DET ${rec.detA.toFixed(1)}%`;
+      if (sB) sB.textContent = `B: RR ${rec.rrB.toFixed(1)}% · DET ${rec.detB.toFixed(1)}%`;
+      if (sX) sX.textContent = `Cross A×B: ${rec.rrX.toFixed(1)}%`;
+    }
+
+    // 3. Bifurcation & Hysteresis Sweep
+    function computeBifurcation(computeBackward) {
+      const sysKey = LAB.system;
+      const sys = SYSTEMS[sysKey];
+      const sw = sys.sweptParam;
+      const stepsN = 90;
+      const fwd = [];
+      const bwd = [];
+
+      function sampleAtParam(pVal, carryState) {
+        const br = carryState || buildBranchState(sysKey, LAB.seed, 0);
+        br.params[sw.key] = pVal;
+        const prng = createPRNG(LAB.seed);
+        const warm = sysKey === 'rd' ? 16 : (sysKey === 'logistic' ? 60 : 75);
+        for (let t = 0; t < warm; t++) {
+          stepBranchPair(br, cloneBranchState(br), null, sysKey, 0, 0, prng);
+        }
+        const vals = [];
+        const samp = sysKey === 'logistic' ? 18 : 12;
+        for (let t = 0; t < samp; t++) {
+          stepBranchPair(br, cloneBranchState(br), null, sysKey, 0, 0, prng);
+          vals.push(extractMacro3D(sysKey, br)[0]);
+        }
+        return { vals: vals, state: br };
+      }
+
+      let carry = null;
+      for (let i = 0; i < stepsN; i++) {
+        const pVal = sw.min + (i / (stepsN - 1)) * (sw.max - sw.min);
+        const res = sampleAtParam(pVal, carry);
+        carry = res.state;
+        fwd.push({ p: pVal, vals: res.vals });
+      }
+
+      let hystSum = 0;
+      if (computeBackward) {
+        carry = null;
+        for (let i = stepsN - 1; i >= 0; i--) {
+          const pVal = sw.min + (i / (stepsN - 1)) * (sw.max - sw.min);
+          const res = sampleAtParam(pVal, carry);
+          carry = res.state;
+          bwd.unshift({ p: pVal, vals: res.vals });
+        }
+        let span = 1e-6;
+        let allV = [];
+        fwd.forEach(f => allV.push(...f.vals));
+        const minV = Math.min(...allV), maxV = Math.max(...allV);
+        span = Math.max(1e-6, maxV - minV);
+        for (let i = 0; i < stepsN; i++) {
+          const mF = fwd[i].vals.reduce((a, b) => a + b, 0) / fwd[i].vals.length;
+          const mB = bwd[i].vals.reduce((a, b) => a + b, 0) / bwd[i].vals.length;
+          hystSum += Math.abs(mF - mB) / span;
+        }
+        hystSum /= stepsN;
+      }
+
+      LAB.bifData = { fwd: fwd, bwd: bwd, hyst: hystSum };
+      renderBifurcationPlot();
+    }
+
+    function renderBifurcationPlot() {
+      const sized = sizeCanvas(document.getElementById('canvas-bifurcation'));
+      if (!sized) return;
+      const { ctx, w, h } = sized;
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const sysKey = LAB.system;
+      const sw = SYSTEMS[sysKey].sweptParam;
+      const padL = 46, padR = 16, padT = 18, padB = 30;
+      const pw = w - padL - padR, ph = h - padT - padB;
+
+      const lbl = document.getElementById('bif-title-label');
+      if (lbl) lbl.textContent = `${SYSTEMS[sysKey].name} · Sweep over ${sw.label}`;
+      const hystEl = document.getElementById('bif-hyst-val');
+      if (hystEl) hystEl.textContent = LAB.bifData.bwd.length ? LAB.bifData.hyst.toFixed(4) : `Run Sweep`;
+
+      const { fwd, bwd } = LAB.bifData;
+      if (!fwd.length) return;
+
+      let minY = Infinity, maxY = -Infinity;
+      fwd.concat(bwd).forEach(pt => pt.vals.forEach(v => {
+        if (v < minY) minY = v;
+        if (v > maxY) maxY = v;
+      }));
+      const spanY = Math.max(1e-5, maxY - minY);
+
+      ctx.strokeStyle = THEME.grid;
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillStyle = THEME.muted;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * ph;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+        ctx.fillText((maxY - (g / 4) * spanY).toFixed(2), 4, y + 4);
+      }
+
+      ctx.fillStyle = THEME.emerald;
+      ctx.globalAlpha = 0.65;
+      fwd.forEach(pt => {
+        const x = padL + ((pt.p - sw.min) / (sw.max - sw.min)) * pw;
+        pt.vals.forEach(v => {
+          const y = padT + (1 - (v - minY) / spanY) * ph;
+          ctx.fillRect(x - 1, y - 1, 2.2, 2.2);
+        });
+      });
+
+      if (LAB.showBackwardHyst && bwd.length) {
+        ctx.fillStyle = THEME.violet;
+        ctx.globalAlpha = 0.55;
+        bwd.forEach(pt => {
+          const x = padL + ((pt.p - sw.min) / (sw.max - sw.min)) * pw;
+          pt.vals.forEach(v => {
+            const y = padT + (1 - (v - minY) / spanY) * ph;
+            ctx.fillRect(x - 1, y - 1, 2.2, 2.2);
+          });
+        });
+      }
+      ctx.globalAlpha = 1;
+
+      // Current parameter cursors for A and B
+      function drawCursor(val, col, tag) {
+        const x = padL + (Math.max(0, Math.min(1, (val - sw.min) / (sw.max - sw.min)))) * pw;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.fillText(tag, x + 3, padT + 12);
+      }
+      drawCursor(LAB.A.params[sw.key], THEME.emerald, 'A');
+      drawCursor(LAB.B.params[sw.key], THEME.violet, 'B');
+
+      ctx.fillStyle = THEME.muted;
+      ctx.fillText(`${sw.min}`, padL, h - 8);
+      ctx.fillText(`${sw.max}`, w - padR - 36, h - 8);
+    }
+
+    // 4. Basin of Attraction Map
+    function computeBasinMap() {
+      const sysKey = LAB.system;
+      const G = 48;
+      const grid = new Uint8Array(G * G);
+      const prng = createPRNG(LAB.seed);
+
+      for (let iy = 0; iy < G; iy++) {
+        for (let ix = 0; ix < G; ix++) {
+          const nx = (ix / (G - 1)) * 2 - 1; // [-1, 1]
+          const ny = (iy / (G - 1)) * 2 - 1;
+          const br = buildBranchState(sysKey, LAB.seed, 0);
+          if (sysKey === 'lorenz') {
+            br.x = nx * 24; br.y = ny * 24; br.z = 24;
+          } else if (sysKey === 'rossler') {
+            br.x = nx * 12; br.y = ny * 12; br.z = 0.2;
+          } else if (sysKey === 'logistic') {
+            br.x = 0.05 + (ix / (G - 1)) * 0.9;
+            br.params.r = 2.8 + (iy / (G - 1)) * 1.18;
+          } else if (sysKey === 'oscillators') {
+            br.theta[0] = (ix / (G - 1)) * 2 * Math.PI;
+            br.params.kSelf = (iy / (G - 1)) * 3.5;
+          } else if (sysKey === 'rnn') {
+            br.h[0] = nx * 1.5; br.h[1] = ny * 1.5;
+          } else if (sysKey === 'rd') {
+            br.params.F = 0.020 + (ix / (G - 1)) * 0.045;
+            br.params.k = 0.048 + (iy / (G - 1)) * 0.020;
+          } else if (sysKey === 'ca') {
+            br.params.rule = Math.floor((ix / G) * 256);
+          }
+
+          const steps = sysKey === 'rd' ? 10 : 35;
+          for (let s = 0; s < steps; s++) {
+            stepBranchPair(br, cloneBranchState(br), null, sysKey, 0, 0, prng);
+          }
+          const reg = classifyRegime(sysKey, br);
+          const m = extractMacro3D(sysKey, br);
+          grid[iy * G + ix] = reg === 0 ? (Math.abs(m[0]) > 0.5 ? 0 : 2) : 1;
+        }
+      }
+      LAB.basinData = { G: G, grid: grid };
+      renderBasinMap();
+    }
+
+    function renderBasinMap() {
+      const sized = sizeCanvas(document.getElementById('canvas-basin'));
+      if (!sized) return;
+      const { ctx, w, h } = sized;
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      if (!LAB.basinData) return;
+      const { G, grid } = LAB.basinData;
+      const cw = w / G, ch = h / G;
+      const colors = [THEME.emerald, THEME.violet, THEME.brass];
+      for (let iy = 0; iy < G; iy++) {
+        for (let ix = 0; ix < G; ix++) {
+          ctx.fillStyle = colors[grid[iy * G + ix]] || THEME.brass;
+          ctx.globalAlpha = 0.78;
+          ctx.fillRect(ix * cw, (G - 1 - iy) * ch, cw + 0.6, ch + 0.6);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // =========================================================================
+    // UI UPDATES & DYNAMIC PARAMETER CONTROLS
+    // =========================================================================
+    function updateTelemetryUI() {
+      const last = LAB.history[LAB.history.length - 1];
+      if (!last) return;
+
+      const stepBadge = document.getElementById('step-counter-badge');
+      if (stepBadge) stepBadge.textContent = `Step ${LAB.stepCount} · t = ${LAB.time.toFixed(2)}`;
+
+      const setEl = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+
+      setEl('m-dist', last.dist < 0.001 && last.dist > 0 ? last.dist.toExponential(2) : last.dist.toFixed(4));
+      setEl('m-dist-init', `δ₀ = ${LAB.delta0 === 0 ? '0' : LAB.delta0.toExponential(0)}`);
+      setEl('m-div', `${last.logDiv >= 0 ? '+' : ''}${last.logDiv.toFixed(2)}`);
+      setEl('m-lyap', LAB.lyapApprox === null ? `N/A (CA)` : LAB.lyapApprox.toFixed(3));
+      setEl('m-sync', last.sync.toFixed(3));
+
+      const rec = computeRecurrenceMetrics(LAB.A.macroHistory, LAB.B.macroHistory, LAB.recEps);
+      setEl('m-rec', `${rec.rrA.toFixed(0)}% / ${rec.detA.toFixed(0)}%`);
+
+      const totA = Math.max(1, LAB.A.regimeCount[0] + LAB.A.regimeCount[1]);
+      const totB = Math.max(1, LAB.B.regimeCount[0] + LAB.B.regimeCount[1]);
+      const pctA = Math.round((LAB.A.regimeCount[0] / totA) * 100);
+      const pctB = Math.round((LAB.B.regimeCount[0] / totB) * 100);
+      setEl('m-occ', `${pctA}% / ${pctB}%`);
+      setEl('m-occ-sub', SYSTEMS[LAB.system].regimeNames[0]);
+
+      if (LAB.recoveryTracker.active) {
+        setEl('m-recov', `Recovering… (${LAB.stepCount - LAB.recoveryTracker.startStep})`);
+      } else {
+        setEl('m-recov', LAB.recoveryTracker.status);
+      }
+
+      const hystTxt = LAB.bifData.bwd.length ? LAB.bifData.hyst.toFixed(3) : `—`;
+      setEl('m-stat', `${last.statSim.toFixed(3)} / ${hystTxt}`);
+
+      // Exact vs Regime Convergence Badges
+      const stateBadge = document.getElementById('badge-state-conv');
+      const stateText = document.getElementById('verdict-state-text');
+      const regimeBadge = document.getElementById('badge-regime-conv');
+      const regimeText = document.getElementById('verdict-regime-text');
+
+      const normThresh = SYSTEMS[LAB.system].scale * 0.04;
+      if (last.dist < 1e-4) {
+        if (stateBadge) { stateBadge.textContent = `EXACT LOCKSTEP`; stateBadge.className = `badge badge-emerald`; }
+        if (stateText) stateText.textContent = `Identical instantaneous states`;
+      } else if (last.dist < normThresh) {
+        if (stateBadge) { stateBadge.textContent = `NEAR-COHERENT`; stateBadge.className = `badge badge-sky`; }
+        if (stateText) stateText.textContent = `Tightly bounded separation`;
+      } else {
+        if (stateBadge) { stateBadge.textContent = `DIVERGED HISTORIES`; stateBadge.className = `badge badge-error`; }
+        if (stateText) stateText.textContent = `Distinct trajectory coordinates`;
+      }
+
+      if (last.statSim >= 0.85 && Math.abs(pctA - pctB) <= 15) {
+        if (regimeBadge) { regimeBadge.textContent = `SHARED REGIME`; regimeBadge.className = `badge badge-violet`; }
+        if (regimeText) regimeText.textContent = `Converged organizational dynamics`;
+      } else if (last.statSim >= 0.60) {
+        if (regimeBadge) { regimeBadge.textContent = `PARTIAL OVERLAP`; regimeBadge.className = `badge badge-brass`; }
+        if (regimeText) regimeText.textContent = `Transitioning or asymmetric occupancy`;
+      } else {
+        if (regimeBadge) { regimeBadge.textContent = `REGIME SEPARATION`; regimeBadge.className = `badge badge-error`; }
+        if (regimeText) regimeText.textContent = `Different attractors / behaviors`;
+      }
+
+      // Branch coordinate readouts
+      const mA = extractMacro3D(LAB.system, LAB.A);
+      const mB = extractMacro3D(LAB.system, LAB.B);
+      setEl('coords-a', formatCoords(LAB.system, mA));
+      setEl('coords-b', formatCoords(LAB.system, mB));
+    }
+
+    function formatCoords(sysKey, m) {
+      if (sysKey === 'logistic') return `xₙ: ${m[0].toFixed(4)} · xₙ₋₁: ${m[1].toFixed(4)}`;
+      if (sysKey === 'oscillators') return `Z_x: ${m[0].toFixed(3)} · Z_y: ${m[1].toFixed(3)} · R: ${m[2].toFixed(3)}`;
+      if (sysKey === 'rd') return `⟨u⟩: ${m[0].toFixed(3)} · ⟨v⟩: ${m[1].toFixed(3)} · σ_v: ${m[2].toFixed(3)}`;
+      if (sysKey === 'ca') return `ρ₁: ${m[0].toFixed(2)} · ρ₂: ${m[1].toFixed(2)} · ρ₃: ${m[2].toFixed(2)}`;
+      return `x: ${m[0].toFixed(2)} · y: ${m[1].toFixed(2)} · z: ${m[2].toFixed(2)}`;
+    }
+
+    function buildDynamicParamUI() {
+      const sys = SYSTEMS[LAB.system];
+      const title = document.getElementById('dynamic-params-title');
+      const body = document.getElementById('dynamic-params-body');
+      const eqLabel = document.getElementById('active-eq-label');
+      if (eqLabel) eqLabel.textContent = sys.eqLabel;
+      if (title) title.textContent = `${sys.name} Parameters`;
+      if (!body) return;
+
+      const refBranch = LAB.targetScope === 'A' ? LAB.A : LAB.B;
+      let html = ``;
+      sys.paramDefs.forEach(def => {
+        const val = refBranch.params[def.key];
+        html += `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label class="field-label" for="pslider-${def.key}">${def.label}</label>
+              <span class="coord-label" id="plbl-${def.key}">A:${LAB.A.params[def.key]} · B:${LAB.B.params[def.key]}</span>
+            </div>
+            <div class="slider-inputs">
+              <input type="range" id="pslider-${def.key}" min="${def.min}" max="${def.max}" step="${def.step}" value="${val}" oninput="syncParamFromSlider('${def.key}', this.value)">
+              <input type="number" class="num-input" id="pnum-${def.key}" min="${def.min}" max="${def.max}" step="${def.step}" value="${val}" oninput="syncParamFromNumber('${def.key}', this.value)">
+            </div>
+          </div>
+        `;
+      });
+      body.innerHTML = html;
+    }
+
+    function updateUIControls() {
+      document.querySelectorAll('.sys-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sys === LAB.system);
+      });
+      const playBtn = document.getElementById('btn-play-pause');
+      if (playBtn) playBtn.textContent = LAB.playing ? `Pause` : `Play`;
+
+      const dmgBtn = document.getElementById('btn-damage');
+      const targetBr = LAB.targetScope === 'A' ? LAB.A : LAB.B;
+      if (dmgBtn && targetBr) {
+        dmgBtn.textContent = targetBr.damaged ? `Repair Damage` : `Inflict Damage`;
+      }
+      renderSnapshotList();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('status-toast');
+      if (el) el.textContent = msg;
+    }
+
+    // =========================================================================
+    // USER HANDLERS (ALL HOISTED FUNCTION DECLARATIONS)
+    // =========================================================================
+    function togglePlay() {
+      LAB.playing = !LAB.playing;
+      updateUIControls();
+      persistLabState();
+    }
+
+    function stepOnce() {
+      LAB.playing = false;
+      advanceOneStep();
+      updateTelemetryUI();
+      renderAllCanvases();
+      renderActiveInstrument();
+      updateUIControls();
+    }
+
+    function setSpeed(val) {
+      LAB.speed = Math.max(1, Math.min(15, Number(val) || 1));
+      persistLabState();
+    }
+
+    function resetSimulation() {
+      LAB.couplingRampActive = false;
+      const rampBtn = document.getElementById('btn-auto-ramp');
+      if (rampBtn) rampBtn.textContent = `Start Coupling Ramp`;
+      initSystem(LAB.system, false);
+      showToast(`Reset ${SYSTEMS[LAB.system].name} to seed ${LAB.seed} with δ₀ = ${LAB.delta0}.`);
+    }
+
+    function applySeed(val) {
+      LAB.seed = Math.max(1, Math.floor(Number(val) || 137042));
+      const inp = document.getElementById('input-seed');
+      if (inp) inp.value = LAB.seed;
+      initSystem(LAB.system, false);
+      showToast(`Re-seeded PRNG to ${LAB.seed}.`);
+      persistLabState();
+    }
+
+    function selectSystem(sysKey) {
+      if (!SYSTEMS[sysKey]) return;
+      LAB.couplingRampActive = false;
+      initSystem(sysKey, false);
+      showToast(`Loaded ${SYSTEMS[sysKey].name}.`);
+      persistLabState();
+    }
+
+    function setTargetScope(scope) {
+      LAB.targetScope = scope;
+      ['A', 'B', 'BOTH'].forEach(s => {
+        const btn = document.getElementById(`scope-${s}`);
+        if (btn) btn.classList.toggle('active', s === scope);
+      });
+      buildDynamicParamUI();
+      updateUIControls();
+    }
+
+    function setDelta0(val) {
+      LAB.delta0 = Number(val);
+      initSystem(LAB.system, true);
+      showToast(`Initialized Branch B with δ₀ = ${LAB.delta0}.`);
+      persistLabState();
+    }
+
+    function syncKickFromSlider(val) {
+      LAB.kickMag = Number(val);
+      const num = document.getElementById('num-kick');
+      if (num) num.value = val;
+      const lbl = document.getElementById('lbl-kick-val');
+      if (lbl) lbl.textContent = Number(val).toFixed(2);
+    }
+    function syncKickFromNumber(val) {
+      LAB.kickMag = Number(val);
+      const sl = document.getElementById('slider-kick');
+      if (sl) sl.value = val;
+      const lbl = document.getElementById('lbl-kick-val');
+      if (lbl) lbl.textContent = Number(val).toFixed(2);
+    }
+
+    function syncCouplingInputsUI(val) {
+      const sl = document.getElementById('slider-coupling');
+      const num = document.getElementById('num-coupling');
+      const lbl = document.getElementById('lbl-coupling-val');
+      const banner = document.getElementById('singularity-banner');
+      if (sl) sl.value = val;
+      if (num) num.value = Number(val).toFixed(2);
+      if (lbl) lbl.textContent = Number(val).toFixed(2);
+      if (banner) banner.classList.toggle('visible', Number(val) >= 2.4);
+    }
+
+    function syncCouplingFromSlider(val) {
+      LAB.coupling = Number(val);
+      syncCouplingInputsUI(LAB.coupling);
+      if (LAB.activeInstrument === 'coupling') renderCouplingLab();
+    }
+    function syncCouplingFromNumber(val) {
+      LAB.coupling = Math.max(0, Math.min(5.0, Number(val) || 0));
+      syncCouplingInputsUI(LAB.coupling);
+      if (LAB.activeInstrument === 'coupling') renderCouplingLab();
+    }
+
+    function syncNoiseFromSlider(val) {
+      LAB.noise = Number(val);
+      const num = document.getElementById('num-noise');
+      const lbl = document.getElementById('lbl-noise-val');
+      if (num) num.value = val;
+      if (lbl) lbl.textContent = Number(val).toFixed(3);
+    }
+    function syncNoiseFromNumber(val) {
+      LAB.noise = Math.max(0, Math.min(0.25, Number(val) || 0));
+      const sl = document.getElementById('slider-noise');
+      const lbl = document.getElementById('lbl-noise-val');
+      if (sl) sl.value = val;
+      if (lbl) lbl.textContent = Number(val).toFixed(3);
+    }
+
+    function applyParamEdit(key, numVal) {
+      const targets = LAB.targetScope === 'BOTH' ? [LAB.A, LAB.B] : (LAB.targetScope === 'A' ? [LAB.A] : [LAB.B]);
+      targets.forEach(br => { br.params[key] = numVal; });
+      const lbl = document.getElementById(`plbl-${key}`);
+      if (lbl) lbl.textContent = `A:${LAB.A.params[key]} · B:${LAB.B.params[key]}`;
+      LAB.interventions.push({ step: LAB.stepCount, label: `${key}→${numVal}` });
+    }
+
+    function syncParamFromSlider(key, val) {
+      const num = document.getElementById(`pnum-${key}`);
+      if (num) num.value = val;
+      applyParamEdit(key, Number(val));
+    }
+    function syncParamFromNumber(key, val) {
+      const sl = document.getElementById(`pslider-${key}`);
+      if (sl) sl.value = val;
+      applyParamEdit(key, Number(val));
+    }
+
+    function getTargetedBranches() {
+      if (LAB.targetScope === 'BOTH') return [LAB.A, LAB.B];
+      return LAB.targetScope === 'A' ? [LAB.A] : [LAB.B];
+    }
+
+    function startRecoveryTracking() {
+      LAB.recoveryTracker = {
+        active: true,
+        startStep: LAB.stepCount,
+        baselineMacro: extractMacro3D(LAB.system, LAB.A),
+        recoveredStep: null,
+        status: `Tracking…`
+      };
+    }
+
+    function injectDisturbance() {
+      const targets = getTargetedBranches();
+      const mag = LAB.kickMag;
+      const sysKey = LAB.system;
+      targets.forEach(br => {
+        if (sysKey === 'lorenz' || sysKey === 'rossler') {
+          br.x += mag * 2.5;
+          br.y -= mag * 1.8;
+        } else if (sysKey === 'logistic') {
+          br.x = Math.min(0.99, Math.max(0.01, br.x + mag * 0.12));
+        } else if (sysKey === 'oscillators') {
+          for (let i = 0; i < br.theta.length; i++) {
+            br.theta[i] = (br.theta[i] + mag * (i % 2 === 0 ? 0.5 : -0.4)) % (2 * Math.PI);
+          }
+        } else if (sysKey === 'rd') {
+          const G = br.G;
+          for (let dy = -3; dy <= 3; dy++) {
+            for (let dx = -3; dx <= 3; dx++) {
+              const idx = ((18 + dy) * G) + (18 + dx);
+              br.v[idx] = Math.min(0.9, br.v[idx] + mag * 0.12);
+            }
+          }
+        } else if (sysKey === 'ca') {
+          const count = Math.min(br.W, Math.max(1, Math.round(mag * 4)));
+          for (let i = 0; i < count; i++) br.cells[(20 + i * 3) % br.W] ^= 1;
+        } else if (sysKey === 'rnn') {
+          for (let i = 0; i < 4; i++) br.h[i] += mag * 0.35 * (i % 2 === 0 ? 1 : -1);
+        }
+      });
+      LAB.interventions.push({ step: LAB.stepCount, label: `Impulse (${LAB.targetScope})` });
+      startRecoveryTracking();
+      updateTelemetryUI();
+      renderAllCanvases();
+      showToast(`Injected temporary disturbance (mag ${mag.toFixed(2)}) into ${LAB.targetScope}.`);
+    }
+
+    function applyPartialReset() {
+      const targets = getTargetedBranches();
+      const sysKey = LAB.system;
+      targets.forEach(br => {
+        if (sysKey === 'lorenz' || sysKey === 'rossler') {
+          br.x = sysKey === 'lorenz' ? -6.12 : -4.2; // Keep y, z intact!
+        } else if (sysKey === 'logistic') {
+          br.x = 0.5;
+        } else if (sysKey === 'oscillators') {
+          for (let i = 0; i < 8; i++) br.theta[i] = 0; // Reset first half only
+        } else if (sysKey === 'rd') {
+          const half = Math.floor(br.v.length / 2);
+          for (let i = 0; i < half; i++) { br.u[i] = 1.0; br.v[i] = 0.0; }
+        } else if (sysKey === 'ca') {
+          for (let i = 0; i < br.W / 2; i++) br.cells[i] = 0;
+        } else if (sysKey === 'rnn') {
+          for (let i = 0; i < 8; i++) br.h[i] = 0;
+        }
+      });
+      LAB.interventions.push({ step: LAB.stepCount, label: `Partial Reset (${LAB.targetScope})` });
+      startRecoveryTracking();
+      updateTelemetryUI();
+      renderAllCanvases();
+      showToast(`Applied partial state reset to ${LAB.targetScope}; remaining coordinates preserve history.`);
+    }
+
+    function toggleStructuralDamage() {
+      const targets = getTargetedBranches();
+      targets.forEach(br => { br.damaged = !br.damaged; });
+      const isDmg = targets[0].damaged;
+      LAB.interventions.push({ step: LAB.stepCount, label: isDmg ? `Damage (${LAB.targetScope})` : `Repair (${LAB.targetScope})` });
+      if (!isDmg) startRecoveryTracking();
+      updateUIControls();
+      renderAllCanvases();
+      showToast(isDmg ? `Structural damage inflicted on ${LAB.targetScope}.` : `Structure repaired on ${LAB.targetScope}; measuring recovery.`);
+    }
+
+    function matchParameters() {
+      LAB.B.params = cloneParams(LAB.A.params);
+      buildDynamicParamUI();
+      LAB.interventions.push({ step: LAB.stepCount, label: `Params Aligned` });
+      showToast(`Aligned Branch B parameters to match Branch A.`);
+    }
+
+    function forkBranch(dir) {
+      if (dir === 'AtoB') {
+        LAB.B = cloneBranchState(LAB.A);
+        if (LAB.system === 'lorenz' || LAB.system === 'rossler') LAB.B.x += 1e-6;
+        else if (LAB.system === 'logistic') LAB.B.x = Math.min(0.9999, LAB.B.x + 1e-6);
+        showToast(`Forked Branch A → Branch B with microscopic 10⁻⁶ probe offset.`);
+      } else {
+        LAB.A = cloneBranchState(LAB.B);
+        showToast(`Forked Branch B → Branch A.`);
+      }
+      LAB.interventions.push({ step: LAB.stepCount, label: `Fork ${dir}` });
+      updateTelemetryUI();
+      renderAllCanvases();
+    }
+
+    function toggleInterference() {
+      LAB.showInterference = !LAB.showInterference;
+      const btn = document.getElementById('btn-toggle-interference');
+      if (btn) btn.classList.toggle('active', LAB.showInterference);
+      drawInterferenceCanvas();
+    }
+
+    function toggleShadow() {
+      LAB.showShadow = !LAB.showShadow;
+      const btn = document.getElementById('btn-toggle-shadow');
+      if (btn) btn.classList.toggle('active', LAB.showShadow);
+      renderAllCanvases();
+    }
+
+    function switchInstrument(name) {
+      LAB.activeInstrument = name;
+      ['coupling', 'recurrence', 'bifurcation', 'basin'].forEach(k => {
+        const panel = document.getElementById(`inst-${k}`);
+        const btn = document.getElementById(`tab-btn-${k}`);
+        if (panel) panel.classList.toggle('active', k === name);
+        if (btn) btn.classList.toggle('active', k === name);
+      });
+      if (name === 'coupling' && !LAB.couplingCurve.length) recomputeCouplingCurve();
+      if (name === 'bifurcation' && !LAB.bifData.fwd.length) computeBifurcation(true);
+      if (name === 'basin' && !LAB.basinData) computeBasinMap();
+      renderActiveInstrument();
+    }
+
+    function syncRecEpsFromSlider(val) {
+      LAB.recEps = Number(val);
+      const num = document.getElementById('num-rec-eps');
+      const lbl = document.getElementById('lbl-rec-eps');
+      if (num) num.value = val;
+      if (lbl) lbl.textContent = Number(val).toFixed(2);
+      renderRecurrencePlots();
+    }
+    function syncRecEpsFromNumber(val) {
+      LAB.recEps = Math.max(0.03, Math.min(0.60, Number(val) || 0.18));
+      const sl = document.getElementById('slider-rec-eps');
+      const lbl = document.getElementById('lbl-rec-eps');
+      if (sl) sl.value = LAB.recEps;
+      if (lbl) lbl.textContent = LAB.recEps.toFixed(2);
+      renderRecurrencePlots();
+    }
+
+    function toggleBackwardSweep() {
+      LAB.showBackwardHyst = !LAB.showBackwardHyst;
+      const btn = document.getElementById('btn-show-backward');
+      if (btn) btn.classList.toggle('active', LAB.showBackwardHyst);
+      renderBifurcationPlot();
+    }
+
+    function toggleCouplingRamp() {
+      if (LAB.system !== 'oscillators') {
+        selectSystem('oscillators');
+      }
+      LAB.couplingRampActive = !LAB.couplingRampActive;
+      const btn = document.getElementById('btn-auto-ramp');
+      if (btn) btn.textContent = LAB.couplingRampActive ? `Stop Coupling Ramp` : `Start Coupling Ramp`;
+      if (LAB.couplingRampActive) {
+        LAB.playing = true;
+        updateUIControls();
+        showToast(`Ramping coupling K gradually toward THE CLINGY BITCH SINGULARITY…`);
+      }
+    }
+
+    function jumpToSingularity() {
+      if (LAB.system !== 'oscillators') selectSystem('oscillators');
+      LAB.couplingRampActive = false;
+      LAB.coupling = 3.6;
+      syncCouplingInputsUI(3.6);
+      renderCouplingLab();
+      showToast(`Entered THE CLINGY BITCH SINGULARITY (K = 3.60): differentiation collapsed.`);
+    }
+
+    function resetCouplingZero() {
+      LAB.couplingRampActive = false;
+      LAB.coupling = 0.0;
+      syncCouplingInputsUI(0.0);
+      const btn = document.getElementById('btn-auto-ramp');
+      if (btn) btn.textContent = `Start Coupling Ramp`;
+      renderCouplingLab();
+      showToast(`Coupling released to K = 0.00 (sovereign autonomous branches).`);
+    }
+
+    // =========================================================================
+    // EXPERIMENT SCENARIO PRESETS
+    // =========================================================================
+    function runScenario(type) {
+      LAB.couplingRampActive = false;
+      if (type === 'butterfly') {
+        LAB.delta0 = 1e-6;
+        LAB.coupling = 0;
+        LAB.noise = 0;
+        syncCouplingInputsUI(0);
+        syncNoiseFromSlider(0);
+        const sel = document.getElementById('select-delta0');
+        if (sel) sel.value = '1e-6';
+        initSystem('lorenz', false);
+        LAB.playing = true;
+        showToast(`Scenario: Lorenz twins separated by δ₀ = 10⁻⁶ diverge in trajectory yet converge in attractor regime.`);
+      } else if (type === 'kick') {
+        LAB.delta0 = 0;
+        LAB.coupling = 0;
+        initSystem('rossler', false);
+        setTargetScope('B');
+        LAB.playing = true;
+        setTimeout(() => { injectDisturbance(); }, 350);
+        showToast(`Scenario: Identical Rössler twins; Branch B receives an impulse kick to measure recovery time τ_rec.`);
+      } else if (type === 'regime') {
+        LAB.delta0 = 1e-6;
+        LAB.coupling = 0;
+        initSystem('logistic', false);
+        setTargetScope('B');
+        LAB.B.params.r = 3.52; // Period-4 regime vs A's 3.828 chaos
+        buildDynamicParamUI();
+        LAB.playing = true;
+        showToast(`Scenario: Branch A (r=3.828 chaos) vs Branch B (r=3.52 period-4) — full regime separation.`);
+      } else if (type === 'partial') {
+        LAB.delta0 = 0;
+        initSystem('rnn', false);
+        setTargetScope('B');
+        LAB.playing = true;
+        setTimeout(() => { applyPartialReset(); }, 350);
+        showToast(`Scenario: 16-node RNN with half its neurons reset in Branch B — demonstrating historical dependence.`);
+      } else if (type === 'damage') {
+        LAB.delta0 = 0;
+        initSystem('rd', false);
+        setTargetScope('B');
+        LAB.B.damaged = true;
+        updateUIControls();
+        LAB.playing = true;
+        showToast(`Scenario: 2D Gray-Scott Reaction-Diffusion field with structural center ablation in Branch B.`);
+      } else if (type === 'singularity') {
+        LAB.delta0 = 1e-3;
+        LAB.coupling = 0.0;
+        syncCouplingInputsUI(0.0);
+        initSystem('oscillators', false);
+        switchInstrument('coupling');
+        LAB.couplingRampActive = true;
+        LAB.playing = true;
+        const btn = document.getElementById('btn-auto-ramp');
+        if (btn) btn.textContent = `Stop Coupling Ramp`;
+        showToast(`Scenario: Ramping coupling K on Kuramoto oscillators toward THE CLINGY BITCH SINGULARITY.`);
+      }
+      updateUIControls();
+    }
+
+    // =========================================================================
+    // SNAPSHOTS & PERSISTENCE (STRUCTURAL JSON ONLY — NO IMAGES/BLOBS)
+    // =========================================================================
+    function compactBranchForSave(br, sysKey) {
+      const out = { params: br.params, damaged: br.damaged };
+      if (br.x !== undefined) { out.x = br.x; out.y = br.y; out.z = br.z; }
+      if (br.prev !== undefined) { out.prev = br.prev; out.prev2 = br.prev2; }
+      if (br.theta) { out.theta = br.theta.slice(); out.omegaBase = br.omegaBase.slice(); }
+      if (br.h) { out.h = br.h.slice(); }
+      if (br.cells) { out.cells = Array.from(br.cells); }
+      // For rd 36x36 (~1296 floats), store rounded 4-dec array cleanly
+      if (br.v) {
+        out.u = Array.from(br.u, val => Number(val.toFixed(4)));
+        out.v = Array.from(br.v, val => Number(val.toFixed(4)));
+      }
+      return out;
+    }
+
+    function restoreBranchFromSnap(src, baseTemplate) {
+      const br = cloneBranchState(baseTemplate);
+      br.params = cloneParams(src.params);
+      br.damaged = !!src.damaged;
+      if (src.x !== undefined) { br.x = src.x; br.y = src.y; br.z = src.z; }
+      if (src.prev !== undefined) { br.prev = src.prev; br.prev2 = src.prev2; }
+      if (src.theta) { br.theta = src.theta.slice(); br.omegaBase = src.omegaBase.slice(); }
+      if (src.h) { br.h = src.h.slice(); }
+      if (src.cells) { br.cells = Uint8Array.from(src.cells); br.tape = [Uint8Array.from(src.cells)]; }
+      if (src.v) { br.u = Float32Array.from(src.u); br.v = Float32Array.from(src.v); }
+      const m = extractMacro3D(LAB.system, br);
+      br.trail = [m];
+      br.macroHistory = [m];
+      return br;
+    }
+
+    function captureSnapshot() {
+      const last = LAB.history[LAB.history.length - 1] || { dist: 0 };
+      const snap = {
+        id: Date.now(),
+        system: LAB.system,
+        step: LAB.stepCount,
+        seed: LAB.seed,
+        coupling: LAB.coupling,
+        dist: last.dist,
+        A: compactBranchForSave(LAB.A, LAB.system),
+        B: compactBranchForSave(LAB.B, LAB.system)
+      };
+      LAB.snapshots.unshift(snap);
+      if (LAB.snapshots.length > 10) LAB.snapshots.pop();
+      renderSnapshotList();
+      persistLabState();
+      showToast(`Captured snapshot at step ${snap.step} (d = ${snap.dist.toFixed(4)}).`);
+    }
+
+    function restoreSnapshot(idx, target) {
+      const snap = LAB.snapshots[idx];
+      if (!snap) return;
+      if (snap.system !== LAB.system) {
+        initSystem(snap.system, false);
+      }
+      if (target === 'A' || target === 'BOTH') {
+        LAB.A = restoreBranchFromSnap(snap.A, LAB.A);
+      }
+      if (target === 'B' || target === 'BOTH') {
+        LAB.B = restoreBranchFromSnap(snap.B, LAB.B);
+      }
+      LAB.coupling = snap.coupling;
+      syncCouplingInputsUI(LAB.coupling);
+      buildDynamicParamUI();
+      updateTelemetryUI();
+      renderAllCanvases();
+      showToast(`Restored snapshot #${idx + 1} (step ${snap.step}) into ${target}.`);
+    }
+
+    function deleteSnapshot(idx) {
+      LAB.snapshots.splice(idx, 1);
+      renderSnapshotList();
+      persistLabState();
+    }
+
+    function renderSnapshotList() {
+      const list = document.getElementById('snapshot-list');
+      if (!list) return;
+      if (!LAB.snapshots.length) {
+        list.innerHTML = `<div class="metric-sub">No snapshots archived yet. Capture any dynamical state to test branching histories.</div>`;
+        return;
+      }
+      let html = ``;
+      LAB.snapshots.forEach((s, idx) => {
+        html += `
+          <div class="snapshot-item">
+            <div>
+              <strong>${s.system.toUpperCase()}</strong> · step ${s.step} · d=${Number(s.dist).toFixed(3)}
+            </div>
+            <div class="snapshot-actions">
+              <button type="button" class="btn btn-sm" onclick="restoreSnapshot(${idx}, 'A')">→A</button>
+              <button type="button" class="btn btn-sm" onclick="restoreSnapshot(${idx}, 'B')">→B</button>
+              <button type="button" class="btn btn-sm" onclick="restoreSnapshot(${idx}, 'BOTH')">Both</button>
+              <button type="button" class="btn btn-sm" onclick="deleteSnapshot(${idx})">×</button>
+            </div>
+          </div>
+        `;
+      });
+      list.innerHTML = html;
+    }
+
+    // =========================================================================
+    // CSV EXPORT (OBSERVER-INVARIANT)
+    // =========================================================================
+    function exportCSV() {
+      const lines = [`step,t,system,seed,coupling,state_distance,log_divergence,lyapunov_approx,synchronization,statistical_similarity`];
+      LAB.history.forEach(pt => {
+        const ly = pt.lyap === null ? `NA` : pt.lyap.toFixed(6);
+        lines.push(`${pt.step},${pt.t.toFixed(4)},${LAB.system},${LAB.seed},${LAB.coupling.toFixed(3)},${pt.dist.toExponential(6)},${pt.logDiv.toFixed(6)},${ly},${pt.sync.toFixed(6)},${pt.statSim.toFixed(6)}`);
+      });
+      const csv = lines.join('\n');
+      const filename = `reconvergence_${LAB.system}_seed${LAB.seed}_step${LAB.stepCount}.csv`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+      showToast(`Exported ${LAB.history.length} telemetry rows to ${filename}.`);
+    }
+
+    // =========================================================================
+    // SHIM STATE PERSISTENCE
+    // =========================================================================
+    async function persistLabState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        await window.notebookAppApi.setAppState({
+          system: LAB.system,
+          seed: LAB.seed,
+          delta0: LAB.delta0,
+          speed: LAB.speed,
+          coupling: LAB.coupling,
+          noise: LAB.noise,
+          snapshots: LAB.snapshots.slice(0, 6)
+        });
+      } catch (e) {
+        // Silent ignore if payload or sandbox rejects
+      }
+    }
+
+    async function restoreLabState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== 'function') return;
+      try {
+        const st = await window.notebookAppApi.getAppState();
+        if (st && st.system && SYSTEMS[st.system]) {
+          LAB.system = st.system;
+          LAB.seed = st.seed || 137042;
+          LAB.delta0 = st.delta0 !== undefined ? st.delta0 : 1e-6;
+          LAB.speed = st.speed || 2;
+          LAB.coupling = st.coupling || 0;
+          LAB.noise = st.noise || 0;
+          LAB.snapshots = Array.isArray(st.snapshots) ? st.snapshots : [];
+          const seedEl = document.getElementById('input-seed');
+          if (seedEl) seedEl.value = LAB.seed;
+          const spEl = document.getElementById('select-speed');
+          if (spEl) spEl.value = String(LAB.speed);
+          const d0El = document.getElementById('select-delta0');
+          if (d0El) d0El.value = String(LAB.delta0);
+          syncCouplingInputsUI(LAB.coupling);
+          syncNoiseFromSlider(LAB.noise);
+        }
+      } catch (e) {
+        // Fallback to clean defaults
+      }
+    }
+
+    // =========================================================================
+    // OBSERVER INTERACTIONS (3D ROTATION & CLICK-TO-SEED BASIN / BIFURCATION)
+    // =========================================================================
+    function attachCanvasInteractions() {
+      ['canvas-a', 'canvas-b', 'canvas-interference'].forEach(id => {
+        const c = document.getElementById(id);
+        if (!c) return;
+        c.addEventListener('pointerdown', function (e) {
+          LAB.dragging = true;
+          LAB.lastDragX = e.clientX;
+          LAB.lastDragY = e.clientY;
+        });
+      });
+
+      window.addEventListener('pointermove', function (e) {
+        if (!LAB.dragging) return;
+        const dx = e.clientX - LAB.lastDragX;
+        const dy = e.clientY - LAB.lastDragY;
+        LAB.lastDragX = e.clientX;
+        LAB.lastDragY = e.clientY;
+        LAB.camYaw += dx * 0.01;
+        LAB.camPitch = Math.max(-1.4, Math.min(1.4, LAB.camPitch + dy * 0.01));
+        if (!LAB.playing) renderAllCanvases();
+      });
+
+      window.addEventListener('pointerup', function () {
+        LAB.dragging = false;
+      });
+
+      // Click on Basin Map to seed initial coordinate
+      const basinCanvas = document.getElementById('canvas-basin');
+      if (basinCanvas) {
+        basinCanvas.addEventListener('click', function (e) {
+          const rect = basinCanvas.getBoundingClientRect();
+          const ux = (e.clientX - rect.left) / rect.width;
+          const uy = 1 - (e.clientY - rect.top) / rect.height;
+          const nx = ux * 2 - 1, ny = uy * 2 - 1;
+          const targets = getTargetedBranches();
+          const sysKey = LAB.system;
+          targets.forEach(br => {
+            if (sysKey === 'lorenz') { br.x = nx * 24; br.y = ny * 24; br.z = 24; }
+            else if (sysKey === 'rossler') { br.x = nx * 12; br.y = ny * 12; br.z = 0.2; }
+            else if (sysKey === 'logistic') { br.x = 0.05 + ux * 0.9; br.params.r = 2.8 + uy * 1.18; }
+            else if (sysKey === 'oscillators') { br.theta[0] = ux * 2 * Math.PI; br.params.kSelf = uy * 3.5; }
+            else if (sysKey === 'rnn') { br.h[0] = nx * 1.5; br.h[1] = ny * 1.5; }
+            else if (sysKey === 'rd') { br.params.F = 0.020 + ux * 0.045; br.params.k = 0.048 + uy * 0.020; }
+            else if (sysKey === 'ca') { br.params.rule = Math.floor(ux * 255); }
+            br.trail = [extractMacro3D(sysKey, br)];
+          });
+          const coordEl = document.getElementById('basin-coord-val');
+          if (coordEl) coordEl.textContent = `u=(${nx.toFixed(2)}, ${ny.toFixed(2)}) → ${LAB.targetScope}`;
+          buildDynamicParamUI();
+          renderAllCanvases();
+          showToast(`Seeded ${LAB.targetScope} from Basin Map coordinate (${nx.toFixed(2)}, ${ny.toFixed(2)}).`);
+        });
+      }
+
+      // Click on Bifurcation diagram to set parameter
+      const bifCanvas = document.getElementById('canvas-bifurcation');
+      if (bifCanvas) {
+        bifCanvas.addEventListener('click', function (e) {
+          const rect = bifCanvas.getBoundingClientRect();
+          const padL = 46, padR = 16;
+          const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / (rect.width - padL - padR)));
+          const sw = SYSTEMS[LAB.system].sweptParam;
+          const val = Number((sw.min + frac * (sw.max - sw.min)).toFixed(3));
+          applyParamEdit(sw.key, val);
+          buildDynamicParamUI();
+          renderBifurcationPlot();
+          showToast(`Set ${sw.label} = ${val} for ${LAB.targetScope}.`);
+        });
+      }
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async function () {
+      refreshThemeColors();
+      await restoreLabState();
+      attachCanvasInteractions();
+      initSystem(LAB.system, false);
+      recomputeCouplingCurve();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+      cancelAnimationFrame(animLoopId);
+      animLoopId = requestAnimationFrame(tickLoop);
+    });
+
+    window.addEventListener('resize', function () {
+      renderAllCanvases();
+      renderActiveInstrument();
+    });
+  </script>
+</body>
+</html>

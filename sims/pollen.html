@@ -1,0 +1,4162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>POLLEN — An Ecology of Ideas | VESTIGIA Institute</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne style tokens */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-5: #b892ff;
+      --data-6: #e8c547;
+      --data-context: #4a5d80;
+
+      /* Botanical niche & pollen palette tokens */
+      --niche-meadow: #254032;
+      --niche-conservatory: #173440;
+      --niche-ridge: #2a2433;
+      --niche-hearth: #33271c;
+      --barrier-fill: #1b2840;
+      --barrier-stroke: #465f8c;
+      --gate-open: #52d19c;
+      --gate-closed: #e07a5f;
+      --pollen-glow: rgba(223, 170, 91, 0.35);
+
+      --font-headline: 'EB Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 46%);
+      --botanical-glow: radial-gradient(circle at 12% 18%, rgba(82, 209, 156, 0.06), transparent 42%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 13%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+
+      /* 3. Shared Foundation tokens */
+      --positive: #52d19c;
+      --warning: #e07a5f;
+      --focus: #dfaa5b;
+
+      /* Tool / Dashboard Type Scale */
+      --display-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.05rem, 0.98rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1440px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3 {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .title {
+      font-size: var(--display-size);
+      line-height: 1.08;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.15;
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .muted-note {
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    .mono-val {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Panels & Wells */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-compact {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow), var(--botanical-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .hero-lede {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: var(--space-sm) 0 0;
+      font-size: 0.9375rem;
+    }
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: flex-end;
+    }
+    .seed-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+      justify-content: flex-end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    /* Inputs & Buttons */
+    input[type="text"], input[type="number"], select {
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      padding: 0.5rem 0.75rem;
+      min-height: 44px;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    select {
+      padding-right: 2rem;
+    }
+    input[type="text"]:hover, input[type="number"]:hover, select:hover {
+      border-color: var(--tertiary);
+    }
+    button {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: var(--rounded);
+      padding: 0.5rem 0.875rem;
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      border: var(--hairline-strong);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    button:hover:not(:disabled) {
+      background: var(--surface-container-low);
+      box-shadow: 0 0 0 1px var(--outline);
+    }
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button.btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button.btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+      box-shadow: 0 0 0 2px var(--brass-tint);
+    }
+    button.btn-active {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+    button.btn-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 45%, transparent);
+    }
+    button.btn-danger {
+      background: var(--coral-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+    }
+    .btn-compact {
+      min-height: 36px;
+      padding: 0.35rem 0.65rem;
+    }
+
+    /* Preset Strip */
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+    }
+    .preset-btn {
+      min-height: 38px;
+      padding: 0.35rem 0.75rem;
+      background: var(--background);
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+      text-transform: none;
+      letter-spacing: 0.01em;
+      font-size: 0.8125rem;
+    }
+    .preset-btn.is-active {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+    }
+
+    /* Primary Simulator Stage */
+    .lab-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .stage-left {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+      justify-content: space-between;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+    }
+    .transport-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* World Canvas */
+    .world-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 380px;
+      aspect-ratio: 1000 / 600;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+    }
+    #world-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .world-hud-overlay {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: var(--space-sm);
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: color-mix(in srgb, var(--background) 84%, transparent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 0.25rem 0.6rem;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      display: inline-flex;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--positive);
+      display: inline-block;
+    }
+    .status-dot.is-paused {
+      background: var(--primary);
+    }
+    .world-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+      border: 1px solid var(--outline);
+    }
+
+    /* Telemetry Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded);
+      padding: 0.65rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: 1.5rem;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .kpi-sub {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--tertiary);
+    }
+
+    /* Right Inspector / Parameters Rail */
+    .rail-panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .rail-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: var(--hairline);
+      background: var(--surface-container-low);
+    }
+    .rail-tab {
+      min-height: 44px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      border-bottom: 2px solid transparent;
+      font-size: 0.72rem;
+    }
+    .rail-tab.is-active {
+      color: var(--primary);
+      background: var(--surface-container);
+      border-bottom-color: var(--primary);
+    }
+    .rail-body {
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      max-height: 760px;
+      overflow-y: auto;
+    }
+    .rail-pane { display: none; flex-direction: column; gap: var(--space-md); }
+    .rail-pane.is-active { display: flex; }
+
+    /* Sliders */
+    .param-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .param-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .param-name {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+    .param-val {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 22px;
+      margin: 0;
+    }
+    .param-hint {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Perturbation Grid */
+    .perturb-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Inspector details */
+    .trait-bar-row {
+      display: grid;
+      grid-template-columns: 95px minmax(0, 1fr) 42px;
+      gap: var(--space-sm);
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+    }
+    .bar-fill-neg {
+      background: var(--data-4);
+    }
+    .bar-fill-mint {
+      background: var(--data-3);
+    }
+    .bar-fill-sky {
+      background: var(--data-2);
+    }
+    .meme-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .meme-chip-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      cursor: pointer;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .meme-chip-card:hover {
+      border-color: var(--primary);
+    }
+    .meme-chip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+    }
+    .badge {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 0.15rem 0.45rem;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+
+    /* Instrumentation Grid */
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .instruments-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .chart-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .chart-card.is-wide {
+      grid-column: 1 / -1;
+    }
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .chart-canvas-wrap {
+      width: 100%;
+      min-height: 260px;
+      height: 260px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      position: relative;
+      overflow: hidden;
+    }
+    .chart-canvas-wrap.is-tall {
+      min-height: 360px;
+      height: 360px;
+    }
+    .chart-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--surface-container-high);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: 0.4rem 0.6rem;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface);
+      z-index: 5;
+      display: none;
+      max-width: 260px;
+    }
+
+    /* Segmented toggle buttons */
+    .seg-group {
+      display: inline-flex;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      min-height: 32px;
+      padding: 0.25rem 0.6rem;
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.7rem;
+    }
+    .seg-btn.is-active {
+      background: var(--surface-container-high);
+      color: var(--primary);
+    }
+
+    /* Snapshots & Forks table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+    }
+    .data-table th {
+      text-align: left;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      padding: 0.6rem 0.75rem;
+      border-bottom: var(--hairline-strong);
+    }
+    .data-table td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .data-table tr:hover td {
+      background: var(--surface-container-low);
+    }
+    .num-cell { text-align: right; }
+
+    /* Documentation Grid */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .eq-block {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--tertiary);
+      overflow-x: auto;
+      margin: var(--space-xs) 0;
+    }
+    .inline-status {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--positive);
+      min-height: 1.2em;
+    }
+    .inline-status.is-error {
+      color: var(--error);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .hero-header {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+      .hero-actions { align-items: flex-start; }
+      .seed-bar { justify-content: flex-start; }
+      .lab-stage {
+        grid-template-columns: 1fr;
+      }
+      .instruments-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .panel, .panel-compact, .chart-card {
+        padding: var(--space-md);
+      }
+      .world-wrap {
+        min-height: 280px;
+      }
+      .perturb-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Hero Observatory Header -->
+    <header class="hero-header">
+      <div>
+        <div class="coord-label">VESTIGIA Institute for Experimental Cultural Dynamics</div>
+        <h1 class="title">POLLEN — An <em>Ecology</em> of Ideas</h1>
+        <div class="deck-brass">Spatial Cultural Evolution &amp; Dual-Inheritance Observatory</div>
+        <p class="hero-lede">
+          Continuous-space multi-agent laboratory tracking genetic versus cultural ancestry. Autonomous procedural agents inhabit botanical niches, forage finite resources, and exchange executable symbolic memes under bounded memory, conformity, novelty bias, and environmental selection.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <div class="seed-bar">
+          <div class="field-group">
+            <label class="field-label" for="seed-input">Experiment Seed</label>
+            <input type="text" id="seed-input" value="vestigia-garden-01" style="width: 170px;">
+          </div>
+          <button type="button" onclick="applySeedReset()">Apply Seed</button>
+          <button type="button" onclick="randomizeSeed()">New Seed</button>
+          <button type="button" onclick="forkCurrentRun()" class="btn-mint">Fork Run</button>
+          <button type="button" onclick="exportJsonSnapshot()">Export JSON</button>
+          <button type="button" onclick="triggerImportJson()">Import JSON</button>
+          <input type="file" id="json-file-input" accept="application/json,.json" style="display:none;" onchange="handleImportJson(this)">
+        </div>
+        <div id="global-status" class="inline-status" role="status" aria-live="polite">Deterministic engine ready. Observer actions isolated from simulation PRNG.</div>
+      </div>
+    </header>
+
+    <!-- Experiment Presets Bar -->
+    <section aria-label="Experiment Hypotheses Presets" class="preset-strip">
+      <span class="coord-label">Scenario Presets</span>
+      <button type="button" class="preset-btn is-active" id="preset-pluralism" onclick="loadPreset('pluralism')">1. Archipelago Pluralism</button>
+      <button type="button" class="preset-btn" id="preset-monoculture" onclick="loadPreset('monoculture')">2. Open Meadow Monoculture</button>
+      <button type="button" class="preset-btn" id="preset-parasite" onclick="loadPreset('parasite')">3. Parasitic Spore Outbreak</button>
+      <button type="button" class="preset-btn" id="preset-complex" onclick="loadPreset('complex')">4. Symbiotic Meme Complexes</button>
+      <button type="button" class="preset-btn" id="preset-shock" onclick="loadPreset('shock')">5. Bottleneck &amp; Corridor Shock</button>
+    </section>
+
+    <!-- Primary Simulation Stage -->
+    <section class="lab-stage" aria-label="Simulation Observatory">
+      <div class="stage-left">
+        <!-- Transport & Spatial Tool Bar -->
+        <div class="transport-bar">
+          <div class="transport-group">
+            <button type="button" id="btn-play-pause" class="btn-primary" onclick="togglePlay()">Pause</button>
+            <button type="button" onclick="singleStep(1)">Step +1</button>
+            <button type="button" onclick="singleStep(10)">Step +10</button>
+            <div class="field-group">
+              <label class="field-label" for="speed-select">Speed</label>
+              <select id="speed-select" onchange="setSimSpeed(this.value)">
+                <option value="1">1× (Real-time)</option>
+                <option value="3" selected>3× (Standard)</option>
+                <option value="10">10× (Accelerated)</option>
+                <option value="30">30× (Rapid Epoch)</option>
+              </select>
+            </div>
+          </div>
+          <div class="transport-group">
+            <div class="field-group">
+              <label class="field-label" for="overlay-select">Geographic Overlay</label>
+              <select id="overlay-select" onchange="setOverlayMode(this.value)">
+                <option value="biomes">Niches &amp; Pollen Aura</option>
+                <option value="resources">Resource Biomass Field</option>
+                <option value="territory">Dominant Meme Territory</option>
+                <option value="diversity">Local Cultural Entropy</option>
+                <option value="trails">Transmission Vectors</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="tool-select">Canvas Tool</label>
+              <select id="tool-select" onchange="setCanvasTool(this.value)">
+                <option value="inspect">Inspect Agent / Meme</option>
+                <option value="barrier">Draw Barrier Wall</option>
+                <option value="erase">Erase Barrier</option>
+                <option value="shock">Localized Drought Shock</option>
+                <option value="seed">Introduce Novel Meme</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- World Canvas Well -->
+        <div class="world-wrap">
+          <canvas id="world-canvas"></canvas>
+          <div class="world-hud-overlay">
+            <div class="hud-pill">
+              <span id="run-dot" class="status-dot"></span>
+              <span id="hud-tick">TICK 0000</span>
+              <span id="hud-branch" style="color: var(--primary);">MAIN</span>
+            </div>
+            <div class="hud-pill">
+              <span id="hud-corridors">CORRIDORS: OPEN</span>
+              <button type="button" class="btn-compact" onclick="toggleCorridors()" style="min-height: 26px; padding: 0.15rem 0.45rem;">Toggle Gates</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend & Biome Guide -->
+        <div class="world-legend" id="world-legend">
+          <span class="coord-label" style="font-size:0.7rem;">Niches:</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--niche-meadow);"></span>Sunlit Meadow (Forage)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--niche-conservatory);"></span>Mist Conservatory (Coop)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--niche-ridge);"></span>Stony Ridge (Mutagenic)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--niche-hearth);"></span>Hearth Hollow (Hub)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--gate-open);"></span>Corridor Gate</span>
+        </div>
+
+        <!-- Telemetry KPI Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-tile">
+            <span class="kpi-label">Population</span>
+            <span class="kpi-value" id="kpi-pop">0</span>
+            <span class="kpi-sub" id="kpi-pop-sub">cap 180</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Cultural Diversity H&apos;</span>
+            <span class="kpi-value" id="kpi-div">0.00</span>
+            <span class="kpi-sub" id="kpi-memes-sub">0 active / 0 extinct</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Regional Divergence</span>
+            <span class="kpi-value" id="kpi-jsd">0.00</span>
+            <span class="kpi-sub">Jensen–Shannon dist.</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Cooperation Rate</span>
+            <span class="kpi-value" id="kpi-coop">0%</span>
+            <span class="kpi-sub" id="kpi-eff-sub">Eff: 0.00</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Genetic Variance</span>
+            <span class="kpi-value" id="kpi-gvar">0.000</span>
+            <span class="kpi-sub" id="kpi-gen-sub">Max gen 0</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">Horizontal / Vertical</span>
+            <span class="kpi-value" id="kpi-txratio">0 / 0</span>
+            <span class="kpi-sub">Cumulative transmissions</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side Workbench Rail -->
+      <aside class="rail-panel" aria-label="Laboratory Controls and Specimen Inspector">
+        <div class="rail-tabs" role="tablist">
+          <button type="button" class="rail-tab is-active" id="tab-btn-params" onclick="switchRailTab('params')">Parameters</button>
+          <button type="button" class="rail-tab" id="tab-btn-inspect" onclick="switchRailTab('inspect')">Inspector</button>
+          <button type="button" class="rail-tab" id="tab-btn-memes" onclick="switchRailTab('memes')">Meme Atlas</button>
+        </div>
+        <div class="rail-body">
+          <!-- Tab 1: Parameters & Perturbations -->
+          <div class="rail-pane is-active" id="pane-params">
+            <div class="field-group">
+              <label class="field-label" for="topology-select">Spatial Topology</label>
+              <select id="topology-select" onchange="applyTopology(this.value)">
+                <option value="archipelago">Archipelago &amp; Corridors (3 Communities)</option>
+                <option value="open">Open Continuous Terrarium</option>
+                <option value="sanctum">Walled Central Sanctum</option>
+              </select>
+            </div>
+
+            <div class="param-row">
+              <div class="param-head"><label class="param-name" for="p-txRate">Transmission Rate</label><span class="param-val" id="v-txRate">0.35</span></div>
+              <input type="range" id="p-txRate" min="0" max="1" step="0.01" value="0.35" oninput="updateParam('txRate', this.value)">
+            </div>
+            <div class="param-row">
+              <div class="param-head"><label class="param-name" for="p-memeMut">Meme Mutation &amp; Recomb</label><span class="param-val" id="v-memeMut">0.08</span></div>
+              <input type="range" id="p-memeMut" min="0" max="0.4" step="0.01" value="0.08" oninput="updateParam('memeMut', this.value)">
+            </div>
+            <div class="param-row">
+              <div class="param-head"><label class="param-name" for="p-geneMut">Genetic Trait Mutation</label><span class="param-val" id="v-geneMut">0.04</span></div>
+              <input type="range" id="p-geneMut" min="0" max="0.2" step="0.01" value="0.04" oninput="updateParam('geneMut', this.value)">
+            </div>
+            <div class="param-row">
+              <div class="param-head"><label class="param-name" for="p-mobility">Agent Mobility</label><span class="param-val" id="v-mobility">1.80</span></div>
+              <input type="range" id="p-mobility" min="0.3" max="4.0" step="0.05" value="1.80" oninput="updateParam('mobility', this.value)">
+            </div>
+            <div class="param-row">
+              <div class="param-head"><label class="param-name" for="p-memoryCap">Memory Capacity (Slots)</label><span class="param-val" id="v-memoryCap">4</span></div>
+              <input type="range" id="p-memoryCap" min="1" max="8" step="1" value="4" oninput="updateParam('memoryCap', this.value)">
+            </div>
+            <div class="param-row">
+              <div class="param-head"><label class="param-name" for="p-conformity">Conformity Bias</label><span class="param-val" id="v-conformity">0.65</span></div>
+              <input type="range" id="p-conformity" min="0" max="2.5" step="0.05" value="0.65" oninput="updateParam('conformity', this.value)">
+            </div>
+            <div class="param-row">
+              <div class="param-head"><label class="param-name" for="p-novelty">Novelty Preference</label><span class="param-val" id="v-novelty">0.70</span></div>
+              <input type="range" id="p-novelty" min="0" max="2.5" step="0.05" value="0.70" oninput="updateParam('novelty', this.value)">
+            </div>
+            <div class="param-row">
+              <div class="param-head"><label class="param-name" for="p-scarcity">Resource Scarcity</label><span class="param-val" id="v-scarcity">0.35</span></div>
+              <input type="range" id="p-scarcity" min="0.05" max="0.90" step="0.05" value="0.35" oninput="updateParam('scarcity', this.value)">
+            </div>
+            <div class="param-row">
+              <div class="param-head"><label class="param-name" for="p-popLimit">Population Limit</label><span class="param-val" id="v-popLimit">180</span></div>
+              <input type="range" id="p-popLimit" min="40" max="320" step="10" value="180" oninput="updateParam('popLimit', this.value)">
+            </div>
+            <div class="param-row">
+              <div class="param-head"><label class="param-name" for="p-heterogeneity">Env. Heterogeneity</label><span class="param-val" id="v-heterogeneity">0.80</span></div>
+              <input type="range" id="p-heterogeneity" min="0" max="1" step="0.05" value="0.80" oninput="updateParam('heterogeneity', this.value)">
+            </div>
+            <div class="param-row">
+              <div class="param-head"><label class="param-name" for="p-nicheWeight">Niche Compatibility &amp; Memory Decay</label><span class="param-val" id="v-nicheWeight">0.75</span></div>
+              <input type="range" id="p-nicheWeight" min="0" max="1.5" step="0.05" value="0.75" oninput="updateParam('nicheWeight', this.value)">
+            </div>
+
+            <div style="border-top: var(--hairline); padding-top: var(--space-sm);">
+              <div class="coord-label" style="margin-bottom: var(--space-xs);">Perturbations &amp; Interventions</div>
+              <div class="perturb-grid">
+                <button type="button" class="btn-danger" onclick="triggerGlobalShock()">Resource Shock</button>
+                <button type="button" class="btn-mint" onclick="injectRandomNovelMeme()">Seed Novel Meme</button>
+                <button type="button" onclick="injectParasiticMeme()">Seed Parasite</button>
+                <button type="button" onclick="reintroduceLatestExtinct()">Revive Ancestral</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Individual Agent & Meme Inspector -->
+          <div class="rail-pane" id="pane-inspect">
+            <div id="inspector-empty" class="muted-note">
+              Click any agent in the observation well or any meme in the Meme Atlas to inspect its genetic lineage, held symbolic patterns, compatibility, and effective rule vector.
+            </div>
+            <div id="inspector-agent" style="display:none; flex-direction:column; gap:var(--space-sm);"></div>
+            <div id="inspector-meme" style="display:none; flex-direction:column; gap:var(--space-sm);"></div>
+          </div>
+
+          <!-- Tab 3: Meme Atlas (Active & Extinct) -->
+          <div class="rail-pane" id="pane-memes">
+            <div class="chart-head">
+              <span class="coord-label">Tracked Patterns</span>
+              <div class="seg-group">
+                <button type="button" class="seg-btn is-active" id="atlas-filter-active" onclick="setAtlasFilter('active')">Active</button>
+                <button type="button" class="seg-btn" id="atlas-filter-extinct" onclick="setAtlasFilter('extinct')">Extinct</button>
+                <button type="button" class="seg-btn" id="atlas-filter-all" onclick="setAtlasFilter('all')">All</button>
+              </div>
+            </div>
+            <div class="meme-chip-list" id="meme-atlas-list"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Scientific Instrumentation Suite -->
+    <section aria-label="Scientific Instrumentation">
+      <div class="section-header-row" style="margin-bottom: var(--space-md);">
+        <div>
+          <div class="coord-label">Live Telemetry &amp; Evolutionary Diagnostics</div>
+          <h2 class="section-title">Analytical Instrumentation Deck</h2>
+        </div>
+        <div id="fork-comparison-banner" class="badge badge-brass" style="display:none;">
+          Comparing against Baseline Fork
+        </div>
+      </div>
+
+      <div class="instruments-grid">
+        <!-- Chart 1: Population, Cultural Diversity & Convergence/Divergence -->
+        <article class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="coord-label">Time Series · Comparative Overlay</div>
+              <h3 style="font-size:1.15rem;">Population, Cultural Diversity &amp; Divergence</h3>
+            </div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn is-active" id="ts-mode-div" onclick="setTsMode('diversity')">Diversity &amp; Pop</button>
+              <button type="button" class="seg-btn" id="ts-mode-conv" onclick="setTsMode('convergence')">Regional JSD</button>
+              <button type="button" class="seg-btn" id="ts-mode-coop" onclick="setTsMode('efficiency')">Coop &amp; Eff</button>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap" id="wrap-ts">
+            <canvas id="chart-ts"></canvas>
+            <div class="chart-tooltip" id="tip-ts"></div>
+          </div>
+          <div class="muted-note" id="ts-caption" style="font-size:0.78rem;">
+            Solid lines trace the active run; dashed ghost lines show the parent fork baseline when forked.
+          </div>
+        </article>
+
+        <!-- Chart 2: Meme Reproductive Success vs Host Reproductive Success -->
+        <article class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="coord-label">Dual-Level Selection</div>
+              <h3 style="font-size:1.15rem;">Meme Fitness vs. Host Reproductive Success</h3>
+            </div>
+            <span class="badge">Scatter · Active &amp; Extinct</span>
+          </div>
+          <div class="chart-canvas-wrap" id="wrap-fitness">
+            <canvas id="chart-fitness"></canvas>
+            <div class="chart-tooltip" id="tip-fitness"></div>
+          </div>
+          <div class="muted-note" style="font-size:0.78rem;">
+            X-axis: mean host offspring per carrier lifetime. Y-axis: meme copies/tick (horizontal + vertical). Upper-left quadrant reveals parasitic memes.
+          </div>
+        </article>
+
+        <!-- Chart 3: Regional Meme Frequencies -->
+        <article class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="coord-label">Spatial Distribution</div>
+              <h3 style="font-size:1.15rem;">Regional Meme Frequencies by Niche</h3>
+            </div>
+            <span class="badge badge-mint">Pluralism vs. Monoculture</span>
+          </div>
+          <div class="chart-canvas-wrap" id="wrap-regional">
+            <canvas id="chart-regional"></canvas>
+            <div class="chart-tooltip" id="tip-regional"></div>
+          </div>
+          <div class="muted-note" style="font-size:0.78rem;">
+            Share of carried meme slots across the four spatial niches (Meadow, Conservatory, Ridge, Hearth).
+          </div>
+        </article>
+
+        <!-- Chart 4: Trait and Meme Correlations -->
+        <article class="chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="coord-label">Gene–Culture Coevolution</div>
+              <h3 style="font-size:1.15rem;">Inherited Trait × Meme Vector Correlations (r)</h3>
+            </div>
+            <span class="badge">Pearson r</span>
+          </div>
+          <div class="chart-canvas-wrap" id="wrap-corr">
+            <canvas id="chart-corr"></canvas>
+            <div class="chart-tooltip" id="tip-corr"></div>
+          </div>
+          <div class="muted-note" style="font-size:0.78rem;">
+            Live correlation across all living agents between biological traits (rows) and average carried meme rule weights (columns).
+          </div>
+        </article>
+
+        <!-- Chart 5: Wide Interactive Graph — Genetic vs Cultural Lineage Trees & Transmission Network -->
+        <article class="chart-card is-wide">
+          <div class="chart-head">
+            <div>
+              <div class="coord-label">Ancestry &amp; Topology</div>
+              <h3 style="font-size:1.25rem;" id="lineage-title">Cultural Ancestry Tree vs. Genetic Lineage &amp; Transmission Network</h3>
+            </div>
+            <div class="seg-group">
+              <button type="button" class="seg-btn is-active" id="net-mode-cultural" onclick="setNetMode('cultural')">Cultural Tree (Mutations &amp; Hybrids)</button>
+              <button type="button" class="seg-btn" id="net-mode-genetic" onclick="setNetMode('genetic')">Genetic Ancestry Tree</button>
+              <button type="button" class="seg-btn" id="net-mode-network" onclick="setNetMode('network')">Meme Co-occurrence &amp; Flow Network</button>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap is-tall" id="wrap-network">
+            <canvas id="chart-network"></canvas>
+            <div class="chart-tooltip" id="tip-network"></div>
+          </div>
+          <div class="muted-note" id="network-caption" style="font-size:0.78rem;">
+            Click any node to inspect that meme or agent. Solid edges show parent-to-mutant inheritance; dashed cyan edges show two-parent cultural recombination.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Snapshots & Independent Forks Ledger -->
+    <section class="panel" aria-label="Experiment Snapshots and Independent Forks">
+      <div class="section-header-row" style="margin-bottom: var(--space-md);">
+        <div>
+          <div class="coord-label">Reproducibility &amp; Counterfactual Branching</div>
+          <h2 class="section-title">Saved Snapshots &amp; Independent Forks</h2>
+        </div>
+        <div style="display:flex; gap:var(--space-sm); flex-wrap:wrap;">
+          <button type="button" onclick="saveCurrentSnapshot()">Save Snapshot</button>
+          <button type="button" onclick="clearSavedSnapshots(this)">Clear Saved</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Label / Branch</th>
+              <th>Seed</th>
+              <th class="num-cell">Tick</th>
+              <th class="num-cell">Pop</th>
+              <th class="num-cell">Diversity H&apos;</th>
+              <th class="num-cell">Coop %</th>
+              <th class="num-cell">JSD</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="snapshots-tbody">
+            <tr>
+              <td colspan="8" class="muted-note">No saved snapshots yet. Click “Save Snapshot” or “Fork Run” to capture deterministic checkpoints and compare branches.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Model Documentation, Equations & Limitations -->
+    <section class="panel" aria-label="Model Specification and Limitations">
+      <div class="section-header-row" style="margin-bottom: var(--space-md);">
+        <div>
+          <div class="coord-label">Methodological Specification</div>
+          <h2 class="section-title">Actual Update Rules &amp; Model Limitations</h2>
+        </div>
+      </div>
+      <div class="docs-grid">
+        <div>
+          <h3 style="font-size:1.1rem; margin-bottom:var(--space-xs);">1. Dual-Inheritance &amp; Behavior Rules</h3>
+          <p class="muted-note">
+            Each agent carries an immutable genetic vector <code>g ∈ [0.05, 0.95]⁵</code> (speed, forage, sociability, openness, memory) inherited vertically with Gaussian mutation, plus up to <code>M_i</code> cultural memes held in finite memory slots. Each meme encodes a 6-dimensional behavioral rule vector <code>v ∈ [-1, 1]⁶</code> and a 4-dimensional niche affinity <code>n ∈ [0, 1]⁴</code>.
+          </p>
+          <div class="eq-block">b_eff = α·g + (1 − α)·Σ(w_m · v_m)  [where w_m = strength_m / Σstrength]</div>
+          <p class="muted-note">
+            Movement speed, foraging yield, cooperative sharing probability, curiosity steering, aggression siphoning, and horizontal broadcast rate are computed directly from <code>b_eff</code> every tick.
+          </p>
+        </div>
+
+        <div>
+          <h3 style="font-size:1.1rem; margin-bottom:var(--space-xs);">2. Adoption, Reinforcement &amp; Meme Interactions</h3>
+          <p class="muted-note">
+            When an agent encounters a neighbor broadcasting meme <code>m</code> (paying transmission energy cost), adoption probability scales with meme virulence, conformity to local frequency, novelty preference (if unheld), sender energy prestige, and compatibility with the local niche <code>E(x,y)</code>.
+          </p>
+          <div class="eq-block">P_adopt ∝ s_m · (1 + β_conf·f_local + β_nov·(1−f_local)·g_open) · compat(m, E)</div>
+          <p class="muted-note">
+            Co-held memes interact pairwise: aligned vectors (cosine &gt; 0.35) form symbiotic complexes that slow memory decay by 35%; conflicting vectors (cosine &lt; −0.35) accelerate decay by 65%. Memes with negative <code>hostLoad</code> extract metabolic energy from carriers while boosting horizontal transmission—allowing parasitic memes to evolve without hardcoding.
+          </p>
+        </div>
+
+        <div>
+          <h3 style="font-size:1.1rem; margin-bottom:var(--space-xs);">3. Scope &amp; Scientific Limitations</h3>
+          <p class="muted-note">
+            <strong>Disclaimer:</strong> This is a numerical toy model of spatial cultural dynamics, not a validated model of human psychology, sociology, or consciousness.
+          </p>
+          <ul class="muted-note" style="padding-left:1.2rem; margin:var(--space-xs) 0 0;">
+            <li>Memes are low-dimensional numerical vectors, not natural language or semantic understanding.</li>
+            <li>Agents lack theory of mind, symbolic grammar, or long-horizon planning; all social dynamics arise from local spatial encounters.</li>
+            <li>Reproductive fitness is purely energetic; ecological carrying capacity and 2D patch diffusion simplify real spatial demographics.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       POLLEN — An Ecology of Ideas
+       Self-contained deterministic spatial cultural evolution simulator
+       ========================================================================= */
+
+    // 1. Theme resolution from CSS :root tokens (zero hardcoded colors in logic)
+    function readThemeTokens() {
+      var cs = getComputedStyle(document.documentElement);
+      function g(name, fallback) {
+        var v = cs.getPropertyValue(name);
+        return v ? v.trim() : fallback;
+      }
+      return {
+        bg: g('--background', '#0a101d'),
+        surfaceLow: g('--surface-container-low', '#0e1626'),
+        surface: g('--surface-container', '#111b2e'),
+        surfaceHigh: g('--surface-container-high', '#17243c'),
+        onSurface: g('--on-surface', '#f2ece1'),
+        onVariant: g('--on-surface-variant', '#9ba8bf'),
+        outline: g('--outline', '#384d73'),
+        outlineVar: g('--outline-variant', '#21304d'),
+        primary: g('--primary', '#dfaa5b'),
+        tertiary: g('--tertiary', '#7cc4e8'),
+        positive: g('--positive', '#52d19c'),
+        warning: g('--warning', '#e07a5f'),
+        data: [
+          g('--data-1', '#dfaa5b'),
+          g('--data-2', '#7cc4e8'),
+          g('--data-3', '#52d19c'),
+          g('--data-4', '#e07a5f'),
+          g('--data-5', '#b892ff'),
+          g('--data-6', '#e8c547')
+        ],
+        dataContext: g('--data-context', '#4a5d80'),
+        nicheMeadow: g('--niche-meadow', '#254032'),
+        nicheConservatory: g('--niche-conservatory', '#173440'),
+        nicheRidge: g('--niche-ridge', '#2a2433'),
+        nicheHearth: g('--niche-hearth', '#33271c'),
+        barrierFill: g('--barrier-fill', '#1b2840'),
+        barrierStroke: g('--barrier-stroke', '#465f8c'),
+        gateOpen: g('--gate-open', '#52d19c'),
+        gateClosed: g('--gate-closed', '#e07a5f'),
+        fontLabel: g('--font-label', 'JetBrains Mono, monospace'),
+        fontHead: g('--font-headline', 'EB Garamond, serif')
+      };
+    }
+
+    var THEME = readThemeTokens();
+
+    // 2. Deterministic PRNG (Mulberry32 + Box-Muller spare), strictly isolated to simulation
+    function hashSeedString(str) {
+      var h = 2166136261 >>> 0;
+      for (var i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0 || 1337;
+    }
+
+    function createRng(seedStr) {
+      var state = typeof seedStr === 'number' ? (seedStr >>> 0) : hashSeedString(String(seedStr));
+      return {
+        state: state,
+        hasSpare: false,
+        spare: 0,
+        next: function () {
+          this.state = (this.state + 0x6D2B79F5) >>> 0;
+          var t = this.state;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        },
+        range: function (min, max) {
+          return min + this.next() * (max - min);
+        },
+        gaussian: function (mean, std) {
+          if (mean === undefined) mean = 0;
+          if (std === undefined) std = 1;
+          if (this.hasSpare) {
+            this.hasSpare = false;
+            return mean + std * this.spare;
+          }
+          var u = 0, v = 0, s = 0;
+          do {
+            u = this.next() * 2 - 1;
+            v = this.next() * 2 - 1;
+            s = u * u + v * v;
+          } while (s >= 1 || s === 0);
+          var mul = Math.sqrt(-2.0 * Math.log(s) / s);
+          this.spare = v * mul;
+          this.hasSpare = true;
+          return mean + std * u * mul;
+        },
+        cloneState: function () {
+          return { state: this.state, hasSpare: this.hasSpare, spare: this.spare };
+        },
+        restoreState: function (saved) {
+          this.state = saved.state >>> 0;
+          this.hasSpare = !!saved.hasSpare;
+          this.spare = Number(saved.spare) || 0;
+        }
+      };
+    }
+
+    // Separate UI-only RNG so observer actions/visuals NEVER touch simulation randomness
+    var uiRng = createRng('ui-visual-isolation');
+
+    // 3. Constants & World Dimensions
+    var WORLD_W = 1000;
+    var WORLD_H = 600;
+    var GRID_COLS = 50;
+    var GRID_ROWS = 30;
+    var CELL_W = WORLD_W / GRID_COLS;
+    var CELL_H = WORLD_H / GRID_ROWS;
+
+    var TRAIT_NAMES = ['speed', 'forage', 'sociability', 'openness', 'memory'];
+    var MEME_AXES = ['moveBias', 'coopBias', 'forageBias', 'curiosityBias', 'aggressionBias', 'shareBias'];
+    var NICHE_NAMES = ['Sunlit Meadow', 'Mist Conservatory', 'Stony Ridge', 'Hearth Hollow'];
+
+    var BOTANICAL_PREFIXES = ['Lumen', 'Briar', 'Moss', 'Spore', 'Vesper', 'Myco', 'Amber', 'Cinder', 'Dew', 'Gale', 'Thistle', 'Chorus', 'Silt', 'Fern', 'Opal', 'Sable', 'Root', 'Quill'];
+    var BOTANICAL_ROOTS = ['Pact', 'Drift', 'Weave', 'Bloom', 'Graft', 'Anchor', 'Pulse', 'Siphon', 'Chime', 'Thread', 'Veil', 'Crown', 'Echo', 'Vault', 'Rite', 'Spark'];
+
+    // 4. Simulation State Object
+    var sim = null;
+    var simRng = null;
+    var baselineHistory = null; // Stores parent fork telemetry for comparative overlay
+    var baselineLabel = '';
+    var savedSnapshots = [];
+
+    // Observer UI state (completely isolated from simRng)
+    var ui = {
+      running: true,
+      speed: 3,
+      overlay: 'biomes',
+      tool: 'inspect',
+      selectedAgentId: null,
+      selectedMemeId: null,
+      atlasFilter: 'active',
+      tsMode: 'diversity',
+      netMode: 'cultural',
+      railTab: 'params',
+      currentPreset: 'pluralism',
+      branchLabel: 'MAIN',
+      activeShocks: [], // Visual-linked but shock physics stored in sim.shocks
+      visualSpores: [], // Purely cosmetic ambient pollen (uses uiRng only)
+      lastFrameTime: 0,
+      stepAccumulator: 0,
+      isDrawingBarrier: false
+    };
+
+    function defaultParams() {
+      return {
+        txRate: 0.35,
+        memeMut: 0.08,
+        geneMut: 0.04,
+        mobility: 1.80,
+        memoryCap: 4,
+        conformity: 0.65,
+        novelty: 0.70,
+        scarcity: 0.35,
+        popLimit: 180,
+        heterogeneity: 0.80,
+        nicheWeight: 0.75,
+        topology: 'archipelago'
+      };
+    }
+
+    function clamp(v, lo, hi) {
+      return v < lo ? lo : (v > hi ? hi : v);
+    }
+
+    function hslFromHue(hue, sat, light) {
+      return `hsl(${Math.round(hue)}, ${sat}%, ${light}%)`;
+    }
+
+    function nicheProfile(nicheIdx) {
+      if (nicheIdx === 0) return [0.92, 0.25, 0.20, 0.35]; // Meadow
+      if (nicheIdx === 1) return [0.25, 0.92, 0.45, 0.30]; // Conservatory
+      if (nicheIdx === 2) return [0.20, 0.20, 0.92, 0.40]; // Ridge
+      return [0.35, 0.45, 0.30, 0.92];                     // Hearth
+    }
+
+    function getNicheAt(x, y) {
+      var col = clamp(Math.floor(x / CELL_W), 0, GRID_COLS - 1);
+      var row = clamp(Math.floor(y / CELL_H), 0, GRID_ROWS - 1);
+      return sim.nicheGrid[row * GRID_COLS + col];
+    }
+
+    function getEnvVectorAt(x, y) {
+      var nIdx = getNicheAt(x, y);
+      var base = nicheProfile(nIdx);
+      var h = sim.params.heterogeneity;
+      return [
+        0.5 * (1 - h) + base[0] * h,
+        0.5 * (1 - h) + base[1] * h,
+        0.5 * (1 - h) + base[2] * h,
+        0.5 * (1 - h) + base[3] * h
+      ];
+    }
+
+    function createMemeRecord(opts) {
+      var idNum = sim.nextMemeNum++;
+      var id = `M-${String(idNum).padStart(3, '0')}`;
+      var hue = opts.hue !== undefined ? opts.hue : Math.floor(simRng.range(20, 340));
+      var vec = opts.vector || [
+        simRng.range(-0.6, 0.8),
+        simRng.range(-0.7, 0.9),
+        simRng.range(-0.3, 0.8),
+        simRng.range(-0.4, 0.8),
+        simRng.range(-0.4, 0.6),
+        simRng.range(-0.3, 0.9)
+      ];
+      var nicheAff = opts.nicheAffinity || [
+        simRng.range(0.1, 0.95),
+        simRng.range(0.1, 0.95),
+        simRng.range(0.1, 0.95),
+        simRng.range(0.1, 0.95)
+      ];
+      var virulence = opts.virulence !== undefined ? opts.virulence : clamp(0.65 + 0.35 * vec[5] + simRng.range(-0.1, 0.15), 0.25, 1.45);
+      // Host load: positive helps host metabolism; negative (e.g., high aggression + high broadcast + low coop) taxes host!
+      var hostLoad = opts.hostLoad !== undefined ? opts.hostLoad : clamp(0.14 * vec[1] + 0.10 * vec[2] - 0.16 * Math.max(0, vec[4]) - 0.10 * Math.max(0, vec[5] - 0.4), -0.30, 0.24);
+      var name = opts.name || `${BOTANICAL_PREFIXES[idNum % BOTANICAL_PREFIXES.length]} ${BOTANICAL_ROOTS[(idNum * 7 + Math.floor(hue)) % BOTANICAL_ROOTS.length]}`;
+
+      var rec = {
+        id: id,
+        name: name,
+        hue: hue,
+        color: hslFromHue(hue, 74, 62),
+        originTick: sim.tick,
+        originType: opts.originType || 'seeded',
+        parentMemeIds: opts.parentMemeIds || [],
+        creatorAgentId: opts.creatorAgentId || null,
+        vector: vec.map(function (v) { return clamp(v, -1, 1); }),
+        nicheAffinity: nicheAff.map(function (v) { return clamp(v, 0.05, 1); }),
+        virulence: virulence,
+        hostLoad: hostLoad,
+        activeCarriers: 0,
+        peakCarriers: 0,
+        extinctTick: null,
+        txHorizontal: 0,
+        txVertical: 0,
+        carrierTicks: 0,
+        hostOffspringSum: 0,
+        hostSamples: 0
+      };
+      sim.memes[id] = rec;
+      return rec;
+    }
+
+    function createAgent(opts) {
+      var idNum = sim.nextAgentNum++;
+      var id = `A-${String(idNum).padStart(4, '0')}`;
+      var traits = opts.traits || {
+        speed: clamp(simRng.range(0.25, 0.8), 0.05, 0.95),
+        forage: clamp(simRng.range(0.25, 0.8), 0.05, 0.95),
+        sociability: clamp(simRng.range(0.25, 0.85), 0.05, 0.95),
+        openness: clamp(simRng.range(0.25, 0.85), 0.05, 0.95),
+        memory: clamp(simRng.range(0.25, 0.85), 0.05, 0.95)
+      };
+      var ag = {
+        id: id,
+        parentId: opts.parentId || null,
+        generation: opts.generation || 0,
+        lineageHue: opts.lineageHue !== undefined ? opts.lineageHue : Math.floor(simRng.range(0, 360)),
+        x: opts.x,
+        y: opts.y,
+        vx: simRng.range(-1, 1),
+        vy: simRng.range(-1, 1),
+        energy: opts.energy !== undefined ? opts.energy : 42,
+        age: 0,
+        maxAge: Math.floor(simRng.range(520, 780)),
+        birthTick: sim.tick,
+        deathTick: null,
+        offspringCount: 0,
+        coopEvents: 0,
+        traits: traits,
+        memes: opts.memes || [], // Array of { memeId, strength, acquiredTick, source }
+        blinkTimer: Math.floor(simRng.range(30, 160)),
+        pulsePhase: simRng.range(0, Math.PI * 2)
+      };
+      sim.agentArchive[id] = {
+        id: id,
+        parentId: ag.parentId,
+        generation: ag.generation,
+        lineageHue: ag.lineageHue,
+        birthTick: ag.birthTick,
+        deathTick: null,
+        offspringCount: 0,
+        topMemeId: ag.memes.length ? ag.memes[0].memeId : null
+      };
+      return ag;
+    }
+
+    function buildWorldTopology(topology) {
+      sim.barriers.fill(0);
+      sim.gates.fill(0);
+
+      for (var r = 0; r < GRID_ROWS; r++) {
+        for (var c = 0; c < GRID_COLS; c++) {
+          var idx = r * GRID_COLS + c;
+          // Assign 4 organic botanical niches
+          var nx = c / GRID_COLS;
+          var ny = r / GRID_ROWS;
+          var wave = Math.sin(nx * 5.2) * 0.08 + Math.cos(ny * 4.5) * 0.08;
+          if (nx + wave < 0.5 && ny - wave < 0.52) sim.nicheGrid[idx] = 0;      // Meadow
+          else if (nx + wave >= 0.5 && ny + wave < 0.52) sim.nicheGrid[idx] = 1; // Conservatory
+          else if (nx - wave < 0.48 && ny - wave >= 0.52) sim.nicheGrid[idx] = 2; // Ridge
+          else sim.nicheGrid[idx] = 3;                                           // Hearth
+        }
+      }
+
+      if (topology === 'archipelago') {
+        // Vertical mountain/glass divider around col 24, horizontal ridge around row 15 on right
+        for (var r = 0; r < GRID_ROWS; r++) {
+          if (r >= 5 && r <= 8) {
+            sim.gates[r * GRID_COLS + 24] = 1;
+          } else if (r >= 21 && r <= 23) {
+            sim.gates[r * GRID_COLS + 24] = 1;
+          } else {
+            sim.barriers[r * GRID_COLS + 24] = 1;
+          }
+        }
+        for (var c = 25; c < GRID_COLS; c++) {
+          if (c >= 35 && c <= 38) {
+            sim.gates[15 * GRID_COLS + c] = 1;
+          } else {
+            sim.barriers[15 * GRID_COLS + c] = 1;
+          }
+        }
+      } else if (topology === 'sanctum') {
+        // Central ringed sanctuary with 2 narrow migration corridors
+        for (var r = 7; r <= 22; r++) {
+          for (var c = 15; c <= 34; c++) {
+            var onEdge = (r === 7 || r === 22 || c === 15 || c === 34);
+            if (!onEdge) continue;
+            if ((c >= 23 && c <= 26 && r === 7) || (r >= 13 && r <= 16 && c === 34)) {
+              sim.gates[r * GRID_COLS + c] = 1;
+            } else {
+              sim.barriers[r * GRID_COLS + c] = 1;
+            }
+          }
+        }
+      }
+    }
+
+    function resetResources() {
+      var scarc = sim.params.scarcity;
+      for (var r = 0; r < GRID_ROWS; r++) {
+        for (var c = 0; c < GRID_COLS; c++) {
+          var idx = r * GRID_COLS + c;
+          var n = sim.nicheGrid[idx];
+          var nicheRichness = n === 0 ? 1.15 : (n === 1 ? 1.05 : (n === 2 ? 0.72 : 1.0));
+          var cap = (1.0 - scarc * 0.72) * nicheRichness * 12;
+          sim.resources[idx] = cap * simRng.range(0.55, 1.0);
+        }
+      }
+    }
+
+    function seedFoundationalMemes() {
+      var templates = [
+        {
+          name: 'Sunlit Forager',
+          hue: 42,
+          // [moveBias, coopBias, forageBias, curiosityBias, aggressionBias, shareBias]
+          vector: [0.30, 0.25, 0.85, 0.20, -0.35, 0.40],
+          nicheAffinity: [0.92, 0.45, 0.30, 0.55],
+          virulence: 0.75,
+          hostLoad: 0.14
+        },
+        {
+          name: 'Chorus Pact',
+          hue: 158,
+          vector: [-0.20, 0.92, 0.25, 0.30, -0.75, 0.72],
+          nicheAffinity: [0.45, 0.95, 0.25, 0.65],
+          virulence: 0.78,
+          hostLoad: 0.18
+        },
+        {
+          name: 'Ridge Wanderer',
+          hue: 202,
+          vector: [0.88, 0.15, 0.35, 0.85, -0.10, 0.50],
+          nicheAffinity: [0.40, 0.30, 0.95, 0.40],
+          virulence: 0.82,
+          hostLoad: 0.08
+        },
+        {
+          name: 'Hearth Keeper',
+          hue: 268,
+          vector: [-0.55, 0.65, 0.40, -0.25, -0.45, 0.60],
+          nicheAffinity: [0.40, 0.60, 0.25, 0.95],
+          virulence: 0.72,
+          hostLoad: 0.12
+        }
+      ];
+      return templates.map(function (t) {
+        return createMemeRecord({
+          name: t.name,
+          hue: t.hue,
+          vector: t.vector,
+          nicheAffinity: t.nicheAffinity,
+          virulence: t.virulence,
+          hostLoad: t.hostLoad,
+          originType: 'seeded'
+        });
+      });
+    }
+
+    function initSimulation(seedStr, presetName) {
+      var params = defaultParams();
+      if (presetName === 'monoculture') {
+        params.topology = 'open';
+        params.conformity = 1.85;
+        params.novelty = 0.20;
+        params.memeMut = 0.02;
+        params.heterogeneity = 0.20;
+        params.nicheWeight = 0.35;
+        params.txRate = 0.55;
+      } else if (presetName === 'parasite') {
+        params.topology = 'open';
+        params.txRate = 0.68;
+        params.mobility = 2.65;
+        params.conformity = 0.30;
+        params.novelty = 1.50;
+        params.memoryCap = 3;
+        params.scarcity = 0.42;
+      } else if (presetName === 'complex') {
+        params.topology = 'open';
+        params.memoryCap = 6;
+        params.txRate = 0.48;
+        params.nicheWeight = 0.95;
+        params.conformity = 0.85;
+        params.novelty = 0.80;
+        params.heterogeneity = 0.65;
+      } else if (presetName === 'shock') {
+        params.topology = 'sanctum';
+        params.scarcity = 0.45;
+        params.txRate = 0.42;
+        params.memeMut = 0.11;
+      }
+
+      simRng = createRng(seedStr);
+      sim = {
+        seed: String(seedStr),
+        tick: 0,
+        params: params,
+        corridorsOpen: presetName !== 'shock',
+        nicheGrid: new Uint8Array(GRID_COLS * GRID_ROWS),
+        barriers: new Uint8Array(GRID_COLS * GRID_ROWS),
+        gates: new Uint8Array(GRID_COLS * GRID_ROWS),
+        resources: new Float32Array(GRID_COLS * GRID_ROWS),
+        shocks: [], // { x, y, radius, remainingTicks, maxTicks }
+        agents: [],
+        memes: {},
+        agentArchive: {},
+        txEvents: [], // Recent edges for transmission graph/trails
+        totalTxH: 0,
+        totalTxV: 0,
+        nextAgentNum: 1,
+        nextMemeNum: 1,
+        history: []
+      };
+
+      buildWorldTopology(params.topology);
+      resetResources();
+      var baseMemes = seedFoundationalMemes();
+
+      if (presetName === 'parasite') {
+        baseMemes.push(createMemeRecord({
+          name: 'Crimson Siphon',
+          hue: 12,
+          vector: [0.45, -0.88, -0.25, 0.35, 0.90, 0.95],
+          nicheAffinity: [0.85, 0.85, 0.85, 0.85],
+          virulence: 1.40,
+          hostLoad: -0.28,
+          originType: 'seeded'
+        }));
+      }
+
+      // Spawn initial agents across unblocked cells
+      var initPop = Math.min(96, Math.floor(params.popLimit * 0.55));
+      for (var i = 0; i < initPop; i++) {
+        var px, py, cellIdx;
+        var tries = 0;
+        do {
+          px = simRng.range(30, WORLD_W - 30);
+          py = simRng.range(30, WORLD_H - 30);
+          var c = clamp(Math.floor(px / CELL_W), 0, GRID_COLS - 1);
+          var r = clamp(Math.floor(py / CELL_H), 0, GRID_ROWS - 1);
+          cellIdx = r * GRID_COLS + c;
+          tries++;
+        } while (sim.barriers[cellIdx] && tries < 40);
+
+        var localNiche = sim.nicheGrid[cellIdx];
+        var starterMeme = baseMemes[localNiche % baseMemes.length];
+        var agMemes = [{ memeId: starterMeme.id, strength: simRng.range(0.75, 1.0), acquiredTick: 0, source: 'seeded' }];
+        if (presetName === 'parasite' && i % 8 === 0) {
+          var para = baseMemes[baseMemes.length - 1];
+          agMemes.push({ memeId: para.id, strength: 0.9, acquiredTick: 0, source: 'seeded' });
+        }
+        sim.agents.push(createAgent({
+          x: px,
+          y: py,
+          energy: simRng.range(34, 54),
+          memes: agMemes
+        }));
+      }
+
+      recomputeMemeCounts();
+      recordHistoryPoint(0, 0, 0);
+      syncParameterControls();
+      ui.selectedAgentId = null;
+      ui.selectedMemeId = null;
+      renderAllUI();
+    }
+
+    // 5. Simulation Mathematics & Step Engine
+    function isBlockedCell(col, row) {
+      if (col < 0 || col >= GRID_COLS || row < 0 || row >= GRID_ROWS) return true;
+      var idx = row * GRID_COLS + col;
+      if (sim.barriers[idx]) return true;
+      if (sim.gates[idx] && !sim.corridorsOpen) return true;
+      return false;
+    }
+
+    function effectiveMemoryCap(ag) {
+      return clamp(Math.round(sim.params.memoryCap * (0.65 + 0.7 * ag.traits.memory)), 1, 8);
+    }
+
+    function computeEffectiveBehavior(ag) {
+      var wSum = 0;
+      var acc = [0, 0, 0, 0, 0, 0];
+      var totalLoad = 0;
+      for (var i = 0; i < ag.memes.length; i++) {
+        var slot = ag.memes[i];
+        var m = sim.memes[slot.memeId];
+        if (!m) continue;
+        wSum += slot.strength;
+        for (var k = 0; k < 6; k++) acc[k] += slot.strength * m.vector[k];
+        totalLoad += slot.strength * m.hostLoad;
+      }
+      if (wSum > 0.0001) {
+        for (var k = 0; k < 6; k++) acc[k] /= wSum;
+        totalLoad /= Math.max(1, ag.memes.length * 0.65);
+      }
+      var g = ag.traits;
+      return {
+        speed: sim.params.mobility * (0.55 + 0.9 * g.speed) * (1 + 0.45 * acc[0]),
+        coop: clamp(0.42 * g.sociability + 0.58 * (0.5 + 0.5 * acc[1]), 0.02, 0.99),
+        forage: clamp((0.65 + 0.7 * g.forage) * (1 + 0.42 * acc[2]), 0.25, 2.2),
+        curiosity: clamp(0.40 * g.openness + 0.60 * (0.5 + 0.5 * acc[3]), 0.02, 0.99),
+        aggression: clamp(0.10 + 0.70 * Math.max(0, acc[4]) - 0.15 * g.sociability, 0, 0.98),
+        share: clamp(0.32 * g.sociability + 0.68 * (0.5 + 0.5 * acc[5]), 0.05, 0.99),
+        hostLoad: totalLoad,
+        avgMemeVec: acc
+      };
+    }
+
+    function vectorCosine(a, b) {
+      var dot = 0, na = 0, nb = 0;
+      for (var i = 0; i < a.length; i++) {
+        dot += a[i] * b[i];
+        na += a[i] * a[i];
+        nb += b[i] * b[i];
+      }
+      if (na < 1e-6 || nb < 1e-6) return 0;
+      return dot / (Math.sqrt(na) * Math.sqrt(nb));
+    }
+
+    function nicheCompatibility(meme, envVec) {
+      var match = 0;
+      for (var i = 0; i < 4; i++) {
+        match += 1 - Math.abs(meme.nicheAffinity[i] - envVec[i]);
+      }
+      return clamp(match / 4, 0.15, 1.0);
+    }
+
+    function recomputeMemeCounts() {
+      var keys = Object.keys(sim.memes);
+      for (var i = 0; i < keys.length; i++) {
+        sim.memes[keys[i]].activeCarriers = 0;
+      }
+      for (var i = 0; i < sim.agents.length; i++) {
+        var ag = sim.agents[i];
+        for (var j = 0; j < ag.memes.length; j++) {
+          var m = sim.memes[ag.memes[j].memeId];
+          if (m) m.activeCarriers++;
+        }
+      }
+      for (var i = 0; i < keys.length; i++) {
+        var m = sim.memes[keys[i]];
+        if (m.activeCarriers > m.peakCarriers) m.peakCarriers = m.activeCarriers;
+        if (m.activeCarriers > 0) {
+          m.carrierTicks += m.activeCarriers;
+          m.extinctTick = null;
+        } else if (m.extinctTick === null && sim.tick > m.originTick) {
+          m.extinctTick = sim.tick;
+        }
+      }
+    }
+
+    function stepSimulation() {
+      sim.tick++;
+      var p = sim.params;
+
+      // 1. Update resource patches & active shocks
+      for (var s = sim.shocks.length - 1; s >= 0; s--) {
+        sim.shocks[s].remainingTicks--;
+        if (sim.shocks[s].remainingTicks <= 0) sim.shocks.splice(s, 1);
+      }
+
+      for (var r = 0; r < GRID_ROWS; r++) {
+        for (var c = 0; c < GRID_COLS; c++) {
+          var idx = r * GRID_COLS + c;
+          if (sim.barriers[idx]) {
+            sim.resources[idx] = 0;
+            continue;
+          }
+          var n = sim.nicheGrid[idx];
+          var nicheRich = n === 0 ? 1.15 : (n === 1 ? 1.05 : (n === 2 ? 0.72 : 1.0));
+          var cap = (1.0 - p.scarcity * 0.72) * nicheRich * 12;
+          // Check shock damping
+          var px = (c + 0.5) * CELL_W;
+          var py = (r + 0.5) * CELL_H;
+          for (var s = 0; s < sim.shocks.length; s++) {
+            var sh = sim.shocks[s];
+            var dx = px - sh.x;
+            var dy = py - sh.y;
+            if (dx * dx + dy * dy < sh.radius * sh.radius) {
+              cap *= 0.14;
+            }
+          }
+          var cur = sim.resources[idx];
+          var regen = 0.035 * cur * (1 - cur / Math.max(0.5, cap)) + 0.018 * cap;
+          sim.resources[idx] = clamp(cur + regen, 0, cap);
+        }
+      }
+
+      // 2. Build spatial hash grid for fast O(N) neighbor encounters
+      var binSize = 45;
+      var binCols = Math.ceil(WORLD_W / binSize);
+      var binRows = Math.ceil(WORLD_H / binSize);
+      var bins = new Array(binCols * binRows);
+      for (var i = 0; i < bins.length; i++) bins[i] = [];
+
+      var behaviors = new Array(sim.agents.length);
+      for (var i = 0; i < sim.agents.length; i++) {
+        var ag = sim.agents[i];
+        behaviors[i] = computeEffectiveBehavior(ag);
+        var bc = clamp(Math.floor(ag.x / binSize), 0, binCols - 1);
+        var br = clamp(Math.floor(ag.y / binSize), 0, binRows - 1);
+        bins[br * binCols + bc].push(i);
+      }
+
+      var tickCoopEvents = 0;
+      var tickHarvestTotal = 0;
+      var newborns = [];
+
+      // 3. Move, Forage, Interact, Learn, Forget
+      for (var i = 0; i < sim.agents.length; i++) {
+        var ag = sim.agents[i];
+        var beh = behaviors[i];
+        ag.age++;
+        ag.pulsePhase += 0.08;
+
+        // Find nearby neighbors
+        var bc = clamp(Math.floor(ag.x / binSize), 0, binCols - 1);
+        var br = clamp(Math.floor(ag.y / binSize), 0, binRows - 1);
+        var neighbors = [];
+        var radius = 26 + 22 * ag.traits.sociability;
+        var r2 = radius * radius;
+        for (var dr = -1; dr <= 1; dr++) {
+          for (var dc = -1; dc <= 1; dc++) {
+            var nc = bc + dc;
+            var nr = br + dr;
+            if (nc < 0 || nc >= binCols || nr < 0 || nr >= binRows) continue;
+            var list = bins[nr * binCols + nc];
+            for (var k = 0; k < list.length; k++) {
+              var j = list[k];
+              if (j === i) continue;
+              var other = sim.agents[j];
+              var dx = other.x - ag.x;
+              var dy = other.y - ag.y;
+              if (dx * dx + dy * dy <= r2) {
+                neighbors.push(j);
+              }
+            }
+          }
+        }
+
+        // Steering: explore + seek local resource gradient + curiosity attraction
+        var steerX = simRng.gaussian(0, 0.38);
+        var steerY = simRng.gaussian(0, 0.38);
+
+        // Resource gradient sniff
+        var gc = clamp(Math.floor(ag.x / CELL_W), 0, GRID_COLS - 1);
+        var gr = clamp(Math.floor(ag.y / CELL_H), 0, GRID_ROWS - 1);
+        var bestRes = sim.resources[gr * GRID_COLS + gc];
+        var bestDx = 0, bestDy = 0;
+        for (var oy = -1; oy <= 1; oy++) {
+          for (var ox = -1; ox <= 1; ox++) {
+            if (ox === 0 && oy === 0) continue;
+            var tc = gc + ox, tr = gr + oy;
+            if (!isBlockedCell(tc, tr)) {
+              var val = sim.resources[tr * GRID_COLS + tc];
+              if (val > bestRes) {
+                bestRes = val;
+                bestDx = ox;
+                bestDy = oy;
+              }
+            }
+          }
+        }
+        steerX += bestDx * 0.45;
+        steerY += bestDy * 0.45;
+
+        // Social curiosity / crowding balance
+        if (neighbors.length > 0 && neighbors.length < 5) {
+          var target = sim.agents[neighbors[0]];
+          var pull = (beh.curiosity - 0.4) * 0.35;
+          steerX += Math.sign(target.x - ag.x) * pull;
+          steerY += Math.sign(target.y - ag.y) * pull;
+        } else if (neighbors.length >= 6) {
+          var rep = sim.agents[neighbors[0]];
+          steerX -= Math.sign(rep.x - ag.x) * 0.4;
+          steerY -= Math.sign(rep.y - ag.y) * 0.4;
+        }
+
+        ag.vx = ag.vx * 0.72 + steerX * 0.38;
+        ag.vy = ag.vy * 0.72 + steerY * 0.38;
+        var vMag = Math.hypot(ag.vx, ag.vy) || 1;
+        ag.vx = (ag.vx / vMag) * beh.speed;
+        ag.vy = (ag.vy / vMag) * beh.speed;
+
+        // Barrier-safe step
+        var nextX = clamp(ag.x + ag.vx, 8, WORLD_W - 8);
+        var nextY = clamp(ag.y + ag.vy, 8, WORLD_H - 8);
+        var nCol = clamp(Math.floor(nextX / CELL_W), 0, GRID_COLS - 1);
+        var nRow = clamp(Math.floor(nextY / CELL_H), 0, GRID_ROWS - 1);
+        if (isBlockedCell(nCol, nRow)) {
+          // Try axis-separated slide
+          var onlyXCol = clamp(Math.floor(nextX / CELL_W), 0, GRID_COLS - 1);
+          var curRow = clamp(Math.floor(ag.y / CELL_H), 0, GRID_ROWS - 1);
+          var curCol = clamp(Math.floor(ag.x / CELL_W), 0, GRID_COLS - 1);
+          var onlyYRow = clamp(Math.floor(nextY / CELL_H), 0, GRID_ROWS - 1);
+          if (!isBlockedCell(onlyXCol, curRow)) {
+            ag.x = nextX;
+            ag.vy *= -0.8;
+          } else if (!isBlockedCell(curCol, onlyYRow)) {
+            ag.y = nextY;
+            ag.vx *= -0.8;
+          } else {
+            ag.vx *= -0.9;
+            ag.vy *= -0.9;
+          }
+        } else {
+          ag.x = nextX;
+          ag.y = nextY;
+        }
+
+        // Foraging
+        var curCol2 = clamp(Math.floor(ag.x / CELL_W), 0, GRID_COLS - 1);
+        var curRow2 = clamp(Math.floor(ag.y / CELL_H), 0, GRID_ROWS - 1);
+        var patchIdx = curRow2 * GRID_COLS + curCol2;
+        var avail = sim.resources[patchIdx];
+        var harvest = Math.min(avail, 0.55 * beh.forage);
+        sim.resources[patchIdx] -= harvest;
+        ag.energy += harvest * 1.15;
+        tickHarvestTotal += harvest;
+
+        // Basal metabolism + movement + memory upkeep + meme hostLoad
+        var burn = 0.24 + 0.045 * beh.speed + 0.018 * ag.memes.length - beh.hostLoad * 0.35;
+        ag.energy -= Math.max(0.08, burn);
+
+        // Social interactions (Cooperation, Aggression, Horizontal Meme Transmission)
+        if (neighbors.length > 0) {
+          var partnerIdx = neighbors[Math.floor(simRng.next() * neighbors.length)];
+          var partner = sim.agents[partnerIdx];
+          var pBeh = behaviors[partnerIdx];
+
+          // Cooperative resource synergy
+          if (beh.coop > 0.52 && pBeh.coop > 0.52 && simRng.next() < 0.38) {
+            var localNiche = sim.nicheGrid[patchIdx];
+            var nicheBonus = localNiche === 1 ? 1.32 : 1.0;
+            var gain = 0.34 * Math.min(beh.coop, pBeh.coop) * nicheBonus;
+            ag.energy += gain;
+            partner.energy += gain * 0.85;
+            ag.coopEvents++;
+            tickCoopEvents++;
+          } else if (beh.aggression > 0.55 && beh.aggression > pBeh.aggression + 0.15 && simRng.next() < 0.30) {
+            // Competitive displacement / siphoning
+            var steal = Math.min(partner.energy * 0.12, 0.65 * beh.aggression);
+            partner.energy -= steal;
+            ag.energy += steal * 0.8;
+          }
+
+          // Horizontal cultural transmission
+          if (ag.memes.length > 0 && simRng.next() < p.txRate * beh.share) {
+            // Pick meme to broadcast weighted by strength and shareBias
+            var weights = [];
+            var totalW = 0;
+            for (var mIdx = 0; mIdx < ag.memes.length; mIdx++) {
+              var slot = ag.memes[mIdx];
+              var mRec = sim.memes[slot.memeId];
+              var w = slot.strength * (1 + 0.55 * Math.max(0, mRec ? mRec.vector[5] : 0));
+              weights.push(w);
+              totalW += w;
+            }
+            var rPick = simRng.next() * totalW;
+            var chosenSlot = ag.memes[0];
+            for (var mIdx = 0; mIdx < weights.length; mIdx++) {
+              rPick -= weights[mIdx];
+              if (rPick <= 0) { chosenSlot = ag.memes[mIdx]; break; }
+            }
+
+            var meme = sim.memes[chosenSlot.memeId];
+            if (meme) {
+              // Transmission cost to sender
+              ag.energy -= 0.18 + 0.08 * Math.max(0, -meme.hostLoad);
+
+              // Local frequency among partner's neighbors for conformity/novelty
+              var localCount = 0;
+              for (var nb = 0; nb < neighbors.length; nb++) {
+                var nAg = sim.agents[neighbors[nb]];
+                for (var nm = 0; nm < nAg.memes.length; nm++) {
+                  if (nAg.memes[nm].memeId === meme.id) { localCount++; break; }
+                }
+              }
+              var localFreq = localCount / Math.max(1, neighbors.length);
+              var alreadyHolds = null;
+              for (var pm = 0; pm < partner.memes.length; pm++) {
+                if (partner.memes[pm].memeId === meme.id) { alreadyHolds = partner.memes[pm]; break; }
+              }
+
+              var envVec = getEnvVectorAt(partner.x, partner.y);
+              var compat = nicheCompatibility(meme, envVec);
+              var prestige = 0.8 + 0.4 * (ag.energy / Math.max(1, ag.energy + partner.energy));
+              var adoptProb = 0.35 * meme.virulence *
+                (1 + p.conformity * localFreq + (alreadyHolds ? 0 : p.novelty * (1 - localFreq) * partner.traits.openness)) *
+                (0.45 + p.nicheWeight * compat) * prestige;
+
+              if (simRng.next() < clamp(adoptProb, 0.02, 0.96)) {
+                if (alreadyHolds) {
+                  alreadyHolds.strength = clamp(alreadyHolds.strength + 0.24, 0, 1.2);
+                } else {
+                  // Possible horizontal mutation
+                  var transmittedMeme = meme;
+                  var txType = 'horizontal';
+                  var ridgeBoost = sim.nicheGrid[patchIdx] === 2 ? 1.45 : 1.0;
+                  if (simRng.next() < p.memeMut * 0.45 * ridgeBoost) {
+                    transmittedMeme = mutateMeme(meme, partner.id);
+                    txType = 'mutation';
+                  }
+                  insertMemeIntoAgent(partner, transmittedMeme, 0.72, ag.id, txType);
+                  transmittedMeme.txHorizontal++;
+                  sim.totalTxH++;
+                  if (sim.txEvents.length > 500) sim.txEvents.shift();
+                  sim.txEvents.push({
+                    tick: sim.tick,
+                    fromX: ag.x, fromY: ag.y,
+                    toX: partner.x, toY: partner.y,
+                    memeId: transmittedMeme.id,
+                    parentMemeId: meme.id,
+                    color: transmittedMeme.color,
+                    type: txType
+                  });
+                }
+              }
+            }
+          }
+        }
+
+        // 4. Meme-Meme Interaction, Reinforcement, Recombination & Forgetting
+        var envHere = getEnvVectorAt(ag.x, ag.y);
+        for (var mIdx = ag.memes.length - 1; mIdx >= 0; mIdx--) {
+          var sl = ag.memes[mIdx];
+          var mm = sim.memes[sl.memeId];
+          if (!mm) { ag.memes.splice(mIdx, 1); continue; }
+
+          var compatHere = nicheCompatibility(mm, envHere);
+          var decay = 0.0055 * (1.25 - 0.55 * p.nicheWeight * compatHere);
+
+          // Pairwise synergy or conflict with co-held memes
+          for (var oIdx = 0; oIdx < ag.memes.length; oIdx++) {
+            if (oIdx === mIdx) continue;
+            var om = sim.memes[ag.memes[oIdx].memeId];
+            if (!om) continue;
+            var cos = vectorCosine(mm.vector, om.vector);
+            if (cos > 0.35) decay *= 0.82;      // Mutualistic meme complex reinforcement
+            else if (cos < -0.35) decay *= 1.38; // Competitive interference
+          }
+          sl.strength -= decay;
+          if (sl.strength <= 0.04) {
+            ag.memes.splice(mIdx, 1);
+          }
+        }
+
+        // Spontaneous cultural recombination when holding >= 2 strong memes
+        if (ag.memes.length >= 2 && simRng.next() < p.memeMut * 0.06 * (0.5 + ag.traits.openness)) {
+          var ma = sim.memes[ag.memes[0].memeId];
+          var mb = sim.memes[ag.memes[1].memeId];
+          if (ma && mb && ma.id !== mb.id) {
+            var hybrid = recombineMemes(ma, mb, ag.id);
+            insertMemeIntoAgent(ag, hybrid, 0.82, ag.id, 'recombination');
+            hybrid.txHorizontal++;
+            sim.totalTxH++;
+            if (sim.txEvents.length > 500) sim.txEvents.shift();
+            sim.txEvents.push({
+              tick: sim.tick,
+              fromX: ag.x, fromY: ag.y,
+              toX: ag.x, toY: ag.y,
+              memeId: hybrid.id,
+              parentMemeId: ma.id,
+              color: hybrid.color,
+              type: 'recombination'
+            });
+          }
+        }
+
+        // 5. Reproduction (vertical genetic + vertical cultural inheritance)
+        if (ag.energy >= 66 && (sim.agents.length + newborns.length) < p.popLimit) {
+          ag.energy -= 30;
+          ag.offspringCount++;
+          if (sim.agentArchive[ag.id]) sim.agentArchive[ag.id].offspringCount = ag.offspringCount;
+
+          // Record host reproductive success on all carried memes
+          for (var cm = 0; cm < ag.memes.length; cm++) {
+            var cmRec = sim.memes[ag.memes[cm].memeId];
+            if (cmRec) {
+              cmRec.hostOffspringSum += 1;
+              cmRec.hostSamples++;
+            }
+          }
+
+          var childTraits = {};
+          for (var t = 0; t < TRAIT_NAMES.length; t++) {
+            var tn = TRAIT_NAMES[t];
+            childTraits[tn] = clamp(ag.traits[tn] + simRng.gaussian(0, p.geneMut), 0.05, 0.95);
+          }
+
+          var childMemes = [];
+          var childCap = clamp(Math.round(p.memoryCap * (0.65 + 0.7 * childTraits.memory)), 1, 8);
+          var sortedParentMemes = ag.memes.slice().sort(function (a, b) { return b.strength - a.strength; });
+          for (var pm = 0; pm < Math.min(childCap, sortedParentMemes.length); pm++) {
+            if (simRng.next() < 0.85) {
+              var pMeme = sim.memes[sortedParentMemes[pm].memeId];
+              if (pMeme) {
+                var inherited = pMeme;
+                if (simRng.next() < p.memeMut * 0.35) {
+                  inherited = mutateMeme(pMeme, ag.id);
+                }
+                childMemes.push({
+                  memeId: inherited.id,
+                  strength: clamp(sortedParentMemes[pm].strength * 0.9, 0.45, 1.0),
+                  acquiredTick: sim.tick,
+                  source: 'vertical'
+                });
+                inherited.txVertical++;
+                sim.totalTxV++;
+              }
+            }
+          }
+
+          var child = createAgent({
+            parentId: ag.id,
+            generation: ag.generation + 1,
+            lineageHue: (ag.lineageHue + Math.round(simRng.gaussian(0, 6)) + 360) % 360,
+            x: clamp(ag.x + simRng.range(-10, 10), 10, WORLD_W - 10),
+            y: clamp(ag.y + simRng.range(-10, 10), 10, WORLD_H - 10),
+            energy: 28,
+            traits: childTraits,
+            memes: childMemes
+          });
+          newborns.push(child);
+        }
+      }
+
+      // 6. Mortality & Birth Integration
+      for (var i = sim.agents.length - 1; i >= 0; i--) {
+        var ag = sim.agents[i];
+        if (ag.energy <= 0 || ag.age >= ag.maxAge) {
+          if (sim.agentArchive[ag.id]) {
+            sim.agentArchive[ag.id].deathTick = sim.tick;
+            sim.agentArchive[ag.id].topMemeId = ag.memes.length ? ag.memes[0].memeId : null;
+          }
+          // Return modest organic nutrient to patch
+          var dc = clamp(Math.floor(ag.x / CELL_W), 0, GRID_COLS - 1);
+          var dr = clamp(Math.floor(ag.y / CELL_H), 0, GRID_ROWS - 1);
+          if (!sim.barriers[dr * GRID_COLS + dc]) {
+            sim.resources[dr * GRID_COLS + dc] += 1.4;
+          }
+          sim.agents.splice(i, 1);
+        }
+      }
+      for (var n = 0; n < newborns.length; n++) {
+        sim.agents.push(newborns[n]);
+      }
+
+      // Safety floor: if collapse kills everyone, re-seed 12 pioneer refugees without breaking lineage log
+      if (sim.agents.length === 0) {
+        var activeMemeList = Object.keys(sim.memes);
+        for (var i = 0; i < 12; i++) {
+          var mId = activeMemeList[i % activeMemeList.length];
+          sim.agents.push(createAgent({
+            x: simRng.range(40, WORLD_W - 40),
+            y: simRng.range(40, WORLD_H - 40),
+            energy: 42,
+            memes: mId ? [{ memeId: mId, strength: 0.85, acquiredTick: sim.tick, source: 'reseeded' }] : []
+          }));
+        }
+      }
+
+      // Prune very old dead leaf records from agentArchive to keep snapshot size compact
+      pruneAgentArchive();
+
+      recomputeMemeCounts();
+      if (sim.tick % 5 === 0) {
+        recordHistoryPoint(tickCoopEvents, tickHarvestTotal, behaviors.length);
+      }
+    }
+
+    function insertMemeIntoAgent(ag, meme, strength, sourceId, txType) {
+      var cap = effectiveMemoryCap(ag);
+      for (var i = 0; i < ag.memes.length; i++) {
+        if (ag.memes[i].memeId === meme.id) {
+          ag.memes[i].strength = clamp(ag.memes[i].strength + 0.25, 0, 1.2);
+          return;
+        }
+      }
+      if (ag.memes.length < cap) {
+        ag.memes.push({ memeId: meme.id, strength: strength, acquiredTick: sim.tick, source: txType });
+      } else {
+        // Replace weakest if new strength exceeds weakest
+        var weakIdx = 0;
+        for (var i = 1; i < ag.memes.length; i++) {
+          if (ag.memes[i].strength < ag.memes[weakIdx].strength) weakIdx = i;
+        }
+        if (strength > ag.memes[weakIdx].strength * 0.85) {
+          ag.memes[weakIdx] = { memeId: meme.id, strength: strength, acquiredTick: sim.tick, source: txType };
+        }
+      }
+    }
+
+    function mutateMeme(parent, creatorAgentId) {
+      var newVec = parent.vector.map(function (v) {
+        return clamp(v + simRng.gaussian(0, 0.24), -1, 1);
+      });
+      var newAff = parent.nicheAffinity.map(function (v) {
+        return clamp(v + simRng.gaussian(0, 0.16), 0.05, 1);
+      });
+      var hue = (parent.hue + Math.round(simRng.gaussian(0, 26)) + 360) % 360;
+      var suffix = sim.nextMemeNum;
+      return createMemeRecord({
+        name: `${parent.name.split('·')[0]}·μ${suffix}`,
+        hue: hue,
+        vector: newVec,
+        nicheAffinity: newAff,
+        originType: 'mutation',
+        parentMemeIds: [parent.id],
+        creatorAgentId: creatorAgentId
+      });
+    }
+
+    function recombineMemes(ma, mb, creatorAgentId) {
+      var newVec = [];
+      for (var i = 0; i < 6; i++) {
+        var mix = simRng.next() < 0.5 ? ma.vector[i] : mb.vector[i];
+        newVec.push(clamp(0.65 * mix + 0.35 * ((ma.vector[i] + mb.vector[i]) * 0.5) + simRng.gaussian(0, 0.08), -1, 1));
+      }
+      var newAff = [];
+      for (var i = 0; i < 4; i++) {
+        newAff.push(clamp((ma.nicheAffinity[i] + mb.nicheAffinity[i]) * 0.5, 0.05, 1));
+      }
+      var hue = Math.round((ma.hue + mb.hue) * 0.5) % 360;
+      return createMemeRecord({
+        name: `${ma.name.slice(0, 6)}×${mb.name.slice(0, 6)}`,
+        hue: hue,
+        vector: newVec,
+        nicheAffinity: newAff,
+        originType: 'recombination',
+        parentMemeIds: [ma.id, mb.id],
+        creatorAgentId: creatorAgentId
+      });
+    }
+
+    function pruneAgentArchive() {
+      var keys = Object.keys(sim.agentArchive);
+      if (keys.length <= 360) return;
+      var keep = {};
+      for (var i = 0; i < sim.agents.length; i++) {
+        var curId = sim.agents[i].id;
+        var depth = 0;
+        while (curId && !keep[curId] && depth < 12) {
+          keep[curId] = true;
+          var node = sim.agentArchive[curId];
+          curId = node ? node.parentId : null;
+          depth++;
+        }
+      }
+      for (var i = 0; i < keys.length; i++) {
+        if (!keep[keys[i]] && Object.keys(sim.agentArchive).length > 280) {
+          delete sim.agentArchive[keys[i]];
+        }
+      }
+    }
+
+    // 6. Information Theory & Metrics
+    function computeMetrics(tickCoopEvents, tickHarvestTotal) {
+      var pop = sim.agents.length;
+      var memeCounts = {};
+      var totalSlots = 0;
+      var nicheMemeCounts = [{}, {}, {}, {}];
+      var nicheSlotTotals = [0, 0, 0, 0];
+      var sumEnergy = 0;
+      var maxGen = 0;
+
+      for (var i = 0; i < pop; i++) {
+        var ag = sim.agents[i];
+        sumEnergy += ag.energy;
+        if (ag.generation > maxGen) maxGen = ag.generation;
+        var nIdx = getNicheAt(ag.x, ag.y);
+        for (var j = 0; j < ag.memes.length; j++) {
+          var id = ag.memes[j].memeId;
+          memeCounts[id] = (memeCounts[id] || 0) + 1;
+          totalSlots++;
+          nicheMemeCounts[nIdx][id] = (nicheMemeCounts[nIdx][id] || 0) + 1;
+          nicheSlotTotals[nIdx]++;
+        }
+      }
+
+      // Shannon Cultural Diversity H'
+      var shannon = 0;
+      var mIds = Object.keys(memeCounts);
+      if (totalSlots > 0) {
+        for (var i = 0; i < mIds.length; i++) {
+          var pr = memeCounts[mIds[i]] / totalSlots;
+          if (pr > 0) shannon -= pr * Math.log(pr);
+        }
+      }
+
+      // Jensen-Shannon Divergence across populated niches
+      var activeNiches = [];
+      for (var n = 0; n < 4; n++) {
+        if (nicheSlotTotals[n] >= 3) activeNiches.push(n);
+      }
+      var jsd = 0;
+      if (activeNiches.length >= 2) {
+        var meanDist = {};
+        for (var k = 0; k < mIds.length; k++) {
+          var id = mIds[k];
+          var s = 0;
+          for (var a = 0; a < activeNiches.length; a++) {
+            var ni = activeNiches[a];
+            s += (nicheMemeCounts[ni][id] || 0) / nicheSlotTotals[ni];
+          }
+          meanDist[id] = s / activeNiches.length;
+        }
+        var hMean = 0;
+        for (var k = 0; k < mIds.length; k++) {
+          var mp = meanDist[mIds[k]];
+          if (mp > 0) hMean -= mp * Math.log(mp);
+        }
+        var hAvg = 0;
+        for (var a = 0; a < activeNiches.length; a++) {
+          var ni = activeNiches[a];
+          var hN = 0;
+          for (var k = 0; k < mIds.length; k++) {
+            var np = (nicheMemeCounts[ni][mIds[k]] || 0) / nicheSlotTotals[ni];
+            if (np > 0) hN -= np * Math.log(np);
+          }
+          hAvg += hN / activeNiches.length;
+        }
+        jsd = Math.max(0, hMean - hAvg);
+      }
+
+      // Genetic Variance across 5 traits
+      var gVar = 0;
+      if (pop > 1) {
+        for (var t = 0; t < TRAIT_NAMES.length; t++) {
+          var tn = TRAIT_NAMES[t];
+          var mean = 0;
+          for (var i = 0; i < pop; i++) mean += sim.agents[i].traits[tn];
+          mean /= pop;
+          var sq = 0;
+          for (var i = 0; i < pop; i++) {
+            var d = sim.agents[i].traits[tn] - mean;
+            sq += d * d;
+          }
+          gVar += sq / pop;
+        }
+        gVar /= TRAIT_NAMES.length;
+      }
+
+      var activeMemes = 0, extinctMemes = 0;
+      var allM = Object.keys(sim.memes);
+      for (var i = 0; i < allM.length; i++) {
+        if (sim.memes[allM[i]].activeCarriers > 0) activeMemes++;
+        else extinctMemes++;
+      }
+
+      var coopRate = pop > 0 ? clamp((tickCoopEvents || 0) / (pop * 0.25), 0, 1) : 0;
+      var eff = pop > 0 ? (tickHarvestTotal || 0) / pop : 0;
+
+      return {
+        tick: sim.tick,
+        pop: pop,
+        diversity: shannon,
+        jsd: jsd,
+        activeMemes: activeMemes,
+        extinctMemes: extinctMemes,
+        coopRate: coopRate,
+        efficiency: eff,
+        meanEnergy: pop > 0 ? sumEnergy / pop : 0,
+        gVar: gVar,
+        maxGen: maxGen,
+        nicheMemeCounts: nicheMemeCounts,
+        nicheSlotTotals: nicheSlotTotals
+      };
+    }
+
+    function recordHistoryPoint(tickCoopEvents, tickHarvestTotal) {
+      var m = computeMetrics(tickCoopEvents, tickHarvestTotal);
+      sim.history.push({
+        tick: m.tick,
+        pop: m.pop,
+        diversity: Number(m.diversity.toFixed(3)),
+        jsd: Number(m.jsd.toFixed(3)),
+        coopRate: Number(m.coopRate.toFixed(3)),
+        efficiency: Number(m.efficiency.toFixed(3)),
+        meanEnergy: Number(m.meanEnergy.toFixed(1)),
+        activeMemes: m.activeMemes
+      });
+      if (sim.history.length > 350) {
+        // Thin older points by dropping every second point in first half
+        var thinned = [];
+        for (var i = 0; i < sim.history.length; i++) {
+          if (i > 160 || i % 2 === 0) thinned.push(sim.history[i]);
+        }
+        sim.history = thinned;
+      }
+    }
+
+    // 7. World Canvas Rendering (Luminous Botanical Laboratory + Adorable Procedural Agents)
+    function renderWorldCanvas() {
+      var canvas = document.getElementById('world-canvas');
+      if (!canvas) return;
+      var rect = canvas.parentElement.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.max(320, Math.floor(rect.width));
+      var h = Math.max(220, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      var ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale((w * dpr) / WORLD_W, (h * dpr) / WORLD_H);
+
+      // Deep midnight soil backdrop
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      var nicheColors = [THEME.nicheMeadow, THEME.nicheConservatory, THEME.nicheRidge, THEME.nicheHearth];
+      var overlay = ui.overlay;
+
+      // Grid rendering (niches / resources / dominant meme / entropy)
+      for (var r = 0; r < GRID_ROWS; r++) {
+        for (var c = 0; c < GRID_COLS; c++) {
+          var idx = r * GRID_COLS + c;
+          var x = c * CELL_W;
+          var y = r * CELL_H;
+          if (sim.barriers[idx]) {
+            ctx.fillStyle = THEME.barrierFill;
+            ctx.fillRect(x, y, CELL_W + 0.5, CELL_H + 0.5);
+            ctx.strokeStyle = THEME.barrierStroke;
+            ctx.lineWidth = 0.8;
+            ctx.strokeRect(x + 1, y + 1, CELL_W - 2, CELL_H - 2);
+            continue;
+          }
+          if (sim.gates[idx]) {
+            ctx.fillStyle = sim.corridorsOpen ? THEME.gateOpen : THEME.gateClosed;
+            ctx.globalAlpha = sim.corridorsOpen ? 0.18 : 0.42;
+            ctx.fillRect(x, y, CELL_W + 0.5, CELL_H + 0.5);
+            ctx.globalAlpha = 0.7;
+            ctx.strokeStyle = sim.corridorsOpen ? THEME.gateOpen : THEME.gateClosed;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 2, y + 2, CELL_W - 4, CELL_H - 4);
+            ctx.globalAlpha = 1;
+            continue;
+          }
+
+          var resNorm = clamp(sim.resources[idx] / 12, 0, 1);
+          if (overlay === 'biomes' || overlay === 'trails') {
+            ctx.fillStyle = nicheColors[sim.nicheGrid[idx]];
+            ctx.globalAlpha = 0.28 + 0.35 * resNorm;
+            ctx.fillRect(x, y, CELL_W + 0.5, CELL_H + 0.5);
+          } else if (overlay === 'resources') {
+            ctx.fillStyle = THEME.positive;
+            ctx.globalAlpha = 0.06 + 0.65 * resNorm;
+            ctx.fillRect(x, y, CELL_W + 0.5, CELL_H + 0.5);
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // Territory or Diversity heat overlay via local agent projection
+      if (overlay === 'territory' || overlay === 'diversity') {
+        for (var i = 0; i < sim.agents.length; i++) {
+          var ag = sim.agents[i];
+          if (!ag.memes.length) continue;
+          var dom = sim.memes[ag.memes[0].memeId];
+          if (!dom) continue;
+          if (overlay === 'territory') {
+            var grad = ctx.createRadialGradient(ag.x, ag.y, 2, ag.x, ag.y, 44);
+            grad.addColorStop(0, dom.color);
+            grad.addColorStop(1, 'transparent');
+            ctx.globalAlpha = 0.24;
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(ag.x, ag.y, 44, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.globalAlpha = 0.16;
+            ctx.fillStyle = ag.memes.length >= 3 ? THEME.tertiary : THEME.primary;
+            ctx.beginPath();
+            ctx.arc(ag.x, ag.y, 16 + ag.memes.length * 6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Render active resource shocks
+      for (var s = 0; s < sim.shocks.length; s++) {
+        var sh = sim.shocks[s];
+        ctx.save();
+        ctx.strokeStyle = THEME.warning;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 5]);
+        ctx.globalAlpha = clamp(sh.remainingTicks / 30, 0.2, 0.8);
+        ctx.beginPath();
+        ctx.arc(sh.x, sh.y, sh.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Transmission trails (luminous pollen arcs)
+      var trailCutoff = overlay === 'trails' ? 80 : 18;
+      for (var t = sim.txEvents.length - 1; t >= 0; t--) {
+        var ev = sim.txEvents[t];
+        var age = sim.tick - ev.tick;
+        if (age > trailCutoff) break;
+        var alpha = (1 - age / trailCutoff) * (overlay === 'trails' ? 0.78 : 0.45);
+        ctx.save();
+        ctx.strokeStyle = ev.color;
+        ctx.lineWidth = ev.type === 'recombination' ? 2 : 1.2;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.moveTo(ev.fromX, ev.fromY);
+        var mx = (ev.fromX + ev.toX) * 0.5;
+        var my = (ev.fromY + ev.toY) * 0.5 - 12;
+        ctx.quadraticCurveTo(mx, my, ev.toX, ev.toY);
+        ctx.stroke();
+        // Travelling pollen spark
+        var prog = clamp(age / Math.max(4, trailCutoff * 0.5), 0, 1);
+        var sx = (1 - prog) * (1 - prog) * ev.fromX + 2 * (1 - prog) * prog * mx + prog * prog * ev.toX;
+        var sy = (1 - prog) * (1 - prog) * ev.fromY + 2 * (1 - prog) * prog * my + prog * prog * ev.toY;
+        ctx.fillStyle = ev.color;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Ambient drifting luminous pollen motes (purely visual, uses uiRng)
+      var now = performance.now() * 0.001;
+      ctx.save();
+      for (var i = 0; i < ui.visualSpores.length; i++) {
+        var sp = ui.visualSpores[i];
+        var sx = (sp.x + now * sp.vx * 12) % WORLD_W;
+        var sy = (sp.y + Math.sin(now * 0.9 + sp.phase) * 14 + WORLD_H) % WORLD_H;
+        ctx.globalAlpha = 0.16 + 0.14 * Math.sin(now * 1.8 + sp.phase);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Render Adorable Procedural Agents
+      for (var i = 0; i < sim.agents.length; i++) {
+        var ag = sim.agents[i];
+        var isSelected = (ui.selectedAgentId === ag.id);
+        var domMeme = ag.memes.length ? sim.memes[ag.memes[0].memeId] : null;
+        var auraColor = domMeme ? domMeme.color : THEME.onVariant;
+        var bodyColor = hslFromHue(ag.lineageHue, 48, 66);
+        var rad = 6.2 + clamp(ag.energy / 65, 0, 1) * 2.5;
+        var angle = Math.atan2(ag.vy, ag.vx);
+
+        // Luminous pollen aura
+        ctx.save();
+        ctx.translate(ag.x, ag.y);
+        if (isSelected) {
+          ctx.strokeStyle = THEME.primary;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad + 9, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = auraColor;
+        ctx.beginPath();
+        ctx.arc(0, 0, rad + 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Orbiting meme pollen motes around the agent
+        for (var mIdx = 0; mIdx < ag.memes.length; mIdx++) {
+          var slot = ag.memes[mIdx];
+          var mRec = sim.memes[slot.memeId];
+          if (!mRec) continue;
+          var orbAngle = ag.pulsePhase * 0.7 + (mIdx * Math.PI * 2) / ag.memes.length;
+          var ox = Math.cos(orbAngle) * (rad + 4.5);
+          var oy = Math.sin(orbAngle) * (rad + 4.5);
+          ctx.fillStyle = mRec.color;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 1.8 + slot.strength * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Rotate toward movement direction for adorable sprout-critter silhouette
+        ctx.rotate(angle);
+
+        // Sprout ears / botanical antennae (scaled by openness)
+        var earLen = 4 + ag.traits.openness * 4.5;
+        ctx.strokeStyle = auraColor;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(rad * 0.2, -rad * 0.55);
+        ctx.quadraticCurveTo(rad * 0.6, -rad - earLen * 0.5, rad * 0.1, -rad - earLen);
+        ctx.moveTo(rad * 0.2, rad * 0.55);
+        ctx.quadraticCurveTo(rad * 0.6, rad + earLen * 0.5, rad * 0.1, rad + earLen);
+        ctx.stroke();
+
+        // Rounded body
+        ctx.fillStyle = bodyColor;
+        ctx.strokeStyle = auraColor;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rad * 1.08, rad * 0.92, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Expressive eyes
+        var blink = ((sim.tick + ag.blinkTimer) % 130) < 4;
+        ctx.fillStyle = THEME.bg;
+        if (blink) {
+          ctx.fillRect(rad * 0.3, -2.8, 2, 1.2);
+          ctx.fillRect(rad * 0.3, 1.6, 2, 1.2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(rad * 0.38, -2.4, 1.35, 0, Math.PI * 2);
+          ctx.arc(rad * 0.38, 2.4, 1.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // 8. Chart Renderers (Custom HiDPI Canvas — Instant, Zero-Error, Responsive)
+    function prepCanvas(canvasId) {
+      var canvas = document.getElementById(canvasId);
+      if (!canvas) return null;
+      var wrap = canvas.parentElement;
+      var rect = wrap.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.max(240, Math.floor(rect.width));
+      var h = Math.max(180, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      var ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx: ctx, w: w, h: h, canvas: canvas };
+    }
+
+    function renderTimeSeriesChart() {
+      var p = prepCanvas('chart-ts');
+      if (!p) return;
+      var ctx = p.ctx, w = p.w, h = p.h;
+      var pad = { l: 44, r: 16, t: 24, b: 28 };
+      var pw = w - pad.l - pad.r;
+      var ph = h - pad.t - pad.b;
+
+      var hist = sim.history;
+      if (hist.length < 2) {
+        ctx.fillStyle = THEME.onVariant;
+        ctx.font = `12px ${THEME.fontLabel}`;
+        ctx.fillText('Collecting time-series samples (every 5 ticks)...', pad.l, pad.t + 30);
+        ctx.restore();
+        return;
+      }
+
+      var maxTick = hist[hist.length - 1].tick;
+      if (baselineHistory && baselineHistory.length) {
+        maxTick = Math.max(maxTick, baselineHistory[baselineHistory.length - 1].tick);
+      }
+      var minTick = hist[0].tick;
+      if (baselineHistory && baselineHistory.length) {
+        minTick = Math.min(minTick, baselineHistory[0].tick);
+      }
+      var tickSpan = Math.max(10, maxTick - minTick);
+
+      // Gridlines
+      ctx.strokeStyle = THEME.outlineVar;
+      ctx.lineWidth = 1;
+      for (var i = 0; i <= 4; i++) {
+        var gy = pad.t + (ph * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, gy);
+        ctx.lineTo(pad.l + pw, gy);
+        ctx.stroke();
+      }
+
+      function drawSeries(arr, accessor, maxVal, color, dashed) {
+        if (!arr || arr.length < 2) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = dashed ? 1.4 : 2;
+        if (dashed) ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        for (var i = 0; i < arr.length; i++) {
+          var sx = pad.l + ((arr[i].tick - minTick) / tickSpan) * pw;
+          var sy = pad.t + ph - clamp(accessor(arr[i]) / maxVal, 0, 1) * ph;
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      var mode = ui.tsMode;
+      var legend = [];
+      if (mode === 'diversity') {
+        var maxDiv = 2.8;
+        var maxPop = Math.max(sim.params.popLimit, 100);
+        if (baselineHistory) {
+          drawSeries(baselineHistory, function (d) { return d.diversity; }, maxDiv, THEME.data[0], true);
+          drawSeries(baselineHistory, function (d) { return d.pop; }, maxPop, THEME.data[1], true);
+        }
+        drawSeries(hist, function (d) { return d.diversity; }, maxDiv, THEME.data[0], false);
+        drawSeries(hist, function (d) { return d.pop; }, maxPop, THEME.data[1], false);
+        legend = [
+          { label: `Shannon H' (0–${maxDiv})`, color: THEME.data[0] },
+          { label: `Population (0–${maxPop})`, color: THEME.data[1] }
+        ];
+      } else if (mode === 'convergence') {
+        var maxJsd = 0.85;
+        if (baselineHistory) {
+          drawSeries(baselineHistory, function (d) { return d.jsd; }, maxJsd, THEME.data[2], true);
+          drawSeries(baselineHistory, function (d) { return d.activeMemes; }, 24, THEME.data[0], true);
+        }
+        drawSeries(hist, function (d) { return d.jsd; }, maxJsd, THEME.data[2], false);
+        drawSeries(hist, function (d) { return d.activeMemes; }, 24, THEME.data[0], false);
+        legend = [
+          { label: 'Regional Divergence JSD', color: THEME.data[2] },
+          { label: 'Active Memes (0–24)', color: THEME.data[0] }
+        ];
+      } else {
+        if (baselineHistory) {
+          drawSeries(baselineHistory, function (d) { return d.coopRate; }, 1.0, THEME.data[2], true);
+          drawSeries(baselineHistory, function (d) { return d.efficiency; }, 1.2, THEME.data[1], true);
+        }
+        drawSeries(hist, function (d) { return d.coopRate; }, 1.0, THEME.data[2], false);
+        drawSeries(hist, function (d) { return d.efficiency; }, 1.2, THEME.data[1], false);
+        legend = [
+          { label: 'Cooperation Rate', color: THEME.data[2] },
+          { label: 'Foraging Efficiency', color: THEME.data[1] }
+        ];
+      }
+
+      // Legend & Axis labels
+      ctx.font = `11px ${THEME.fontLabel}`;
+      var lx = pad.l;
+      for (var i = 0; i < legend.length; i++) {
+        ctx.fillStyle = legend[i].color;
+        ctx.fillRect(lx, 8, 10, 3);
+        ctx.fillStyle = THEME.onSurface;
+        ctx.fillText(legend[i].label, lx + 14, 13);
+        lx += ctx.measureText(legend[i].label).width + 28;
+      }
+      ctx.fillStyle = THEME.onVariant;
+      ctx.fillText(`T${minTick}`, pad.l, h - 8);
+      ctx.fillText(`T${maxTick}`, pad.l + pw - 42, h - 8);
+      ctx.restore();
+    }
+
+    var fitnessPointsCache = [];
+    function renderFitnessScatter() {
+      var p = prepCanvas('chart-fitness');
+      if (!p) return;
+      var ctx = p.ctx, w = p.w, h = p.h;
+      var pad = { l: 48, r: 18, t: 22, b: 32 };
+      var pw = w - pad.l - pad.r;
+      var ph = h - pad.t - pad.b;
+
+      // Grid & Quadrant lines
+      ctx.strokeStyle = THEME.outlineVar;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+      var keys = Object.keys(sim.memes);
+      var pts = [];
+      var maxX = 1.2, maxY = 0.2;
+      for (var i = 0; i < keys.length; i++) {
+        var m = sim.memes[keys[i]];
+        var duration = Math.max(10, (m.extinctTick || sim.tick) - m.originTick);
+        var hostFitness = m.carrierTicks > 0 ? (m.hostOffspringSum / Math.max(1, m.carrierTicks / 55)) : 0;
+        var memeFitness = (m.txHorizontal + m.txVertical) / duration;
+        maxX = Math.max(maxX, hostFitness * 1.15);
+        maxY = Math.max(maxY, memeFitness * 1.15);
+        pts.push({ meme: m, x: hostFitness, y: memeFitness });
+      }
+
+      // Quadrant guides (Parasitic vs Mutualist)
+      var midX = pad.l + pw * 0.42;
+      var midY = pad.t + ph * 0.48;
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = THEME.outline;
+      ctx.beginPath();
+      ctx.moveTo(midX, pad.t); ctx.lineTo(midX, pad.t + ph);
+      ctx.moveTo(pad.l, midY); ctx.lineTo(pad.l + pw, midY);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = `10px ${THEME.fontLabel}`;
+      ctx.fillStyle = THEME.warning;
+      ctx.fillText('PARASITIC', pad.l + 6, pad.t + 14);
+      ctx.fillStyle = THEME.positive;
+      ctx.fillText('MUTUALIST COMPLEX', pad.l + pw - 118, pad.t + 14);
+
+      fitnessPointsCache = [];
+      for (var i = 0; i < pts.length; i++) {
+        var pt = pts[i];
+        var cx = pad.l + clamp(pt.x / maxX, 0, 1) * pw;
+        var cy = pad.t + ph - clamp(pt.y / maxY, 0, 1) * ph;
+        var r = clamp(3.5 + Math.sqrt(pt.meme.activeCarriers) * 1.1, 3.5, 11);
+        ctx.save();
+        ctx.fillStyle = pt.meme.color;
+        ctx.globalAlpha = pt.meme.activeCarriers > 0 ? 0.88 : 0.32;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        if (ui.selectedMemeId === pt.meme.id) {
+          ctx.strokeStyle = THEME.onSurface;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.restore();
+        fitnessPointsCache.push({ cx: cx, cy: cy, r: r + 4, meme: pt.meme, hostF: pt.x, memeF: pt.y });
+      }
+
+      ctx.fillStyle = THEME.onVariant;
+      ctx.font = `10px ${THEME.fontLabel}`;
+      ctx.fillText('Host Reproductive Rate →', pad.l + pw * 0.35, h - 8);
+      ctx.save();
+      ctx.translate(14, pad.t + ph * 0.72);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Meme Spread/Tick →', 0, 0);
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function renderRegionalChart() {
+      var p = prepCanvas('chart-regional');
+      if (!p) return;
+      var ctx = p.ctx, w = p.w, h = p.h;
+      var m = computeMetrics(0, 0);
+      var pad = { l: 120, r: 18, t: 20, b: 22 };
+      var pw = w - pad.l - pad.r;
+      var ph = h - pad.t - pad.b;
+      var rowH = ph / 4;
+
+      // Sort top memes by global count
+      var allActive = Object.keys(sim.memes).map(function (k) { return sim.memes[k]; })
+        .filter(function (x) { return x.activeCarriers > 0; })
+        .sort(function (a, b) { return b.activeCarriers - a.activeCarriers; });
+
+      ctx.font = `11px ${THEME.fontLabel}`;
+      for (var n = 0; n < 4; n++) {
+        var y = pad.t + n * rowH + 10;
+        var barH = Math.max(18, rowH - 22);
+        ctx.fillStyle = THEME.onSurface;
+        ctx.fillText(NICHE_NAMES[n], 10, y + barH * 0.65);
+
+        var tot = m.nicheSlotTotals[n];
+        ctx.fillStyle = THEME.surfaceLow;
+        ctx.fillRect(pad.l, y, pw, barH);
+        if (tot > 0) {
+          var curX = pad.l;
+          for (var i = 0; i < allActive.length; i++) {
+            var meme = allActive[i];
+            var cnt = m.nicheMemeCounts[n][meme.id] || 0;
+            if (cnt === 0) continue;
+            var segW = (cnt / tot) * pw;
+            ctx.fillStyle = meme.color;
+            ctx.fillRect(curX, y, Math.max(1, segW), barH);
+            if (segW > 38) {
+              ctx.fillStyle = THEME.bg;
+              ctx.fillText(`${meme.id}`, curX + 4, y + barH * 0.65);
+            }
+            curX += segW;
+          }
+        } else {
+          ctx.fillStyle = THEME.onVariant;
+          ctx.fillText('Empty niche', pad.l + 8, y + barH * 0.65);
+        }
+      }
+      ctx.restore();
+    }
+
+    function pearsonR(xs, ys) {
+      var n = xs.length;
+      if (n < 4) return 0;
+      var mx = 0, my = 0;
+      for (var i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; }
+      mx /= n; my /= n;
+      var num = 0, dx2 = 0, dy2 = 0;
+      for (var i = 0; i < n; i++) {
+        var dx = xs[i] - mx, dy = ys[i] - my;
+        num += dx * dy; dx2 += dx * dx; dy2 += dy * dy;
+      }
+      var den = Math.sqrt(dx2 * dy2);
+      return den < 1e-6 ? 0 : clamp(num / den, -1, 1);
+    }
+
+    function renderCorrelationMatrix() {
+      var p = prepCanvas('chart-corr');
+      if (!p) return;
+      var ctx = p.ctx, w = p.w, h = p.h;
+      var pad = { l: 84, r: 14, t: 32, b: 14 };
+      var pw = w - pad.l - pad.r;
+      var ph = h - pad.t - pad.b;
+
+      var traitSeries = [[], [], [], [], []];
+      var memeSeries = [[], [], [], [], [], []];
+      for (var i = 0; i < sim.agents.length; i++) {
+        var ag = sim.agents[i];
+        if (!ag.memes.length) continue;
+        var beh = computeEffectiveBehavior(ag);
+        for (var t = 0; t < 5; t++) traitSeries[t].push(ag.traits[TRAIT_NAMES[t]]);
+        for (var m = 0; m < 6; m++) memeSeries[m].push(beh.avgMemeVec[m]);
+      }
+
+      var cols = 6, rows = 5;
+      var cw = pw / cols;
+      var ch = ph / rows;
+      var shortMemeLabels = ['Move', 'Coop', 'Forage', 'Curio', 'Aggr', 'Share'];
+      var shortTraitLabels = ['Speed', 'Forage', 'Social', 'Open', 'Memory'];
+
+      ctx.font = `10px ${THEME.fontLabel}`;
+      for (var c = 0; c < cols; c++) {
+        ctx.fillStyle = THEME.tertiary;
+        ctx.fillText(shortMemeLabels[c], pad.l + c * cw + 6, 20);
+      }
+
+      for (var r = 0; r < rows; r++) {
+        ctx.fillStyle = THEME.onSurface;
+        ctx.fillText(shortTraitLabels[r], 8, pad.t + r * ch + ch * 0.6);
+        for (var c = 0; c < cols; c++) {
+          var val = pearsonR(traitSeries[r], memeSeries[c]);
+          var x = pad.l + c * cw + 2;
+          var y = pad.t + r * ch + 2;
+          ctx.fillStyle = THEME.surfaceLow;
+          ctx.fillRect(x, y, cw - 4, ch - 4);
+          if (Math.abs(val) > 0.03) {
+            ctx.save();
+            ctx.fillStyle = val >= 0 ? THEME.positive : THEME.warning;
+            ctx.globalAlpha = clamp(Math.abs(val) * 0.85, 0.12, 0.85);
+            ctx.fillRect(x, y, cw - 4, ch - 4);
+            ctx.restore();
+          }
+          ctx.fillStyle = THEME.onSurface;
+          ctx.fillText(val.toFixed(2), x + 6, y + ch * 0.58);
+        }
+      }
+      ctx.restore();
+    }
+
+    var netNodesCache = [];
+    function renderLineageAndNetwork() {
+      var p = prepCanvas('chart-network');
+      if (!p) return;
+      var ctx = p.ctx, w = p.w, h = p.h;
+      netNodesCache = [];
+
+      if (ui.netMode === 'cultural') {
+        var memes = Object.keys(sim.memes).map(function (k) { return sim.memes[k]; });
+        if (!memes.length) { ctx.restore(); return; }
+        var maxTick = Math.max(10, sim.tick);
+        // Compute topological depth for y-layout
+        var depthMap = {};
+        for (var i = 0; i < memes.length; i++) {
+          var m = memes[i];
+          var d = 0;
+          if (m.parentMemeIds.length) {
+            for (var pi = 0; pi < m.parentMemeIds.length; pi++) {
+              d = Math.max(d, (depthMap[m.parentMemeIds[pi]] || 0) + 1);
+            }
+          }
+          depthMap[m.id] = d;
+        }
+        var maxD = 1;
+        for (var i = 0; i < memes.length; i++) maxD = Math.max(maxD, depthMap[memes[i].id]);
+
+        var pad = { l: 40, r: 100, t: 28, b: 28 };
+        var pw = w - pad.l - pad.r;
+        var ph = h - pad.t - pad.b;
+
+        var pos = {};
+        var laneCounters = {};
+        for (var i = 0; i < memes.length; i++) {
+          var m = memes[i];
+          var d = depthMap[m.id];
+          laneCounters[d] = (laneCounters[d] || 0);
+          var totalInDepth = memes.filter(function (x) { return depthMap[x.id] === d; }).length;
+          var x = pad.l + (m.originTick / maxTick) * pw * 0.85 + (d > 0 ? 15 : 0);
+          var y = pad.t + ((laneCounters[d] + 0.5) / Math.max(1, totalInDepth)) * ph;
+          laneCounters[d]++;
+          pos[m.id] = { x: clamp(x, pad.l, w - pad.r), y: y };
+        }
+
+        // Draw ancestry edges
+        for (var i = 0; i < memes.length; i++) {
+          var m = memes[i];
+          for (var pi = 0; pi < m.parentMemeIds.length; pi++) {
+            var pPos = pos[m.parentMemeIds[pi]];
+            var cPos = pos[m.id];
+            if (!pPos || !cPos) continue;
+            ctx.save();
+            ctx.strokeStyle = m.originType === 'recombination' ? THEME.tertiary : THEME.primary;
+            ctx.lineWidth = 1.5;
+            if (m.originType === 'recombination') ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(pPos.x, pPos.y);
+            ctx.bezierCurveTo((pPos.x + cPos.x) * 0.5, pPos.y, (pPos.x + cPos.x) * 0.5, cPos.y, cPos.x, cPos.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // Draw meme nodes
+        ctx.font = `10px ${THEME.fontLabel}`;
+        for (var i = 0; i < memes.length; i++) {
+          var m = memes[i];
+          var pt = pos[m.id];
+          var r = clamp(4 + Math.sqrt(m.activeCarriers) * 1.2, 4, 12);
+          ctx.save();
+          ctx.fillStyle = m.color;
+          ctx.globalAlpha = m.activeCarriers > 0 ? 0.92 : 0.35;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          if (ui.selectedMemeId === m.id) {
+            ctx.strokeStyle = THEME.onSurface;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = m.activeCarriers > 0 ? 1 : 0.55;
+          ctx.fillStyle = THEME.onSurface;
+          ctx.fillText(`${m.id} (${m.activeCarriers})`, pt.x + r + 5, pt.y + 3);
+          ctx.restore();
+          netNodesCache.push({ x: pt.x, y: pt.y, r: r + 5, kind: 'meme', id: m.id, label: m.name });
+        }
+      } else if (ui.netMode === 'genetic') {
+        var nodes = Object.keys(sim.agentArchive).map(function (k) { return sim.agentArchive[k]; });
+        // Focus on living agents + recent ancestors (limit ~90 nodes for crystal clarity)
+        var maxGen = 1;
+        for (var i = 0; i < nodes.length; i++) maxGen = Math.max(maxGen, nodes[i].generation);
+        var byGen = {};
+        var shown = nodes.slice(-90);
+        for (var i = 0; i < shown.length; i++) {
+          var g = shown[i].generation;
+          if (!byGen[g]) byGen[g] = [];
+          byGen[g].push(shown[i]);
+        }
+        var pad = { l: 36, r: 36, t: 26, b: 26 };
+        var pw = w - pad.l - pad.r;
+        var ph = h - pad.t - pad.b;
+        var pos = {};
+        var genKeys = Object.keys(byGen).sort(function (a, b) { return Number(a) - Number(b); });
+        for (var gi = 0; gi < genKeys.length; gi++) {
+          var gk = genKeys[gi];
+          var arr = byGen[gk];
+          var gx = pad.l + (gi / Math.max(1, genKeys.length - 1)) * pw;
+          for (var j = 0; j < arr.length; j++) {
+            var gy = pad.t + ((j + 0.5) / arr.length) * ph;
+            pos[arr[j].id] = { x: gx, y: gy };
+          }
+        }
+        ctx.strokeStyle = THEME.outline;
+        ctx.lineWidth = 1;
+        for (var i = 0; i < shown.length; i++) {
+          var nd = shown[i];
+          if (nd.parentId && pos[nd.parentId] && pos[nd.id]) {
+            ctx.beginPath();
+            ctx.moveTo(pos[nd.parentId].x, pos[nd.parentId].y);
+            ctx.lineTo(pos[nd.id].x, pos[nd.id].y);
+            ctx.stroke();
+          }
+        }
+        for (var i = 0; i < shown.length; i++) {
+          var nd = shown[i];
+          var pt = pos[nd.id];
+          var alive = nd.deathTick === null;
+          ctx.save();
+          ctx.fillStyle = hslFromHue(nd.lineageHue, 55, 62);
+          ctx.globalAlpha = alive ? 0.95 : 0.35;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, alive ? 5 : 3, 0, Math.PI * 2);
+          ctx.fill();
+          if (nd.topMemeId && sim.memes[nd.topMemeId]) {
+            ctx.strokeStyle = sim.memes[nd.topMemeId].color;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+          ctx.restore();
+          netNodesCache.push({ x: pt.x, y: pt.y, r: 7, kind: 'agent', id: nd.id, label: `Gen ${nd.generation}` });
+        }
+      } else {
+        // Meme Co-occurrence & Transmission Flow Network (Circular layout of active + top memes)
+        var memes = Object.keys(sim.memes).map(function (k) { return sim.memes[k]; })
+          .filter(function (m) { return m.activeCarriers > 0 || m.txHorizontal > 2; })
+          .slice(0, 18);
+        if (!memes.length) { ctx.restore(); return; }
+
+        var cx = w * 0.5, cy = h * 0.5;
+        var rad = Math.min(w, h) * 0.36;
+        var pos = {};
+        for (var i = 0; i < memes.length; i++) {
+          var ang = (i / memes.length) * Math.PI * 2 - Math.PI / 2;
+          pos[memes[i].id] = { x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad };
+        }
+
+        // Compute co-occurrence counts across living agents
+        var coCounts = {};
+        for (var i = 0; i < sim.agents.length; i++) {
+          var ms = sim.agents[i].memes;
+          for (var a = 0; a < ms.length; a++) {
+            for (var b = a + 1; b < ms.length; b++) {
+              var k = ms[a].memeId < ms[b].memeId ? `${ms[a].memeId}|${ms[b].memeId}` : `${ms[b].memeId}|${ms[a].memeId}`;
+              coCounts[k] = (coCounts[k] || 0) + 1;
+            }
+          }
+        }
+        var cKeys = Object.keys(coCounts);
+        for (var i = 0; i < cKeys.length; i++) {
+          var parts = cKeys[i].split('|');
+          var pa = pos[parts[0]], pb = pos[parts[1]];
+          if (!pa || !pb) continue;
+          var ma = sim.memes[parts[0]], mb = sim.memes[parts[1]];
+          var cos = ma && mb ? vectorCosine(ma.vector, mb.vector) : 0;
+          ctx.save();
+          ctx.strokeStyle = cos >= 0 ? THEME.positive : THEME.warning;
+          ctx.lineWidth = clamp(coCounts[cKeys[i]] * 0.45, 1, 5);
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          ctx.moveTo(pa.x, pa.y);
+          ctx.quadraticCurveTo(cx, cy, pb.x, pb.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.font = `11px ${THEME.fontLabel}`;
+        for (var i = 0; i < memes.length; i++) {
+          var m = memes[i];
+          var pt = pos[m.id];
+          var nr = clamp(6 + Math.sqrt(m.activeCarriers) * 1.3, 6, 16);
+          ctx.fillStyle = m.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, nr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = THEME.onSurface;
+          ctx.fillText(`${m.id} (${m.activeCarriers})`, pt.x + nr + 6, pt.y + 4);
+          netNodesCache.push({ x: pt.x, y: pt.y, r: nr + 5, kind: 'meme', id: m.id, label: m.name });
+        }
+      }
+      ctx.restore();
+    }
+
+    // 9. UI Update Functions
+    function renderKPIs() {
+      var m = computeMetrics(0, 0);
+      var lastH = sim.history.length ? sim.history[sim.history.length - 1] : null;
+      setText('hud-tick', `TICK ${String(sim.tick).padStart(4, '0')}`);
+      setText('hud-branch', ui.branchLabel);
+      setText('hud-corridors', `CORRIDORS: ${sim.corridorsOpen ? 'OPEN' : 'SEALED'}`);
+
+      setText('kpi-pop', String(m.pop));
+      setText('kpi-pop-sub', `cap ${sim.params.popLimit} · Ē ${m.meanEnergy.toFixed(1)}`);
+      setText('kpi-div', m.diversity.toFixed(2));
+      setText('kpi-memes-sub', `${m.activeMemes} active / ${m.extinctMemes} extinct`);
+      setText('kpi-jsd', m.jsd.toFixed(3));
+      var coopPct = lastH ? Math.round(lastH.coopRate * 100) : Math.round(m.coopRate * 100);
+      var effVal = lastH ? lastH.efficiency.toFixed(2) : m.efficiency.toFixed(2);
+      setText('kpi-coop', `${coopPct}%`);
+      setText('kpi-eff-sub', `Harvest/ag: ${effVal}`);
+      setText('kpi-gvar', m.gVar.toFixed(3));
+      setText('kpi-gen-sub', `Max gen ${m.maxGen}`);
+      setText('kpi-txratio', `${sim.totalTxH} / ${sim.totalTxV}`);
+    }
+
+    function setText(id, val) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    function renderInspector() {
+      var empty = document.getElementById('inspector-empty');
+      var agPane = document.getElementById('inspector-agent');
+      var mmPane = document.getElementById('inspector-meme');
+      if (!empty || !agPane || !mmPane) return;
+
+      var ag = ui.selectedAgentId ? sim.agents.find(function (a) { return a.id === ui.selectedAgentId; }) : null;
+      var mm = ui.selectedMemeId ? sim.memes[ui.selectedMemeId] : null;
+
+      if (!ag && !mm) {
+        empty.style.display = 'block';
+        agPane.style.display = 'none';
+        mmPane.style.display = 'none';
+        return;
+      }
+      empty.style.display = 'none';
+
+      if (ag) {
+        agPane.style.display = 'flex';
+        var beh = computeEffectiveBehavior(ag);
+        var html = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong class="mono-val" style="color:var(--primary);">${ag.id}</strong>
+            <span class="badge">Gen ${ag.generation} · Age ${ag.age}/${ag.maxAge}</span>
+          </div>
+          <div class="muted-note" style="font-size:0.78rem;">
+            Parent: <span class="mono-val">${ag.parentId || 'Founder'}</span> · Energy: <span class="mono-val">${ag.energy.toFixed(1)}</span> · Offspring: <span class="mono-val">${ag.offspringCount}</span>
+          </div>
+          <div class="coord-label" style="margin-top:4px;">Inherited Genetic Traits</div>
+        `;
+        for (var i = 0; i < TRAIT_NAMES.length; i++) {
+          var tn = TRAIT_NAMES[i];
+          var tv = ag.traits[tn];
+          html += `
+            <div class="trait-bar-row">
+              <span>${tn}</span>
+              <div class="bar-track"><div class="bar-fill bar-fill-sky" style="width:${Math.round(tv * 100)}%"></div></div>
+              <span class="mono-val">${tv.toFixed(2)}</span>
+            </div>
+          `;
+        }
+        html += `<div class="coord-label" style="margin-top:4px;">Effective Behavior (Genetics + Memes)</div>`;
+        var effPairs = [
+          ['Coop', beh.coop], ['Forage', clamp(beh.forage / 2, 0, 1)],
+          ['Curiosity', beh.curiosity], ['Aggress', beh.aggression], ['Share', beh.share]
+        ];
+        for (var i = 0; i < effPairs.length; i++) {
+          html += `
+            <div class="trait-bar-row">
+              <span>${effPairs[i][0]}</span>
+              <div class="bar-track"><div class="bar-fill bar-fill-mint" style="width:${Math.round(effPairs[i][1] * 100)}%"></div></div>
+              <span class="mono-val">${effPairs[i][1].toFixed(2)}</span>
+            </div>
+          `;
+        }
+        html += `<div class="coord-label" style="margin-top:4px;">Held Memes (${ag.memes.length}/${effectiveMemoryCap(ag)} slots)</div>`;
+        if (!ag.memes.length) {
+          html += `<div class="muted-note" style="font-size:0.78rem;">Memory empty (all patterns forgotten).</div>`;
+        } else {
+          for (var i = 0; i < ag.memes.length; i++) {
+            var sl = ag.memes[i];
+            var mRec = sim.memes[sl.memeId];
+            if (!mRec) continue;
+            html += `
+              <div class="meme-chip-card" onclick="selectMeme('${mRec.id}')">
+                <div class="meme-chip-top">
+                  <span style="color:${mRec.color};">${mRec.id} · ${mRec.name}</span>
+                  <span class="badge">${sl.source}</span>
+                </div>
+                <div class="trait-bar-row">
+                  <span>Strength</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:${Math.round(clamp(sl.strength, 0, 1) * 100)}%"></div></div>
+                  <span class="mono-val">${sl.strength.toFixed(2)}</span>
+                </div>
+              </div>
+            `;
+          }
+        }
+        agPane.innerHTML = html;
+      } else {
+        agPane.style.display = 'none';
+      }
+
+      if (mm) {
+        mmPane.style.display = 'flex';
+        var statusBadge = mm.activeCarriers > 0
+          ? `<span class="badge badge-mint">${mm.activeCarriers} Carriers</span>`
+          : `<span class="badge badge-coral">Extinct @ T${mm.extinctTick || sim.tick}</span>`;
+        var html = `
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:var(--hairline); padding-top:var(--space-sm);">
+            <strong class="mono-val" style="color:${mm.color};">${mm.id} · ${mm.name}</strong>
+            ${statusBadge}
+          </div>
+          <div class="muted-note" style="font-size:0.78rem;">
+            Origin: <span class="mono-val">${mm.originType}</span> @ T${mm.originTick} · Parents: <span class="mono-val">${mm.parentMemeIds.length ? mm.parentMemeIds.join(', ') : 'Foundational'}</span><br>
+            Transmissions: <span class="mono-val">${mm.txHorizontal} H / ${mm.txVertical} V</span> · Peak: <span class="mono-val">${mm.peakCarriers}</span> · Host Load: <span class="mono-val">${mm.hostLoad >= 0 ? '+' : ''}${mm.hostLoad.toFixed(2)}</span>
+          </div>
+          <div class="coord-label">6D Behavioral Rule Vector</div>
+        `;
+        var axShort = ['Move', 'Coop', 'Forage', 'Curiosity', 'Aggression', 'Share'];
+        for (var i = 0; i < 6; i++) {
+          var v = mm.vector[i];
+          var cls = v >= 0 ? 'bar-fill' : 'bar-fill bar-fill-neg';
+          html += `
+            <div class="trait-bar-row">
+              <span>${axShort[i]}</span>
+              <div class="bar-track"><div class="${cls}" style="width:${Math.round(Math.abs(v) * 100)}%"></div></div>
+              <span class="mono-val">${v >= 0 ? '+' : ''}${v.toFixed(2)}</span>
+            </div>
+          `;
+        }
+        html += `<button type="button" class="btn-mint btn-compact" onclick="reintroduceMeme('${mm.id}')">Reintroduce Into Population</button>`;
+        mmPane.innerHTML = html;
+      } else {
+        mmPane.style.display = 'none';
+      }
+    }
+
+    function renderMemeAtlas() {
+      var list = document.getElementById('meme-atlas-list');
+      if (!list) return;
+      var items = Object.keys(sim.memes).map(function (k) { return sim.memes[k]; });
+      if (ui.atlasFilter === 'active') items = items.filter(function (m) { return m.activeCarriers > 0; });
+      else if (ui.atlasFilter === 'extinct') items = items.filter(function (m) { return m.activeCarriers === 0; });
+      items.sort(function (a, b) { return b.activeCarriers - a.activeCarriers || b.txHorizontal - a.txHorizontal; });
+
+      if (!items.length) {
+        list.innerHTML = `<div class="muted-note">No memes match this filter yet.</div>`;
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < Math.min(items.length, 40); i++) {
+        var m = items[i];
+        var roleTag = m.hostLoad < -0.1 ? '<span class="badge badge-coral">Parasitic Load</span>' :
+          (m.vector[1] > 0.4 ? '<span class="badge badge-mint">Cooperative</span>' : '<span class="badge">Adaptive</span>');
+        html += `
+          <div class="meme-chip-card" onclick="selectMeme('${m.id}')">
+            <div class="meme-chip-top">
+              <span style="color:${m.color};">${m.id} · ${m.name}</span>
+              ${roleTag}
+            </div>
+            <div class="muted-note" style="font-size:0.72rem;">
+              Carriers: <span class="mono-val">${m.activeCarriers}</span> · Tx: <span class="mono-val">${m.txHorizontal + m.txVertical}</span> · Origin: ${m.originType}
+            </div>
+          </div>
+        `;
+      }
+      list.innerHTML = html;
+    }
+
+    function renderSnapshotsTable() {
+      var tbody = document.getElementById('snapshots-tbody');
+      if (!tbody) return;
+      if (!savedSnapshots.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="muted-note">No saved snapshots yet. Click “Save Snapshot” or “Fork Run” to capture deterministic checkpoints and compare branches.</td></tr>`;
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < savedSnapshots.length; i++) {
+        var sn = savedSnapshots[i];
+        html += `
+          <tr>
+            <td><span style="color:var(--primary);">${sn.label}</span></td>
+            <td>${sn.seed}</td>
+            <td class="num-cell">${sn.tick}</td>
+            <td class="num-cell">${sn.metrics.pop}</td>
+            <td class="num-cell">${sn.metrics.diversity.toFixed(2)}</td>
+            <td class="num-cell">${Math.round(sn.metrics.coopRate * 100)}%</td>
+            <td class="num-cell">${sn.metrics.jsd.toFixed(3)}</td>
+            <td>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn-compact" onclick="restoreSnapshot(${i}, false)">Load</button>
+                <button type="button" class="btn-compact btn-mint" onclick="restoreSnapshot(${i}, true)">Fork &amp; Compare</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html;
+    }
+
+    function renderAllUI() {
+      renderWorldCanvas();
+      renderKPIs();
+      renderTimeSeriesChart();
+      renderFitnessScatter();
+      renderRegionalChart();
+      renderCorrelationMatrix();
+      renderLineageAndNetwork();
+      renderInspector();
+      if (ui.railTab === 'memes') renderMemeAtlas();
+      var banner = document.getElementById('fork-comparison-banner');
+      if (banner) {
+        if (baselineHistory && baselineHistory.length && sim.history.length) {
+          banner.style.display = 'inline-flex';
+          var curPt = sim.history[sim.history.length - 1];
+          var refPt = baselineHistory[baselineHistory.length - 1];
+          for (var bi = 0; bi < baselineHistory.length; bi++) {
+            if (baselineHistory[bi].tick <= curPt.tick) refPt = baselineHistory[bi];
+          }
+          var dPop = curPt.pop - refPt.pop;
+          var dDiv = (curPt.diversity - refPt.diversity).toFixed(2);
+          var dCoop = Math.round((curPt.coopRate - refPt.coopRate) * 100);
+          var sPop = dPop >= 0 ? `+${dPop}` : `${dPop}`;
+          var sDiv = Number(dDiv) >= 0 ? `+${dDiv}` : `${dDiv}`;
+          var sCoop = dCoop >= 0 ? `+${dCoop}%` : `${dCoop}%`;
+          banner.textContent = `Baseline: ${baselineLabel} | ΔPop ${sPop} · ΔH' ${sDiv} · ΔCoop ${sCoop}`;
+        } else {
+          banner.style.display = 'none';
+        }
+      }
+    }
+
+    // 10. User Controls & Hoisted Handlers
+    function togglePlay() {
+      ui.running = !ui.running;
+      var btn = document.getElementById('btn-play-pause');
+      var dot = document.getElementById('run-dot');
+      if (btn) btn.textContent = ui.running ? 'Pause' : 'Play';
+      if (dot) dot.classList.toggle('is-paused', !ui.running);
+    }
+
+    function singleStep(count) {
+      ui.running = false;
+      var btn = document.getElementById('btn-play-pause');
+      var dot = document.getElementById('run-dot');
+      if (btn) btn.textContent = 'Play';
+      if (dot) dot.classList.add('is-paused');
+      for (var i = 0; i < count; i++) stepSimulation();
+      renderAllUI();
+    }
+
+    function setSimSpeed(val) {
+      ui.speed = Number(val) || 1;
+    }
+
+    function setOverlayMode(val) {
+      ui.overlay = val;
+      renderWorldCanvas();
+    }
+
+    function setCanvasTool(val) {
+      ui.tool = val;
+    }
+
+    function toggleCorridors() {
+      sim.corridorsOpen = !sim.corridorsOpen;
+      renderWorldCanvas();
+      renderKPIs();
+      setStatus(`Migration corridors ${sim.corridorsOpen ? 'opened' : 'sealed'}.`);
+    }
+
+    function applyTopology(val) {
+      sim.params.topology = val;
+      buildWorldTopology(val);
+      renderWorldCanvas();
+      setStatus(`Spatial topology switched to ${val}.`);
+    }
+
+    function updateParam(key, rawVal) {
+      var val = Number(rawVal);
+      sim.params[key] = val;
+      var vEl = document.getElementById(`v-${key}`);
+      if (vEl) vEl.textContent = key === 'memoryCap' || key === 'popLimit' ? String(val) : val.toFixed(2);
+      if (key === 'heterogeneity') renderWorldCanvas();
+      persistAppStateDebounced();
+    }
+
+    function syncParameterControls() {
+      var p = sim.params;
+      var keys = ['txRate', 'memeMut', 'geneMut', 'mobility', 'memoryCap', 'conformity', 'novelty', 'scarcity', 'popLimit', 'heterogeneity', 'nicheWeight'];
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var sl = document.getElementById(`p-${k}`);
+        var lb = document.getElementById(`v-${k}`);
+        if (sl) sl.value = p[k];
+        if (lb) lb.textContent = (k === 'memoryCap' || k === 'popLimit') ? String(p[k]) : Number(p[k]).toFixed(2);
+      }
+      var topo = document.getElementById('topology-select');
+      if (topo) topo.value = p.topology;
+    }
+
+    function switchRailTab(tab) {
+      ui.railTab = tab;
+      var tabs = ['params', 'inspect', 'memes'];
+      for (var i = 0; i < tabs.length; i++) {
+        var t = tabs[i];
+        var b = document.getElementById(`tab-btn-${t}`);
+        var pn = document.getElementById(`pane-${t}`);
+        if (b) b.classList.toggle('is-active', t === tab);
+        if (pn) pn.classList.toggle('is-active', t === tab);
+      }
+      if (tab === 'memes') renderMemeAtlas();
+      if (tab === 'inspect') renderInspector();
+    }
+
+    function selectMeme(memeId) {
+      ui.selectedMemeId = memeId;
+      switchRailTab('inspect');
+      renderInspector();
+      renderFitnessScatter();
+      renderLineageAndNetwork();
+    }
+
+    function setAtlasFilter(mode) {
+      ui.atlasFilter = mode;
+      var opts = ['active', 'extinct', 'all'];
+      for (var i = 0; i < opts.length; i++) {
+        var b = document.getElementById(`atlas-filter-${opts[i]}`);
+        if (b) b.classList.toggle('is-active', opts[i] === mode);
+      }
+      renderMemeAtlas();
+    }
+
+    function setTsMode(mode) {
+      ui.tsMode = mode;
+      var map = { diversity: 'div', convergence: 'conv', efficiency: 'coop' };
+      var keys = Object.keys(map);
+      for (var i = 0; i < keys.length; i++) {
+        var b = document.getElementById(`ts-mode-${map[keys[i]]}`);
+        if (b) b.classList.toggle('is-active', keys[i] === mode);
+      }
+      renderTimeSeriesChart();
+    }
+
+    function setNetMode(mode) {
+      ui.netMode = mode;
+      var opts = ['cultural', 'genetic', 'network'];
+      for (var i = 0; i < opts.length; i++) {
+        var b = document.getElementById(`net-mode-${opts[i]}`);
+        if (b) b.classList.toggle('is-active', opts[i] === mode);
+      }
+      var cap = document.getElementById('network-caption');
+      if (cap) {
+        if (mode === 'cultural') cap.textContent = 'Click any node to inspect that meme. Solid gold edges show parent-to-mutant inheritance; dashed cyan edges show two-parent recombination.';
+        else if (mode === 'genetic') cap.textContent = 'Genetic ancestry tree (recent 90 lineages). Fill color marks biological lineage hue; outer ring marks dominant carried meme.';
+        else cap.textContent = 'Meme co-occurrence & compatibility network. Green arcs show mutually reinforcing meme complexes; coral arcs show competing patterns.';
+      }
+      renderLineageAndNetwork();
+    }
+
+    // Perturbations
+    function triggerGlobalShock(wx, wy) {
+      var x = wx !== undefined ? wx : simRng.range(120, WORLD_W - 120);
+      var y = wy !== undefined ? wy : simRng.range(100, WORLD_H - 100);
+      sim.shocks.push({ x: x, y: y, radius: 170, remainingTicks: 140, maxTicks: 140 });
+      renderWorldCanvas();
+      setStatus(`Localized resource drought triggered at (${Math.round(x)}, ${Math.round(y)}).`);
+    }
+
+    function injectRandomNovelMeme(wx, wy) {
+      var meme = createMemeRecord({ originType: 'introduced' });
+      var count = 0;
+      for (var i = 0; i < sim.agents.length && count < 8; i++) {
+        var ag = sim.agents[i];
+        if (wx !== undefined) {
+          var dx = ag.x - wx, dy = ag.y - wy;
+          if (dx * dx + dy * dy > 110 * 110) continue;
+        }
+        insertMemeIntoAgent(ag, meme, 0.95, 'lab', 'introduced');
+        count++;
+      }
+      recomputeMemeCounts();
+      renderAllUI();
+      setStatus(`Introduced novel pattern ${meme.id} (${meme.name}) to ${count} agents.`);
+    }
+
+    function injectParasiticMeme() {
+      var meme = createMemeRecord({
+        name: `Viper Spore·${sim.nextMemeNum}`,
+        hue: 8,
+        vector: [0.5, -0.85, -0.2, 0.4, 0.88, 0.96],
+        nicheAffinity: [0.85, 0.85, 0.85, 0.85],
+        virulence: 1.42,
+        hostLoad: -0.28,
+        originType: 'introduced'
+      });
+      for (var i = 0; i < Math.min(6, sim.agents.length); i++) {
+        insertMemeIntoAgent(sim.agents[i], meme, 0.98, 'lab', 'introduced');
+      }
+      recomputeMemeCounts();
+      renderAllUI();
+      setStatus(`Injected high-virulence parasitic meme ${meme.id} into 6 hosts.`);
+    }
+
+    function reintroduceLatestExtinct() {
+      var extinct = Object.keys(sim.memes).map(function (k) { return sim.memes[k]; })
+        .filter(function (m) { return m.activeCarriers === 0; });
+      if (!extinct.length) {
+        setStatus('No extinct ancestral memes available to reintroduce yet.', true);
+        return;
+      }
+      var target = extinct[extinct.length - 1];
+      reintroduceMeme(target.id);
+    }
+
+    function reintroduceMeme(memeId) {
+      var meme = sim.memes[memeId];
+      if (!meme) return;
+      var injected = 0;
+      for (var i = 0; i < Math.min(6, sim.agents.length); i++) {
+        insertMemeIntoAgent(sim.agents[i], meme, 0.92, 'revived', 'introduced');
+        injected++;
+      }
+      meme.extinctTick = null;
+      recomputeMemeCounts();
+      renderAllUI();
+      setStatus(`Reintroduced ancestral meme ${meme.id} (${meme.name}) into ${injected} hosts.`);
+    }
+
+    // Seed, Presets, Snapshots & Forks
+    function applySeedReset() {
+      var inp = document.getElementById('seed-input');
+      var seed = inp && inp.value.trim() ? inp.value.trim() : 'vestigia-garden-01';
+      baselineHistory = null;
+      baselineLabel = '';
+      ui.branchLabel = 'MAIN';
+      initSimulation(seed, ui.currentPreset);
+      setStatus(`Reset simulation to deterministic seed "${seed}".`);
+      persistAppStateDebounced();
+    }
+
+    function randomizeSeed() {
+      var words = ['pollen', 'nocturne', 'vestigia', 'observatory', 'lichen', 'chorus', 'spore'];
+      var seed = `${words[Math.floor(uiRng.next() * words.length)]}-${Math.floor(uiRng.range(100, 999))}`;
+      var inp = document.getElementById('seed-input');
+      if (inp) inp.value = seed;
+      applySeedReset();
+    }
+
+    function loadPreset(presetName) {
+      ui.currentPreset = presetName;
+      var ids = ['pluralism', 'monoculture', 'parasite', 'complex', 'shock'];
+      for (var i = 0; i < ids.length; i++) {
+        var b = document.getElementById(`preset-${ids[i]}`);
+        if (b) b.classList.toggle('is-active', ids[i] === presetName);
+      }
+      var inp = document.getElementById('seed-input');
+      var seed = inp && inp.value.trim() ? inp.value.trim() : 'vestigia-garden-01';
+      baselineHistory = null;
+      baselineLabel = '';
+      ui.branchLabel = 'MAIN';
+      initSimulation(seed, presetName);
+      setStatus(`Loaded hypothesis preset: ${presetName}.`);
+      persistAppStateDebounced();
+    }
+
+    function buildSnapshotPayload(label) {
+      return {
+        version: 'pollen-1.0',
+        label: label || `${ui.branchLabel} @ T${sim.tick}`,
+        seed: sim.seed,
+        tick: sim.tick,
+        preset: ui.currentPreset,
+        rngState: simRng.cloneState(),
+        params: JSON.parse(JSON.stringify(sim.params)),
+        corridorsOpen: sim.corridorsOpen,
+        nicheGrid: Array.from(sim.nicheGrid),
+        barriers: Array.from(sim.barriers),
+        gates: Array.from(sim.gates),
+        resources: Array.from(sim.resources).map(function (v) { return Number(v.toFixed(2)); }),
+        shocks: JSON.parse(JSON.stringify(sim.shocks)),
+        agents: JSON.parse(JSON.stringify(sim.agents)),
+        memes: JSON.parse(JSON.stringify(sim.memes)),
+        agentArchive: JSON.parse(JSON.stringify(sim.agentArchive)),
+        txEvents: sim.txEvents.slice(-160),
+        totalTxH: sim.totalTxH,
+        totalTxV: sim.totalTxV,
+        nextAgentNum: sim.nextAgentNum,
+        nextMemeNum: sim.nextMemeNum,
+        history: sim.history.slice(),
+        metrics: computeMetrics(0, 0)
+      };
+    }
+
+    function applySnapshotPayload(snap, asFork) {
+      if (asFork) {
+        baselineHistory = sim.history.slice();
+        baselineLabel = `${ui.branchLabel} (Parent @ T${sim.tick})`;
+        ui.branchLabel = `FORK-${savedSnapshots.length + 1}`;
+      } else {
+        baselineHistory = null;
+        baselineLabel = '';
+        ui.branchLabel = 'RESTORED';
+      }
+      simRng = createRng(snap.seed);
+      simRng.restoreState(snap.rngState);
+      sim = {
+        seed: snap.seed,
+        tick: snap.tick,
+        params: JSON.parse(JSON.stringify(snap.params)),
+        corridorsOpen: !!snap.corridorsOpen,
+        nicheGrid: Uint8Array.from(snap.nicheGrid),
+        barriers: Uint8Array.from(snap.barriers),
+        gates: Uint8Array.from(snap.gates),
+        resources: Float32Array.from(snap.resources),
+        shocks: JSON.parse(JSON.stringify(snap.shocks || [])),
+        agents: JSON.parse(JSON.stringify(snap.agents)),
+        memes: JSON.parse(JSON.stringify(snap.memes)),
+        agentArchive: JSON.parse(JSON.stringify(snap.agentArchive || {})),
+        txEvents: JSON.parse(JSON.stringify(snap.txEvents || [])),
+        totalTxH: snap.totalTxH || 0,
+        totalTxV: snap.totalTxV || 0,
+        nextAgentNum: snap.nextAgentNum || 1,
+        nextMemeNum: snap.nextMemeNum || 1,
+        history: JSON.parse(JSON.stringify(snap.history || []))
+      };
+      var inp = document.getElementById('seed-input');
+      if (inp) inp.value = sim.seed;
+      syncParameterControls();
+      renderAllUI();
+    }
+
+    function saveCurrentSnapshot() {
+      var snap = buildSnapshotPayload(`Checkpoint T${sim.tick}`);
+      savedSnapshots.unshift(snap);
+      if (savedSnapshots.length > 6) savedSnapshots.pop();
+      renderSnapshotsTable();
+      setStatus(`Saved snapshot at Tick ${sim.tick}.`);
+      persistAppStateDebounced();
+    }
+
+    function forkCurrentRun() {
+      var snap = buildSnapshotPayload(`Branch Base T${sim.tick}`);
+      savedSnapshots.unshift(snap);
+      if (savedSnapshots.length > 6) savedSnapshots.pop();
+      baselineHistory = sim.history.slice();
+      baselineLabel = `${ui.branchLabel} @ T${sim.tick}`;
+      ui.branchLabel = `FORK-${savedSnapshots.length}`;
+      renderSnapshotsTable();
+      renderAllUI();
+      setStatus(`Forked independent branch at Tick ${sim.tick}. Perturb parameters to compare against dashed baseline.`);
+      persistAppStateDebounced();
+    }
+
+    function restoreSnapshot(idx, asFork) {
+      var snap = savedSnapshots[idx];
+      if (!snap) return;
+      applySnapshotPayload(snap, asFork);
+      setStatus(asFork ? `Forked new branch from ${snap.label}.` : `Restored snapshot ${snap.label}.`);
+    }
+
+    function clearSavedSnapshots(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Confirm Clear';
+        setTimeout(function () {
+          if (btn) { btn.dataset.armed = 'false'; btn.textContent = 'Clear Saved'; }
+        }, 3000);
+        return;
+      }
+      if (btn) { btn.dataset.armed = 'false'; btn.textContent = 'Clear Saved'; }
+      savedSnapshots = [];
+      baselineHistory = null;
+      renderSnapshotsTable();
+      renderAllUI();
+      persistAppStateDebounced();
+      setStatus('Cleared saved snapshots.');
+    }
+
+    function exportJsonSnapshot() {
+      var payload = buildSnapshotPayload(`Export_${sim.seed}_T${sim.tick}`);
+      var jsonStr = JSON.stringify(payload, null, 2);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: jsonStr,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: `pollen_${sim.seed}_T${sim.tick}.json`
+        });
+      } else {
+        var blob = new Blob([jsonStr], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = `pollen_${sim.seed}_T${sim.tick}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      setStatus(`Exported complete JSON snapshot (${Math.round(jsonStr.length / 1024)} KB).`);
+    }
+
+    function triggerImportJson() {
+      var el = document.getElementById('json-file-input');
+      if (el) el.click();
+    }
+
+    function handleImportJson(input) {
+      if (!input.files || !input.files[0]) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          var parsed = JSON.parse(e.target.result);
+          if (!parsed || !parsed.rngState || !parsed.agents || !parsed.memes) {
+            setStatus('Invalid JSON snapshot format.', true);
+            return;
+          }
+          applySnapshotPayload(parsed, false);
+          setStatus(`Imported JSON snapshot (${parsed.seed} @ Tick ${parsed.tick}).`);
+        } catch (err) {
+          setStatus('Could not parse JSON file.', true);
+        }
+      };
+      reader.readAsText(input.files[0]);
+      input.value = '';
+    }
+
+    function setStatus(msg, isErr) {
+      var el = document.getElementById('global-status');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle('is-error', !!isErr);
+    }
+
+    // 11. Canvas Interactions (Inspect, Draw/Erase Barriers, Shock, Seed Meme)
+    function canvasToWorld(canvas, clientX, clientY) {
+      var rect = canvas.getBoundingClientRect();
+      var wx = ((clientX - rect.left) / Math.max(1, rect.width)) * WORLD_W;
+      var wy = ((clientY - rect.top) / Math.max(1, rect.height)) * WORLD_H;
+      return { x: clamp(wx, 0, WORLD_W - 1), y: clamp(wy, 0, WORLD_H - 1) };
+    }
+
+    function handleWorldAction(clientX, clientY, isMove) {
+      var canvas = document.getElementById('world-canvas');
+      if (!canvas) return;
+      var pt = canvasToWorld(canvas, clientX, clientY);
+      var col = clamp(Math.floor(pt.x / CELL_W), 0, GRID_COLS - 1);
+      var row = clamp(Math.floor(pt.y / CELL_H), 0, GRID_ROWS - 1);
+      var idx = row * GRID_COLS + col;
+
+      if (ui.tool === 'barrier') {
+        sim.barriers[idx] = 1;
+        sim.gates[idx] = 0;
+        renderWorldCanvas();
+        return;
+      }
+      if (ui.tool === 'erase') {
+        sim.barriers[idx] = 0;
+        renderWorldCanvas();
+        return;
+      }
+      if (isMove) return;
+
+      if (ui.tool === 'shock') {
+        triggerGlobalShock(pt.x, pt.y);
+      } else if (ui.tool === 'seed') {
+        injectRandomNovelMeme(pt.x, pt.y);
+      } else if (ui.tool === 'inspect') {
+        var best = null, bestD2 = 24 * 24;
+        for (var i = 0; i < sim.agents.length; i++) {
+          var ag = sim.agents[i];
+          var d2 = (ag.x - pt.x) * (ag.x - pt.x) + (ag.y - pt.y) * (ag.y - pt.y);
+          if (d2 < bestD2) { bestD2 = d2; best = ag; }
+        }
+        if (best) {
+          ui.selectedAgentId = best.id;
+          ui.selectedMemeId = best.memes.length ? best.memes[0].memeId : ui.selectedMemeId;
+          switchRailTab('inspect');
+          renderInspector();
+          renderWorldCanvas();
+          setStatus(`Inspecting agent ${best.id} (Gen ${best.generation}, ${best.memes.length} memes).`);
+        }
+      }
+    }
+
+    function wireCanvasEvents() {
+      var wc = document.getElementById('world-canvas');
+      if (wc) {
+        wc.addEventListener('pointerdown', function (e) {
+          ui.isDrawingBarrier = true;
+          handleWorldAction(e.clientX, e.clientY, false);
+        });
+        wc.addEventListener('pointermove', function (e) {
+          if (ui.isDrawingBarrier && (ui.tool === 'barrier' || ui.tool === 'erase')) {
+            handleWorldAction(e.clientX, e.clientY, true);
+          }
+        });
+        window.addEventListener('pointerup', function () {
+          ui.isDrawingBarrier = false;
+        });
+      }
+
+      var fc = document.getElementById('chart-fitness');
+      var fTip = document.getElementById('tip-fitness');
+      if (fc && fTip) {
+        fc.addEventListener('mousemove', function (e) {
+          var rect = fc.getBoundingClientRect();
+          var mx = e.clientX - rect.left;
+          var my = e.clientY - rect.top;
+          var hit = null;
+          for (var i = 0; i < fitnessPointsCache.length; i++) {
+            var pt = fitnessPointsCache[i];
+            if (Math.hypot(mx - pt.cx, my - pt.cy) <= pt.r) { hit = pt; break; }
+          }
+          if (hit) {
+            fTip.style.display = 'block';
+            fTip.style.left = `${Math.min(rect.width - 180, mx + 10)}px`;
+            fTip.style.top = `${Math.max(8, my - 34)}px`;
+            fTip.innerHTML = `<strong style="color:${hit.meme.color}">${hit.meme.id} ${hit.meme.name}</strong><br>Host Fitness: ${hit.hostF.toFixed(2)}<br>Meme Spread/T: ${hit.memeF.toFixed(3)}<br>Carriers: ${hit.meme.activeCarriers}`;
+          } else {
+            fTip.style.display = 'none';
+          }
+        });
+        fc.addEventListener('mouseleave', function () { fTip.style.display = 'none'; });
+        fc.addEventListener('click', function (e) {
+          var rect = fc.getBoundingClientRect();
+          var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+          for (var i = 0; i < fitnessPointsCache.length; i++) {
+            var pt = fitnessPointsCache[i];
+            if (Math.hypot(mx - pt.cx, my - pt.cy) <= pt.r) { selectMeme(pt.meme.id); break; }
+          }
+        });
+      }
+
+      var nc = document.getElementById('chart-network');
+      var nTip = document.getElementById('tip-network');
+      if (nc && nTip) {
+        nc.addEventListener('mousemove', function (e) {
+          var rect = nc.getBoundingClientRect();
+          var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+          var hit = null;
+          for (var i = 0; i < netNodesCache.length; i++) {
+            var nd = netNodesCache[i];
+            if (Math.hypot(mx - nd.x, my - nd.y) <= nd.r) { hit = nd; break; }
+          }
+          if (hit) {
+            nTip.style.display = 'block';
+            nTip.style.left = `${Math.min(rect.width - 180, mx + 10)}px`;
+            nTip.style.top = `${Math.max(8, my - 30)}px`;
+            nTip.textContent = `${hit.id} · ${hit.label}`;
+          } else {
+            nTip.style.display = 'none';
+          }
+        });
+        nc.addEventListener('mouseleave', function () { nTip.style.display = 'none'; });
+        nc.addEventListener('click', function (e) {
+          var rect = nc.getBoundingClientRect();
+          var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+          for (var i = 0; i < netNodesCache.length; i++) {
+            var nd = netNodesCache[i];
+            if (Math.hypot(mx - nd.x, my - nd.y) <= nd.r && nd.kind === 'meme') {
+              selectMeme(nd.id);
+              break;
+            }
+          }
+        });
+      }
+    }
+
+    // 12. State Persistence via notebookAppApi
+    var persistTimer = null;
+    function persistAppStateDebounced() {
+      if (persistTimer) clearTimeout(persistTimer);
+      persistTimer = setTimeout(async function () {
+        if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+        try {
+          await window.notebookAppApi.setAppState({
+            seed: sim ? sim.seed : 'vestigia-garden-01',
+            preset: ui.currentPreset,
+            params: sim ? sim.params : defaultParams(),
+            savedSnapshots: savedSnapshots.slice(0, 2) // Keep well below 256 KiB payload limit
+          });
+        } catch (err) {
+          // Non-fatal in preview environments
+        }
+      }, 400);
+    }
+
+    // 13. Animation Loop
+    var frameCount = 0;
+    var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function animationLoop(ts) {
+      if (ui.running && sim) {
+        var stepsPerFrame = ui.speed >= 10 ? Math.min(8, Math.floor(ui.speed / 3)) : 1;
+        var interval = ui.speed === 1 ? 65 : 18;
+        if (ts - ui.lastFrameTime >= interval) {
+          ui.lastFrameTime = ts;
+          for (var s = 0; s < stepsPerFrame; s++) stepSimulation();
+          frameCount++;
+          renderWorldCanvas();
+          renderKPIs();
+          if (frameCount % 3 === 0) {
+            renderTimeSeriesChart();
+            renderFitnessScatter();
+            renderRegionalChart();
+            renderCorrelationMatrix();
+            renderLineageAndNetwork();
+            if (ui.railTab === 'inspect') renderInspector();
+            if (ui.railTab === 'memes') renderMemeAtlas();
+          }
+        }
+      } else if (sim && !prefersReducedMotion && ts - ui.lastFrameTime >= 110) {
+        // Gentle idle pollen shimmer when paused (without stepping sim or consuming simRng)
+        ui.lastFrameTime = ts;
+        renderWorldCanvas();
+      }
+      requestAnimationFrame(animationLoop);
+    }
+
+    // 14. Initialization
+    async function bootLab() {
+      // Seed purely cosmetic ambient pollen motes using uiRng
+      for (var i = 0; i < 45; i++) {
+        ui.visualSpores.push({
+          x: uiRng.range(0, WORLD_W),
+          y: uiRng.range(0, WORLD_H),
+          vx: uiRng.range(0.15, 0.55),
+          r: uiRng.range(0.8, 2.1),
+          phase: uiRng.range(0, Math.PI * 2),
+          color: i % 3 === 0 ? THEME.positive : (i % 2 === 0 ? THEME.primary : THEME.tertiary)
+        });
+      }
+
+      var restored = null;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          restored = await window.notebookAppApi.getAppState();
+        } catch (err) {
+          restored = null;
+        }
+      }
+
+      if (restored && restored.seed) {
+        ui.currentPreset = restored.preset || 'pluralism';
+        var inp = document.getElementById('seed-input');
+        if (inp) inp.value = restored.seed;
+        if (Array.isArray(restored.savedSnapshots)) savedSnapshots = restored.savedSnapshots;
+        initSimulation(restored.seed, ui.currentPreset);
+        if (restored.params) {
+          sim.params = Object.assign(sim.params, restored.params);
+          buildWorldTopology(sim.params.topology);
+          syncParameterControls();
+        }
+      } else {
+        initSimulation('vestigia-garden-01', 'pluralism');
+      }
+
+      renderSnapshotsTable();
+      wireCanvasEvents();
+      window.addEventListener('resize', function () {
+        renderAllUI();
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+      requestAnimationFrame(animationLoop);
+    }
+
+    document.addEventListener('DOMContentLoaded', bootLab);
+  </script>
+</body>
+</html>

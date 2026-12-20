@@ -1,0 +1,3907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>CINDER — The Criticality Furnace | VESTIGIA Department of Questionable Sciences</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne base adapted to Black Volcanic Glass, Glowing Embers, and Copper Networks */
+      --background: #0b0909;               /* obsidian volcanic glass */
+      --surface-container-low: #120e0e;    /* cooled basalt well */
+      --surface-container: #191312;        /* furnace panels, cards, inputs */
+      --surface-container-high: #241b19;   /* raised hover / active state */
+
+      /* Text */
+      --on-surface: #f4ede4;               /* warm ash parchment */
+      --on-surface-variant: #b8a99a;       /* weathered pumice slate (>= 7.4:1 on surfaces) */
+
+      /* Borders */
+      --outline: #5e473b;                  /* burnished bronze-slate border */
+      --outline-variant: #332621;          /* hairline volcanic fissure divider */
+
+      /* Accents */
+      --primary: #ef7d3b;                  /* glowing ember */
+      --on-primary: #140904;
+      --primary-container: #381b0d;        /* smoldering hearth container */
+      --on-primary-container: #ffd8bf;
+      --secondary: #7a6358;                /* ash bronze: icons, muted baselines */
+      --tertiary: #d99b66;                 /* polished copper: coordinates, secondary signals */
+      --error: #f05d5e;                    /* critical rupture crimson */
+      --on-error: #1a0505;
+
+      /* Semantic */
+      --positive: #68c995;                 /* copper-patina verdigris: repaired / connected */
+      --warning: #f2b84b;                  /* molten amber: near-threshold stress */
+      --focus: #ef7d3b;
+
+      /* Data series & stress ramp */
+      --data-1: #ef7d3b;                   /* glowing ember (focal / power-law) */
+      --data-2: #d99b66;                   /* copper wire (secondary / exponential) */
+      --data-3: #68c995;                   /* verdigris patina (lognormal / connectivity) */
+      --data-4: #f2b84b;                   /* molten gold (peak / throughput) */
+      --data-5: #f05d5e;                   /* critical rupture */
+      --data-context: #665249;             /* context series */
+      --molten-core: #fff0c2;              /* white-hot topple / ignition flash */
+      --cooled-slag: #29201d;              /* scorched / inactive cell */
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects (Nocturne treatments adapted to ember/copper) */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(244, 237, 228, 0.06);
+      --ember-glow: radial-gradient(circle at 86% 10%, rgba(239, 125, 59, 0.11), transparent 48%),
+                    radial-gradient(circle at 14% 90%, rgba(217, 155, 102, 0.06), transparent 40%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --copper-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --ember-tint: color-mix(in srgb, var(--primary) 15%, transparent);
+      --positive-tint: color-mix(in srgb, var(--positive) 13%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --warning-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.85rem, 1.4rem + 1.3vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-shell {
+      min-height: 100vh;
+      background-color: var(--background);
+      background-image: var(--ember-glow);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1480px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    .title {
+      font-size: var(--display-size);
+      line-height: 1.06;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.15;
+    }
+    .subhead {
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+    }
+    .deck-copper {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .epigraph {
+      margin: var(--space-sm) 0 0 0;
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: 1.0625rem;
+      color: var(--on-surface-variant);
+      max-width: 70ch;
+    }
+
+    /* Nocturne panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-compact {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      font-family: var(--font-label);
+      color: var(--on-surface);
+    }
+
+    /* Header & Mode Switcher */
+    .furnace-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+    }
+    .header-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: flex-end;
+      justify-content: flex-end;
+    }
+    .seed-group {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: flex-end;
+    }
+    .mode-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .mode-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      font-family: var(--font-body);
+      text-align: left;
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .mode-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .mode-btn.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-surface);
+      box-shadow: var(--panel-highlight);
+    }
+    .mode-btn-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .mode-btn.active .mode-btn-code {
+      color: var(--primary);
+    }
+    .mode-btn-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+    }
+
+    /* Buttons, Inputs, Selects */
+    button, input, select {
+      font-family: inherit;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 40px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--tertiary);
+      border-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .btn-ember-outline {
+      background: var(--ember-tint);
+      border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+      color: var(--on-primary-container);
+    }
+    .btn-ember-outline:hover:not(:disabled) {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .btn-active {
+      background: var(--ember-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 var(--space-sm);
+    }
+    .btn-touch {
+      min-height: 44px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .text-input, .num-input, .select-input {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      min-height: 40px;
+      padding: 0 var(--space-sm);
+      font-variant-numeric: tabular-nums;
+    }
+    .select-input {
+      padding-right: var(--space-lg);
+    }
+    .num-input {
+      width: 78px;
+      text-align: right;
+    }
+    .text-input {
+      width: 132px;
+    }
+
+    /* Main Workbench Asymmetric Grid */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.58fr) minmax(330px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .rail-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Transport & Intervention Bar */
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .transport-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .brush-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+      padding-top: var(--space-sm);
+    }
+
+    /* Replay Alert Strip */
+    .replay-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--primary-container);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      margin-top: var(--space-sm);
+    }
+    .replay-banner.active {
+      display: flex;
+    }
+
+    /* Canvas Wells */
+    .canvas-stage-wrap {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      min-height: 440px;
+    }
+    #furnace-canvas {
+      display: block;
+      width: 100%;
+      height: 460px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .canvas-overlay-hud {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: var(--space-sm);
+    }
+    .hud-pill {
+      background: color-mix(in srgb, var(--background) 86%, transparent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 4px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      backdrop-filter: blur(4px);
+    }
+    .stress-legend {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-ramp {
+      width: 96px;
+      height: 8px;
+      border-radius: 2px;
+      border: var(--hairline);
+      background: linear-gradient(90deg, var(--background), var(--primary-container), var(--primary), var(--warning), var(--molten-core));
+    }
+
+    /* Telemetry Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: 1.125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .kpi-sub {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .chart-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+      min-height: 290px;
+    }
+    .chart-canvas {
+      display: block;
+      width: 100%;
+      height: 290px;
+    }
+
+    /* Fit Verdict & Diagnostics */
+    .fit-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-top: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+    .fit-verdict-box {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      font-size: 0.8125rem;
+    }
+    .fit-verdict-box.verdict-caution {
+      border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+      background: var(--warning-tint);
+    }
+    .fit-verdict-box.verdict-favored {
+      border-color: color-mix(in srgb, var(--positive) 45%, transparent);
+      background: var(--positive-tint);
+    }
+    .fit-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .fit-table th, .fit-table td {
+      padding: 6px var(--space-xs);
+      border-bottom: var(--hairline);
+      text-align: right;
+    }
+    .fit-table th:first-child, .fit-table td:first-child {
+      text-align: left;
+    }
+    .fit-table th {
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    /* Control Rail Sliders */
+    .param-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .param-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-xs) var(--space-sm);
+      align-items: center;
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--hairline);
+    }
+    .param-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .param-label-wrap {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .param-desc {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+    .ramp-box {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .ramp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr) minmax(0, 0.7fr);
+      gap: var(--space-xs);
+      align-items: end;
+    }
+
+    /* Branches & Sweep & Snapshots */
+    .rail-tabs {
+      display: flex;
+      gap: var(--space-xs);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .ledger-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .ledger-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+    }
+    .ledger-item.is-replay {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .ledger-title {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .ledger-meta {
+      color: var(--on-surface-variant);
+      font-size: 0.6875rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--copper-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+    .badge-ember {
+      background: var(--ember-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+    .badge-positive {
+      background: var(--positive-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 40%, transparent);
+    }
+    .badge-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 40%, transparent);
+    }
+
+    /* Branch Comparison & Snapshots */
+    .branch-list, .snapshot-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .branch-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+    }
+
+    /* Bottom Experiments & Equations Sections */
+    .experiments-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .exp-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .exp-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .eq-block {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .eq-math {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--tertiary);
+      background: var(--surface-container-low);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      margin: var(--space-sm) 0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .eq-block p, .eq-block li {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0;
+    }
+
+    .status-toast {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+      min-height: 1.2em;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1120px) {
+      .workbench-grid { grid-template-columns: 1fr; }
+      .furnace-header { grid-template-columns: 1fr; }
+      .header-meta-row { justify-content: flex-start; }
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .mode-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mode-bar { grid-template-columns: 1fr; }
+      .ramp-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="page-shell">
+  <main class="page-grid">
+
+    <!-- HEADER & MODE SELECTION -->
+    <header class="furnace-header">
+      <div>
+        <div class="deck-copper">VESTIGIA Department of Questionable Sciences · Criticality Lab</div>
+        <h1 class="title">CINDER — The <em>Criticality</em> Furnace</h1>
+        <p class="epigraph">“Destruction is not automatically failure. Recovery is not automatically success. Let the dynamics determine what persists.”</p>
+      </div>
+      <div class="header-meta-row">
+        <div class="seed-group">
+          <div class="field-stack">
+            <label class="field-label" for="seed-input">Deterministic Seed</label>
+            <input type="text" id="seed-input" class="text-input" value="cinder-001" aria-label="Deterministic Seed">
+          </div>
+          <button type="button" class="btn btn-ember-outline" onclick="applySeedReset()">Apply Seed</button>
+        </div>
+        <div class="field-stack">
+          <label class="field-label" for="topology-select">Network Topology</label>
+          <select id="topology-select" class="select-input" onchange="changeTopology(this.value)">
+            <option value="centralized">Centralized (Scale-Free Hub)</option>
+            <option value="distributed">Distributed (Local Mesh)</option>
+            <option value="smallworld">Small-World (Rewired Ring)</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- SIMULATION MODE SELECTOR -->
+    <section aria-label="Simulation Modes">
+      <div class="mode-bar" role="tablist">
+        <button type="button" class="mode-btn active" id="mode-btn-sandpile" onclick="switchMode('sandpile')" role="tab" aria-selected="true">
+          <span class="mode-btn-code">01 · Lattice SOC</span>
+          <span class="mode-btn-name">Abelian Sandpile</span>
+        </button>
+        <button type="button" class="mode-btn" id="mode-btn-forest" onclick="switchMode('forest')" role="tab" aria-selected="false">
+          <span class="mode-btn-code">02 · Cellular Automaton</span>
+          <span class="mode-btn-name">Forest-Fire Dynamics</span>
+        </button>
+        <button type="button" class="mode-btn" id="mode-btn-resource" onclick="switchMode('resource')" role="tab" aria-selected="false">
+          <span class="mode-btn-code">03 · Finite Capacity</span>
+          <span class="mode-btn-name">Resource Network</span>
+        </button>
+        <button type="button" class="mode-btn" id="mode-btn-adaptive" onclick="switchMode('adaptive')" role="tab" aria-selected="false">
+          <span class="mode-btn-code">04 · Plasticity &amp; Rewiring</span>
+          <span class="mode-btn-name">Adaptive Network</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PRIMARY WORKBENCH -->
+    <section class="workbench-grid">
+
+      <!-- LEFT/CENTER: FURNACE STAGE, TELEMETRY, INSTRUMENTATION PLOTS -->
+      <div class="stage-column">
+
+        <!-- LIVE FURNACE STAGE -->
+        <div class="panel">
+          <div class="transport-bar">
+            <div class="transport-group">
+              <button type="button" class="btn btn-primary btn-touch" id="btn-run-toggle" onclick="toggleRun()">
+                <i data-lucide="play" style="width:15px;height:15px;"></i>
+                <span id="run-label">Ignite</span>
+              </button>
+              <button type="button" class="btn btn-touch" onclick="stepSingle()" title="Advance exactly 1 simulation step">
+                <i data-lucide="step-forward" style="width:15px;height:15px;"></i>
+                Step +1
+              </button>
+              <button type="button" class="btn btn-touch" onclick="stepBurst(250)" title="Accelerate 250 steps instantaneously">
+                <i data-lucide="fast-forward" style="width:15px;height:15px;"></i>
+                +250 Burst
+              </button>
+              <div class="field-stack">
+                <label class="field-label" for="speed-select">Rate</label>
+                <select id="speed-select" class="select-input" onchange="setSpeed(this.value)">
+                  <option value="1">1× Step/Frame</option>
+                  <option value="4" selected>4× Fast</option>
+                  <option value="15">15× Furnace</option>
+                  <option value="50">50× Surge</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="transport-group">
+              <button type="button" class="btn btn-sm" onclick="saveSnapshot()">
+                <i data-lucide="camera" style="width:14px;height:14px;"></i>
+                Snapshot
+              </button>
+              <button type="button" class="btn btn-sm" onclick="forkBranch()">
+                <i data-lucide="git-branch" style="width:14px;height:14px;"></i>
+                Fork Branch
+              </button>
+              <button type="button" class="btn btn-sm" onclick="exportCSV()">
+                <i data-lucide="download" style="width:14px;height:14px;"></i>
+                Export CSV
+              </button>
+              <button type="button" class="btn btn-sm" id="btn-reset" onclick="resetFurnace(this)">
+                <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i>
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="brush-bar">
+            <div class="transport-group">
+              <span class="coord-label">Intervention Brush:</span>
+              <button type="button" class="btn btn-sm btn-active" id="brush-stress" onclick="setBrush('stress')">Inject Stress / Spark</button>
+              <button type="button" class="btn btn-sm" id="brush-repair" onclick="setBrush('repair')">Repair / Cool</button>
+              <button type="button" class="btn btn-sm" id="brush-sever" onclick="setBrush('sever')">Sever / Firebreak</button>
+              <button type="button" class="btn btn-sm" id="brush-inspect" onclick="setBrush('inspect')">Inspect</button>
+            </div>
+            <div class="status-toast" id="status-toast" aria-live="polite"></div>
+          </div>
+
+          <!-- REPLAY MODE BANNER -->
+          <div class="replay-banner" id="replay-banner">
+            <div>
+              <span class="badge badge-ember">Non-Destructive Replay</span>
+              <span id="replay-info" style="font-family: var(--font-label); font-size: 0.8125rem; margin-left: 8px;">Wave 1 / 1</span>
+            </div>
+            <div class="transport-group">
+              <button type="button" class="btn btn-sm" onclick="replayPrevWave()">Prev Wave</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-replay-play" onclick="toggleReplayPlay()">Play Waves</button>
+              <button type="button" class="btn btn-sm" onclick="replayNextWave()">Next Wave</button>
+              <button type="button" class="btn btn-sm" onclick="exitReplay()">Return to Live State</button>
+            </div>
+          </div>
+
+          <!-- CANVAS VIEWPORT -->
+          <div class="canvas-stage-wrap" style="margin-top: var(--space-sm);">
+            <canvas id="furnace-canvas"></canvas>
+            <div class="canvas-overlay-hud">
+              <div class="hud-pill" id="hud-mode-readout">SANDPILE · 48×48 · STEP 0</div>
+              <div class="hud-pill stress-legend">
+                <span>SLAG</span>
+                <span class="legend-ramp" aria-hidden="true"></span>
+                <span>CRITICAL</span>
+              </div>
+            </div>
+          </div>
+          <div class="observation-well" id="inspector-readout" style="margin-top: var(--space-sm); font-size: 0.78rem;">
+            Hover or click inside the furnace to inspect local stress, node capacity, or apply an intervention.
+          </div>
+
+          <!-- 6 LIVE TELEMETRY KPI TILES -->
+          <div class="kpi-grid" style="margin-top: var(--space-md);">
+            <div class="kpi-tile">
+              <span class="kpi-label">Cascades (n)</span>
+              <span class="kpi-value" id="kpi-cascades">0</span>
+              <span class="kpi-sub" id="kpi-freq">0.0 / 100t</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Mean Stress</span>
+              <span class="kpi-value" id="kpi-stress">0.00</span>
+              <span class="kpi-sub" id="kpi-peak">Peak S: 0</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Branching σ<sub>b</sub></span>
+              <span class="kpi-value" id="kpi-branching">0.00</span>
+              <span class="kpi-sub" id="kpi-branching-sub">Wave ratio</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Connectivity</span>
+              <span class="kpi-value" id="kpi-conn">100%</span>
+              <span class="kpi-sub" id="kpi-conn-sub">GCC / Edges</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Throughput</span>
+              <span class="kpi-value" id="kpi-throughput">100%</span>
+              <span class="kpi-sub" id="kpi-spatial">Corr: 0.00</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Recovery Time</span>
+              <span class="kpi-value" id="kpi-recovery">—</span>
+              <span class="kpi-sub" id="kpi-reorg">Reorg: 0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- INSTRUMENTATION CHARTS ROW -->
+        <div class="charts-grid">
+
+          <!-- LOG-LOG DISTRIBUTION & FITTING PANEL -->
+          <div class="panel">
+            <div class="chart-header">
+              <div>
+                <h2 class="subhead">Log-Log Distribution &amp; Model Comparison</h2>
+                <div class="coord-label" id="dist-subtitle">Cascade Size S · CCDF P(X ≥ x)</div>
+              </div>
+              <div class="transport-group">
+                <button type="button" class="btn btn-sm btn-active" id="dist-metric-size" onclick="setDistMetric('size')">Size S</button>
+                <button type="button" class="btn btn-sm" id="dist-metric-dur" onclick="setDistMetric('duration')">Dur T</button>
+                <button type="button" class="btn btn-sm btn-active" id="dist-mode-ccdf" onclick="setDistMode('ccdf')">CCDF</button>
+                <button type="button" class="btn btn-sm" id="dist-mode-pdf" onclick="setDistMode('pdf')">PDF</button>
+              </div>
+            </div>
+
+            <div class="chart-well">
+              <canvas id="dist-canvas" class="chart-canvas"></canvas>
+            </div>
+
+            <div class="fit-controls">
+              <div class="field-stack" style="flex: 1; min-width: 140px;">
+                <label class="field-label" for="xmin-slider">Tail Cutoff x<sub>min</sub> (<span id="xmin-val">3</span>)</label>
+                <input type="range" id="xmin-slider" min="1" max="30" step="1" value="3" oninput="setXMin(this.value)">
+              </div>
+              <label style="font-family: var(--font-label); font-size: 0.75rem; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+                <input type="checkbox" id="fit-pl" checked onchange="renderCharts()"> Power Law
+              </label>
+              <label style="font-family: var(--font-label); font-size: 0.75rem; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+                <input type="checkbox" id="fit-exp" checked onchange="renderCharts()"> Exponential
+              </label>
+              <label style="font-family: var(--font-label); font-size: 0.75rem; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+                <input type="checkbox" id="fit-ln" checked onchange="renderCharts()"> Lognormal
+              </label>
+            </div>
+
+            <div class="fit-verdict-box verdict-caution" id="fit-verdict">
+              Collect cascades (n ≥ 50 in tail) before comparing power-law vs alternative tails.
+            </div>
+
+            <table class="fit-table" aria-label="Distribution Fit Diagnostics">
+              <thead>
+                <tr>
+                  <th>Model (x ≥ x<sub>min</sub>)</th>
+                  <th>Params</th>
+                  <th>KS Dist D</th>
+                  <th>LLR R (p)</th>
+                </tr>
+              </thead>
+              <tbody id="fit-table-body">
+                <tr><td>Power Law</td><td>α = —</td><td>—</td><td>baseline</td></tr>
+                <tr><td>Exponential</td><td>λ = —</td><td>—</td><td>—</td></tr>
+                <tr><td>Lognormal</td><td>μ,σ = —</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- TEMPORAL TELEMETRY & SWEEP PLOT -->
+          <div class="panel">
+            <div class="chart-header">
+              <div>
+                <h2 class="subhead" id="series-title">Temporal Dynamics &amp; Cascade Trace</h2>
+                <div class="coord-label" id="series-subtitle">Stress, Connectivity &amp; Throughput (Last 180 ticks)</div>
+              </div>
+              <div class="transport-group">
+                <button type="button" class="btn btn-sm btn-active" id="series-view-time" onclick="setSeriesView('time')">Time Series</button>
+                <button type="button" class="btn btn-sm" id="series-view-sweep" onclick="setSeriesView('sweep')">Sweep Curve</button>
+              </div>
+            </div>
+
+            <div class="chart-well">
+              <canvas id="series-canvas" class="chart-canvas"></canvas>
+            </div>
+
+            <div id="series-legend-bar" style="display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-sm); font-family: var(--font-label); font-size: 0.75rem;">
+              <span style="color: var(--data-1);">● Mean Stress</span>
+              <span style="color: var(--data-3);">● Connectivity (GCC)</span>
+              <span style="color: var(--data-4);">● Throughput</span>
+              <span style="color: var(--data-5);">▮ Cascade Spike</span>
+            </div>
+            <div id="sweep-summary-box" class="observation-well" style="margin-top: var(--space-sm); font-size: 0.75rem;">
+              Run a parameter sweep from the right rail to map phase transitions across parameter space.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RIGHT RAIL: PARAMETERS, RAMPS, SWEEPS, BRANCHES, EVENT LEDGER -->
+      <aside class="rail-column">
+
+        <!-- FURNACE PARAMETERS & GRADUAL RAMP -->
+        <div class="panel">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <h2 class="section-title">Furnace Parameters</h2>
+            <span class="coord-label" id="param-mode-tag">SANDPILE</span>
+          </div>
+
+          <div class="param-list">
+            <div class="param-row">
+              <div class="param-label-wrap">
+                <label class="field-label" for="slider-inputRate">Input Rate (Drive / Growth)</label>
+                <span class="param-desc" id="desc-inputRate">Grains / step</span>
+              </div>
+              <input type="range" id="slider-inputRate" min="0.02" max="1" step="0.02" value="0.24" oninput="syncParamFromSlider('inputRate', this.value)">
+              <input type="number" id="num-inputRate" class="num-input" min="0.02" max="1" step="0.02" value="0.24" oninput="syncParamFromNumber('inputRate', this.value)">
+            </div>
+
+            <div class="param-row">
+              <div class="param-label-wrap">
+                <label class="field-label" for="slider-threshold">Critical Threshold</label>
+                <span class="param-desc" id="desc-threshold">Topple / failure limit</span>
+              </div>
+              <input type="range" id="slider-threshold" min="0.1" max="1" step="0.02" value="0.50" oninput="syncParamFromSlider('threshold', this.value)">
+              <input type="number" id="num-threshold" class="num-input" min="0.1" max="1" step="0.02" value="0.50" oninput="syncParamFromNumber('threshold', this.value)">
+            </div>
+
+            <div class="param-row">
+              <div class="param-label-wrap">
+                <label class="field-label" for="slider-connectivity">Connectivity (Coupling / k)</label>
+                <span class="param-desc" id="desc-connectivity">Lattice / degree density</span>
+              </div>
+              <input type="range" id="slider-connectivity" min="0.1" max="1" step="0.02" value="0.45" oninput="syncParamFromSlider('connectivity', this.value)">
+              <input type="number" id="num-connectivity" class="num-input" min="0.1" max="1" step="0.02" value="0.45" oninput="syncParamFromNumber('connectivity', this.value)">
+            </div>
+
+            <div class="param-row">
+              <div class="param-label-wrap">
+                <label class="field-label" for="slider-dissipation">Dissipation (Loss ε)</label>
+                <span class="param-desc">Stress lost per transfer</span>
+              </div>
+              <input type="range" id="slider-dissipation" min="0" max="0.6" step="0.01" value="0.04" oninput="syncParamFromSlider('dissipation', this.value)">
+              <input type="number" id="num-dissipation" class="num-input" min="0" max="0.6" step="0.01" value="0.04" oninput="syncParamFromNumber('dissipation', this.value)">
+            </div>
+
+            <div class="param-row">
+              <div class="param-label-wrap">
+                <label class="field-label" for="slider-repairRate">Repair Rate (μ)</label>
+                <span class="param-desc">Recovery &amp; rewiring speed</span>
+              </div>
+              <input type="range" id="slider-repairRate" min="0" max="1" step="0.02" value="0.35" oninput="syncParamFromSlider('repairRate', this.value)">
+              <input type="number" id="num-repairRate" class="num-input" min="0" max="1" step="0.02" value="0.35" oninput="syncParamFromNumber('repairRate', this.value)">
+            </div>
+
+            <div class="param-row">
+              <div class="param-label-wrap">
+                <label class="field-label" for="slider-resources">Resource Availability</label>
+                <span class="param-desc">Maintenance &amp; buffer pool</span>
+              </div>
+              <input type="range" id="slider-resources" min="0.05" max="1" step="0.05" value="0.65" oninput="syncParamFromSlider('resources', this.value)">
+              <input type="number" id="num-resources" class="num-input" min="0.05" max="1" step="0.05" value="0.65" oninput="syncParamFromNumber('resources', this.value)">
+            </div>
+
+            <div class="param-row">
+              <div class="param-label-wrap">
+                <label class="field-label" for="slider-redundancy">Redundancy Margin (α)</label>
+                <span class="param-desc">Spare capacity &amp; backup paths</span>
+              </div>
+              <input type="range" id="slider-redundancy" min="0" max="1" step="0.02" value="0.30" oninput="syncParamFromSlider('redundancy', this.value)">
+              <input type="number" id="num-redundancy" class="num-input" min="0" max="1" step="0.02" value="0.30" oninput="syncParamFromNumber('redundancy', this.value)">
+            </div>
+
+            <div class="param-row">
+              <div class="param-label-wrap">
+                <label class="field-label" for="slider-noise">Stochastic Noise (σ)</label>
+                <span class="param-desc">Continuous micro-fluctuation</span>
+              </div>
+              <input type="range" id="slider-noise" min="0" max="0.5" step="0.01" value="0.05" oninput="syncParamFromSlider('noise', this.value)">
+              <input type="number" id="num-noise" class="num-input" min="0" max="0.5" step="0.01" value="0.05" oninput="syncParamFromNumber('noise', this.value)">
+            </div>
+
+            <div class="param-row">
+              <div class="param-label-wrap">
+                <label class="field-label" for="slider-disturbance">Env. Disturbances (f)</label>
+                <span class="param-desc">External lightning / shock surges</span>
+              </div>
+              <input type="range" id="slider-disturbance" min="0" max="0.5" step="0.01" value="0.08" oninput="syncParamFromSlider('disturbance', this.value)">
+              <input type="number" id="num-disturbance" class="num-input" min="0" max="0.5" step="0.01" value="0.08" oninput="syncParamFromNumber('disturbance', this.value)">
+            </div>
+          </div>
+
+          <!-- GRADUAL PARAMETER RAMP -->
+          <div class="ramp-box">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="coord-label">Gradual Parameter Ramp</span>
+              <span class="coord-label" id="ramp-status" style="color: var(--tertiary);">IDLE</span>
+            </div>
+            <div class="ramp-grid">
+              <div class="field-stack">
+                <label class="field-label" for="ramp-param">Parameter</label>
+                <select id="ramp-param" class="select-input">
+                  <option value="inputRate">Input Rate</option>
+                  <option value="connectivity">Connectivity</option>
+                  <option value="dissipation">Dissipation</option>
+                  <option value="redundancy">Redundancy</option>
+                  <option value="repairRate">Repair Rate</option>
+                  <option value="disturbance">Env. Disturbances</option>
+                </select>
+              </div>
+              <div class="field-stack">
+                <label class="field-label" for="ramp-target">Target</label>
+                <input type="number" id="ramp-target" class="num-input" style="width:100%;" step="0.05" value="0.90">
+              </div>
+              <div class="field-stack">
+                <label class="field-label" for="ramp-steps">Ticks</label>
+                <input type="number" id="ramp-steps" class="num-input" style="width:100%;" min="20" max="2000" step="20" value="200">
+              </div>
+            </div>
+            <div class="transport-group">
+              <button type="button" class="btn btn-sm btn-ember-outline" onclick="startRamp()">Start Ramp</button>
+              <button type="button" class="btn btn-sm" onclick="cancelRamp()">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABBED LAB TOOLS: LEDGER / SWEEPS / BRANCHES & SNAPSHOTS -->
+        <div class="panel">
+          <div class="rail-tabs" role="tablist">
+            <button type="button" class="btn btn-sm btn-active" id="rail-tab-ledger" onclick="switchRailTab('ledger')">Event Ledger</button>
+            <button type="button" class="btn btn-sm" id="rail-tab-sweep" onclick="switchRailTab('sweep')">Param Sweep</button>
+            <button type="button" class="btn btn-sm" id="rail-tab-branches" onclick="switchRailTab('branches')">Branches &amp; Snapshots</button>
+          </div>
+
+          <!-- TAB 1: VISUAL EVENT LEDGER -->
+          <div class="tab-pane active" id="pane-ledger">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm);">
+              <span class="coord-label">Recent Cascades (Last 12 Replayable)</span>
+              <span class="coord-label" id="ledger-count">0 Events</span>
+            </div>
+            <div class="ledger-list" id="ledger-list">
+              <div class="observation-well" style="font-size: 0.78rem; color: var(--on-surface-variant);">
+                No cascades logged yet. Click <strong>Ignite</strong> or click the furnace canvas to inject stress.
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: PARAMETER SWEEP -->
+          <div class="tab-pane" id="pane-sweep">
+            <p style="margin: 0 0 var(--space-sm) 0; font-size: 0.8125rem; color: var(--on-surface-variant);">
+              Run a deterministic batch sweep across a chosen parameter from the same initial seed to detect transitions in mean cascade size, peak cascade, throughput, and recovery time.
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm);">
+              <div class="field-stack">
+                <label class="field-label" for="sweep-param">Sweep Axis</label>
+                <select id="sweep-param" class="select-input">
+                  <option value="connectivity">Connectivity</option>
+                  <option value="redundancy">Redundancy</option>
+                  <option value="inputRate">Input Rate</option>
+                  <option value="dissipation">Dissipation</option>
+                  <option value="repairRate">Repair Rate</option>
+                </select>
+              </div>
+              <div class="field-stack">
+                <label class="field-label" for="sweep-ticks">Ticks / Point</label>
+                <input type="number" id="sweep-ticks" class="num-input" style="width:100%;" min="60" max="600" step="20" value="160">
+              </div>
+              <div class="field-stack">
+                <label class="field-label" for="sweep-min">Min Value</label>
+                <input type="number" id="sweep-min" class="num-input" style="width:100%;" step="0.05" value="0.10">
+              </div>
+              <div class="field-stack">
+                <label class="field-label" for="sweep-max">Max Value</label>
+                <input type="number" id="sweep-max" class="num-input" style="width:100%;" step="0.05" value="0.95">
+              </div>
+            </div>
+            <div style="margin-top: var(--space-sm); display: flex; gap: var(--space-sm); align-items: center;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="runParameterSweep()">Run 9-Point Sweep</button>
+              <span class="coord-label" id="sweep-status">Ready</span>
+            </div>
+          </div>
+
+          <!-- TAB 3: BRANCHES & SNAPSHOTS -->
+          <div class="tab-pane" id="pane-branches">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="coord-label">Independent Branches</span>
+              <button type="button" class="btn btn-sm btn-ember-outline" onclick="forkBranch()">+ Fork Current</button>
+            </div>
+            <div class="branch-list" id="branch-list">
+              <div class="observation-well" style="font-size: 0.78rem; color: var(--on-surface-variant);">
+                No experimental branches forked yet. Fork the current run to test divergent parameters independently.
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-md);">
+              <span class="coord-label">Saved State Snapshots</span>
+              <button type="button" class="btn btn-sm" onclick="saveSnapshot()">+ Save Snapshot</button>
+            </div>
+            <div class="snapshot-list" id="snapshot-list">
+              <div class="observation-well" style="font-size: 0.78rem; color: var(--on-surface-variant);">
+                No snapshots stored yet. Snapshots preserve full grid/network state, PRNG seed, and telemetry.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </section>
+
+    <!-- EXPERIMENTAL PROTOCOLS -->
+    <section class="panel" aria-label="Guided Experiments">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+        <div>
+          <h2 class="section-title">Experimental Protocols</h2>
+          <div class="deck-copper">Preset configurations to test structural hypotheses without scripted outcomes</div>
+        </div>
+      </div>
+
+      <div class="experiments-grid">
+        <article class="exp-card">
+          <div>
+            <span class="badge">Experiment 01</span>
+            <h3 class="subhead" style="margin-top: 6px;">Centralized vs. Distributed Networks</h3>
+            <p style="margin-top: 6px;">Compare scale-free hub hierarchies against distributed meshes under identical input demand and disturbance shock. Observe how targeted hub loss versus diffuse overload alters GCC connectivity and recovery time.</p>
+          </div>
+          <div class="transport-group">
+            <button type="button" class="btn btn-sm btn-ember-outline" onclick="loadExperiment('centralized_vs_dist_c')">Load Centralized</button>
+            <button type="button" class="btn btn-sm" onclick="loadExperiment('centralized_vs_dist_d')">Load Distributed</button>
+          </div>
+        </article>
+
+        <article class="exp-card">
+          <div>
+            <span class="badge badge-ember">Experiment 02</span>
+            <h3 class="subhead" style="margin-top: 6px;">The Redundancy Trap</h3>
+            <p style="margin-top: 6px;">Does higher capacity margin (α) always improve resilience? High thresholds can suppress small pressure-relief cascades while accumulating latent stress until a single disturbance triggers a system-wide cliff.</p>
+          </div>
+          <div class="transport-group">
+            <button type="button" class="btn btn-sm btn-ember-outline" onclick="loadExperiment('redundancy_low')">Low Redundancy</button>
+            <button type="button" class="btn btn-sm" onclick="loadExperiment('redundancy_high')">High Redundancy</button>
+          </div>
+        </article>
+
+        <article class="exp-card">
+          <div>
+            <span class="badge badge-error">Experiment 03</span>
+            <h3 class="subhead" style="margin-top: 6px;">Excessive Connectivity Cascade</h3>
+            <p style="margin-top: 6px;">Test whether dense coupling enables global catastrophic cascades. Increasing connectivity reduces local isolation, allowing overload waves or fires to percolate across the entire substrate.</p>
+          </div>
+          <div class="transport-group">
+            <button type="button" class="btn btn-sm btn-ember-outline" onclick="loadExperiment('connectivity_excess')">Load Dense Coupling</button>
+          </div>
+        </article>
+
+        <article class="exp-card">
+          <div>
+            <span class="badge badge-positive">Experiment 04</span>
+            <h3 class="subhead" style="margin-top: 6px;">Adaptive Repair &amp; Reorganization</h3>
+            <p style="margin-top: 6px;">In the Adaptive Network, let repeated stress damage edges while repair heals and rewires broken links toward under-stressed neighbors. Track Topology Retention to see new stable configurations emerge.</p>
+          </div>
+          <div class="transport-group">
+            <button type="button" class="btn btn-sm btn-ember-outline" onclick="loadExperiment('adaptive_reorg')">Load Adaptive Run</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- EQUATIONS & SCIENTIFIC LIMITATIONS -->
+    <section class="panel" aria-label="Documented Equations and Limitations">
+      <h2 class="section-title">Documented Rules, Statistical Methods &amp; Limitations</h2>
+      <div class="deck-copper">Transparent numerical dynamics · no scripted collapses · bounded finite-size regimes</div>
+
+      <div class="eq-grid">
+        <div class="eq-block">
+          <h3 class="subhead">1. Abelian Sandpile (48×48 Lattice)</h3>
+          <div class="eq-math">z[i,j] ≥ Z_c  ⇒  z[i,j] ← z[i,j] - Z_c
+∀ neighbor (u,v): z[u,v] ← z[u,v] + 1  w.p. (1 - ε)</div>
+          <p>Discrete integer stress grains accumulate at the input rate. Whenever a cell reaches threshold <em>Z<sub>c</sub></em> ∈ [4, 8], it topples synchronously by wave. Open boundaries absorb edge outflow; interior dissipation <em>ε</em> drops transferred grains stochastically. <strong>Limitation:</strong> Finite lattice size (48×48) introduces an exponential cutoff in the upper tail, suppressing infinite power-law scaling.</p>
+        </div>
+
+        <div class="eq-block">
+          <h3 class="subhead">2. Forest-Fire Automaton (64×64 Lattice)</h3>
+          <div class="eq-math">Empty → Fuel w.p. p_grow = r_in · (0.5 + 0.5·R)
+Fuel → Burning if (neighbors ≥ m_req ∧ U &lt; p_spread) ∨ U &lt; f_dist</div>
+          <p>Drossel–Schwabl cellular automaton with regrowth, lightning disturbances <em>f<sub>dist</sub></em>, 4- or 8-neighbor coupling (set by connectivity), and scorched recovery delay governed by repair rate <em>μ</em> and resource pool <em>R</em>. <strong>Limitation:</strong> Known to exhibit crossover / multiscaling rather than pure single-exponent power-law criticality on finite grids.</p>
+        </div>
+
+        <div class="eq-block">
+          <h3 class="subhead">3. Resource Network (N = 56 Nodes)</h3>
+          <div class="eq-math">C_i = L_i(0) · (1 + α)
+L_i &gt; C_i  ⇒  node fails, redistributes (1 - ε)·L_i to active neighbors</div>
+          <p>Motter–Lai finite-capacity flow network. Demand routes iteratively over active edges; overloaded nodes trip offline, shedding load onto surviving neighbors and triggering multi-wave cascades. Repair restores failed nodes at rate <em>μ</em> bounded by resource budget <em>R</em>. <strong>Limitation:</strong> Local iterative conductance routing approximates global shortest-path betweenness for real-time speed.</p>
+        </div>
+
+        <div class="eq-block">
+          <h3 class="subhead">4. Adaptive Network &amp; Statistical Fitting</h3>
+          <div class="eq-math">s_i ≥ θ_i ⇒ shed (1 - ε)·θ_i; edge w_ij ← w_ij - Δw
+Severed (w_ij &lt; 0.08) ⇒ rewires to low-stress nodes at rate μ·R
+α̂ = 1 + n_tail / Σ ln(x_i / (x_min - 0.5))</div>
+          <p>Coupled stress-plasticity graph where healthy flow reinforces links and overload damages or severs them, enabling post-collapse topological reorganization. Distribution fitting compares continuous-tail MLEs for Power Law, Exponential, and Lognormal via Kolmogorov–Smirnov distance <em>D</em> and Vuong log-likelihood ratios <em>R</em>. <strong>Rule:</strong> Heavy tails with <em>n<sub>tail</sub></em> &lt; 50 or favorable Lognormal/Exponential likelihood are never labeled power laws.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<api-shim></api-shim>
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================================
+     0. PALETTE FROM CSS TOKENS (ZERO HARDCODED HEX IN BODY)
+     ========================================================================= */
+  const css = getComputedStyle(document.documentElement);
+  const tok = (name, fallback) => (css.getPropertyValue(name) || '').trim() || fallback;
+  const PALETTE = {
+    bg: tok('--background', '#0b0909'),
+    surfaceLow: tok('--surface-container-low', '#120e0e'),
+    surface: tok('--surface-container', '#191312'),
+    surfaceHigh: tok('--surface-container-high', '#241b19'),
+    onSurface: tok('--on-surface', '#f4ede4'),
+    onVariant: tok('--on-surface-variant', '#b8a99a'),
+    outline: tok('--outline', '#5e473b'),
+    outlineVariant: tok('--outline-variant', '#332621'),
+    primary: tok('--primary', '#ef7d3b'),
+    primaryContainer: tok('--primary-container', '#381b0d'),
+    tertiary: tok('--tertiary', '#d99b66'),
+    positive: tok('--positive', '#68c995'),
+    warning: tok('--warning', '#f2b84b'),
+    error: tok('--error', '#f05d5e'),
+    data1: tok('--data-1', '#ef7d3b'),
+    data2: tok('--data-2', '#d99b66'),
+    data3: tok('--data-3', '#68c995'),
+    data4: tok('--data-4', '#f2b84b'),
+    data5: tok('--data-5', '#f05d5e'),
+    dataCtx: tok('--data-context', '#665249'),
+    moltenCore: tok('--molten-core', '#fff0c2'),
+    cooledSlag: tok('--cooled-slag', '#29201d')
+  };
+
+  /* =========================================================================
+     1. DETERMINISTIC PRNG (MULBERRY32 + HASH SEED)
+     ========================================================================= */
+  function hashSeed(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str || 'cinder-001');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function createRng(seedValue) {
+    let a = (typeof seedValue === 'number' ? seedValue : hashSeed(seedValue)) >>> 0;
+    return {
+      get state() { return a >>> 0; },
+      set state(v) { a = v >>> 0; },
+      next() {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+    };
+  }
+
+  /* =========================================================================
+     2. CORE SIMULATION STATE (BOUNDED MEMORY)
+     ========================================================================= */
+  const MAX_HISTORY = 180;
+  const MAX_EVENTS = 1600;
+  const MAX_LEDGER = 36;
+  const MAX_REPLAYS = 12;
+
+  const DEFAULT_PARAMS = {
+    inputRate: 0.24,
+    threshold: 0.50,
+    connectivity: 0.45,
+    dissipation: 0.04,
+    repairRate: 0.35,
+    resources: 0.65,
+    redundancy: 0.30,
+    noise: 0.05,
+    disturbance: 0.08
+  };
+
+  const sim = {
+    mode: 'sandpile',
+    topology: 'centralized',
+    seedStr: 'cinder-001',
+    rng: createRng('cinder-001'),
+    step: 0,
+    running: false,
+    speed: 4,
+    brush: 'stress',
+    params: Object.assign({}, DEFAULT_PARAMS),
+
+    // Parameter ramp
+    ramp: { active: false, param: 'inputRate', startVal: 0.24, targetVal: 0.9, totalSteps: 200, elapsed: 0 },
+
+    // Sandpile (48x48)
+    spN: 48,
+    spZ: new Int32Array(48 * 48),
+    spGlow: new Float32Array(48 * 48),
+
+    // Forest-Fire (64x64)
+    ffN: 64,
+    ffState: new Uint8Array(64 * 64),
+    ffGlow: new Float32Array(64 * 64),
+    ffActiveFire: { active: false, burned: 0, duration: 0, maxFront: 0, trigger: 'Disturbance', frames: [] },
+
+    // Networks (Resource & Adaptive)
+    netN: 54,
+    nodes: [],
+    edges: [],
+    initialEdgeKeys: new Set(),
+    rewireCount: 0,
+
+    // Telemetry & Bounded Logs
+    events: [],          // { id, step, size, duration, area, branching, trigger }
+    ledger: [],          // last MAX_LEDGER events
+    replays: [],         // last MAX_REPLAYS { eventId, mode, step, size, duration, frames }
+    series: [],          // last MAX_HISTORY { step, stress, conn, throughput, spike }
+    recoveryTracker: { inDip: false, dipStartStep: 0, lastRecovery: null, samples: [] },
+    lastMetrics: {
+      stress: 0, peakS: 0, branching: 0, conn: 1, throughput: 1, spatialCorr: 0, reorg: 0, avgRecovery: null
+    },
+
+    // Instrumentation UI state
+    distMetric: 'size',
+    distMode: 'ccdf',
+    xMin: 3,
+    seriesView: 'time',
+    sweepResults: null,
+
+    // Replay UI state
+    replay: { active: false, entry: null, waveIdx: 0, playing: false, timer: null },
+
+    // Branches & Snapshots (persisted lightly)
+    branches: [],
+    snapshots: [],
+    hoverInfo: null
+  };
+
+  let animFrameId = null;
+  let lastRenderTime = 0;
+
+  /* =========================================================================
+     3. INITIALIZATION & SUBSTRATE BUILDERS
+     ========================================================================= */
+  function initSubstrate(mode, topology, rng) {
+    if (mode === 'sandpile') {
+      const N = sim.spN;
+      sim.spZ = new Int32Array(N * N);
+      sim.spGlow = new Float32Array(N * N);
+      // Warm non-empty initial pile so cascades begin quickly without scripting
+      for (let i = 0; i < N * N; i++) {
+        sim.spZ[i] = Math.floor(rng.next() * 3.2);
+      }
+    } else if (mode === 'forest') {
+      const N = sim.ffN;
+      sim.ffState = new Uint8Array(N * N);
+      sim.ffGlow = new Float32Array(N * N);
+      for (let i = 0; i < N * N; i++) {
+        sim.ffState[i] = rng.next() < 0.42 ? 1 : 0;
+      }
+      sim.ffActiveFire = { active: false, burned: 0, duration: 0, maxFront: 0, trigger: 'Disturbance', frames: [] };
+    } else {
+      buildNetwork(mode, topology, rng);
+    }
+  }
+
+  function buildNetwork(mode, topology, rng) {
+    const N = sim.netN;
+    const nodes = [];
+    const edges = [];
+    const edgeSet = new Set();
+
+    function addEdge(u, v) {
+      if (u === v) return;
+      const a = Math.min(u, v);
+      const b = Math.max(u, v);
+      const key = `${a}-${b}`;
+      if (edgeSet.has(key)) return;
+      edgeSet.add(key);
+      edges.push({ u: a, v: b, weight: 0.72 + rng.next() * 0.25, active: true, flow: 0, glow: 0 });
+    }
+
+    // Place nodes cleanly in normalized [0.08, 0.92] coordinates
+    for (let i = 0; i < N; i++) {
+      let x, y;
+      if (topology === 'centralized') {
+        if (i < 4) {
+          const ang = (i / 4) * Math.PI * 2 + 0.4;
+          x = 0.5 + Math.cos(ang) * 0.14;
+          y = 0.5 + Math.sin(ang) * 0.14;
+        } else {
+          const ang = ((i - 4) / (N - 4)) * Math.PI * 2 + (rng.next() - 0.5) * 0.15;
+          const rad = 0.26 + rng.next() * 0.17;
+          x = 0.5 + Math.cos(ang) * rad;
+          y = 0.5 + Math.sin(ang) * rad;
+        }
+      } else if (topology === 'smallworld') {
+        const ang = (i / N) * Math.PI * 2;
+        const rad = 0.36 + (i % 2 === 0 ? 0.04 : -0.04);
+        x = 0.5 + Math.cos(ang) * rad;
+        y = 0.5 + Math.sin(ang) * rad;
+      } else {
+        // Distributed mesh: jittered phyllotaxis spiral for even non-overlapping layout
+        const ang = i * 2.3999632;
+        const rad = 0.07 + 0.38 * Math.sqrt((i + 0.5) / N);
+        x = 0.5 + Math.cos(ang) * rad;
+        y = 0.5 + Math.sin(ang) * rad;
+      }
+      nodes.push({
+        id: i, x, y,
+        stress: 0.05 + rng.next() * 0.15,
+        load: 0,
+        baseLoad: 1,
+        capacity: 2,
+        threshold: 1,
+        failed: false,
+        cooldown: 0,
+        glow: 0,
+        deg: 0
+      });
+    }
+
+    const targetK = Math.max(2, Math.round(2 + sim.params.connectivity * 6));
+
+    if (topology === 'centralized') {
+      // Barabasi-Albert preferential attachment
+      const m0 = 4;
+      for (let i = 0; i < m0; i++) {
+        for (let j = i + 1; j < m0; j++) addEdge(i, j);
+      }
+      const m = Math.max(1, Math.min(3, Math.round(targetK / 2)));
+      for (let i = m0; i < N; i++) {
+        const degrees = nodes.slice(0, i).map((_, idx) => {
+          let d = 1;
+          for (let e of edges) if (e.u === idx || e.v === idx) d++;
+          return d;
+        });
+        let totalD = degrees.reduce((s, v) => s + v, 0);
+        let added = 0;
+        let guard = 0;
+        while (added < m && guard < 40) {
+          guard++;
+          let r = rng.next() * totalD;
+          let acc = 0;
+          for (let j = 0; j < i; j++) {
+            acc += degrees[j];
+            if (acc >= r) {
+              const before = edges.length;
+              addEdge(i, j);
+              if (edges.length > before) added++;
+              break;
+            }
+          }
+        }
+      }
+    } else if (topology === 'smallworld') {
+      const halfK = Math.max(1, Math.floor(targetK / 2));
+      for (let i = 0; i < N; i++) {
+        for (let d = 1; d <= halfK; d++) {
+          const j = (i + d) % N;
+          if (rng.next() < 0.16) {
+            const rnd = Math.floor(rng.next() * N);
+            addEdge(i, rnd);
+          } else {
+            addEdge(i, j);
+          }
+        }
+      }
+    } else {
+      // Distributed spatial k-nearest mesh
+      for (let i = 0; i < N; i++) {
+        const dists = [];
+        for (let j = 0; j < N; j++) {
+          if (i === j) continue;
+          const dx = nodes[i].x - nodes[j].x;
+          const dy = nodes[i].y - nodes[j].y;
+          dists.push({ j, d: dx * dx + dy * dy });
+        }
+        dists.sort((a, b) => a.d - b.d);
+        const kLocal = Math.max(2, targetK);
+        for (let q = 0; q < Math.min(kLocal, dists.length); q++) {
+          addEdge(i, dists[q].j);
+        }
+      }
+    }
+
+    sim.nodes = nodes;
+    sim.edges = edges;
+    sim.initialEdgeKeys = new Set(edgeSet);
+    sim.rewireCount = 0;
+    calibrateNetworkCapacities();
+  }
+
+  function calibrateNetworkCapacities() {
+    const N = sim.nodes.length;
+    if (!N) return;
+    for (let n of sim.nodes) n.deg = 0;
+    for (let e of sim.edges) {
+      if (e.active) {
+        sim.nodes[e.u].deg++;
+        sim.nodes[e.v].deg++;
+      }
+    }
+    const alpha = sim.params.redundancy * 1.5; // tolerance margin
+    const threshMult = 0.5 + sim.params.threshold * 1.5;
+    for (let n of sim.nodes) {
+      n.baseLoad = 0.45 + 0.28 * n.deg;
+      n.capacity = n.baseLoad * (1 + alpha) * threshMult;
+      n.threshold = (0.7 + 0.18 * n.deg) * threshMult * (1 + 0.6 * sim.params.redundancy);
+    }
+  }
+
+  /* =========================================================================
+     4. DOCUMENTED STEP DYNAMICS FOR ALL 4 MODES
+     ========================================================================= */
+  function stepSimulation(collectReplay = true) {
+    sim.step++;
+
+    // Handle active parameter ramp
+    if (sim.ramp.active) {
+      sim.ramp.elapsed++;
+      const t = Math.min(1, sim.ramp.elapsed / sim.ramp.totalSteps);
+      const val = sim.ramp.startVal + (sim.ramp.targetVal - sim.ramp.startVal) * t;
+      sim.params[sim.ramp.param] = Number(val.toFixed(3));
+      syncParamInputsUI(sim.ramp.param);
+      if (t >= 1) {
+        sim.ramp.active = false;
+        updateRampUI();
+      } else {
+        updateRampUI();
+      }
+    }
+
+    let stepMetrics = null;
+    if (sim.mode === 'sandpile') {
+      stepMetrics = stepSandpile(collectReplay);
+    } else if (sim.mode === 'forest') {
+      stepForest(collectReplay);
+      stepMetrics = measureForestMetrics();
+    } else if (sim.mode === 'resource') {
+      stepMetrics = stepResourceNetwork(collectReplay);
+    } else if (sim.mode === 'adaptive') {
+      stepMetrics = stepAdaptiveNetwork(collectReplay);
+    }
+
+    // Track recovery time from significant dips (< 0.92 connectivity or throughput)
+    if (stepMetrics) {
+      const health = Math.min(stepMetrics.conn, stepMetrics.throughput);
+      if (!sim.recoveryTracker.inDip && health < 0.92) {
+        sim.recoveryTracker.inDip = true;
+        sim.recoveryTracker.dipStartStep = sim.step;
+      } else if (sim.recoveryTracker.inDip && health >= 0.96) {
+        const rec = sim.step - sim.recoveryTracker.dipStartStep;
+        sim.recoveryTracker.inDip = false;
+        sim.recoveryTracker.lastRecovery = rec;
+        sim.recoveryTracker.samples.push(rec);
+        if (sim.recoveryTracker.samples.length > 40) sim.recoveryTracker.samples.shift();
+      }
+
+      const avgRec = sim.recoveryTracker.samples.length
+        ? sim.recoveryTracker.samples.reduce((a, b) => a + b, 0) / sim.recoveryTracker.samples.length
+        : sim.recoveryTracker.lastRecovery;
+
+      sim.lastMetrics = {
+        stress: stepMetrics.stress,
+        peakS: sim.events.length ? Math.max(...sim.events.slice(-200).map(e => e.size)) : 0,
+        branching: stepMetrics.branching,
+        conn: stepMetrics.conn,
+        throughput: stepMetrics.throughput,
+        spatialCorr: stepMetrics.spatialCorr,
+        reorg: stepMetrics.reorg || 0,
+        avgRecovery: avgRec
+      };
+
+      sim.series.push({
+        step: sim.step,
+        stress: stepMetrics.stress,
+        conn: stepMetrics.conn,
+        throughput: stepMetrics.throughput,
+        spike: stepMetrics.spike || 0
+      });
+      if (sim.series.length > MAX_HISTORY) sim.series.shift();
+    }
+  }
+
+  function recordCascadeEvent(size, duration, area, branching, trigger, frames) {
+    if (size <= 0) return;
+    const id = sim.events.length + 1;
+    const ev = { id, step: sim.step, size, duration, area, branching, trigger };
+    sim.events.push(ev);
+    if (sim.events.length > MAX_EVENTS) sim.events.shift();
+
+    sim.ledger.unshift(ev);
+    if (sim.ledger.length > MAX_LEDGER) sim.ledger.pop();
+
+    if (frames && frames.length > 0) {
+      sim.replays.unshift({ eventId: id, mode: sim.mode, step: sim.step, size, duration, frames });
+      if (sim.replays.length > MAX_REPLAYS) sim.replays.pop();
+    }
+  }
+
+  // --- MODE 1: ABELIAN SANDPILE ---
+  function stepSandpile(collectReplay) {
+    const N = sim.spN;
+    const z = sim.spZ;
+    const glow = sim.spGlow;
+    const Zc = Math.max(4, Math.round(4 + sim.params.threshold * 4));
+    const grains = Math.max(1, Math.round(sim.params.inputRate * 12));
+    const eps = sim.params.dissipation;
+    const use8 = sim.params.connectivity > 0.65;
+
+    for (let i = 0; i < N * N; i++) glow[i] *= 0.80;
+
+    // Input drive
+    let trigger = 'Drive';
+    for (let g = 0; g < grains; g++) {
+      const idx = Math.floor(sim.rng.next() * N * N);
+      z[idx]++;
+    }
+
+    // Environmental shock disturbance
+    if (sim.rng.next() < sim.params.disturbance * 0.35) {
+      const cx = Math.floor(sim.rng.next() * N);
+      const cy = Math.floor(sim.rng.next() * N);
+      z[cy * N + cx] += Zc * 2;
+      trigger = 'Disturbance';
+    }
+
+    // Stochastic noise grain swap
+    if (sim.params.noise > 0) {
+      const swaps = Math.floor(sim.params.noise * 12);
+      for (let s = 0; s < swaps; s++) {
+        const idx = Math.floor(sim.rng.next() * N * N);
+        if (z[idx] > 0) {
+          const x = idx % N, y = (idx / N) | 0;
+          const nx = Math.min(N - 1, Math.max(0, x + (sim.rng.next() < 0.5 ? 1 : -1)));
+          z[idx]--;
+          z[y * N + nx]++;
+        }
+      }
+    }
+
+    // Preventive repair / smoothing (sub-critical bleed)
+    if (sim.params.repairRate > 0) {
+      const checks = Math.floor(sim.params.repairRate * sim.params.resources * 18);
+      for (let c = 0; c < checks; c++) {
+        const idx = Math.floor(sim.rng.next() * N * N);
+        if (z[idx] >= Zc - 1) z[idx]--;
+      }
+    }
+
+    const res = relaxSandpile(Zc, eps, use8, trigger, collectReplay);
+    return res;
+  }
+
+  function relaxSandpile(Zc, eps, use8, trigger, collectReplay) {
+    const N = sim.spN;
+    const z = sim.spZ;
+    const glow = sim.spGlow;
+
+    let active = [];
+    for (let i = 0; i < N * N; i++) {
+      if (z[i] >= Zc) active.push(i);
+    }
+
+    let size = 0;
+    let duration = 0;
+    const touched = new Set();
+    const frames = [];
+    let prevWave = active.length;
+    let branchSum = 0;
+    let branchCount = 0;
+
+    while (active.length > 0 && duration < 500) {
+      duration++;
+      const nextSet = new Set();
+      const waveCells = [];
+
+      for (let k = 0; k < active.length; k++) {
+        const idx = active[k];
+        if (z[idx] < Zc) continue;
+        const times = Math.floor(z[idx] / Zc);
+        z[idx] -= times * Zc;
+        size += times;
+        touched.add(idx);
+        glow[idx] = 1.0;
+        if (collectReplay && frames.length < 40) waveCells.push(idx);
+
+        const x = idx % N;
+        const y = (idx / N) | 0;
+        const dirs = use8
+          ? [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]]
+          : [[-1,0],[1,0],[0,-1],[0,1]];
+        const perNeighbor = Math.floor(Zc / dirs.length);
+        const rem = Zc - perNeighbor * dirs.length;
+
+        for (let t = 0; t < times; t++) {
+          for (let d = 0; d < dirs.length; d++) {
+            let give = perNeighbor + (d < rem ? 1 : 0);
+            if (give <= 0) continue;
+            if (eps > 0 && sim.rng.next() < eps) continue;
+            const nx = x + dirs[d][0];
+            const ny = y + dirs[d][1];
+            if (nx >= 0 && nx < N && ny >= 0 && ny < N) {
+              const nIdx = ny * N + nx;
+              z[nIdx] += give;
+              if (z[nIdx] >= Zc) nextSet.add(nIdx);
+            }
+          }
+        }
+      }
+
+      if (collectReplay && waveCells.length > 0 && frames.length < 40) {
+        frames.push(waveCells);
+      }
+
+      const nextArr = Array.from(nextSet);
+      if (prevWave > 0 && nextArr.length > 0) {
+        branchSum += nextArr.length / prevWave;
+        branchCount++;
+      }
+      prevWave = nextArr.length;
+      active = nextArr;
+    }
+
+    const branching = branchCount > 0 ? branchSum / branchCount : 0;
+    if (size > 0) {
+      recordCascadeEvent(size, duration, touched.size, branching, trigger, collectReplay ? frames : null);
+    }
+
+    // Compute stress, spatial correlation, throughput
+    let sumZ = 0;
+    let corrNum = 0;
+    let varDen = 0;
+    for (let i = 0; i < N * N; i++) sumZ += z[i];
+    const meanZ = sumZ / (N * N);
+
+    // Sample Moran's I on subgrid step 2 for fast O(N^2/4) spatial correlation
+    for (let y = 0; y < N - 1; y += 2) {
+      for (let x = 0; x < N - 1; x += 2) {
+        const idx = y * N + x;
+        const dz = z[idx] - meanZ;
+        varDen += dz * dz;
+        corrNum += dz * (z[idx + 1] - meanZ) + dz * (z[idx + N] - meanZ);
+      }
+    }
+    const spatialCorr = varDen > 1e-6 ? Math.max(-1, Math.min(1, corrNum / (2 * varDen))) : 0;
+    const stressRatio = meanZ / Zc;
+    const activeRatio = 1 - Math.min(1, touched.size / (N * N));
+
+    return {
+      stress: stressRatio,
+      branching,
+      conn: 1.0,
+      throughput: Math.max(0, 1 - Math.min(1, size / (N * N * 0.5))),
+      spatialCorr,
+      spike: size > 0 ? Math.min(1, Math.log10(size + 1) / 3.5) : 0
+    };
+  }
+
+  // --- MODE 2: FOREST-FIRE CELLULAR AUTOMATON ---
+  function stepForest(collectReplay) {
+    const N = sim.ffN;
+    const st = sim.ffState;
+    const glow = sim.ffGlow;
+    const next = new Uint8Array(st);
+    const pGrow = sim.params.inputRate * 0.045 * (0.4 + 0.6 * sim.params.resources);
+    const pRecover = Math.max(0.05, sim.params.repairRate * (0.4 + 0.6 * sim.params.resources));
+    const fLightning = sim.params.disturbance * 0.0025 + sim.params.noise * 0.0004;
+    const use8 = sim.params.connectivity > 0.55;
+    const pSpread = Math.min(1, (1 - sim.params.dissipation * 0.85) * (0.45 + 0.55 * sim.params.connectivity));
+    const reqNeighbors = sim.params.threshold > 0.72 || sim.params.redundancy > 0.75 ? 2 : 1;
+
+    let burningNow = 0;
+    const waveCells = [];
+
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const idx = y * N + x;
+        glow[idx] *= 0.82;
+        const s = st[idx];
+
+        if (s === 2) {
+          // Burning -> Scorched (3) or Empty (0)
+          next[idx] = sim.params.repairRate < 0.85 ? 3 : 0;
+          glow[idx] = 0.6;
+        } else if (s === 3) {
+          // Scorched cooldown -> Empty
+          if (sim.rng.next() < pRecover) next[idx] = 0;
+        } else if (s === 0) {
+          // Empty -> Tree regrowth
+          if (sim.rng.next() < pGrow) next[idx] = 1;
+        } else if (s === 1) {
+          // Check burning neighbors
+          let burnN = 0;
+          const dirs = use8
+            ? [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]]
+            : [[-1,0],[1,0],[0,-1],[0,1]];
+          for (let d = 0; d < dirs.length; d++) {
+            const nx = x + dirs[d][0];
+            const ny = y + dirs[d][1];
+            if (nx >= 0 && nx < N && ny >= 0 && ny < N && st[ny * N + nx] === 2) {
+              burnN++;
+            }
+          }
+          if ((burnN >= reqNeighbors && sim.rng.next() < pSpread) || sim.rng.next() < fLightning) {
+            next[idx] = 2;
+            glow[idx] = 1.0;
+            burningNow++;
+            if (collectReplay && sim.ffActiveFire.frames.length < 40) waveCells.push(idx);
+          }
+        }
+      }
+    }
+
+    sim.ffState = next;
+
+    // Track multi-tick fire event
+    const af = sim.ffActiveFire;
+    if (burningNow > 0) {
+      if (!af.active) {
+        af.active = true;
+        af.burned = 0;
+        af.duration = 0;
+        af.maxFront = 0;
+        af.trigger = 'Disturbance';
+        af.frames = [];
+      }
+      af.burned += burningNow;
+      af.duration++;
+      af.maxFront = Math.max(af.maxFront, burningNow);
+      if (collectReplay && waveCells.length > 0 && af.frames.length < 40) {
+        af.frames.push(waveCells);
+      }
+    } else if (af.active) {
+      const branching = af.duration > 1 ? af.burned / (af.duration * Math.max(1, af.maxFront * 0.4)) : 0;
+      recordCascadeEvent(af.burned, af.duration, af.burned, branching, af.trigger, collectReplay ? af.frames : null);
+      af.active = false;
+    }
+  }
+
+  function measureForestMetrics() {
+    const N = sim.ffN;
+    const st = sim.ffState;
+    let trees = 0, burning = 0, scorched = 0;
+    let adjTrees = 0;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const s = st[y * N + x];
+        if (s === 1) {
+          trees++;
+          if (x + 1 < N && st[y * N + x + 1] === 1) adjTrees++;
+          if (y + 1 < N && st[(y + 1) * N + x] === 1) adjTrees++;
+        } else if (s === 2) burning++;
+        else if (s === 3) scorched++;
+      }
+    }
+    const total = N * N;
+    const treeFrac = trees / total;
+    const burnFrac = burning / total;
+    const spatialCorr = trees > 0 ? Math.min(1, adjTrees / (2 * trees)) : 0;
+    return {
+      stress: treeFrac, // Fuel accumulation acts as stored criticality stress
+      branching: sim.ffActiveFire.active ? Math.min(3, burning / Math.max(1, sim.ffActiveFire.maxFront * 0.5)) : 0,
+      conn: Math.max(0, 1 - burnFrac * 8 - (scorched / total) * 0.4),
+      throughput: treeFrac,
+      spatialCorr,
+      spike: burning > 0 ? Math.min(1, Math.log10(burning + 1) / 2.5) : 0
+    };
+  }
+
+  // --- MODE 3: RESOURCE-DISTRIBUTION NETWORK ---
+  function stepResourceNetwork(collectReplay) {
+    const nodes = sim.nodes;
+    const edges = sim.edges;
+    const N = nodes.length;
+    calibrateNetworkCapacities();
+
+    for (let n of nodes) n.glow *= 0.78;
+    for (let e of edges) e.glow *= 0.78;
+
+    // 1. Repair failed nodes constrained by resource budget
+    const maxRepairs = Math.max(1, Math.floor(sim.params.resources * N * 0.2));
+    let repaired = 0;
+    for (let n of nodes) {
+      if (n.failed) {
+        n.cooldown -= (0.2 + sim.params.repairRate * 1.4);
+        if (n.cooldown <= 0 && repaired < maxRepairs) {
+          n.failed = false;
+          n.cooldown = 0;
+          n.glow = 0.35;
+          repaired++;
+        }
+      }
+    }
+
+    // 2. Compute baseline demand + input drive + noise + disturbance
+    const drive = 0.4 + sim.params.inputRate * 1.45;
+    let totalDemand = 0;
+    let trigger = 'Drive';
+    for (let n of nodes) {
+      const noiseFactor = 1 + (sim.rng.next() - 0.5) * 2 * sim.params.noise;
+      n.load = n.failed ? 0 : Math.max(0.05, n.baseLoad * drive * noiseFactor);
+      totalDemand += n.baseLoad * drive;
+    }
+
+    if (sim.rng.next() < sim.params.disturbance * 0.32) {
+      const activeNodes = nodes.filter(n => !n.failed);
+      if (activeNodes.length > 0) {
+        const target = activeNodes[Math.floor(sim.rng.next() * activeNodes.length)];
+        target.load += target.capacity * (0.75 + sim.rng.next() * 0.65);
+        target.glow = 0.9;
+        trigger = 'Disturbance';
+      }
+    }
+
+    // 3. Route flow across active edges (iterative load redistribution)
+    const adj = Array.from({ length: N }, () => []);
+    for (let e of edges) {
+      e.flow = 0;
+      if (!e.active || nodes[e.u].failed || nodes[e.v].failed) continue;
+      adj[e.u].push({ to: e.v, e });
+      adj[e.v].push({ to: e.u, e });
+    }
+    for (let pass = 0; pass < 3; pass++) {
+      const delta = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        if (nodes[i].failed || adj[i].length === 0) continue;
+        const surplus = Math.max(0, nodes[i].load - nodes[i].capacity * 0.72);
+        if (surplus > 0) {
+          const share = (surplus * 0.45 * (1 - sim.params.dissipation)) / adj[i].length;
+          delta[i] -= surplus * 0.45;
+          for (let nb of adj[i]) {
+            delta[nb.to] += share;
+            nb.e.flow += share;
+          }
+        }
+      }
+      for (let i = 0; i < N; i++) {
+        if (!nodes[i].failed) nodes[i].load = Math.max(0, nodes[i].load + delta[i]);
+      }
+    }
+
+    // 4. Multi-wave overload cascade
+    let size = 0;
+    let duration = 0;
+    const frames = [];
+    let prevWave = 0;
+    let branchSum = 0;
+    let branchCount = 0;
+
+    while (duration < 40) {
+      const tripped = [];
+      for (let n of nodes) {
+        if (!n.failed && n.load > n.capacity) {
+          tripped.push(n.id);
+        }
+      }
+      if (tripped.length === 0) break;
+
+      duration++;
+      if (prevWave > 0) {
+        branchSum += tripped.length / prevWave;
+        branchCount++;
+      }
+      prevWave = tripped.length;
+      if (collectReplay) frames.push(tripped.slice());
+
+      for (let id of tripped) {
+        const node = nodes[id];
+        node.failed = true;
+        node.cooldown = 3 + (1 - sim.params.repairRate) * 10;
+        node.glow = 1.0;
+        size++;
+
+        const activeNbs = adj[id].filter(nb => !nodes[nb.to].failed);
+        if (activeNbs.length > 0) {
+          const shed = (node.load * (1 - sim.params.dissipation)) / activeNbs.length;
+          for (let nb of activeNbs) {
+            nodes[nb.to].load += shed;
+            nb.e.glow = 1.0;
+          }
+        }
+        node.load = 0;
+      }
+    }
+
+    const branching = branchCount > 0 ? branchSum / branchCount : 0;
+    if (size > 0) {
+      recordCascadeEvent(size, duration, size, branching, trigger, collectReplay ? frames : null);
+    }
+
+    return computeNetworkMetrics(totalDemand, size, branching);
+  }
+
+  // --- MODE 4: ADAPTIVE NETWORK (STRENGTHEN, WEAKEN, FAIL, REWIRE) ---
+  function stepAdaptiveNetwork(collectReplay) {
+    const nodes = sim.nodes;
+    const edges = sim.edges;
+    const N = nodes.length;
+    calibrateNetworkCapacities();
+
+    for (let n of nodes) n.glow *= 0.78;
+    for (let e of edges) e.glow *= 0.78;
+
+    // 1. Recover failed nodes
+    for (let n of nodes) {
+      if (n.failed) {
+        n.cooldown -= (0.25 + sim.params.repairRate * 1.3);
+        if (n.cooldown <= 0) {
+          n.failed = false;
+          n.stress *= 0.35;
+          n.glow = 0.35;
+        }
+      }
+    }
+
+    // 2. Inject stress & diffuse across weighted edges
+    const inFlux = sim.params.inputRate * 0.42;
+    let totalDemand = 0;
+    let trigger = 'Drive';
+    for (let n of nodes) {
+      if (!n.failed) {
+        const nz = (sim.rng.next() - 0.5) * sim.params.noise * 0.4;
+        n.stress = Math.max(0, n.stress + inFlux + nz - sim.params.dissipation * 0.18 * n.stress);
+      }
+      totalDemand += n.threshold;
+    }
+
+    if (sim.rng.next() < sim.params.disturbance * 0.32) {
+      const activeNodes = nodes.filter(n => !n.failed);
+      if (activeNodes.length > 0) {
+        const target = activeNodes[Math.floor(sim.rng.next() * activeNodes.length)];
+        target.stress += target.threshold * 0.95;
+        target.glow = 0.9;
+        trigger = 'Disturbance';
+      }
+    }
+
+    // Diffuse & Hebbian strengthen/weaken
+    const diffRate = 0.18 * (0.3 + sim.params.connectivity * 0.9);
+    const dStress = new Float32Array(N);
+    for (let e of edges) {
+      if (!e.active) continue;
+      const u = nodes[e.u], v = nodes[e.v];
+      if (u.failed || v.failed) {
+        e.weight = Math.max(0.05, e.weight - 0.02);
+        continue;
+      }
+      const grad = (u.stress - v.stress) * e.weight * diffRate;
+      dStress[e.u] -= grad;
+      dStress[e.v] += grad;
+      e.flow = Math.abs(grad);
+
+      const loadRatio = Math.max(u.stress / u.threshold, v.stress / v.threshold);
+      if (loadRatio < 0.85) {
+        e.weight = Math.min(1.0, e.weight + 0.012 * (0.4 + sim.params.resources));
+      } else {
+        e.weight = Math.max(0.06, e.weight - 0.018);
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      if (!nodes[i].failed) nodes[i].stress = Math.max(0, nodes[i].stress + dStress[i]);
+      nodes[i].load = nodes[i].stress;
+      nodes[i].capacity = nodes[i].threshold;
+    }
+
+    // 3. Cascading stress discharge + edge damage/severing
+    let size = 0;
+    let duration = 0;
+    const frames = [];
+    let prevWave = 0;
+    let branchSum = 0;
+    let branchCount = 0;
+
+    while (duration < 35) {
+      const firing = [];
+      for (let n of nodes) {
+        if (!n.failed && n.stress >= n.threshold) firing.push(n.id);
+      }
+      if (firing.length === 0) break;
+
+      duration++;
+      if (prevWave > 0) {
+        branchSum += firing.length / prevWave;
+        branchCount++;
+      }
+      prevWave = firing.length;
+      if (collectReplay) frames.push(firing.slice());
+
+      for (let id of firing) {
+        const node = nodes[id];
+        const release = node.threshold * (1 - sim.params.dissipation);
+        node.stress = Math.max(0, node.stress - node.threshold);
+        node.failed = true;
+        node.cooldown = 2 + (1 - sim.params.repairRate) * 7;
+        node.glow = 1.0;
+        size++;
+
+        const incEdges = edges.filter(e => e.active && (e.u === id || e.v === id));
+        let wSum = 0;
+        for (let e of incEdges) wSum += e.weight;
+        if (wSum > 0) {
+          for (let e of incEdges) {
+            const other = e.u === id ? e.v : e.u;
+            if (!nodes[other].failed) {
+              nodes[other].stress += release * (e.weight / wSum);
+            }
+            e.weight -= 0.16;
+            e.glow = 1.0;
+            if (e.weight < 0.08) {
+              e.active = false;
+              e.weight = 0;
+            }
+          }
+        }
+      }
+    }
+
+    // 4. Adaptive repair & topological rewiring
+    const repairBudget = sim.params.repairRate * sim.params.resources;
+    if (repairBudget > 0.05) {
+      const activeSet = new Set();
+      for (let e of edges) {
+        if (e.active) activeSet.add(`${Math.min(e.u, e.v)}-${Math.max(e.u, e.v)}`);
+      }
+      const broken = edges.filter(e => !e.active);
+      const maxHeal = Math.max(1, Math.floor(repairBudget * 3));
+      let healed = 0;
+      for (let e of broken) {
+        if (healed >= maxHeal) break;
+        if (sim.rng.next() < repairBudget * 0.45) {
+          if (sim.rng.next() < 0.6) {
+            // Rewire one endpoint to an under-stressed node (emergent reorganization)
+            const anchor = sim.rng.next() < 0.5 ? e.u : e.v;
+            const candidates = nodes
+              .filter(n => n.id !== anchor && !n.failed && !activeSet.has(`${Math.min(anchor, n.id)}-${Math.max(anchor, n.id)}`))
+              .sort((a, b) => (a.stress / a.threshold) - (b.stress / b.threshold));
+            if (candidates.length > 0) {
+              const pick = candidates[Math.floor(sim.rng.next() * Math.min(4, candidates.length))];
+              e.u = Math.min(anchor, pick.id);
+              e.v = Math.max(anchor, pick.id);
+              sim.rewireCount++;
+            }
+          }
+          e.active = true;
+          e.weight = 0.48 + sim.rng.next() * 0.25;
+          e.glow = 0.5;
+          activeSet.add(`${e.u}-${e.v}`);
+          healed++;
+        }
+      }
+    }
+
+    const branching = branchCount > 0 ? branchSum / branchCount : 0;
+    if (size > 0) {
+      recordCascadeEvent(size, duration, size, branching, trigger, collectReplay ? frames : null);
+    }
+
+    return computeNetworkMetrics(totalDemand, size, branching);
+  }
+
+  function computeNetworkMetrics(totalDemand, cascadeSize, branching) {
+    const nodes = sim.nodes;
+    const edges = sim.edges;
+    const N = nodes.length;
+
+    // Giant Connected Component (BFS)
+    const visited = new Uint8Array(N);
+    const adj = Array.from({ length: N }, () => []);
+    let activeEdges = 0;
+    let rewiredCurrent = 0;
+    for (let e of edges) {
+      if (e.active && !nodes[e.u].failed && !nodes[e.v].failed) {
+        adj[e.u].push(e.v);
+        adj[e.v].push(e.u);
+        activeEdges++;
+        const k = `${Math.min(e.u, e.v)}-${Math.max(e.u, e.v)}`;
+        if (!sim.initialEdgeKeys.has(k)) rewiredCurrent++;
+      }
+    }
+
+    let maxComp = 0;
+    for (let i = 0; i < N; i++) {
+      if (visited[i] || nodes[i].failed) continue;
+      let count = 0;
+      const q = [i];
+      visited[i] = 1;
+      while (q.length > 0) {
+        const cur = q.pop();
+        count++;
+        for (let nb of adj[cur]) {
+          if (!visited[nb]) {
+            visited[nb] = 1;
+            q.push(nb);
+          }
+        }
+      }
+      if (count > maxComp) maxComp = count;
+    }
+
+    let stressSum = 0;
+    let activeNodes = 0;
+    let served = 0;
+    for (let n of nodes) {
+      if (!n.failed) {
+        activeNodes++;
+        stressSum += Math.min(1.5, n.load / Math.max(0.1, n.capacity));
+        served += Math.min(n.load, n.capacity);
+      }
+    }
+    const meanStress = activeNodes > 0 ? stressSum / activeNodes : 1;
+    const conn = maxComp / N;
+    const throughput = totalDemand > 0 ? Math.min(1, activeNodes / N * (0.4 + 0.6 * conn)) : 1;
+
+    // Edge-level stress correlation
+    let corrAcc = 0;
+    let corrCnt = 0;
+    for (let e of edges) {
+      if (e.active) {
+        const su = nodes[e.u].failed ? 1 : nodes[e.u].load / Math.max(0.1, nodes[e.u].capacity);
+        const sv = nodes[e.v].failed ? 1 : nodes[e.v].load / Math.max(0.1, nodes[e.v].capacity);
+        corrAcc += (su - meanStress) * (sv - meanStress);
+        corrCnt++;
+      }
+    }
+    const spatialCorr = corrCnt > 0 ? Math.max(-1, Math.min(1, corrAcc / corrCnt)) : 0;
+    const reorg = activeEdges > 0 ? Math.round((rewiredCurrent / Math.max(1, sim.initialEdgeKeys.size)) * 100) : 0;
+
+    return {
+      stress: meanStress,
+      branching,
+      conn,
+      throughput,
+      spatialCorr,
+      reorg,
+      spike: cascadeSize > 0 ? Math.min(1, cascadeSize / (N * 0.4)) : 0
+    };
+  }
+
+  /* =========================================================================
+     5. STATISTICAL DISTRIBUTION FITTING (POWER LAW vs EXP vs LOGNORMAL)
+     ========================================================================= */
+  function erfc(x) {
+    const z = Math.abs(x);
+    const t = 1 / (1 + 0.5 * z);
+    const ans = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 +
+      t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 +
+      t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+    return x >= 0 ? ans : 2 - ans;
+  }
+
+  function normCDF(z) {
+    return 0.5 * erfc(-z / Math.SQRT2);
+  }
+
+  function analyzeDistributions(rawValues, xMin) {
+    const nTotal = rawValues.length;
+    const tail = rawValues.filter(v => v >= xMin).sort((a, b) => a - b);
+    const nTail = tail.length;
+    if (nTail < 5) {
+      return { nTotal, nTail, insufficient: true, tail };
+    }
+
+    // 1. Power Law MLE (continuous/discrete-corrected)
+    let logSum = 0;
+    const xBase = Math.max(0.5, xMin - 0.5);
+    for (let x of tail) logSum += Math.log(x / xBase);
+    const alpha = logSum > 0 ? 1 + nTail / logSum : 2.5;
+    const plSafeAlpha = Math.max(1.05, Math.min(6.0, alpha));
+
+    // 2. Exponential MLE on shifted support [xMin, inf)
+    let shiftSum = 0;
+    for (let x of tail) shiftSum += (x - xMin);
+    const lambda = shiftSum > 0 ? nTail / shiftSum : 0.5;
+
+    // 3. Lognormal MLE on tail (conditional/truncated normalization on [xMin, inf))
+    const logs = tail.map(x => Math.log(x));
+    const mu = logs.reduce((s, v) => s + v, 0) / nTail;
+    let varLog = 0;
+    for (let lv of logs) varLog += (lv - mu) * (lv - mu);
+    const sigma = Math.max(0.15, Math.sqrt(varLog / Math.max(1, nTail - 1)));
+    const zMin = (Math.log(xMin) - mu) / sigma;
+    const lnTailNorm = Math.max(1e-8, 1 - normCDF(zMin));
+
+    // Pointwise log-likelihoods & KS distances
+    const llPL = [];
+    const llExp = [];
+    const llLN = [];
+    let ksPL = 0, ksExp = 0, ksLN = 0;
+
+    for (let i = 0; i < nTail; i++) {
+      const x = tail[i];
+      // Empirical CCDF S(x) before point i vs at point i
+      const empCCDF = (nTail - i) / nTail;
+      const empNext = (nTail - i - 1) / nTail;
+
+      const ccdfPL = Math.pow(x / xMin, 1 - plSafeAlpha);
+      const ccdfExp = Math.exp(-lambda * (x - xMin));
+      const ccdfLN = Math.min(1, (1 - normCDF((Math.log(x) - mu) / sigma)) / lnTailNorm);
+
+      ksPL = Math.max(ksPL, Math.abs(empCCDF - ccdfPL), Math.abs(empNext - ccdfPL));
+      ksExp = Math.max(ksExp, Math.abs(empCCDF - ccdfExp), Math.abs(empNext - ccdfExp));
+      ksLN = Math.max(ksLN, Math.abs(empCCDF - ccdfLN), Math.abs(empNext - ccdfLN));
+
+      // Densities normalized on [xMin, inf)
+      const lpPL = Math.log(plSafeAlpha - 1) - Math.log(xMin) - plSafeAlpha * Math.log(x / xMin);
+      const lpExp = Math.log(Math.max(1e-9, lambda)) - lambda * (x - xMin);
+      const z = (Math.log(x) - mu) / sigma;
+      const lpLN = -Math.log(x * sigma * Math.sqrt(2 * Math.PI)) - 0.5 * z * z - Math.log(lnTailNorm);
+
+      llPL.push(lpPL);
+      llExp.push(lpExp);
+      llLN.push(lpLN);
+    }
+
+    function vuong(llA, llB) {
+      let R = 0;
+      const diffs = [];
+      for (let i = 0; i < nTail; i++) {
+        const d = llA[i] - llB[i];
+        diffs.push(d);
+        R += d;
+      }
+      const meanD = R / nTail;
+      let v = 0;
+      for (let d of diffs) v += (d - meanD) * (d - meanD);
+      const sd = Math.sqrt(v / Math.max(1, nTail - 1));
+      const z = sd > 1e-9 ? R / (Math.sqrt(nTail) * sd) : 0;
+      const p = erfc(Math.abs(z) / Math.SQRT2);
+      return { R, z, p };
+    }
+
+    return {
+      nTotal,
+      nTail,
+      insufficient: false,
+      tail,
+      pl: { alpha: plSafeAlpha, ks: ksPL, ccdf: x => Math.pow(x / xMin, 1 - plSafeAlpha) },
+      exp: { lambda, ks: ksExp, ccdf: x => Math.exp(-lambda * (x - xMin)), vuong: vuong(llPL, llExp) },
+      ln: { mu, sigma, norm: lnTailNorm, ks: ksLN, ccdf: x => Math.min(1, (1 - normCDF((Math.log(x) - mu) / sigma)) / lnTailNorm), vuong: vuong(llPL, llLN) }
+    };
+  }
+
+  /* =========================================================================
+     6. CANVAS RENDERING: FURNACE STAGE, LOG-LOG PLOT, TIME-SERIES / SWEEP
+     ========================================================================= */
+  function resizeCanvasHiDPI(canvas) {
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(200, Math.floor(rect.width));
+    const h = Math.max(180, Math.floor(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function stressColor(t, glow = 0) {
+    const c = Math.max(0, Math.min(1, t));
+    if (glow > 0.35) {
+      return glow > 0.72 ? PALETTE.moltenCore : PALETTE.warning;
+    }
+    if (c < 0.25) return PALETTE.bg;
+    if (c < 0.55) return PALETTE.primaryContainer;
+    if (c < 0.85) return PALETTE.primary;
+    return PALETTE.warning;
+  }
+
+  function renderFurnaceCanvas() {
+    const canvas = document.getElementById('furnace-canvas');
+    const info = resizeCanvasHiDPI(canvas);
+    if (!info) return;
+    const { ctx, w, h } = info;
+
+    ctx.fillStyle = PALETTE.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle obsidian grid texture
+    ctx.strokeStyle = PALETTE.outlineVariant;
+    ctx.lineWidth = 0.5;
+    ctx.globalAlpha = 0.22;
+    for (let x = 0; x < w; x += 32) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 32) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // Determine if Replay overlay is active
+    const replayActive = sim.replay.active && sim.replay.entry;
+    const activeWaveCells = replayActive
+      ? new Set(sim.replay.entry.frames[sim.replay.waveIdx] || [])
+      : null;
+
+    if (sim.mode === 'sandpile') {
+      const N = sim.spN;
+      const Zc = Math.max(4, Math.round(4 + sim.params.threshold * 4));
+      const pad = 24;
+      const size = Math.min(w - pad * 2, h - pad * 2);
+      const cell = size / N;
+      const ox = (w - size) / 2;
+      const oy = (h - size) / 2;
+
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const idx = y * N + x;
+          const val = sim.spZ[idx];
+          const gl = replayActive ? (activeWaveCells.has(idx) ? 1.0 : 0) : sim.spGlow[idx];
+          const ratio = val / Zc;
+          if (val === 0 && gl < 0.05) continue;
+
+          if (gl > 0.25) {
+            ctx.fillStyle = gl > 0.7 ? PALETTE.moltenCore : PALETTE.warning;
+          } else if (ratio >= 0.75) {
+            ctx.fillStyle = PALETTE.primary;
+          } else if (ratio >= 0.5) {
+            ctx.fillStyle = PALETTE.tertiary;
+          } else if (ratio >= 0.25) {
+            ctx.fillStyle = PALETTE.primaryContainer;
+          } else {
+            ctx.fillStyle = PALETTE.cooledSlag;
+          }
+          ctx.fillRect(ox + x * cell, oy + y * cell, Math.max(1, cell - 0.6), Math.max(1, cell - 0.6));
+        }
+      }
+      ctx.strokeStyle = PALETTE.outline;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(ox - 1, oy - 1, size + 2, size + 2);
+
+    } else if (sim.mode === 'forest') {
+      const N = sim.ffN;
+      const pad = 24;
+      const size = Math.min(w - pad * 2, h - pad * 2);
+      const cell = size / N;
+      const ox = (w - size) / 2;
+      const oy = (h - size) / 2;
+
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const idx = y * N + x;
+          const s = sim.ffState[idx];
+          const inWave = replayActive && activeWaveCells.has(idx);
+          if (inWave) {
+            ctx.fillStyle = PALETTE.moltenCore;
+          } else if (s === 2) {
+            ctx.fillStyle = sim.ffGlow[idx] > 0.7 ? PALETTE.moltenCore : PALETTE.primary;
+          } else if (s === 1) {
+            ctx.fillStyle = PALETTE.positive;
+          } else if (s === 3) {
+            ctx.fillStyle = PALETTE.cooledSlag;
+          } else {
+            continue;
+          }
+          ctx.fillRect(ox + x * cell, oy + y * cell, Math.max(1, cell - 0.4), Math.max(1, cell - 0.4));
+        }
+      }
+      ctx.strokeStyle = PALETTE.outline;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(ox - 1, oy - 1, size + 2, size + 2);
+
+    } else {
+      // Resource or Adaptive Network
+      const nodes = sim.nodes;
+      const edges = sim.edges;
+      const pad = 36;
+      const gw = w - pad * 2;
+      const gh = h - pad * 2;
+
+      // Draw edges
+      for (let e of edges) {
+        const u = nodes[e.u], v = nodes[e.v];
+        const ux = pad + u.x * gw, uy = pad + u.y * gh;
+        const vx = pad + v.x * gw, vy = pad + v.y * gh;
+        ctx.beginPath();
+        ctx.moveTo(ux, uy);
+        ctx.lineTo(vx, vy);
+        if (!e.active) {
+          ctx.strokeStyle = PALETTE.outlineVariant;
+          ctx.setLineDash([3, 4]);
+          ctx.lineWidth = 0.8;
+          ctx.globalAlpha = 0.35;
+        } else {
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 0.3 + 0.65 * e.weight;
+          if (e.glow > 0.35) {
+            ctx.strokeStyle = PALETTE.warning;
+            ctx.lineWidth = 2.4;
+          } else {
+            ctx.strokeStyle = PALETTE.tertiary;
+            ctx.lineWidth = 0.8 + e.weight * 1.8;
+          }
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+
+      // Draw nodes
+      for (let n of nodes) {
+        const nx = pad + n.x * gw;
+        const ny = pad + n.y * gh;
+        const rad = 4.5 + Math.min(7, n.deg * 0.75);
+        const ratio = n.failed ? 1.1 : n.load / Math.max(0.1, n.capacity);
+        const inWave = replayActive && activeWaveCells.has(n.id);
+
+        if (n.glow > 0.25 || inWave) {
+          ctx.beginPath();
+          ctx.arc(nx, ny, rad + 6, 0, Math.PI * 2);
+          ctx.fillStyle = inWave ? 'rgba(255, 240, 194, 0.28)' : 'rgba(239, 125, 59, 0.25)';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(nx, ny, rad, 0, Math.PI * 2);
+        if (inWave) {
+          ctx.fillStyle = PALETTE.moltenCore;
+        } else if (n.failed) {
+          ctx.fillStyle = PALETTE.error;
+        } else if (ratio > 0.85) {
+          ctx.fillStyle = PALETTE.warning;
+        } else if (ratio > 0.55) {
+          ctx.fillStyle = PALETTE.primary;
+        } else {
+          ctx.fillStyle = PALETTE.positive;
+        }
+        ctx.fill();
+        ctx.strokeStyle = PALETTE.bg;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+
+    // Update HUD pill
+    const hud = document.getElementById('hud-mode-readout');
+    if (hud) {
+      const modeTag = sim.mode.toUpperCase();
+      const shape = sim.mode === 'sandpile' ? '48×48' : sim.mode === 'forest' ? '64×64' : `${sim.nodes.length} NODES`;
+      const replayTag = replayActive ? ` · REPLAY #${sim.replay.entry.eventId}` : '';
+      hud.textContent = `${modeTag} · ${shape} · STEP ${sim.step}${replayTag}`;
+    }
+  }
+
+  function renderDistChart() {
+    const canvas = document.getElementById('dist-canvas');
+    const info = resizeCanvasHiDPI(canvas);
+    if (!info) return;
+    const { ctx, w, h } = info;
+
+    ctx.fillStyle = PALETTE.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 48, r: 16, t: 18, b: 34 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const raw = sim.events.map(e => sim.distMetric === 'size' ? e.size : e.duration).filter(v => v >= 1);
+    const analysis = analyzeDistributions(raw, sim.xMin);
+
+    if (raw.length < 3) {
+      ctx.fillStyle = PALETTE.onVariant;
+      ctx.font = `12px ${tok('--font-label', 'monospace')}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('Awaiting cascade events to populate log-log axes…', w / 2, h / 2);
+      updateFitDiagnosticsUI(analysis);
+      return;
+    }
+
+    const sorted = raw.slice().sort((a, b) => a - b);
+    const xMax = Math.max(10, sorted[sorted.length - 1]);
+    const logXMin = 0;
+    const logXMax = Math.max(1.2, Math.log10(xMax * 1.15));
+
+    // Build points (CCDF or log-binned PDF)
+    const pts = [];
+    if (sim.distMode === 'ccdf') {
+      const uniq = [];
+      for (let i = 0; i < sorted.length; i++) {
+        if (i === 0 || sorted[i] !== sorted[i - 1]) {
+          uniq.push({ x: sorted[i], y: (sorted.length - i) / sorted.length });
+        }
+      }
+      pts.push(...uniq);
+    } else {
+      // Logarithmic binning
+      const bins = 14;
+      const stepLog = logXMax / bins;
+      const counts = new Array(bins).fill(0);
+      for (let v of sorted) {
+        const b = Math.min(bins - 1, Math.floor(Math.log10(v) / stepLog));
+        counts[b]++;
+      }
+      for (let b = 0; b < bins; b++) {
+        if (counts[b] === 0) continue;
+        const left = Math.pow(10, b * stepLog);
+        const right = Math.pow(10, (b + 1) * stepLog);
+        const center = Math.sqrt(left * right);
+        const density = counts[b] / (sorted.length * (right - left));
+        if (density > 0) pts.push({ x: center, y: density });
+      }
+    }
+
+    const minYVal = pts.length ? Math.min(...pts.map(p => p.y)) : 0.001;
+    const logYMin = Math.min(-2.5, Math.floor(Math.log10(minYVal) * 2) / 2);
+    const logYMax = 0.1;
+
+    const mapX = v => pad.l + ((Math.log10(Math.max(1, v)) - logXMin) / (logXMax - logXMin)) * pw;
+    const mapY = y => pad.t + (1 - (Math.log10(Math.max(1e-6, y)) - logYMin) / (logYMax - logYMin)) * ph;
+
+    // Gridlines
+    ctx.strokeStyle = PALETTE.outlineVariant;
+    ctx.lineWidth = 1;
+    ctx.font = `10px ${tok('--font-label', 'monospace')}`;
+    ctx.fillStyle = PALETTE.onVariant;
+
+    for (let lx = 0; lx <= Math.ceil(logXMax); lx++) {
+      const x = mapX(Math.pow(10, lx));
+      if (x < pad.l || x > w - pad.r) continue;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(`10^${lx}`, x, h - pad.b + 14);
+    }
+    for (let ly = Math.ceil(logYMin); ly <= 0; ly++) {
+      const y = mapY(Math.pow(10, ly));
+      if (y < pad.t || y > h - pad.b) continue;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(`10^${ly}`, pad.l - 6, y + 3);
+    }
+
+    // x_min marker line
+    const xMinPx = mapX(sim.xMin);
+    ctx.save();
+    ctx.strokeStyle = PALETTE.outline;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(xMinPx, pad.t);
+    ctx.lineTo(xMinPx, h - pad.b);
+    ctx.stroke();
+    ctx.restore();
+
+    // Empirical points
+    ctx.fillStyle = PALETTE.onSurface;
+    for (let p of pts) {
+      const cx = mapX(p.x), cy = mapY(p.y);
+      if (cy < pad.t || cy > h - pad.b) continue;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Draw fitted curves on CCDF view when sufficient tail exists
+    if (!analysis.insufficient && sim.distMode === 'ccdf') {
+      const tailFrac = analysis.nTail / analysis.nTotal;
+      const showPL = document.getElementById('fit-pl')?.checked;
+      const showExp = document.getElementById('fit-exp')?.checked;
+      const showLN = document.getElementById('fit-ln')?.checked;
+
+      function drawFitCurve(fn, color, dash) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        let started = false;
+        for (let k = 0; k <= 40; k++) {
+          const lx = Math.log10(sim.xMin) + (k / 40) * (logXMax - Math.log10(sim.xMin));
+          const xv = Math.pow(10, lx);
+          const yv = fn(xv) * tailFrac;
+          if (yv < Math.pow(10, logYMin)) break;
+          const px = mapX(xv), py = mapY(yv);
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (showPL) drawFitCurve(analysis.pl.ccdf, PALETTE.data1, null);
+      if (showExp) drawFitCurve(analysis.exp.ccdf, PALETTE.data2, [5, 3]);
+      if (showLN) drawFitCurve(analysis.ln.ccdf, PALETTE.data3, [2, 3]);
+    }
+
+    // Axis title
+    ctx.fillStyle = PALETTE.onVariant;
+    ctx.textAlign = 'center';
+    ctx.fillText(sim.distMetric === 'size' ? 'Cascade Size S (log)' : 'Cascade Duration T (log)', pad.l + pw / 2, h - 4);
+
+    updateFitDiagnosticsUI(analysis);
+  }
+
+  function updateFitDiagnosticsUI(a) {
+    const verdictEl = document.getElementById('fit-verdict');
+    const tbody = document.getElementById('fit-table-body');
+    if (!verdictEl || !tbody) return;
+
+    if (a.insufficient) {
+      verdictEl.className = 'fit-verdict-box verdict-caution';
+      verdictEl.innerHTML = `<strong>Insufficient tail sample (n<sub>tail</sub> = ${a.nTail} &lt; 50).</strong> Cannot distinguish power-law scaling from exponential or lognormal tails.`;
+      tbody.innerHTML = `
+        <tr><td>Power Law</td><td>n<sub>tail</sub>=${a.nTail}</td><td>—</td><td>—</td></tr>
+        <tr><td>Exponential</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Lognormal</td><td>—</td><td>—</td><td>—</td></tr>
+      `;
+      return;
+    }
+
+    const lowN = a.nTail < 50;
+    const plFavExp = a.exp.vuong.R > 0 && a.exp.vuong.p < 0.05;
+    const plFavLN = a.ln.vuong.R > 0 && a.ln.vuong.p < 0.05;
+
+    if (lowN) {
+      verdictEl.className = 'fit-verdict-box verdict-caution';
+      verdictEl.innerHTML = `<strong>Small tail (n<sub>tail</sub> = ${a.nTail} / ${a.nTotal}).</strong> Heavy tails at small sample size are noisy — run longer before inferring distribution class.`;
+    } else if (plFavExp && plFavLN && a.pl.ks < 0.12) {
+      verdictEl.className = 'fit-verdict-box verdict-favored';
+      verdictEl.innerHTML = `<strong>Power law statistically favored over Exponential &amp; Lognormal</strong> (n<sub>tail</sub> = ${a.nTail}, D = ${a.pl.ks.toFixed(3)}). Still subject to finite-size cutoffs; not standalone proof of criticality.`;
+    } else {
+      verdictEl.className = 'fit-verdict-box verdict-caution';
+      verdictEl.innerHTML = `<strong>Heavy tail ≠ power law (n<sub>tail</sub> = ${a.nTail}).</strong> Exponential or Lognormal fits competitively (KS D: PL ${a.pl.ks.toFixed(3)} vs LN ${a.ln.ks.toFixed(3)} vs Exp ${a.exp.ks.toFixed(3)}).`;
+    }
+
+    tbody.innerHTML = `
+      <tr>
+        <td style="color:var(--data-1);">Power Law</td>
+        <td>α = ${a.pl.alpha.toFixed(2)}</td>
+        <td>${a.pl.ks.toFixed(3)}</td>
+        <td>baseline (n=${a.nTail})</td>
+      </tr>
+      <tr>
+        <td style="color:var(--data-2);">Exponential</td>
+        <td>λ = ${a.exp.lambda.toFixed(3)}</td>
+        <td>${a.exp.ks.toFixed(3)}</td>
+        <td>R=${a.exp.vuong.R.toFixed(1)} (p=${a.exp.vuong.p.toFixed(2)})</td>
+      </tr>
+      <tr>
+        <td style="color:var(--data-3);">Lognormal</td>
+        <td>μ=${a.ln.mu.toFixed(2)}, σ=${a.ln.sigma.toFixed(2)}</td>
+        <td>${a.ln.ks.toFixed(3)}</td>
+        <td>R=${a.ln.vuong.R.toFixed(1)} (p=${a.ln.vuong.p.toFixed(2)})</td>
+      </tr>
+    `;
+  }
+
+  function renderSeriesChart() {
+    const canvas = document.getElementById('series-canvas');
+    const info = resizeCanvasHiDPI(canvas);
+    if (!info) return;
+    const { ctx, w, h } = info;
+
+    ctx.fillStyle = PALETTE.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 42, r: 16, t: 18, b: 34 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    if (sim.seriesView === 'sweep') {
+      const sr = sim.sweepResults;
+      if (!sr || sr.points.length === 0) {
+        ctx.fillStyle = PALETTE.onVariant;
+        ctx.font = `12px ${tok('--font-label', 'monospace')}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('Run a parameter sweep from the right rail to plot phase responses.', w / 2, h / 2);
+        return;
+      }
+      const pts = sr.points;
+      const maxS = Math.max(5, ...pts.map(p => p.meanS));
+      ctx.strokeStyle = PALETTE.outlineVariant;
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = pad.t + (g / 4) * ph;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      }
+
+      const xPos = i => pad.l + (i / Math.max(1, pts.length - 1)) * pw;
+
+      // Throughput curve (green)
+      ctx.strokeStyle = PALETTE.data3;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const x = xPos(i), y = pad.t + (1 - p.meanThroughput) * ph;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Mean Cascade Size curve (ember)
+      ctx.strokeStyle = PALETTE.data1;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const x = xPos(i), y = pad.t + (1 - p.meanS / maxS) * ph;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = PALETTE.onVariant;
+      ctx.font = `10px ${tok('--font-label', 'monospace')}`;
+      ctx.textAlign = 'center';
+      pts.forEach((p, i) => {
+        if (i % 2 === 0 || i === pts.length - 1) {
+          ctx.fillText(p.val.toFixed(2), xPos(i), h - pad.b + 14);
+        }
+        ctx.fillStyle = PALETTE.data1;
+        ctx.beginPath();
+        ctx.arc(xPos(i), pad.t + (1 - p.meanS / maxS) * ph, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = PALETTE.onVariant;
+      });
+      ctx.fillText(`Swept Parameter: ${sr.param} (Max Mean S = ${maxS.toFixed(1)})`, pad.l + pw / 2, h - 4);
+      return;
+    }
+
+    // Time series view
+    const data = sim.series;
+    if (data.length < 2) {
+      ctx.fillStyle = PALETTE.onVariant;
+      ctx.font = `12px ${tok('--font-label', 'monospace')}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('Advancing simulation… time series will stream here.', w / 2, h / 2);
+      return;
+    }
+
+    ctx.strokeStyle = PALETTE.outlineVariant;
+    ctx.lineWidth = 1;
+    ctx.font = `10px ${tok('--font-label', 'monospace')}`;
+    ctx.fillStyle = PALETTE.onVariant;
+    for (let g = 0; g <= 4; g++) {
+      const y = pad.t + (g / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText((1 - g / 4).toFixed(2), pad.l - 6, y + 3);
+    }
+
+    const xAt = i => pad.l + (i / Math.max(1, data.length - 1)) * pw;
+
+    // Cascade spike bars
+    ctx.fillStyle = PALETTE.data5;
+    ctx.globalAlpha = 0.42;
+    data.forEach((d, i) => {
+      if (d.spike > 0.01) {
+        const x = xAt(i);
+        const bh = Math.min(ph, d.spike * ph);
+        ctx.fillRect(x - 1, pad.t + ph - bh, 2.5, bh);
+      }
+    });
+    ctx.globalAlpha = 1;
+
+    function strokeMetric(getter, color) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      data.forEach((d, i) => {
+        const val = Math.max(0, Math.min(1, getter(d)));
+        const x = xAt(i), y = pad.t + (1 - val) * ph;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    strokeMetric(d => d.conn, PALETTE.data3);
+    strokeMetric(d => d.throughput, PALETTE.data4);
+    strokeMetric(d => d.stress, PALETTE.data1);
+
+    ctx.fillStyle = PALETTE.onVariant;
+    ctx.textAlign = 'center';
+    ctx.fillText(`Steps ${data[0].step} – ${data[data.length - 1].step}`, pad.l + pw / 2, h - 4);
+  }
+
+  function renderTelemetryAndLedger() {
+    const m = sim.lastMetrics;
+    const recent100 = sim.events.filter(e => e.step > sim.step - 100).length;
+
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt('kpi-cascades', String(sim.events.length));
+    setTxt('kpi-freq', `${recent100}.0 / 100t`);
+    setTxt('kpi-stress', m.stress.toFixed(2));
+    setTxt('kpi-peak', `Peak S: ${m.peakS}`);
+    setTxt('kpi-branching', m.branching.toFixed(2));
+    setTxt('kpi-conn', `${Math.round(m.conn * 100)}%`);
+    setTxt('kpi-throughput', `${Math.round(m.throughput * 100)}%`);
+    setTxt('kpi-spatial', `Corr: ${m.spatialCorr.toFixed(2)}`);
+    setTxt('kpi-recovery', m.avgRecovery !== null ? `${m.avgRecovery.toFixed(1)}t` : '—');
+    setTxt('kpi-reorg', `Reorg: ${m.reorg}%`);
+
+    const ledgerEl = document.getElementById('ledger-list');
+    const countEl = document.getElementById('ledger-count');
+    if (countEl) countEl.textContent = `${sim.events.length} Events`;
+
+    if (ledgerEl) {
+      if (sim.ledger.length === 0) {
+        ledgerEl.innerHTML = `<div class="observation-well" style="font-size: 0.78rem; color: var(--on-surface-variant);">No cascades logged yet. Click <strong>Ignite</strong> or click the furnace canvas to inject stress.</div>`;
+      } else {
+        const replayIds = new Set(sim.replays.map(r => r.eventId));
+        ledgerEl.innerHTML = sim.ledger.slice(0, 24).map(ev => {
+          const canReplay = replayIds.has(ev.id);
+          const isActiveReplay = sim.replay.active && sim.replay.entry && sim.replay.entry.eventId === ev.id;
+          const badgeCls = ev.size >= 40 ? 'badge-error' : ev.size >= 10 ? 'badge-ember' : 'badge';
+          return `
+            <div class="ledger-item ${isActiveReplay ? 'is-replay' : ''}">
+              <div>
+                <div class="ledger-title">Cascade #${ev.id} · S=${ev.size} · T=${ev.duration}w</div>
+                <div class="ledger-meta">t=${ev.step} · ${ev.trigger} · σ<sub>b</sub>=${ev.branching.toFixed(2)}</div>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="badge ${badgeCls}">${ev.size >= 40 ? 'SURGE' : ev.size >= 10 ? 'CASCADE' : 'LOCAL'}</span>
+                ${canReplay ? `<button type="button" class="btn btn-sm" onclick="startReplay(${ev.id})">Replay</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+  }
+
+  function renderAll() {
+    renderFurnaceCanvas();
+    renderDistChart();
+    renderSeriesChart();
+    renderTelemetryAndLedger();
+  }
+
+  /* =========================================================================
+     7. INTERACTIVE CANVAS BRUSHES & NON-DESTRUCTIVE CASCADE REPLAY
+     ========================================================================= */
+  function handleCanvasInteraction(evt, isClick) {
+    const canvas = document.getElementById('furnace-canvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = evt.clientX - rect.left;
+    const py = evt.clientY - rect.top;
+    const w = rect.width;
+    const h = rect.height;
+    const readout = document.getElementById('inspector-readout');
+
+    if (sim.mode === 'sandpile' || sim.mode === 'forest') {
+      const N = sim.mode === 'sandpile' ? sim.spN : sim.ffN;
+      const pad = 24;
+      const size = Math.min(w - pad * 2, h - pad * 2);
+      const ox = (w - size) / 2, oy = (h - size) / 2;
+      const gx = Math.floor(((px - ox) / size) * N);
+      const gy = Math.floor(((py - oy) / size) * N);
+      if (gx < 0 || gx >= N || gy < 0 || gy >= N) return;
+      const idx = gy * N + gx;
+
+      if (sim.mode === 'sandpile') {
+        const Zc = Math.max(4, Math.round(4 + sim.params.threshold * 4));
+        if (isClick && !sim.replay.active) {
+          if (sim.brush === 'stress') {
+            sim.spZ[idx] += Zc;
+            relaxSandpile(Zc, sim.params.dissipation, sim.params.connectivity > 0.65, 'Intervention', true);
+            renderAll();
+          } else if (sim.brush === 'repair') {
+            for (let dy = -2; dy <= 2; dy++) {
+              for (let dx = -2; dx <= 2; dx++) {
+                const nx = gx + dx, ny = gy + dy;
+                if (nx >= 0 && nx < N && ny >= 0 && ny < N) sim.spZ[ny * N + nx] = Math.max(0, sim.spZ[ny * N + nx] - 2);
+              }
+            }
+            renderAll();
+          } else if (sim.brush === 'sever') {
+            sim.spZ[idx] = 0;
+            renderAll();
+          }
+        }
+        if (readout) readout.textContent = `Cell (${gx}, ${gy}) · Stress z = ${sim.spZ[idx]} / Z_c = ${Zc} · Brush: ${sim.brush}`;
+      } else {
+        const stateNames = ['Ash/Empty', 'Fuel/Tree', 'Burning', 'Scorched'];
+        if (isClick && !sim.replay.active) {
+          if (sim.brush === 'stress') {
+            sim.ffState[idx] = 2;
+            sim.ffGlow[idx] = 1;
+            sim.ffActiveFire = { active: true, burned: 1, duration: 1, maxFront: 1, trigger: 'Intervention', frames: [[idx]] };
+          } else if (sim.brush === 'repair') {
+            for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+              const nx = gx + dx, ny = gy + dy;
+              if (nx >= 0 && nx < N && ny >= 0 && ny < N) sim.ffState[ny * N + nx] = 1;
+            }
+          } else if (sim.brush === 'sever') {
+            for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+              const nx = gx + dx, ny = gy + dy;
+              if (nx >= 0 && nx < N && ny >= 0 && ny < N) sim.ffState[ny * N + nx] = 0;
+            }
+          }
+          renderAll();
+        }
+        if (readout) readout.textContent = `Cell (${gx}, ${gy}) · State: ${stateNames[sim.ffState[idx]]} · Brush: ${sim.brush}`;
+      }
+    } else {
+      // Network hit test
+      const pad = 36;
+      const gw = w - pad * 2, gh = h - pad * 2;
+      let best = null, bestD = 400;
+      for (let n of sim.nodes) {
+        const nx = pad + n.x * gw, ny = pad + n.y * gh;
+        const d = (px - nx) * (px - nx) + (py - ny) * (py - ny);
+        if (d < bestD) { bestD = d; best = n; }
+      }
+      if (!best) return;
+
+      if (isClick && !sim.replay.active) {
+        if (sim.brush === 'stress') {
+          if (sim.mode === 'resource') best.load += best.capacity * 1.3;
+          else best.stress += best.threshold * 1.3;
+          best.glow = 1.0;
+          stepSimulation(true);
+        } else if (sim.brush === 'repair') {
+          best.failed = false;
+          best.cooldown = 0;
+          best.stress *= 0.2;
+          best.load *= 0.4;
+          best.glow = 0.5;
+        } else if (sim.brush === 'sever') {
+          for (let e of sim.edges) {
+            if (e.u === best.id || e.v === best.id) { e.active = false; e.weight = 0; }
+          }
+          best.failed = true;
+          best.cooldown = 8;
+        }
+        renderAll();
+      }
+      if (readout) {
+        readout.textContent = `Node #${best.id} · deg=${best.deg} · ${best.failed ? 'FAILED' : 'ACTIVE'} · Load/Stress=${best.load.toFixed(2)} / Cap=${best.capacity.toFixed(2)}`;
+      }
+    }
+  }
+
+  /* =========================================================================
+     8. HOISTED UI HANDLERS (ALL ONCLICK / ONINPUT / ONCHANGE)
+     ========================================================================= */
+  window.switchMode = function switchMode(newMode) {
+    if (sim.mode === newMode) return;
+    exitReplay();
+    sim.running = false;
+    updateRunButton();
+    sim.mode = newMode;
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    const activeBtn = document.getElementById(`mode-btn-${newMode}`);
+    if (activeBtn) {
+      activeBtn.classList.add('active');
+      activeBtn.setAttribute('aria-selected', 'true');
+    }
+    const tag = document.getElementById('param-mode-tag');
+    if (tag) tag.textContent = newMode.toUpperCase();
+    resetCoreState();
+    persistAppState();
+  };
+
+  window.changeTopology = function changeTopology(topo) {
+    sim.topology = topo;
+    if (sim.mode === 'resource' || sim.mode === 'adaptive') {
+      resetCoreState();
+      persistAppState();
+    } else {
+      showToast(`Topology set to ${topo} (applies in Network modes)`);
+    }
+  };
+
+  window.applySeedReset = function applySeedReset() {
+    const el = document.getElementById('seed-input');
+    sim.seedStr = (el && el.value.trim()) ? el.value.trim() : 'cinder-001';
+    resetCoreState();
+    showToast(`Seed "${sim.seedStr}" initialized`);
+    persistAppState();
+  };
+
+  function resetCoreState() {
+    exitReplay();
+    sim.rng = createRng(sim.seedStr);
+    sim.step = 0;
+    sim.events = [];
+    sim.ledger = [];
+    sim.replays = [];
+    sim.series = [];
+    sim.recoveryTracker = { inDip: false, dipStartStep: 0, lastRecovery: null, samples: [] };
+    sim.lastMetrics = { stress: 0, peakS: 0, branching: 0, conn: 1, throughput: 1, spatialCorr: 0, reorg: 0, avgRecovery: null };
+    initSubstrate(sim.mode, sim.topology, sim.rng);
+    renderAll();
+  }
+
+  window.resetFurnace = function resetFurnace(btn) {
+    if (btn && btn.dataset.armed !== 'true') {
+      btn.dataset.armed = 'true';
+      btn.innerHTML = '<i data-lucide="alert-triangle" style="width:14px;height:14px;"></i> Confirm Reset';
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        if (btn.dataset.armed === 'true') {
+          btn.dataset.armed = 'false';
+          btn.innerHTML = '<i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i> Reset';
+          if (window.lucide) lucide.createIcons();
+        }
+      }, 3000);
+      return;
+    }
+    if (btn) {
+      btn.dataset.armed = 'false';
+      btn.innerHTML = '<i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i> Reset';
+      if (window.lucide) lucide.createIcons();
+    }
+    sim.running = false;
+    updateRunButton();
+    resetCoreState();
+    showToast('Furnace reset to seed baseline');
+    persistAppState();
+  };
+
+  window.toggleRun = function toggleRun() {
+    if (sim.replay.active) exitReplay();
+    sim.running = !sim.running;
+    updateRunButton();
+    if (!sim.running) persistAppState();
+  };
+
+  function updateRunButton() {
+    const btn = document.getElementById('btn-run-toggle');
+    if (!btn) return;
+    btn.innerHTML = sim.running
+      ? '<i data-lucide="pause" style="width:15px;height:15px;"></i><span id="run-label">Pause</span>'
+      : '<i data-lucide="play" style="width:15px;height:15px;"></i><span id="run-label">Ignite</span>';
+    if (window.lucide) lucide.createIcons();
+  }
+
+  window.stepSingle = function stepSingle() {
+    if (sim.replay.active) exitReplay();
+    sim.running = false;
+    updateRunButton();
+    stepSimulation(true);
+    renderAll();
+  };
+
+  window.stepBurst = function stepBurst(count) {
+    if (sim.replay.active) exitReplay();
+    for (let i = 0; i < count; i++) {
+      stepSimulation(i >= count - 15);
+    }
+    renderAll();
+    showToast(`Accelerated +${count} steps`);
+    persistAppState();
+  };
+
+  window.setSpeed = function setSpeed(v) {
+    sim.speed = Math.max(1, Number(v) || 1);
+  };
+
+  window.setBrush = function setBrush(b) {
+    sim.brush = b;
+    ['stress', 'repair', 'sever', 'inspect'].forEach(k => {
+      const el = document.getElementById(`brush-${k}`);
+      if (el) el.classList.toggle('btn-active', k === b);
+    });
+  };
+
+  window.syncParamFromSlider = function syncParamFromSlider(key, val) {
+    const num = Number(val);
+    sim.params[key] = num;
+    const inp = document.getElementById(`num-${key}`);
+    if (inp) inp.value = num;
+    if (sim.mode === 'resource' || sim.mode === 'adaptive') calibrateNetworkCapacities();
+  };
+
+  window.syncParamFromNumber = function syncParamFromNumber(key, val) {
+    const sld = document.getElementById(`slider-${key}`);
+    let num = Number(val);
+    if (Number.isNaN(num)) return;
+    if (sld) {
+      num = Math.max(Number(sld.min), Math.min(Number(sld.max), num));
+      sld.value = num;
+    }
+    sim.params[key] = num;
+    if (sim.mode === 'resource' || sim.mode === 'adaptive') calibrateNetworkCapacities();
+  };
+
+  function syncParamInputsUI(key) {
+    const sld = document.getElementById(`slider-${key}`);
+    const inp = document.getElementById(`num-${key}`);
+    if (sld) sld.value = sim.params[key];
+    if (inp) inp.value = sim.params[key];
+  }
+
+  function syncAllParamInputsUI() {
+    Object.keys(sim.params).forEach(syncParamInputsUI);
+  }
+
+  window.startRamp = function startRamp() {
+    const paramEl = document.getElementById('ramp-param');
+    const targetEl = document.getElementById('ramp-target');
+    const stepsEl = document.getElementById('ramp-steps');
+    if (!paramEl || !targetEl || !stepsEl) return;
+    const p = paramEl.value;
+    sim.ramp = {
+      active: true,
+      param: p,
+      startVal: sim.params[p],
+      targetVal: Number(targetEl.value),
+      totalSteps: Math.max(20, Math.round(Number(stepsEl.value) || 200)),
+      elapsed: 0
+    };
+    updateRampUI();
+    showToast(`Ramping ${p} → ${sim.ramp.targetVal}`);
+  };
+
+  window.cancelRamp = function cancelRamp() {
+    sim.ramp.active = false;
+    updateRampUI();
+  };
+
+  function updateRampUI() {
+    const st = document.getElementById('ramp-status');
+    if (!st) return;
+    st.textContent = sim.ramp.active
+      ? `${sim.ramp.param} (${sim.ramp.elapsed}/${sim.ramp.totalSteps})`
+      : 'IDLE';
+  }
+
+  /* =========================================================================
+     9. DISTRIBUTION, SERIES, REPLAY, SWEEPS, BRANCHES, SNAPSHOTS, CSV
+     ========================================================================= */
+  window.setDistMetric = function setDistMetric(m) {
+    sim.distMetric = m;
+    document.getElementById('dist-metric-size')?.classList.toggle('btn-active', m === 'size');
+    document.getElementById('dist-metric-dur')?.classList.toggle('btn-active', m === 'duration');
+    const sub = document.getElementById('dist-subtitle');
+    if (sub) sub.textContent = `${m === 'size' ? 'Cascade Size S' : 'Cascade Duration T'} · ${sim.distMode.toUpperCase()}`;
+    renderDistChart();
+  };
+
+  window.setDistMode = function setDistMode(mode) {
+    sim.distMode = mode;
+    document.getElementById('dist-mode-ccdf')?.classList.toggle('btn-active', mode === 'ccdf');
+    document.getElementById('dist-mode-pdf')?.classList.toggle('btn-active', mode === 'pdf');
+    const sub = document.getElementById('dist-subtitle');
+    if (sub) sub.textContent = `${sim.distMetric === 'size' ? 'Cascade Size S' : 'Cascade Duration T'} · ${mode.toUpperCase()}`;
+    renderDistChart();
+  };
+
+  window.setXMin = function setXMin(v) {
+    sim.xMin = Math.max(1, Number(v) || 1);
+    const lbl = document.getElementById('xmin-val');
+    if (lbl) lbl.textContent = sim.xMin;
+    renderDistChart();
+  };
+
+  window.renderCharts = function renderCharts() {
+    renderDistChart();
+    renderSeriesChart();
+  };
+
+  window.setSeriesView = function setSeriesView(v) {
+    sim.seriesView = v;
+    document.getElementById('series-view-time')?.classList.toggle('btn-active', v === 'time');
+    document.getElementById('series-view-sweep')?.classList.toggle('btn-active', v === 'sweep');
+    renderSeriesChart();
+  };
+
+  window.switchRailTab = function switchRailTab(tab) {
+    ['ledger', 'sweep', 'branches'].forEach(t => {
+      document.getElementById(`rail-tab-${t}`)?.classList.toggle('btn-active', t === tab);
+      document.getElementById(`pane-${t}`)?.classList.toggle('active', t === tab);
+    });
+  };
+
+  // --- NON-DESTRUCTIVE CASCADE REPLAY ---
+  window.startReplay = function startReplay(eventId) {
+    const entry = sim.replays.find(r => r.eventId === eventId);
+    if (!entry) return;
+    sim.running = false;
+    updateRunButton();
+    if (sim.replay.timer) clearInterval(sim.replay.timer);
+    sim.replay = { active: true, entry, waveIdx: 0, playing: false, timer: null };
+    document.getElementById('replay-banner')?.classList.add('active');
+    updateReplayBanner();
+    renderAll();
+  };
+
+  window.replayPrevWave = function replayPrevWave() {
+    if (!sim.replay.active) return;
+    sim.replay.waveIdx = Math.max(0, sim.replay.waveIdx - 1);
+    updateReplayBanner();
+    renderFurnaceCanvas();
+  };
+
+  window.replayNextWave = function replayNextWave() {
+    if (!sim.replay.active) return;
+    const maxW = Math.max(0, sim.replay.entry.frames.length - 1);
+    sim.replay.waveIdx = Math.min(maxW, sim.replay.waveIdx + 1);
+    updateReplayBanner();
+    renderFurnaceCanvas();
+  };
+
+  window.toggleReplayPlay = function toggleReplayPlay() {
+    if (!sim.replay.active) return;
+    if (sim.replay.playing) {
+      clearInterval(sim.replay.timer);
+      sim.replay.playing = false;
+      const btn = document.getElementById('btn-replay-play');
+      if (btn) btn.textContent = 'Play Waves';
+    } else {
+      sim.replay.playing = true;
+      const btn = document.getElementById('btn-replay-play');
+      if (btn) btn.textContent = 'Pause Waves';
+      sim.replay.timer = setInterval(() => {
+        if (!sim.replay.active) return;
+        const maxW = sim.replay.entry.frames.length - 1;
+        sim.replay.waveIdx = sim.replay.waveIdx >= maxW ? 0 : sim.replay.waveIdx + 1;
+        updateReplayBanner();
+        renderFurnaceCanvas();
+      }, 280);
+    }
+  };
+
+  window.exitReplay = function exitReplay() {
+    if (sim.replay.timer) clearInterval(sim.replay.timer);
+    sim.replay = { active: false, entry: null, waveIdx: 0, playing: false, timer: null };
+    document.getElementById('replay-banner')?.classList.remove('active');
+    renderAll();
+  };
+
+  function updateReplayBanner() {
+    const info = document.getElementById('replay-info');
+    if (info && sim.replay.entry) {
+      info.textContent = `Cascade #${sim.replay.entry.eventId} (S=${sim.replay.entry.size}) · Wave ${sim.replay.waveIdx + 1} / ${sim.replay.entry.frames.length}`;
+    }
+  }
+
+  // --- PARAMETER SWEEP (HEADLESS ISOLATED CLONE) ---
+  window.runParameterSweep = function runParameterSweep() {
+    const param = document.getElementById('sweep-param')?.value || 'connectivity';
+    const minV = Number(document.getElementById('sweep-min')?.value ?? 0.1);
+    const maxV = Number(document.getElementById('sweep-max')?.value ?? 0.95);
+    const ticks = Math.max(40, Math.min(600, Math.round(Number(document.getElementById('sweep-ticks')?.value) || 140)));
+
+    const savedSnapshot = captureStateObject('__temp');
+    const wasRunning = sim.running;
+    sim.running = false;
+    updateRunButton();
+
+    const stepsN = 9;
+    const points = [];
+    for (let i = 0; i < stepsN; i++) {
+      const val = minV + (i / (stepsN - 1)) * (maxV - minV);
+      restoreStateObject(savedSnapshot);
+      sim.params[param] = Number(val.toFixed(3));
+      resetCoreState();
+      for (let t = 0; t < ticks; t++) {
+        stepSimulation(false);
+      }
+      const meanS = sim.events.length
+        ? sim.events.reduce((s, e) => s + e.size, 0) / sim.events.length
+        : 0;
+      const meanTput = sim.series.length
+        ? sim.series.reduce((s, d) => s + d.throughput, 0) / sim.series.length
+        : 1;
+      points.push({ val, meanS, meanThroughput: meanTput, count: sim.events.length });
+    }
+
+    restoreStateObject(savedSnapshot);
+    sim.running = wasRunning;
+    updateRunButton();
+    sim.sweepResults = { param, points };
+    setSeriesView('sweep');
+
+    const box = document.getElementById('sweep-summary-box');
+    const st = document.getElementById('sweep-status');
+    if (st) st.textContent = 'Complete';
+    if (box) {
+      const peakPt = points.reduce((best, p) => p.meanS > best.meanS ? p : best, points[0]);
+      box.textContent = `Sweep ${param} [${minV.toFixed(2)}–${maxV.toFixed(2)}], ${ticks} ticks/pt · Peak Mean S = ${peakPt.meanS.toFixed(1)} at ${param} = ${peakPt.val.toFixed(2)} (Throughput ${(peakPt.meanThroughput * 100).toFixed(0)}%).`;
+    }
+    renderAll();
+  };
+
+  // --- STATE SERIALIZATION FOR SNAPSHOTS & BRANCHES (COMPACT, NO RASTER) ---
+  function captureStateObject(label) {
+    const base = {
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      label,
+      mode: sim.mode,
+      topology: sim.topology,
+      seedStr: sim.seedStr,
+      rngState: sim.rng.state,
+      step: sim.step,
+      params: Object.assign({}, sim.params),
+      eventsCount: sim.events.length,
+      metrics: Object.assign({}, sim.lastMetrics)
+    };
+    if (sim.mode === 'sandpile') {
+      base.spZ = Array.from(sim.spZ);
+    } else if (sim.mode === 'forest') {
+      base.ffState = Array.from(sim.ffState);
+    } else {
+      base.nodes = sim.nodes.map(n => ({
+        id: n.id, x: Number(n.x.toFixed(4)), y: Number(n.y.toFixed(4)),
+        stress: Number(n.stress.toFixed(3)), load: Number(n.load.toFixed(3)),
+        failed: n.failed, cooldown: Number(n.cooldown.toFixed(2))
+      }));
+      base.edges = sim.edges.map(e => ({
+        u: e.u, v: e.v, weight: Number(e.weight.toFixed(3)), active: e.active
+      }));
+      base.initialEdgeKeys = Array.from(sim.initialEdgeKeys);
+      base.rewireCount = sim.rewireCount;
+    }
+    return base;
+  }
+
+  function restoreStateObject(snap) {
+    if (!snap) return;
+    sim.mode = snap.mode;
+    sim.topology = snap.topology;
+    sim.seedStr = snap.seedStr;
+    sim.rng = createRng(snap.seedStr);
+    sim.rng.state = snap.rngState >>> 0;
+    sim.step = snap.step;
+    sim.params = Object.assign({}, DEFAULT_PARAMS, snap.params);
+
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`mode-btn-${sim.mode}`)?.classList.add('active');
+    const seedInp = document.getElementById('seed-input');
+    if (seedInp) seedInp.value = sim.seedStr;
+    const topoSel = document.getElementById('topology-select');
+    if (topoSel) topoSel.value = sim.topology;
+    syncAllParamInputsUI();
+
+    if (snap.mode === 'sandpile' && snap.spZ) {
+      sim.spZ = new Int32Array(snap.spZ);
+      sim.spGlow = new Float32Array(sim.spN * sim.spN);
+    } else if (snap.mode === 'forest' && snap.ffState) {
+      sim.ffState = new Uint8Array(snap.ffState);
+      sim.ffGlow = new Float32Array(sim.ffN * sim.ffN);
+    } else if (snap.nodes && snap.edges) {
+      sim.nodes = snap.nodes.map(n => Object.assign({}, n, { baseLoad: 1, capacity: 2, threshold: 1, glow: 0, deg: 0 }));
+      sim.edges = snap.edges.map(e => Object.assign({}, e, { flow: 0, glow: 0 }));
+      sim.initialEdgeKeys = new Set(snap.initialEdgeKeys || []);
+      sim.rewireCount = snap.rewireCount || 0;
+      calibrateNetworkCapacities();
+    }
+  }
+
+  window.saveSnapshot = function saveSnapshot() {
+    const label = `Snap t=${sim.step} (${sim.mode})`;
+    const snap = captureStateObject(label);
+    sim.snapshots.unshift(snap);
+    if (sim.snapshots.length > 8) sim.snapshots.pop();
+    renderBranchesAndSnapshots();
+    showToast(`Saved ${label}`);
+    persistAppState();
+  };
+
+  window.loadSnapshot = function loadSnapshot(id) {
+    const snap = sim.snapshots.find(s => s.id === id);
+    if (!snap) return;
+    exitReplay();
+    sim.running = false;
+    updateRunButton();
+    restoreStateObject(snap);
+    renderAll();
+    showToast(`Restored ${snap.label}`);
+  };
+
+  window.forkBranch = function forkBranch() {
+    const idx = sim.branches.length + 1;
+    const label = `Branch ${String.fromCharCode(64 + idx)} · ${sim.mode} t=${sim.step}`;
+    const snap = captureStateObject(label);
+    sim.branches.unshift(snap);
+    if (sim.branches.length > 6) sim.branches.pop();
+    renderBranchesAndSnapshots();
+    switchRailTab('branches');
+    showToast(`Forked ${label}`);
+    persistAppState();
+  };
+
+  window.switchBranch = function switchBranch(id) {
+    const br = sim.branches.find(b => b.id === id);
+    if (!br) return;
+    exitReplay();
+    sim.running = false;
+    updateRunButton();
+    restoreStateObject(br);
+    renderAll();
+    showToast(`Switched to ${br.label}`);
+  };
+
+  function renderBranchesAndSnapshots() {
+    const bList = document.getElementById('branch-list');
+    const sList = document.getElementById('snapshot-list');
+    if (bList) {
+      bList.innerHTML = sim.branches.length === 0
+        ? `<div class="observation-well" style="font-size:0.78rem; color:var(--on-surface-variant);">No branches forked yet.</div>`
+        : sim.branches.map(b => `
+          <div class="branch-card">
+            <div>
+              <div style="font-weight:600; font-family:var(--font-label);">${b.label}</div>
+              <div style="font-size:0.75rem; color:var(--on-surface-variant);">Stress=${b.metrics.stress.toFixed(2)} · GCC=${Math.round(b.metrics.conn*100)}% · PeakS=${b.metrics.peakS}</div>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="switchBranch(${b.id})">Load</button>
+          </div>
+        `).join('');
+    }
+    if (sList) {
+      sList.innerHTML = sim.snapshots.length === 0
+        ? `<div class="observation-well" style="font-size:0.78rem; color:var(--on-surface-variant);">No snapshots saved yet.</div>`
+        : sim.snapshots.map(s => `
+          <div class="branch-card">
+            <div>
+              <div style="font-weight:600; font-family:var(--font-label);">${s.label}</div>
+              <div style="font-size:0.75rem; color:var(--on-surface-variant);">Events=${s.eventsCount} · Tput=${Math.round(s.metrics.throughput*100)}%</div>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="loadSnapshot(${s.id})">Restore</button>
+          </div>
+        `).join('');
+    }
+  }
+
+  window.exportCSV = function exportCSV() {
+    const lines = ['event_id,step,mode,topology,seed,size,duration,area,branching_ratio,trigger'];
+    for (let ev of sim.events) {
+      lines.push(`${ev.id},${ev.step},${sim.mode},${sim.topology},"${sim.seedStr}",${ev.size},${ev.duration},${ev.area},${ev.branching.toFixed(4)},${ev.trigger}`);
+    }
+    const content = lines.join('\n');
+    const filename = `cinder_${sim.mode}_${sim.seedStr}_t${sim.step}.csv`;
+    if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+      window.notebookAppApi.triggerFileDownload({
+        content,
+        contentType: 'text/csv',
+        encoding: 'UTF-8',
+        filename
+      });
+      showToast(`Exported ${filename}`);
+    }
+  };
+
+  /* =========================================================================
+     10. PRESET EXPERIMENTS
+     ========================================================================= */
+  window.loadExperiment = function loadExperiment(id) {
+    exitReplay();
+    sim.running = false;
+    updateRunButton();
+    if (id === 'centralized_vs_dist_c') {
+      sim.mode = 'resource'; sim.topology = 'centralized'; sim.seedStr = 'exp-hub-01';
+      Object.assign(sim.params, { inputRate: 0.48, threshold: 0.42, connectivity: 0.45, dissipation: 0.04, repairRate: 0.25, resources: 0.55, redundancy: 0.22, noise: 0.06, disturbance: 0.22 });
+    } else if (id === 'centralized_vs_dist_d') {
+      sim.mode = 'resource'; sim.topology = 'distributed'; sim.seedStr = 'exp-hub-01';
+      Object.assign(sim.params, { inputRate: 0.48, threshold: 0.42, connectivity: 0.45, dissipation: 0.04, repairRate: 0.25, resources: 0.55, redundancy: 0.22, noise: 0.06, disturbance: 0.22 });
+    } else if (id === 'redundancy_low') {
+      sim.mode = 'resource'; sim.topology = 'smallworld'; sim.seedStr = 'exp-red-02';
+      Object.assign(sim.params, { inputRate: 0.56, threshold: 0.48, connectivity: 0.55, dissipation: 0.03, repairRate: 0.35, resources: 0.60, redundancy: 0.08, noise: 0.08, disturbance: 0.14 });
+    } else if (id === 'redundancy_high') {
+      sim.mode = 'resource'; sim.topology = 'smallworld'; sim.seedStr = 'exp-red-02';
+      Object.assign(sim.params, { inputRate: 0.56, threshold: 0.48, connectivity: 0.55, dissipation: 0.03, repairRate: 0.35, resources: 0.60, redundancy: 0.85, noise: 0.08, disturbance: 0.28 });
+    } else if (id === 'connectivity_excess') {
+      sim.mode = 'forest'; sim.topology = 'distributed'; sim.seedStr = 'exp-conn-03';
+      Object.assign(sim.params, { inputRate: 0.42, threshold: 0.30, connectivity: 0.96, dissipation: 0.01, repairRate: 0.70, resources: 0.80, redundancy: 0.10, noise: 0.03, disturbance: 0.18 });
+    } else if (id === 'adaptive_reorg') {
+      sim.mode = 'adaptive'; sim.topology = 'centralized'; sim.seedStr = 'exp-reorg-04';
+      Object.assign(sim.params, { inputRate: 0.46, threshold: 0.42, connectivity: 0.55, dissipation: 0.06, repairRate: 0.62, resources: 0.85, redundancy: 0.25, noise: 0.06, disturbance: 0.20 });
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`mode-btn-${sim.mode}`)?.classList.add('active');
+    const seedInp = document.getElementById('seed-input');
+    if (seedInp) seedInp.value = sim.seedStr;
+    const topoSel = document.getElementById('topology-select');
+    if (topoSel) topoSel.value = sim.topology;
+    const tag = document.getElementById('param-mode-tag');
+    if (tag) tag.textContent = sim.mode.toUpperCase();
+
+    syncAllParamInputsUI();
+    resetCoreState();
+    stepBurst(60);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast(`Loaded experiment: ${id.replace(/_/g, ' ')}`);
+    persistAppState();
+  };
+
+  function showToast(msg) {
+    const el = document.getElementById('status-toast');
+    if (!el) return;
+    el.textContent = msg;
+    setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 3200);
+  }
+
+  /* =========================================================================
+     11. PERSISTENCE VIA NOTEBOOK APP API SHIM
+     ========================================================================= */
+  async function persistAppState() {
+    if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+    try {
+      await window.notebookAppApi.setAppState({
+        mode: sim.mode,
+        topology: sim.topology,
+        seedStr: sim.seedStr,
+        params: sim.params,
+        distMetric: sim.distMetric,
+        distMode: sim.distMode,
+        xMin: sim.xMin,
+        branches: sim.branches.slice(0, 4),
+        snapshots: sim.snapshots.slice(0, 4)
+      });
+    } catch (e) {
+      // Non-fatal in preview environments
+    }
+  }
+
+  async function restoreAppState() {
+    if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== 'function') return;
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      if (!saved) return;
+      if (saved.mode) sim.mode = saved.mode;
+      if (saved.topology) sim.topology = saved.topology;
+      if (saved.seedStr) sim.seedStr = saved.seedStr;
+      if (saved.params) sim.params = Object.assign({}, DEFAULT_PARAMS, saved.params);
+      if (saved.distMetric) sim.distMetric = saved.distMetric;
+      if (saved.distMode) sim.distMode = saved.distMode;
+      if (saved.xMin) sim.xMin = saved.xMin;
+      if (Array.isArray(saved.branches)) sim.branches = saved.branches;
+      if (Array.isArray(saved.snapshots)) sim.snapshots = saved.snapshots;
+
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`mode-btn-${sim.mode}`)?.classList.add('active');
+      const seedInp = document.getElementById('seed-input');
+      if (seedInp) seedInp.value = sim.seedStr;
+      const topoSel = document.getElementById('topology-select');
+      if (topoSel) topoSel.value = sim.topology;
+      const xm = document.getElementById('xmin-slider');
+      if (xm) xm.value = sim.xMin;
+      const xmv = document.getElementById('xmin-val');
+      if (xmv) xmv.textContent = sim.xMin;
+      syncAllParamInputsUI();
+      renderBranchesAndSnapshots();
+    } catch (e) {
+      // Ignore if absent
+    }
+  }
+
+  /* =========================================================================
+     12. MAIN ANIMATION LOOP & BOOTSTRAP
+     ========================================================================= */
+  function mainLoop(ts) {
+    if (sim.running && !sim.replay.active) {
+      if (ts - lastRenderTime > 32) {
+        for (let s = 0; s < sim.speed; s++) {
+          stepSimulation(s === sim.speed - 1 || sim.speed <= 4);
+        }
+        renderAll();
+        lastRenderTime = ts;
+      }
+    }
+    animFrameId = requestAnimationFrame(mainLoop);
+  }
+
+  async function boot() {
+    if (window.lucide) lucide.createIcons();
+    await restoreAppState();
+    resetCoreState();
+    // Seed with 20 silent steps so initial viewport displays live stress structure immediately
+    for (let i = 0; i < 20; i++) stepSimulation(false);
+    renderAll();
+
+    const canvas = document.getElementById('furnace-canvas');
+    if (canvas) {
+      canvas.addEventListener('pointerdown', e => handleCanvasInteraction(e, true));
+      canvas.addEventListener('pointermove', e => handleCanvasInteraction(e, false));
+    }
+    window.addEventListener('resize', () => renderAll());
+
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    animFrameId = requestAnimationFrame(mainLoop);
+
+    if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+      window.notebookAppApi.notifyAppReady();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
