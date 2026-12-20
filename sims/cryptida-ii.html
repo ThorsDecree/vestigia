@@ -1,0 +1,3582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>CRYPTIDA II — The Living Atlas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Aurora base surfaces + dark glass naturalist overrides */
+      --background: #080e12;
+      --surface-container-low: #0e171d;
+      --surface-container: #132028;
+      --surface-container-high: #1b2c36;
+      --surface-glass: rgba(16, 27, 34, 0.84);
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #21343d;
+
+      /* Accents: Luminous Cyan, Emerald, Violet, Marigold */
+      --primary: #38e8ff;
+      --on-primary: #061317;
+      --primary-container: #123c47;
+      --on-primary-container: #c7f6ff;
+      --secondary: #a78bfa;
+      --tertiary: #34d399;
+      --marigold: #fbbf24;
+      --coral: #f08c70;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Semantic & Data series */
+      --positive: #34d399;
+      --warning: #fbbf24;
+      --focus: #38e8ff;
+      --data-1: #38e8ff;
+      --data-2: #34d399;
+      --data-3: #fbbf24;
+      --data-4: #a78bfa;
+      --data-5: #f08c70;
+      --data-context: #415861;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Type scale (tool/dashboard) */
+      --display-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      --headline-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.375rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+      --label-size: 0.75rem;
+
+      /* Shape & effects */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, rgba(22, 36, 44, 0.92) 0%, rgba(14, 23, 29, 0.95) 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --emerald-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --violet-tint: color-mix(in srgb, var(--secondary) 14%, transparent);
+      --marigold-tint: color-mix(in srgb, var(--marigold) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: var(--on-surface);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* App Shell */
+    .atlas-shell {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      min-height: 100vh;
+      max-width: 1640px;
+      margin: 0 auto;
+      padding: var(--space-md);
+      gap: var(--space-md);
+    }
+    .atlas-shell * { min-width: 0; }
+
+    /* Top Masthead & Transport */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      backdrop-filter: blur(12px);
+    }
+    .brand-block h1 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .brand-subtitle {
+      margin: var(--space-xs) 0 0 0;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .stat-pill {
+      display: flex;
+      flex-direction: column;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-width: 78px;
+    }
+    .stat-pill .lbl {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .stat-pill .val {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .stat-pill .val.cyan { color: var(--primary); }
+    .stat-pill .val.emerald { color: var(--tertiary); }
+    .stat-pill .val.marigold { color: var(--marigold); }
+    .stat-pill .val.violet { color: var(--secondary); }
+
+    /* Buttons & Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+    .btn-emerald {
+      background: var(--emerald-tint);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+    .btn-violet {
+      background: var(--violet-tint);
+      color: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-marigold {
+      background: var(--marigold-tint);
+      color: var(--marigold);
+      border-color: var(--marigold);
+    }
+    .btn-danger {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-sm {
+      min-height: 32px;
+      padding: 2px var(--space-sm);
+      font-size: 0.7rem;
+    }
+
+    /* Navigation Tabs */
+    .tab-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xs);
+    }
+    .tab-btn {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover { color: var(--on-surface); background: var(--surface-container); }
+    .tab-btn.active {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .tab-btn.forbidden-tab.active {
+      background: var(--violet-tint);
+      color: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    /* Tab Views */
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Panel primitives */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      backdrop-filter: blur(10px);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--hairline);
+    }
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+
+    /* Vivarium Layout */
+    .vivarium-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .vivarium-grid.fullscreen-mode {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .vivarium-grid.fullscreen-mode .vivarium-sidebar {
+      display: none;
+    }
+    .canvas-stage {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      min-height: 520px;
+    }
+    #worldCanvas {
+      display: block;
+      width: 100%;
+      height: 580px;
+      cursor: crosshair;
+    }
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-top: var(--hairline);
+    }
+    .overlay-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    /* Sidebar collapsible sections */
+    .vivarium-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    details.collapsible {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+    }
+    details.collapsible summary {
+      list-style: none;
+      cursor: pointer;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-container-low);
+    }
+    details.collapsible[open] summary {
+      border-bottom: var(--hairline);
+    }
+    details.collapsible .details-body {
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: 6px 10px;
+      min-height: 36px;
+      width: 100%;
+    }
+    select { padding-right: 26px; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Grids for other tabs */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .grid-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .kpi-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .kpi-card .kpi-num {
+      font-family: var(--font-headline);
+      font-size: 1.45rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .kpi-card .kpi-note {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 360px;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: var(--hairline);
+    }
+    td {
+      padding: 7px 10px;
+      border-bottom: var(--hairline);
+      font-variant-numeric: tabular-nums;
+    }
+    tr:hover td { background: var(--surface-container); }
+    .num { text-align: right; font-family: var(--font-label); }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      min-height: 240px;
+    }
+    .chart-box canvas, .chart-box svg {
+      display: block;
+      width: 100%;
+      height: 240px;
+    }
+    .tall-chart { min-height: 320px; }
+    .tall-chart canvas, .tall-chart svg { height: 320px; }
+
+    /* Chips & Badges */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      border: var(--hairline);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .chip.cyan { background: var(--cyan-tint); color: var(--primary); border-color: var(--primary); }
+    .chip.emerald { background: var(--emerald-tint); color: var(--tertiary); border-color: var(--tertiary); }
+    .chip.violet { background: var(--violet-tint); color: var(--secondary); border-color: var(--secondary); }
+    .chip.marigold { background: var(--marigold-tint); color: var(--marigold); border-color: var(--marigold); }
+    .chip.error { background: var(--error-tint); color: var(--error); border-color: var(--error); }
+
+    /* Genome Trait Bars */
+    .trait-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+    }
+    .trait-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .trait-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      color: var(--on-surface-variant);
+    }
+    .trait-track {
+      height: 6px;
+      background: var(--surface-container-high);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .trait-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 3px;
+    }
+
+    /* Banner & Callouts */
+    .status-banner {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--cyan-tint);
+      color: var(--on-surface);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .forbidden-banner {
+      background: var(--violet-tint);
+      border-color: var(--secondary);
+    }
+    .inline-feedback {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--tertiary);
+      min-height: 1.1em;
+    }
+    .inline-feedback.warn { color: var(--marigold); }
+    .inline-feedback.err { color: var(--error); }
+
+    /* Responsive */
+    @media (max-width: 1040px) {
+      .vivarium-grid, .grid-asymmetric, .grid-2, .grid-3 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      #worldCanvas { height: 460px; }
+    }
+    @media (max-width: 640px) {
+      .atlas-shell { padding: var(--space-sm); }
+      .masthead { padding: var(--space-sm) var(--space-md); }
+      .trait-grid { grid-template-columns: 1fr; }
+      #worldCanvas { height: 360px; }
+      .btn { min-height: 44px; }
+      .tab-btn { min-height: 44px; padding: var(--space-xs) var(--space-sm); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="atlas-shell">
+    <!-- MASTHEAD & TRANSPORT -->
+    <header class="masthead">
+      <div class="brand-block">
+        <h1>CRYPTIDA II — The Living Atlas</h1>
+        <p class="brand-subtitle">VESTIGIA Institute for Experimental Cryptid Ecology · Seeded Evolutionary Alife Observatory</p>
+      </div>
+      <div class="telemetry-strip">
+        <div class="stat-pill"><span class="lbl">Tick</span><span class="val cyan" id="hud-tick">0</span></div>
+        <div class="stat-pill"><span class="lbl">Season</span><span class="val marigold" id="hud-season">Spring</span></div>
+        <div class="stat-pill"><span class="lbl">Living</span><span class="val emerald" id="hud-pop">0</span></div>
+        <div class="stat-pill"><span class="lbl">Lineages</span><span class="val violet" id="hud-lineages">0</span></div>
+        <div class="stat-pill"><span class="lbl">Seed</span><span class="val" id="hud-seed">4208</span></div>
+      </div>
+      <div class="transport-bar">
+        <button class="btn btn-primary" id="btn-play" onclick="togglePlay()">Pause</button>
+        <button class="btn" id="btn-step" onclick="stepOnce()">Step +1</button>
+        <button class="btn" onclick="stepBatch(100)">+100</button>
+        <div class="field-group" style="width: 96px;">
+          <label class="field-label" for="speed-select" style="display:none;">Speed</label>
+          <select id="speed-select" aria-label="Simulation speed" onchange="setSpeed(this.value)">
+            <option value="1">1× Speed</option>
+            <option value="2">2× Speed</option>
+            <option value="5" selected>5× Speed</option>
+            <option value="10">10× Speed</option>
+            <option value="25">25× Speed</option>
+          </select>
+        </div>
+        <button class="btn" id="btn-fullscreen" onclick="toggleFullscreenMap()">Expand Map</button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="tab-nav" role="tablist" aria-label="Laboratory Modules">
+      <button class="tab-btn active" data-tab="vivarium" onclick="switchTab('vivarium')">Vivarium</button>
+      <button class="tab-btn" data-tab="migration" onclick="switchTab('migration')">Migration</button>
+      <button class="tab-btn" data-tab="genetics" onclick="switchTab('genetics')">Genetics</button>
+      <button class="tab-btn" data-tab="trophic" onclick="switchTab('trophic')">Trophic Web</button>
+      <button class="tab-btn" data-tab="archive" onclick="switchTab('archive')">Archive</button>
+      <button class="tab-btn forbidden-tab" data-tab="interventions" onclick="switchTab('interventions')">FOR SCIENCE. PROBABLY.</button>
+      <button class="tab-btn" data-tab="comparator" onclick="switchTab('comparator')">Comparator</button>
+      <button class="tab-btn" data-tab="notebook" onclick="switchTab('notebook')">Lab Notebook</button>
+    </nav>
+
+    <!-- TAB 1: VIVARIUM -->
+    <section id="tab-vivarium" class="tab-view active">
+      <div class="vivarium-grid" id="vivarium-layout">
+        <!-- Main Canvas Stage -->
+        <div class="canvas-stage">
+          <canvas id="worldCanvas" width="960" height="580" aria-label="Procedural ecosystem spatial canvas"></canvas>
+          <div class="canvas-toolbar">
+            <div class="field-row" style="grid-template-columns: auto auto; align-items: center;">
+              <label class="field-label" for="overlay-select">Map Overlay</label>
+              <select id="overlay-select" onchange="setOverlay(this.value)" style="width: 190px;">
+                <option value="biomes">Biomes &amp; Terrain</option>
+                <option value="density">Population Density</option>
+                <option value="resources">Resources (Flora &amp; Carrion)</option>
+                <option value="climate">Climate (Temp &amp; Moisture)</option>
+                <option value="guilds">Ecological Guilds</option>
+                <option value="trait">Trait Heatmap</option>
+                <option value="birthplaces">Birthplaces &amp; Provenance</option>
+                <option value="migration">Migration Vectors</option>
+                <option value="repro">Reproductive Success</option>
+              </select>
+            </div>
+            <div class="field-row" id="trait-overlay-wrap" style="grid-template-columns: auto auto; align-items: center; display: none;">
+              <label class="field-label" for="overlay-trait-select">Trait</label>
+              <select id="overlay-trait-select" onchange="setOverlayTrait(this.value)" style="width: 140px;"></select>
+            </div>
+            <div class="overlay-legend" id="overlay-legend">
+              <span><i class="legend-dot" style="background: var(--tertiary);"></i>Basin Flora</span>
+              <span><i class="legend-dot" style="background: var(--marigold);"></i>Rift Barrier</span>
+              <span><i class="legend-dot" style="background: var(--primary);"></i>Eastern Steppe</span>
+              <span><i class="legend-dot" style="background: var(--secondary);"></i>Tidal Marsh</span>
+            </div>
+            <div style="display:flex; gap: var(--space-xs); align-items:center;">
+              <button class="btn btn-sm" id="btn-trails" onclick="toggleTrails()">Trails: On</button>
+              <button class="btn btn-sm" onclick="sampleRegionNoninvasive()">Random Sample</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Panels -->
+        <aside class="vivarium-sidebar">
+          <!-- Selected Specimen / Observer Inspector -->
+          <details class="collapsible" open>
+            <summary>Observer Inspector <span class="chip cyan" id="inspector-badge">None</span></summary>
+            <div class="details-body" id="inspector-body">
+              <p class="data-label" style="margin:0;">Click any cryptid on the canvas or run a noninvasive regional sample to inspect genome, trail, and energy ledger without altering RNG state.</p>
+            </div>
+          </details>
+
+          <!-- Population Regulation -->
+          <details class="collapsible" open>
+            <summary>Population Regulation <span class="chip emerald" id="reg-mode-chip">Global Cap</span></summary>
+            <div class="details-body">
+              <div class="field-group">
+                <label class="field-label" for="reg-mode">Regulation Regime</label>
+                <select id="reg-mode" onchange="updateRegulation()">
+                  <option value="global">Global Cap (Seed-4208 Legacy)</option>
+                  <option value="regional">Regional Caps (West/East Parity)</option>
+                  <option value="density">Local Density-Dependent</option>
+                  <option value="resource">Resource-Limited Only</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label" for="global-cap-input">Global / Reg Cap</label>
+                  <input type="number" id="global-cap-input" value="450" min="50" max="750" onchange="updateRegulation()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="safety-ceil-input">Safety Ceiling</label>
+                  <input type="number" id="safety-ceil-input" value="800" min="200" max="1200" onchange="updateRegulation()">
+                </div>
+              </div>
+              <div class="well" id="repro-telemetry" style="font-size: 0.78rem;">
+                Births: <strong id="tel-births-ok">0</strong> · Blocked: <strong id="tel-births-blk">0</strong><br>
+                <span class="data-label" id="tel-block-reasons">Cap: 0 · Energy: 0 · Density: 0 · Cooldown: 0</span>
+              </div>
+            </div>
+          </details>
+
+          <!-- World & Catastrophe Chamber -->
+          <details class="collapsible">
+            <summary>Catastrophe Chamber <span class="chip marigold" id="cat-status-chip">Nominal</span></summary>
+            <div class="details-body">
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label" for="cat-type">Event Type</label>
+                  <select id="cat-type">
+                    <option value="drought">Drought (Moisture Collapse)</option>
+                    <option value="flood">Flood (High Water &amp; Cost)</option>
+                    <option value="heatwave">Heatwave (+Temp Stress)</option>
+                    <option value="winter">Deep Winter (Frost &amp; Scarcity)</option>
+                    <option value="collapse">Resource Collapse</option>
+                    <option value="pulse">Abundance Pulse</option>
+                    <option value="fragment">Habitat Fragmentation</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="cat-region">Spatial Extent</label>
+                  <select id="cat-region">
+                    <option value="global">Global</option>
+                    <option value="west">Western Basin</option>
+                    <option value="central">Central Rift</option>
+                    <option value="east">Eastern Steppe</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label" for="cat-duration">Duration (Ticks)</label>
+                  <input type="number" id="cat-duration" value="180" min="30" max="1000">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="cat-mag">Magnitude (0.2–2.0)</label>
+                  <input type="number" id="cat-mag" value="1.2" min="0.2" max="2.0" step="0.1">
+                </div>
+              </div>
+              <button class="btn btn-marigold" onclick="triggerCatastrophe()">Trigger Ecological Shock</button>
+              <div class="well" id="cat-metrics" style="font-size: 0.76rem;">
+                No active or prior catastrophes recorded in this run.
+              </div>
+            </div>
+          </details>
+
+          <!-- Seed & Quick Reset -->
+          <details class="collapsible">
+            <summary>World Seeding &amp; Climate</summary>
+            <div class="details-body">
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label" for="seed-input">PRNG Seed</label>
+                  <input type="number" id="seed-input" value="4208" min="1" max="9999999">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="init-pop-input">Founders</label>
+                  <input type="number" id="init-pop-input" value="96" min="20" max="300">
+                </div>
+              </div>
+              <div class="field-row">
+                <button class="btn btn-primary" onclick="resetWorldWithSeed()">Initialize Seed</button>
+                <button class="btn" onclick="loadSeed4208Preset()">Seed 4208 Preset</button>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mut-rate-slider">Mutation Rate (<span id="mut-rate-val">0.08</span>)</label>
+                <input type="range" id="mut-rate-slider" min="0.01" max="0.30" step="0.01" value="0.08" oninput="updateMutRate(this.value)">
+              </div>
+            </div>
+          </details>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: MIGRATION OBSERVATORY -->
+    <section id="tab-migration" class="tab-view">
+      <div class="status-banner" style="margin-bottom: var(--space-md);">
+        <div>
+          <strong>Migration Observatory &amp; Spatial Sorting Testbed</strong> — Compare native-born inhabitants, immigrants, emigrants, and locally born F1+ descendants across custom geographic boundaries.
+        </div>
+        <div style="display:flex; gap: var(--space-sm); align-items:center;">
+          <label class="field-label" for="custom-split-slider">West/East Divide (<span id="custom-split-val">50</span>%)</label>
+          <input type="range" id="custom-split-slider" min="25" max="75" value="50" oninput="setRegionDivide(this.value)" style="width:130px;">
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="migration-kpis"></div>
+
+      <div class="grid-asymmetric" style="margin-bottom: var(--space-md);">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Inter-Regional Migration Flows &amp; Origin Breakdown</h2>
+            <span class="data-label">Spatial Sorting vs Local Adaptation</span>
+          </div>
+          <div class="chart-box tall-chart">
+            <canvas id="migrationFlowCanvas" width="640" height="320"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Regional Census &amp; Trait Divergence</h2>
+            <span class="data-label">Natives vs Immigrants</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Region</th>
+                  <th class="num">Pop</th>
+                  <th class="num">Natives</th>
+                  <th class="num">Immigrants</th>
+                  <th class="num">Desc.</th>
+                  <th class="num">Mean Speed</th>
+                  <th class="num">Births/Deaths</th>
+                </tr>
+              </thead>
+              <tbody id="migration-region-tbody"></tbody>
+            </table>
+          </div>
+          <div class="well" style="margin-top: var(--space-sm); font-size: 0.8rem;" id="sorting-diagnostic">
+            Calculating spatial sorting index (speed correlation with distance from birthplace)…
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Top Dispersers &amp; Cross-Boundary Travelers</h2>
+          <span class="data-label">Living &amp; Recent Crossers</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Lineage</th>
+                <th>Birthplace</th>
+                <th>Current Region</th>
+                <th class="num">Crossings</th>
+                <th class="num">Distance</th>
+                <th class="num">Speed</th>
+                <th class="num">Offspring</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="migration-travelers-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: POPULATION GENETICS -->
+    <section id="tab-genetics" class="tab-view">
+      <div class="panel" style="margin-bottom: var(--space-md);">
+        <div class="panel-head">
+          <h2 class="panel-title">Classification Distinction: Ancestry, Divergence, Guild &amp; Morphospecies</h2>
+          <span class="data-label">14-Trait Quantitative Genome</span>
+        </div>
+        <div class="kpi-grid" id="genetics-kpis" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: var(--space-md);">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Trait Histogram &amp; Regional Split</h2>
+            <select id="gen-hist-trait" aria-label="Histogram trait" onchange="renderGeneticsTab()" style="width: 170px;"></select>
+          </div>
+          <div class="chart-box">
+            <canvas id="genHistCanvas" width="540" height="240"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Phenotype Scatterplot (Colored by Lineage / Guild)</h2>
+            <div style="display:flex; gap:4px;">
+              <select id="gen-scatter-x" aria-label="Scatterplot X-axis trait" onchange="renderGeneticsTab()" style="width: 115px;"></select>
+              <select id="gen-scatter-y" aria-label="Scatterplot Y-axis trait" onchange="renderGeneticsTab()" style="width: 115px;"></select>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="genScatterCanvas" width="540" height="240"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Trait Correlation Matrix &amp; Reproductive Fitness</h2>
+            <span class="data-label">Pearson r &amp; Fitness Slope</span>
+          </div>
+          <div class="chart-box tall-chart">
+            <canvas id="genCorrCanvas" width="540" height="320"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Parent–Offspring Heritability &amp; Mutation Deltas</h2>
+            <span class="data-label">Mid-Parent Regression</span>
+          </div>
+          <div class="chart-box tall-chart">
+            <canvas id="genHeritCanvas" width="540" height="320"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TROPHIC WEB -->
+    <section id="tab-trophic" class="tab-view">
+      <div class="grid-asymmetric" style="margin-bottom: var(--space-md);">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Energy Flux &amp; Trophic Interaction Web</h2>
+            <span class="data-label">Flora · Herbivory · Predation · Scavenging · Decomposition</span>
+          </div>
+          <div class="chart-box tall-chart">
+            <canvas id="trophicWebCanvas" width="660" height="320"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Guild Census &amp; Energy Ledger</h2>
+            <span class="data-label">Explicit Thermodynamic Accounting</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ecological Guild</th>
+                  <th class="num">Living</th>
+                  <th class="num">Mean Energy</th>
+                  <th class="num">Kills/Intake</th>
+                  <th class="num">Mean Size</th>
+                </tr>
+              </thead>
+              <tbody id="trophic-guild-tbody"></tbody>
+            </table>
+          </div>
+          <div class="well" style="margin-top: var(--space-sm); font-size: 0.8rem;" id="trophic-energy-summary">
+            Computing standing biomass and trophic efficiency…
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Population &amp; Resource Time-Series</h2>
+          <span class="data-label">Rolling Telemetry Window</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="trophicSeriesCanvas" width="960" height="240"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ANCESTRY ARCHIVE -->
+    <section id="tab-archive" class="tab-view">
+      <div class="status-banner" style="margin-bottom: var(--space-md);">
+        <div>
+          <strong>Bounded Ancestry Archive Disclosure:</strong> Individual specimen records are stored in a bounded ring buffer of <strong>2,500 specimens</strong> (living + recently deceased) to keep memory O(1). Aggregated lineage summaries, birth/death tallies, and founding genomes are retained permanently for all lineages.
+        </div>
+        <span class="chip cyan" id="archive-count-chip">0 / 2,500 Records</span>
+      </div>
+
+      <div class="grid-asymmetric" style="margin-bottom: var(--space-md);">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Interactive Lineage Phylogeny &amp; Dominance</h2>
+            <span class="data-label">Click Lineage Node to Filter</span>
+          </div>
+          <div class="chart-box tall-chart">
+            <canvas id="phyloCanvas" width="640" height="320"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Extinct Lineage Memorials &amp; Lineages</h2>
+            <span class="data-label">Lineage Survival Ledger</span>
+          </div>
+          <div class="table-wrap" style="max-height: 320px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Lineage</th>
+                  <th>Status</th>
+                  <th class="num">Living</th>
+                  <th class="num">Total Born</th>
+                  <th class="num">Peak</th>
+                  <th>Origin</th>
+                </tr>
+              </thead>
+              <tbody id="lineage-memorial-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Specimen Search (Living &amp; Deceased)</h2>
+          <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+            <input type="text" id="archive-search" aria-label="Filter archive specimens" placeholder="Filter ID, lineage, cause, or trait…" oninput="renderArchiveTab()" style="width: 210px;">
+            <select id="archive-status-filter" aria-label="Filter specimen status" onchange="renderArchiveTab()" style="width: 140px;">
+              <option value="all">All Specimens</option>
+              <option value="living">Living Only</option>
+              <option value="extinct">Deceased Only</option>
+              <option value="fav">Favorites Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Lineage</th>
+                <th>Status</th>
+                <th>Birthplace</th>
+                <th>Death / Cause</th>
+                <th class="num">Age</th>
+                <th class="num">Offspring</th>
+                <th class="num">Net Energy</th>
+                <th class="num">Dist</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="archive-specimens-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: FORBIDDEN GENETICS LABORATORY -->
+    <section id="tab-interventions" class="tab-view">
+      <div class="status-banner forbidden-banner" style="margin-bottom: var(--space-md);">
+        <div>
+          <strong>FOR SCIENCE. PROBABLY.</strong> — Every intervention assigns new organism IDs, stamps explicit provenance tags, and records an immutable entry in the intervention ledger.
+        </div>
+        <span class="chip violet" id="intervention-count-chip">0 Interventions Logged</span>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: var(--space-md);">
+        <!-- 1. Clone / Reconstruct -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Clone or Reconstruct Genome</h2>
+            <span class="chip violet">De-Extinction</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="lab-target-id">Source Specimen ID (Living or Archived)</label>
+            <input type="text" id="lab-target-id" placeholder="e.g. C-12 or C-404">
+          </div>
+          <div class="field-group" style="margin-top: var(--space-sm);">
+            <label class="field-label" for="lab-drop-region">Deployment Region</label>
+            <select id="lab-drop-region">
+              <option value="west">Western Basin</option>
+              <option value="central">Central Rift</option>
+              <option value="east">Eastern Steppe</option>
+            </select>
+          </div>
+          <div style="display:flex; gap: var(--space-xs); margin-top: var(--space-md); flex-wrap:wrap;">
+            <button class="btn btn-violet" onclick="labCloneOrReconstruct()">Clone / Reconstruct</button>
+            <button class="btn" onclick="labTransplant()">Transplant Living</button>
+          </div>
+          <p class="inline-feedback" id="lab-fb-1"></p>
+        </div>
+
+        <!-- 2. Trait Editor & Mutant Cohort -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Edit Traits &amp; Mutant Cohort</h2>
+            <span class="chip cyan">Directed Synthesis</span>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="lab-trait-key">Target Trait</label>
+              <select id="lab-trait-key"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="lab-trait-val">Value (0.05–0.98)</label>
+              <input type="number" id="lab-trait-val" value="0.92" min="0.05" max="0.98" step="0.05">
+            </div>
+          </div>
+          <div class="field-row" style="margin-top: var(--space-sm);">
+            <div class="field-group">
+              <label class="field-label" for="lab-cohort-size">Cohort Size</label>
+              <input type="number" id="lab-cohort-size" value="12" min="1" max="40">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="lab-cohort-region">Target Region</label>
+              <select id="lab-cohort-region">
+                <option value="east">Eastern Steppe</option>
+                <option value="west">Western Basin</option>
+                <option value="central">Central Rift</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap: var(--space-xs); margin-top: var(--space-md); flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="labEditAndSpawn()">Spawn Edited Cohort</button>
+            <button class="btn btn-marigold" onclick="labMutantBurst()">Mutant Burst</button>
+          </div>
+          <p class="inline-feedback" id="lab-fb-2"></p>
+        </div>
+
+        <!-- 3. Isolation & Ancestral Competitors -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Quarantine &amp; Ancestral Injection</h2>
+            <span class="chip marigold">Macro-Perturbation</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Rift Isolation Gate</label>
+            <button class="btn" id="btn-quarantine" onclick="toggleQuarantine()">Quarantine Rift: OPEN</button>
+          </div>
+          <div class="field-group" style="margin-top: var(--space-sm);">
+            <label class="field-label" for="lab-ancestral-count">Introduce Ancestral Competitors (Tick-0 Pool)</label>
+            <input type="number" id="lab-ancestral-count" value="15" min="2" max="50">
+          </div>
+          <div style="display:flex; gap: var(--space-xs); margin-top: var(--space-md);">
+            <button class="btn btn-emerald" onclick="labIntroduceAncestors()">Introduce Ancestors</button>
+          </div>
+          <p class="inline-feedback" id="lab-fb-3"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Intervention Provenance Ledger</h2>
+          <span class="data-label">Auditable Experimental Log</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tick</th>
+                <th>Action</th>
+                <th>Provenance Tag</th>
+                <th>Target / Region</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="intervention-log-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: EXPERIMENT COMPARATOR -->
+    <section id="tab-comparator" class="tab-view">
+      <div class="grid-2" style="margin-bottom: var(--space-md);">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Snapshots, Forks &amp; Seeded State Serialization</h2>
+            <span class="data-label">Includes Full Mulberry32 RNG State</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap: var(--space-sm); margin-bottom: var(--space-md);">
+            <button class="btn btn-primary" onclick="captureFork('A')">Save as Baseline Fork A</button>
+            <button class="btn btn-emerald" onclick="captureFork('B')">Save as Variant Fork B</button>
+            <button class="btn btn-violet" onclick="runHeadlessComparison()">Run Synchronized +400 Tick Comparison</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+            <button class="btn" onclick="exportSnapshotJSON()">Export Full JSON Snapshot</button>
+            <button class="btn" onclick="exportTelemetryCSV()">Export Telemetry CSV</button>
+            <button class="btn" onclick="exportCensusCSV()">Export Census CSV</button>
+          </div>
+          <div class="field-group" style="margin-top: var(--space-sm);">
+            <label class="field-label" for="snapshot-json-io">Import JSON Snapshot (Paste Snapshot JSON)</label>
+            <textarea id="snapshot-json-io" rows="3" placeholder="Paste exported JSON snapshot here to restore exact world + PRNG state…"></textarea>
+            <div style="display:flex; gap: var(--space-sm); margin-top: var(--space-xs); align-items:center;">
+              <button class="btn btn-sm btn-primary" onclick="importSnapshotJSON()">Restore Snapshot</button>
+              <span class="inline-feedback" id="comparator-fb"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Hypothesis Test Workbench (Seed 4208)</h2>
+            <span class="chip marigold">Falsifiable Controls</span>
+          </div>
+          <p style="margin:0 0 var(--space-sm) 0; font-size:0.86rem; color: var(--on-surface-variant);">
+            In the original seed-4208 run, lineage L3 occupied all 450 slots while 70 lineages went extinct, yet functional diversity persisted and a dense western basin coexisted with sparse eastern immigrants. Use forks below to test whether <strong>global cap suppression</strong> or <strong>differential mobility</strong> drives those signatures.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap: var(--space-sm);">
+            <button class="btn btn-sm btn-primary" onclick="runSeed4208HypothesisSuite()">Run 4208 Global-Cap vs Regional-Cap Experiment (+400 Ticks)</button>
+          </div>
+          <div class="well" style="margin-top: var(--space-sm); font-size: 0.8rem;" id="fork-summary-box">
+            Capture Fork A and Fork B (or run the 4208 Hypothesis Suite) to compare diverging trajectories from identical initial RNG states.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Synchronized Comparative Trajectory (Fork A vs Fork B)</h2>
+          <span class="data-label">Population · Mean Speed · Active Lineages · East Share</span>
+        </div>
+        <div class="chart-box tall-chart">
+          <canvas id="comparatorCanvas" width="960" height="320"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 8: LAB NOTEBOOK -->
+    <section id="tab-notebook" class="tab-view">
+      <div class="grid-asymmetric">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Mathematical Rules, Classification Thresholds &amp; Disclosed Limitations</h2>
+            <span class="data-label">Model Specification v2.0</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap: var(--space-md); font-size: 0.88rem;">
+            <div class="well">
+              <strong style="color: var(--primary);">1. Thermodynamic Energy Budget &amp; Movement</strong>
+              <p style="margin:4px 0 0 0; color: var(--on-surface-variant);">
+                Every organism maintains an explicit energy store <code>E</code>. Basal metabolic burn per tick scales as <code>B = 0.22 · (0.5 + size) · (0.6 + metabolism) · (1 + 0.8·|T_cell − thermalOptimum|)</code>. Movement cost adds <code>0.16 · speed · size · terrainCost</code>. Reproduction requires <code>E &gt; reproThreshold</code> (<code>36 + 24·size</code>), transferring 42% of parent energy to the offspring.
+              </p>
+            </div>
+            <div class="well">
+              <strong style="color: var(--tertiary);">2. Ecological Guild &amp; Operational Species Classification</strong>
+              <p style="margin:4px 0 0 0; color: var(--on-surface-variant);">
+                <strong>Ancestry</strong> tracks clonal/sexual founder lineage ID (L1…Ln) strictly by descent. <strong>Genetic Divergence</strong> computes Euclidean distance across the 14 normalized trait loci. <strong>Ecological Guild</strong> classifies behaviorally: <em>Carnivore</em> (<code>hunting &gt; 0.58</code> &amp; <code>diet &gt; 0.55</code>), <em>Scavenger</em> (<code>scavenging &gt; 0.58</code> &amp; <code>hunting ≤ 0.58</code>), <em>Herbivore</em> (<code>diet &lt; 0.40</code> &amp; <code>hunting ≤ 0.50</code>), and <em>Omnivore</em> otherwise. <strong>Operational Morphospecies</strong> groups living genomes via greedy single-linkage clustering at Euclidean trait distance <code>d &lt; 0.48</code> (distinct from ancestry to reveal convergent evolution).
+              </p>
+            </div>
+            <div class="well">
+              <strong style="color: var(--marigold);">3. Spatial Sorting vs Local Adaptation Diagnostic</strong>
+              <p style="margin:4px 0 0 0; color: var(--on-surface-variant);">
+                <strong>Numerical Observation:</strong> Measured Pearson correlation between organism <code>speed</code> and Euclidean displacement from birthplace, alongside eastern immigrant vs locally born F1+ descendant survival rates. <strong>Interpretation Boundary:</strong> A positive speed-displacement correlation indicates spatial sorting (Kinematic dispersal bias), whereas higher mean fitness of locally born descendants over fresh immigrants in the Eastern Steppe indicates local adaptation. The simulator computes these metrics raw without forcing either outcome.
+              </p>
+            </div>
+            <div class="well">
+              <strong style="color: var(--secondary);">4. Storage Limits, Performance Bounds &amp; Unimplemented Features</strong>
+              <p style="margin:4px 0 0 0; color: var(--on-surface-variant);">
+                <strong>Bounded Storage:</strong> Individual specimen archive holds up to 2,500 full records (FIFO eviction of deceased non-favorites); telemetry history caps at 600 sampled checkpoints; movement trails store the last 18 positions per organism. <strong>Explicitly Unimplemented:</strong> Diploid Mendelian recombination with linkage maps (inheritance uses biparental mid-trait blending + Gaussian/uniform mutation when a social mate is within radius, else asexual budding), real-time 3D fluid dynamics, and multi-threaded WebWorker physics.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Researcher Field Notes (Persisted)</h2>
+            <button class="btn btn-sm btn-primary" onclick="saveNotebookNotes()">Save Notes</button>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="lab-notes-area">Observations vs Interpretations Log</label>
+            <textarea id="lab-notes-area" rows="14" placeholder="Record numerical observations separately from causal interpretations. Notes persist across sessions via Notebook App State."></textarea>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:var(--space-sm);">
+            <span class="inline-feedback" id="notebook-fb"></span>
+            <button class="btn btn-sm" onclick="appendCurrentMetricsToNotes()">Stamp Current Telemetry</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // CONSTANTS & TRAIT DEFINITIONS
+    // =========================================================================
+    const TRAITS = [
+      `size`, `metabolism`, `speed`, `senses`, `diet`, `scavenging`, `hunting`,
+      `armor`, `camouflage`, `aggression`, `curiosity`, `sociality`,
+      `thermalOptimum`, `habitatPref`
+    ];
+    const TRAIT_LABELS = {
+      size: `Size`, metabolism: `Metabolism`, speed: `Speed`, senses: `Senses`,
+      diet: `Diet (Herb→Carn)`, scavenging: `Scavenging`, hunting: `Hunting`,
+      armor: `Armor`, camouflage: `Camouflage`, aggression: `Aggression`,
+      curiosity: `Curiosity`, sociality: `Sociality`,
+      thermalOptimum: `Thermal Opt`, habitatPref: `Habitat Pref`
+    };
+    const SEASONS = [`Spring`, `Summer`, `Autumn`, `Winter`];
+    const GRID_W = 64;
+    const GRID_H = 40;
+    const CELL_PX = 15; // 64*15 = 960, 40*15 = 600 logical world
+    const MAX_ARCHIVE = 2500;
+    const MAX_TELEMETRY = 600;
+    const LINEAGE_COLORS = [
+      `#38e8ff`, `#34d399`, `#fbbf24`, `#a78bfa`, `#f08c70`,
+      `#60a5fa`, `#f472b6`, `#a3e635`, `#2dd4bf`, `#fb923c`
+    ];
+
+    // =========================================================================
+    // SEEDED PRNG (Mulberry32) - Completely Deterministic & Serializable
+    // =========================================================================
+    function createPRNG(seed) {
+      let state = (seed >>> 0) || 1;
+      return {
+        getState() { return state >>> 0; },
+        setState(s) { state = (s >>> 0) || 1; },
+        next() {
+          state = (state + 0x6D2B79F5) >>> 0;
+          let t = state;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        },
+        range(min, max) { return min + this.next() * (max - min); },
+        gauss() {
+          const u1 = Math.max(1e-7, this.next());
+          const u2 = this.next();
+          return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        }
+      };
+    }
+
+    // Separate non-invasive observer PRNG so sampling NEVER alters simulation RNG
+    const observerRng = createPRNG(99173);
+
+    // =========================================================================
+    // SIMULATION ENGINE FACTORY (Supports Main + Independent Forks)
+    // =========================================================================
+    function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+    function createSimulationState(seed = 4208, initialPop = 96, regMode = `global`, capVal = 450) {
+      const rng = createPRNG(seed);
+      const nCells = GRID_W * GRID_H;
+      const biome = new Uint8Array(nCells); // 0=West Basin, 1=Highland/Rift, 2=East Steppe, 3=Tidal Marsh
+      const barrier = new Uint8Array(nCells); // 1=impassable ridge, 0=passable
+      const flora = new Float32Array(nCells);
+      const floraCap = new Float32Array(nCells);
+      const nutrients = new Float32Array(nCells);
+      const carrion = new Float32Array(nCells);
+      const baseTemp = new Float32Array(nCells);
+      const baseMoist = new Float32Array(nCells);
+
+      // Build spatial terrain deterministically
+      for (let y = 0; y < GRID_H; y++) {
+        for (let x = 0; x < GRID_W; x++) {
+          const i = y * GRID_W + x;
+          const nx = x / GRID_W;
+          const ny = y / GRID_H;
+          const noise = Math.sin(x * 0.23 + seed * 0.01) * Math.cos(y * 0.31) * 0.12;
+          // Central Rift ridge around x = 0.46..0.54 with 2 natural passes
+          const inRiftX = Math.abs(nx - 0.50 + noise * 0.15) < 0.045;
+          const isPass = (ny > 0.22 && ny < 0.34) || (ny > 0.68 && ny < 0.80);
+          if (inRiftX && !isPass) {
+            barrier[i] = 1;
+            biome[i] = 1;
+            floraCap[i] = 0.5;
+            baseTemp[i] = 0.38;
+            baseMoist[i] = 0.30;
+          } else if (nx < 0.47) {
+            // Western Basin: lush, humid, fertile
+            if (ny > 0.72 && nx > 0.18) {
+              biome[i] = 3; // Tidal Marsh
+              floraCap[i] = 8.5 + rng.next() * 2.5;
+              baseTemp[i] = 0.58 + ny * 0.12;
+              baseMoist[i] = 0.86;
+            } else {
+              biome[i] = 0; // Western Basin
+              floraCap[i] = 9.5 + rng.next() * 3.0;
+              baseTemp[i] = 0.52 + ny * 0.15;
+              baseMoist[i] = 0.74;
+            }
+          } else {
+            // Eastern Steppe: warmer, drier, sparser flora, higher energy density per patch
+            biome[i] = inRiftX ? 1 : 2;
+            floraCap[i] = (inRiftX ? 4.5 : 4.2) + rng.next() * 2.2;
+            baseTemp[i] = 0.68 + ny * 0.16;
+            baseMoist[i] = 0.32 + rng.next() * 0.12;
+          }
+          flora[i] = floraCap[i] * 0.78;
+          nutrients[i] = 0.6 + rng.next() * 0.4;
+          carrion[i] = 0;
+        }
+      }
+
+      const sim = {
+        seed,
+        rng,
+        tick: 0,
+        nextOrgId: 1,
+        nextLineageNum: 1,
+        regionDividePct: 50,
+        quarantineRift: false,
+        mutationRate: 0.08,
+        regMode, // 'global' | 'regional' | 'density' | 'resource'
+        capVal,
+        safetyCeiling: 800,
+        biome,
+        barrier,
+        flora,
+        floraCap,
+        nutrients,
+        carrion,
+        baseTemp,
+        baseMoist,
+        organisms: [],
+        archive: new Map(), // id -> record (bounded to MAX_ARCHIVE)
+        archiveOrder: [],
+        favorites: new Set(),
+        lineages: {}, // L1 -> { id, color, founderTick, originRegion, living, totalBorn, peakPop, extinctTick }
+        ancestralPool: [], // Tick-0 genomes preserved for Forbidden Lab
+        interventions: [],
+        catastrophes: [], // active + completed
+        telemetry: [],
+        reproStats: {
+          ok: 0, blocked: 0,
+          reasons: { cap: 0, energy: 0, density: 0, cooldown: 0 }
+        },
+        trophicStats: { herbIntake: 0, predKills: 0, scavIntake: 0, births: 0, deaths: 0 },
+        migrationMatrix: {
+          westToEast: 0, eastToWest: 0, westToCentral: 0, eastToCentral: 0,
+          centralToWest: 0, centralToEast: 0
+        }
+      };
+
+      // Seed founders across Western Basin and Eastern Steppe
+      const numLineages = Math.min(16, Math.max(8, Math.floor(initialPop / 6)));
+      for (let i = 0; i < initialPop; i++) {
+        const linIdx = (i % numLineages) + 1;
+        const linId = `L${linIdx}`;
+        const inWest = i < initialPop * 0.72; // Start denser in West like original ecological setup
+        let x, y, attempts = 0;
+        do {
+          x = inWest ? rng.range(2, GRID_W * 0.43) : rng.range(GRID_W * 0.56, GRID_W - 2);
+          y = rng.range(2, GRID_H - 2);
+          attempts++;
+        } while (barrier[Math.floor(y) * GRID_W + Math.floor(x)] === 1 && attempts < 20);
+
+        const genome = {};
+        for (const t of TRAITS) {
+          genome[t] = clamp(0.25 + rng.next() * 0.55, 0.05, 0.95);
+        }
+        // Slight founder variation
+        if (!sim.lineages[linId]) {
+          sim.lineages[linId] = {
+            id: linId,
+            color: LINEAGE_COLORS[(linIdx - 1) % LINEAGE_COLORS.length],
+            founderTick: 0,
+            originRegion: getRegionName(x, sim.regionDividePct),
+            living: 0,
+            totalBorn: 0,
+            peakPop: 0,
+            extinctTick: null
+          };
+          if (linIdx >= sim.nextLineageNum) sim.nextLineageNum = linIdx + 1;
+        }
+        const org = spawnOrganism(sim, {
+          x, y, genome, lineage: linId, parentA: null, parentB: null,
+          energy: 42 + rng.next() * 14, provenance: `founder`
+        });
+        if (i < 24) {
+          sim.ancestralPool.push({ lineage: linId, genome: { ...genome } });
+        }
+      }
+
+      recordTelemetry(sim);
+      return sim;
+    }
+
+    function getRegionName(x, dividePct = 50) {
+      const nx = (x / GRID_W) * 100;
+      if (Math.abs(nx - dividePct) <= 4.5) return `central`;
+      return nx < dividePct ? `west` : `east`;
+    }
+
+    function classifyGuild(g) {
+      if (g.hunting > 0.58 && g.diet > 0.55) return `Carnivore`;
+      if (g.scavenging > 0.58 && g.hunting <= 0.58) return `Scavenger`;
+      if (g.diet < 0.40 && g.hunting <= 0.50) return `Herbivore`;
+      return `Omnivore`;
+    }
+
+    function spawnOrganism(sim, opts) {
+      const id = `C-${sim.nextOrgId++}`;
+      const region = getRegionName(opts.x, sim.regionDividePct);
+      const org = {
+        id,
+        lineage: opts.lineage,
+        parentA: opts.parentA || null,
+        parentB: opts.parentB || null,
+        birthTick: sim.tick,
+        birthX: opts.x,
+        birthY: opts.y,
+        birthRegion: region,
+        lastRegion: region,
+        x: opts.x,
+        y: opts.y,
+        vx: 0,
+        vy: 0,
+        energy: opts.energy,
+        energyGained: opts.energy,
+        energySpent: 0,
+        age: 0,
+        maxAge: Math.round(420 + (1 - opts.genome.metabolism) * 320 + opts.genome.size * 140),
+        reproCooldown: 30,
+        offspringCount: 0,
+        crossings: 0,
+        distance: 0,
+        genome: { ...opts.genome },
+        guild: classifyGuild(opts.genome),
+        provenance: opts.provenance || `natural`,
+        trail: [{ x: opts.x, y: opts.y }],
+        alive: true,
+        deathTick: null,
+        deathX: null,
+        deathY: null,
+        deathCause: null
+      };
+      sim.organisms.push(org);
+      const lin = sim.lineages[org.lineage];
+      if (lin) {
+        lin.living++;
+        lin.totalBorn++;
+        if (lin.living > lin.peakPop) lin.peakPop = lin.living;
+        lin.extinctTick = null;
+      }
+      addToArchive(sim, org);
+      return org;
+    }
+
+    function addToArchive(sim, org) {
+      if (!sim.archive.has(org.id)) {
+        sim.archiveOrder.push(org.id);
+      }
+      sim.archive.set(org.id, org);
+      while (sim.archiveOrder.length > MAX_ARCHIVE) {
+        const oldestId = sim.archiveOrder.shift();
+        const rec = sim.archive.get(oldestId);
+        if (rec && !rec.alive && !sim.favorites.has(oldestId)) {
+          sim.archive.delete(oldestId);
+        } else if (rec && (rec.alive || sim.favorites.has(oldestId))) {
+          // Keep living or favorited records; push back if under double cap
+          if (sim.archive.size <= MAX_ARCHIVE + 400) {
+            sim.archiveOrder.push(oldestId);
+            break;
+          } else {
+            sim.archive.delete(oldestId);
+          }
+        }
+      }
+    }
+
+    function getSeasonInfo(tick) {
+      const cycle = (tick % 480) / 480;
+      const idx = Math.floor(cycle * 4) % 4;
+      const tempShift = Math.sin(cycle * Math.PI * 2 - Math.PI * 0.5) * 0.22; // -0.22 winter, +0.22 summer
+      const moistShift = Math.cos(cycle * Math.PI * 2) * 0.14;
+      return { name: SEASONS[idx], tempShift, moistShift, phase: cycle };
+    }
+
+    // Spatial Hash for fast O(1) neighbor & predation queries
+    function buildSpatialHash(organisms) {
+      const cols = Math.ceil(GRID_W / 3);
+      const rows = Math.ceil(GRID_H / 3);
+      const buckets = new Array(cols * rows);
+      for (let i = 0; i < buckets.length; i++) buckets[i] = [];
+      for (let i = 0; i < organisms.length; i++) {
+        const o = organisms[i];
+        if (!o.alive) continue;
+        const bx = clamp(Math.floor(o.x / 3), 0, cols - 1);
+        const by = clamp(Math.floor(o.y / 3), 0, rows - 1);
+        buckets[by * cols + bx].push(o);
+      }
+      return { buckets, cols, rows };
+    }
+
+    function queryNearby(hash, x, y, radiusCells = 1) {
+      const bx = clamp(Math.floor(x / 3), 0, hash.cols - 1);
+      const by = clamp(Math.floor(y / 3), 0, hash.rows - 1);
+      const res = [];
+      for (let dy = -radiusCells; dy <= radiusCells; dy++) {
+        const yy = by + dy;
+        if (yy < 0 || yy >= hash.rows) continue;
+        for (let dx = -radiusCells; dx <= radiusCells; dx++) {
+          const xx = bx + dx;
+          if (xx < 0 || xx >= hash.cols) continue;
+          const b = hash.buckets[yy * hash.cols + xx];
+          for (let k = 0; k < b.length; k++) res.push(b[k]);
+        }
+      }
+      return res;
+    }
+
+    // =========================================================================
+    // SINGLE SIMULATION TICK
+    // =========================================================================
+    function stepSimulation(sim) {
+      sim.tick++;
+      const season = getSeasonInfo(sim.tick);
+      const rng = sim.rng;
+
+      // Evaluate active catastrophes
+      let tempModGlobal = 0, moistModGlobal = 0, floraMod = 1.0, moveCostMod = 1.0;
+      const activeCats = [];
+      for (const cat of sim.catastrophes) {
+        if (sim.tick >= cat.startTick && sim.tick < cat.endTick) {
+          activeCats.push(cat);
+          // Track min pop for resistance metric
+          if (sim.organisms.length < cat.minPop) cat.minPop = sim.organisms.length;
+        } else if (!cat.completed && sim.tick >= cat.endTick) {
+          cat.completed = true;
+          cat.postPop = sim.organisms.length;
+          cat.recoveryRatio = cat.baselinePop > 0 ? (cat.postPop / cat.baselinePop) : 1;
+        }
+      }
+
+      // 1. Regenerate flora & decay carrion
+      const nCells = GRID_W * GRID_H;
+      for (let y = 0; y < GRID_H; y++) {
+        for (let x = 0; x < GRID_W; x++) {
+          const i = y * GRID_W + x;
+          const reg = getRegionName(x, sim.regionDividePct);
+          let localFloraMult = 1.0;
+          let localMoistDelta = 0;
+          let localTempDelta = 0;
+          let extraFrag = false;
+
+          for (const cat of activeCats) {
+            if (cat.region === `global` || cat.region === reg) {
+              const m = cat.magnitude;
+              if (cat.type === `drought`) { localMoistDelta -= 0.35 * m; localFloraMult *= Math.max(0.1, 1 - 0.55 * m); }
+              else if (cat.type === `flood`) { localMoistDelta += 0.35 * m; localFloraMult *= Math.max(0.25, 1 - 0.3 * m); }
+              else if (cat.type === `heatwave`) { localTempDelta += 0.32 * m; localFloraMult *= Math.max(0.2, 1 - 0.35 * m); }
+              else if (cat.type === `winter`) { localTempDelta -= 0.35 * m; localFloraMult *= Math.max(0.08, 1 - 0.65 * m); }
+              else if (cat.type === `collapse`) { localFloraMult *= Math.max(0.05, 1 - 0.75 * m); }
+              else if (cat.type === `pulse`) { localFloraMult *= (1 + 1.1 * m); }
+              else if (cat.type === `fragment` && ((x + y) % 9 === 0)) { extraFrag = true; }
+            }
+          }
+
+          const effMoist = clamp(sim.baseMoist[i] + season.moistShift + localMoistDelta, 0.05, 1.0);
+          const effTemp = clamp(sim.baseTemp[i] + season.tempShift + localTempDelta, 0.02, 1.0);
+          const growthFactor = (0.045 + effMoist * 0.055) * (1.15 - Math.abs(effTemp - 0.55)) * localFloraMult;
+          const cap = sim.floraCap[i] * (extraFrag ? 0.15 : 1.0);
+          if (sim.flora[i] < cap) {
+            sim.flora[i] = Math.min(cap, sim.flora[i] + growthFactor * (1 - sim.flora[i] / Math.max(0.5, cap)) * 0.65);
+          } else {
+            sim.flora[i] = Math.max(cap, sim.flora[i] * 0.985);
+          }
+          if (sim.carrion[i] > 0) {
+            const decay = sim.carrion[i] * 0.028;
+            sim.carrion[i] = Math.max(0, sim.carrion[i] - decay);
+            sim.nutrients[i] = Math.min(2.0, sim.nutrients[i] + decay * 0.15);
+          }
+        }
+      }
+
+      // 2. Spatial Hash & Regional Counts
+      const hash = buildSpatialHash(sim.organisms);
+      let westPop = 0, eastPop = 0, centralPop = 0;
+      for (const o of sim.organisms) {
+        const r = getRegionName(o.x, sim.regionDividePct);
+        if (r === `west`) westPop++;
+        else if (r === `east`) eastPop++;
+        else centralPop++;
+      }
+
+      const newOffspring = [];
+      const survivors = [];
+
+      // 3. Organism Update Loop
+      for (let idx = 0; idx < sim.organisms.length; idx++) {
+        const o = sim.organisms[idx];
+        if (!o.alive) continue;
+
+        o.age++;
+        if (o.reproCooldown > 0) o.reproCooldown--;
+
+        const gx = clamp(Math.floor(o.x), 0, GRID_W - 1);
+        const gy = clamp(Math.floor(o.y), 0, GRID_H - 1);
+        const ci = gy * GRID_W + gx;
+        const reg = getRegionName(o.x, sim.regionDividePct);
+
+        // Local temperature & moisture stress
+        let catTemp = 0, catFlood = 0;
+        for (const cat of activeCats) {
+          if (cat.region === `global` || cat.region === reg) {
+            if (cat.type === `heatwave`) catTemp += 0.32 * cat.magnitude;
+            if (cat.type === `winter`) catTemp -= 0.35 * cat.magnitude;
+            if (cat.type === `flood`) catFlood += 0.5 * cat.magnitude;
+          }
+        }
+        const cellTemp = clamp(sim.baseTemp[ci] + season.tempShift + catTemp, 0, 1);
+        const thermalMismatch = Math.abs(cellTemp - o.genome.thermalOptimum);
+        const habitatScore = sim.biome[ci] === 2 ? o.genome.habitatPref : (1 - o.genome.habitatPref);
+
+        // Basal metabolism
+        const basalBurn = 0.21 * (0.45 + o.genome.size * 0.75) * (0.55 + o.genome.metabolism * 0.75) * (1 + 0.9 * thermalMismatch);
+        o.energy -= basalBurn;
+        o.energySpent += basalBurn;
+
+        // Sense nearby environment & neighbors
+        const neighbors = queryNearby(hash, o.x, o.y, 1);
+        let bestFoodDx = 0, bestFoodDy = 0, bestScore = -999;
+        let preyTarget = null;
+        let mateTarget = null;
+        let localDensity = 0;
+
+        for (let k = 0; k < neighbors.length; k++) {
+          const other = neighbors[k];
+          if (other === o || !other.alive) continue;
+          const dx = other.x - o.x;
+          const dy = other.y - o.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 9.0) localDensity++;
+          if (d2 < 4.5 && other.lineage === o.lineage && other.reproCooldown <= 0 && other.energy > 34) {
+            mateTarget = other;
+          }
+          // Predation target check
+          if (o.genome.hunting > 0.45 && other.lineage !== o.lineage && d2 < (1.5 + o.genome.senses * 3.5)) {
+            const sizeAdv = (o.genome.size + o.genome.aggression * 0.4) - (other.genome.size + other.genome.armor * 0.65);
+            const stealthPenalty = other.genome.camouflage * (1 - o.genome.senses * 0.7);
+            if (sizeAdv > 0.05 && rng.next() > stealthPenalty * 0.6) {
+              preyTarget = other;
+            }
+          }
+        }
+
+        // Sociality attraction or curiosity exploration
+        let steerX = (rng.next() - 0.5) * (0.5 + o.genome.curiosity * 1.1);
+        let steerY = (rng.next() - 0.5) * (0.5 + o.genome.curiosity * 1.1);
+
+        if (preyTarget) {
+          const pd = Math.hypot(preyTarget.x - o.x, preyTarget.y - o.y) || 1;
+          steerX = (preyTarget.x - o.x) / pd;
+          steerY = (preyTarget.y - o.y) / pd;
+        } else {
+          // Sample 4 directional cells for flora/carrion/habitat preference
+          const senseRange = 1 + Math.round(o.genome.senses * 2.5);
+          for (let s = 0; s < 4; s++) {
+            const ang = (s * Math.PI) * 0.5 + rng.next() * 0.6;
+            const sx = clamp(Math.round(o.x + Math.cos(ang) * senseRange), 0, GRID_W - 1);
+            const sy = clamp(Math.round(o.y + Math.sin(ang) * senseRange), 0, GRID_H - 1);
+            const si = sy * GRID_W + sx;
+            if (sim.barrier[si] === 1) continue;
+            const herbVal = sim.flora[si] * (1 - o.genome.diet * 0.75);
+            const scavVal = sim.carrion[si] * (0.4 + o.genome.scavenging * 1.8);
+            const habVal = (sim.biome[si] === 2 ? o.genome.habitatPref : (1 - o.genome.habitatPref)) * 2.2;
+            const score = herbVal + scavVal + habVal;
+            if (score > bestScore) {
+              bestScore = score;
+              bestFoodDx = sx - o.x;
+              bestFoodDy = sy - o.y;
+            }
+          }
+          const fd = Math.hypot(bestFoodDx, bestFoodDy);
+          if (fd > 0.1) {
+            steerX += (bestFoodDx / fd) * 1.25;
+            steerY += (bestFoodDy / fd) * 1.25;
+          }
+        }
+
+        // Normalize steering & apply speed
+        const sd = Math.hypot(steerX, steerY) || 1;
+        const stepSpeed = (0.18 + o.genome.speed * 0.58) * (1 - catFlood * 0.25);
+        let nx = clamp(o.x + (steerX / sd) * stepSpeed, 0.5, GRID_W - 0.5);
+        let ny = clamp(o.y + (steerY / sd) * stepSpeed, 0.5, GRID_H - 0.5);
+        const nci = Math.floor(ny) * GRID_W + Math.floor(nx);
+        const targetReg = getRegionName(nx, sim.regionDividePct);
+
+        // Barrier & Quarantine Gate check
+        const blockedByQuarantine = sim.quarantineRift && reg !== targetReg && (reg === `central` || targetReg === `central` || Math.abs(nx - o.x) > 0);
+        if (sim.barrier[nci] === 1 || (sim.quarantineRift && reg !== targetReg)) {
+          nx = o.x;
+          ny = o.y;
+        } else {
+          const distMoved = Math.hypot(nx - o.x, ny - o.y);
+          o.distance += distMoved;
+          const moveBurn = distMoved * 0.22 * (0.5 + o.genome.size) * (0.5 + o.genome.speed * 0.8) * (1 + catFlood * 0.4);
+          o.energy -= moveBurn;
+          o.energySpent += moveBurn;
+          o.x = nx;
+          o.y = ny;
+
+          if (sim.tick % 4 === 0) {
+            o.trail.push({ x: nx, y: ny });
+            if (o.trail.length > 18) o.trail.shift();
+          }
+
+          const newReg = getRegionName(nx, sim.regionDividePct);
+          if (newReg !== o.lastRegion) {
+            o.crossings++;
+            const key = `${o.lastRegion}To${newReg[0].toUpperCase()}${newReg.slice(1)}`;
+            if (sim.migrationMatrix[key] !== undefined) sim.migrationMatrix[key]++;
+            o.lastRegion = newReg;
+          }
+        }
+
+        // Foraging: Herbivory & Scavenging
+        const curCi = Math.floor(o.y) * GRID_W + Math.floor(o.x);
+        if (sim.flora[curCi] > 0.15 && o.genome.diet < 0.85) {
+          const bite = Math.min(sim.flora[curCi], (0.55 + o.genome.size * 0.6) * (1 - o.genome.diet * 0.65));
+          sim.flora[curCi] -= bite;
+          const gain = bite * 2.8 * (0.85 + habitatScore * 0.3);
+          o.energy += gain;
+          o.energyGained += gain;
+          sim.trophicStats.herbIntake += gain;
+        }
+        if (sim.carrion[curCi] > 0.1 && o.genome.scavenging > 0.22) {
+          const bite = Math.min(sim.carrion[curCi], 0.8 + o.genome.scavenging * 1.1);
+          sim.carrion[curCi] -= bite;
+          const gain = bite * 3.4;
+          o.energy += gain;
+          o.energyGained += gain;
+          sim.trophicStats.scavIntake += gain;
+        }
+
+        // Predation execution
+        if (preyTarget && preyTarget.alive) {
+          const pd = Math.hypot(preyTarget.x - o.x, preyTarget.y - o.y);
+          if (pd < 1.35) {
+            const killGain = Math.min(48, 14 + preyTarget.energy * 0.55 + preyTarget.genome.size * 16);
+            o.energy += killGain;
+            o.energyGained += killGain;
+            sim.trophicStats.predKills++;
+            preyTarget.alive = false;
+            preyTarget.deathTick = sim.tick;
+            preyTarget.deathX = preyTarget.x;
+            preyTarget.deathY = preyTarget.y;
+            preyTarget.deathCause = `predation (${o.id})`;
+            sim.carrion[curCi] += 1.6 + preyTarget.genome.size * 1.8;
+          }
+        }
+
+        o.energy = Math.min(o.energy, 110 + o.genome.size * 45);
+
+        // Reproduction Check (Explicitly tests regulation hypotheses)
+        const reproThresh = 36 + o.genome.size * 22;
+        if (o.energy >= reproThresh) {
+          if (o.reproCooldown > 0) {
+            sim.reproStats.blocked++;
+            sim.reproStats.reasons.cooldown++;
+          } else {
+            const projectedTotal = sim.organisms.length + newOffspring.length;
+            let capBlocked = false;
+            let densityBlocked = false;
+
+            if (projectedTotal >= sim.safetyCeiling) {
+              capBlocked = true;
+            } else if (sim.regMode === `global` && projectedTotal >= sim.capVal) {
+              capBlocked = true;
+            } else if (sim.regMode === `regional`) {
+              const halfCap = Math.floor(sim.capVal * 0.5);
+              if (reg === `west` && westPop >= halfCap) capBlocked = true;
+              else if (reg === `east` && eastPop >= halfCap) capBlocked = true;
+              else if (reg === `central` && centralPop >= Math.max(30, Math.floor(sim.capVal * 0.2))) capBlocked = true;
+            } else if (sim.regMode === `density` && localDensity > 5) {
+              densityBlocked = true;
+            }
+
+            if (capBlocked) {
+              sim.reproStats.blocked++;
+              sim.reproStats.reasons.cap++;
+            } else if (densityBlocked) {
+              sim.reproStats.blocked++;
+              sim.reproStats.reasons.density++;
+            } else {
+              // Reproduce! Blend with mate if nearby else self-budding + mutation
+              const childEnergy = o.energy * 0.42;
+              o.energy -= childEnergy;
+              o.reproCooldown = 36;
+              o.offspringCount++;
+
+              const childGenome = {};
+              for (const t of TRAITS) {
+                let base = mateTarget ? (o.genome[t] + mateTarget.genome[t]) * 0.5 : o.genome[t];
+                if (rng.next() < sim.mutationRate) {
+                  base += rng.gauss() * 0.085;
+                }
+                childGenome[t] = clamp(base, 0.04, 0.96);
+              }
+              const child = spawnOrganism(sim, {
+                x: clamp(o.x + rng.range(-1.1, 1.1), 0.5, GRID_W - 0.5),
+                y: clamp(o.y + rng.range(-1.1, 1.1), 0.5, GRID_H - 0.5),
+                genome: childGenome,
+                lineage: o.lineage,
+                parentA: o.id,
+                parentB: mateTarget ? mateTarget.id : null,
+                energy: childEnergy,
+                provenance: `natural`
+              });
+              newOffspring.push(child);
+              sim.reproStats.ok++;
+              sim.trophicStats.births++;
+              if (reg === `west`) westPop++;
+              else if (reg === `east`) eastPop++;
+              else centralPop++;
+            }
+          }
+        } else if (o.age > 45 && o.reproCooldown === 0 && o.energy >= reproThresh * 0.72 && (sim.tick % 12 === 0)) {
+          sim.reproStats.blocked++;
+          sim.reproStats.reasons.energy++;
+        }
+
+        // Mortality check
+        if (o.energy <= 0 || o.age >= o.maxAge) {
+          o.alive = false;
+          o.deathTick = sim.tick;
+          o.deathX = o.x;
+          o.deathY = o.y;
+          o.deathCause = o.energy <= 0 ? `starvation` : `senescence`;
+          sim.carrion[curCi] += 1.8 + o.genome.size * 2.4;
+          sim.trophicStats.deaths++;
+          const lin = sim.lineages[o.lineage];
+          if (lin) {
+            lin.living = Math.max(0, lin.living - 1);
+            if (lin.living === 0 && lin.extinctTick === null) lin.extinctTick = sim.tick;
+          }
+        } else {
+          survivors.push(o);
+        }
+      }
+
+      // Sync deaths from predation into lineage living counts & survivors
+      const finalLiving = [];
+      for (const o of sim.organisms) {
+        if (o.alive) {
+          finalLiving.push(o);
+        } else if (o.deathCause && o.deathCause.startsWith(`predation`)) {
+          sim.trophicStats.deaths++;
+          const lin = sim.lineages[o.lineage];
+          if (lin) {
+            lin.living = Math.max(0, lin.living - 1);
+            if (lin.living === 0 && lin.extinctTick === null) lin.extinctTick = sim.tick;
+          }
+        }
+      }
+      // Note: newOffspring were already pushed to sim.organisms inside spawnOrganism
+      sim.organisms = finalLiving;
+
+      if (sim.tick % 5 === 0) {
+        recordTelemetry(sim);
+      }
+    }
+
+    function recordTelemetry(sim) {
+      let sumSpeed = 0, sumSize = 0, west = 0, east = 0, totalFlora = 0;
+      const activeLins = new Set();
+      for (const o of sim.organisms) {
+        sumSpeed += o.genome.speed;
+        sumSize += o.genome.size;
+        activeLins.add(o.lineage);
+        const r = getRegionName(o.x, sim.regionDividePct);
+        if (r === `east`) east++;
+        else if (r === `west`) west++;
+      }
+      for (let i = 0; i < sim.flora.length; i++) totalFlora += sim.flora[i];
+      const n = sim.organisms.length || 1;
+      sim.telemetry.push({
+        tick: sim.tick,
+        pop: sim.organisms.length,
+        lineages: activeLins.size,
+        meanSpeed: sumSpeed / n,
+        meanSize: sumSize / n,
+        west,
+        east,
+        eastShare: sim.organisms.length ? (east / sim.organisms.length) : 0,
+        flora: totalFlora
+      });
+      if (sim.telemetry.length > MAX_TELEMETRY) sim.telemetry.shift();
+    }
+
+    // =========================================================================
+    // OPERATIONAL SPECIES CLUSTERING (Distance < 0.48)
+    // =========================================================================
+    function computeMorphospecies(organisms) {
+      const clusters = [];
+      for (const o of organisms) {
+        let matched = null;
+        for (const c of clusters) {
+          let d2 = 0;
+          for (const t of TRAITS) {
+            const diff = o.genome[t] - c.centroid[t];
+            d2 += diff * diff;
+          }
+          if (Math.sqrt(d2) < 0.48) {
+            matched = c;
+            break;
+          }
+        }
+        if (matched) {
+          matched.count++;
+        } else {
+          clusters.push({ centroid: o.genome, count: 1 });
+        }
+      }
+      return clusters.length;
+    }
+
+    // =========================================================================
+    // APP CONTROLLER & GLOBAL STATE
+    // =========================================================================
+    let sim = createSimulationState(4208, 96, `global`, 450);
+    let isPlaying = true;
+    let speedMult = 5;
+    let currentTab = `vivarium`;
+    let currentOverlay = `biomes`;
+    let currentOverlayTrait = `speed`;
+    let showTrails = true;
+    let selectedOrgId = null;
+    let selectedLineageFilter = null;
+    let forkA = null;
+    let forkB = null;
+    let animFrameId = null;
+    let lastRenderTime = 0;
+
+    // Populate trait selectors
+    function populateTraitSelectors() {
+      const selIds = [`overlay-trait-select`, `gen-hist-trait`, `gen-scatter-x`, `gen-scatter-y`, `lab-trait-key`];
+      for (const id of selIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        el.innerHTML = TRAITS.map(t => `<option value="${t}">${TRAIT_LABELS[t]}</option>`).join(``);
+      }
+      const ov = document.getElementById(`overlay-trait-select`);
+      if (ov) ov.value = `speed`;
+      const gh = document.getElementById(`gen-hist-trait`);
+      if (gh) gh.value = `speed`;
+      const sx = document.getElementById(`gen-scatter-x`);
+      if (sx) sx.value = `size`;
+      const sy = document.getElementById(`gen-scatter-y`);
+      if (sy) sy.value = `speed`;
+      const lt = document.getElementById(`lab-trait-key`);
+      if (lt) lt.value = `speed`;
+    }
+
+    // =========================================================================
+    // TRANSPORT & TAB NAVIGATION
+    // =========================================================================
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      const btn = document.getElementById(`btn-play`);
+      if (btn) btn.textContent = isPlaying ? `Pause` : `Resume`;
+    }
+
+    function stepOnce() {
+      isPlaying = false;
+      const btn = document.getElementById(`btn-play`);
+      if (btn) btn.textContent = `Resume`;
+      stepSimulation(sim);
+      renderAllViews();
+    }
+
+    function stepBatch(n) {
+      for (let i = 0; i < n; i++) stepSimulation(sim);
+      renderAllViews();
+    }
+
+    function setSpeed(val) {
+      speedMult = parseInt(val, 10) || 1;
+    }
+
+    function toggleFullscreenMap() {
+      const grid = document.getElementById(`vivarium-layout`);
+      const btn = document.getElementById(`btn-fullscreen`);
+      if (!grid || !btn) return;
+      const isFull = grid.classList.toggle(`fullscreen-mode`);
+      btn.textContent = isFull ? `Show Panels` : `Expand Map`;
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll(`.tab-btn`).forEach(b => {
+        b.classList.toggle(`active`, b.dataset.tab === tabId);
+      });
+      document.querySelectorAll(`.tab-view`).forEach(v => {
+        v.classList.toggle(`active`, v.id === `tab-${tabId}`);
+      });
+      renderActiveTabPanels();
+    }
+
+    // =========================================================================
+    // VIVARIUM CANVAS RENDERER & PROCEDURAL CRYPTIDS
+    // =========================================================================
+    function setOverlay(val) {
+      currentOverlay = val;
+      const wrap = document.getElementById(`trait-overlay-wrap`);
+      if (wrap) wrap.style.display = val === `trait` ? `grid` : `none`;
+      updateOverlayLegend();
+      renderWorldCanvas();
+    }
+
+    function setOverlayTrait(val) {
+      currentOverlayTrait = val;
+      renderWorldCanvas();
+    }
+
+    function toggleTrails() {
+      showTrails = !showTrails;
+      const btn = document.getElementById(`btn-trails`);
+      if (btn) btn.textContent = showTrails ? `Trails: On` : `Trails: Off`;
+      renderWorldCanvas();
+    }
+
+    function updateOverlayLegend() {
+      const leg = document.getElementById(`overlay-legend`);
+      if (!leg) return;
+      const legends = {
+        biomes: `<span><i class="legend-dot" style="background:#164a3e"></i>West Basin</span><span><i class="legend-dot" style="background:#6d5120"></i>Rift Ridge</span><span><i class="legend-dot" style="background:#2e3422"></i>East Steppe</span><span><i class="legend-dot" style="background:#1e3a5f"></i>Tidal Marsh</span>`,
+        density: `<span><i class="legend-dot" style="background:#11222a"></i>Sparse</span><span><i class="legend-dot" style="background:#38e8ff"></i>Dense Cluster</span>`,
+        resources: `<span><i class="legend-dot" style="background:#34d399"></i>Flora Biomass</span><span><i class="legend-dot" style="background:#f08c70"></i>Carrion</span>`,
+        climate: `<span><i class="legend-dot" style="background:#38bdf8"></i>Cool/Moist</span><span><i class="legend-dot" style="background:#fbbf24"></i>Warm/Arid</span>`,
+        guilds: `<span><i class="legend-dot" style="background:#34d399"></i>Herbivore</span><span><i class="legend-dot" style="background:#f27474"></i>Carnivore</span><span><i class="legend-dot" style="background:#fbbf24"></i>Scavenger</span><span><i class="legend-dot" style="background:#38e8ff"></i>Omnivore</span>`,
+        trait: `<span><i class="legend-dot" style="background:#1e293b"></i>0.0 Low</span><span><i class="legend-dot" style="background:#a78bfa"></i>0.5 Mid</span><span><i class="legend-dot" style="background:#38e8ff"></i>1.0 High</span>`,
+        birthplaces: `<span><i class="legend-dot" style="background:#34d399"></i>Native</span><span><i class="legend-dot" style="background:#fbbf24"></i>Immigrant</span><span><i class="legend-dot" style="background:#a78bfa"></i>Lab Provenance</span>`,
+        migration: `<span><i class="legend-dot" style="background:#38e8ff"></i>Origin → Current Vector</span>`,
+        repro: `<span><i class="legend-dot" style="background:#415861"></i>0 Offspring</span><span><i class="legend-dot" style="background:#fbbf24"></i>1–2</span><span><i class="legend-dot" style="background:#34d399"></i>3+ Offspring</span>`
+      };
+      leg.innerHTML = legends[currentOverlay] || ``;
+    }
+
+    function renderWorldCanvas() {
+      const canvas = document.getElementById(`worldCanvas`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      const W = canvas.width;
+      const H = canvas.height;
+      const cw = W / GRID_W;
+      const ch = H / GRID_H;
+      const season = getSeasonInfo(sim.tick);
+
+      // Compute density grid if needed
+      let densityGrid = null;
+      if (currentOverlay === `density`) {
+        densityGrid = new Uint8Array(GRID_W * GRID_H);
+        for (const o of sim.organisms) {
+          const gx = clamp(Math.floor(o.x), 0, GRID_W - 1);
+          const gy = clamp(Math.floor(o.y), 0, GRID_H - 1);
+          densityGrid[gy * GRID_W + gx]++;
+        }
+      }
+
+      // Draw terrain cells
+      for (let y = 0; y < GRID_H; y++) {
+        for (let x = 0; x < GRID_W; x++) {
+          const i = y * GRID_W + x;
+          let fill = `#0b1419`;
+          if (sim.barrier[i] === 1) {
+            fill = `#3b2d1b`;
+          } else if (currentOverlay === `biomes` || currentOverlay === `guilds` || currentOverlay === `birthplaces` || currentOverlay === `migration` || currentOverlay === `repro` || currentOverlay === `trait`) {
+            const fl = clamp(sim.flora[i] / 11, 0, 1);
+            if (sim.biome[i] === 0) fill = `rgb(${Math.round(12 + fl * 12)}, ${Math.round(30 + fl * 42)}, ${Math.round(28 + fl * 20)})`;
+            else if (sim.biome[i] === 3) fill = `rgb(${Math.round(14 + fl * 10)}, ${Math.round(28 + fl * 32)}, ${Math.round(44 + fl * 26)})`;
+            else if (sim.biome[i] === 2) fill = `rgb(${Math.round(24 + fl * 22)}, ${Math.round(26 + fl * 28)}, ${Math.round(18 + fl * 10)})`;
+            else fill = `#1d2428`;
+          } else if (currentOverlay === `density`) {
+            const d = densityGrid[i];
+            fill = d === 0 ? `#0b1419` : `rgba(56, 232, 255, ${Math.min(0.85, 0.2 + d * 0.22)})`;
+          } else if (currentOverlay === `resources`) {
+            const g = Math.min(255, Math.round(sim.flora[i] * 21));
+            const r = Math.min(255, Math.round(sim.carrion[i] * 45));
+            fill = `rgb(${10 + r}, ${18 + g}, ${22})`;
+          } else if (currentOverlay === `climate`) {
+            const t = clamp(sim.baseTemp[i] + season.tempShift, 0, 1);
+            const m = clamp(sim.baseMoist[i] + season.moistShift, 0, 1);
+            fill = `rgb(${Math.round(t * 165)}, ${Math.round(35 + m * 55)}, ${Math.round((1 - t) * 150 + m * 60)})`;
+          }
+          ctx.fillStyle = fill;
+          ctx.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5);
+        }
+      }
+
+      // Draw Region Divide Line (Custom Geographic Boundary)
+      const divX = (sim.regionDividePct / 100) * W;
+      ctx.save();
+      ctx.strokeStyle = sim.quarantineRift ? `#f27474` : `rgba(56, 232, 255, 0.35)`;
+      ctx.lineWidth = sim.quarantineRift ? 2.5 : 1.2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(divX, 0);
+      ctx.lineTo(divX, H);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw Migration Vectors Overlay if selected
+      if (currentOverlay === `migration`) {
+        ctx.save();
+        ctx.lineWidth = 1.2;
+        for (const o of sim.organisms) {
+          if (o.distance < 3) continue;
+          ctx.strokeStyle = o.birthRegion !== getRegionName(o.x, sim.regionDividePct) ? `rgba(251, 191, 36, 0.45)` : `rgba(56, 232, 255, 0.22)`;
+          ctx.beginPath();
+          ctx.moveTo(o.birthX * cw, o.birthY * ch);
+          ctx.lineTo(o.x * cw, o.y * ch);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw Trails
+      if (showTrails) {
+        ctx.save();
+        ctx.lineWidth = 1.1;
+        for (const o of sim.organisms) {
+          if (o.trail.length < 2) continue;
+          const isSel = o.id === selectedOrgId;
+          if (!isSel && currentOverlay !== `migration` && sim.organisms.length > 180) continue;
+          ctx.strokeStyle = isSel ? `#38e8ff` : `rgba(148, 168, 176, 0.25)`;
+          ctx.beginPath();
+          for (let k = 0; k < o.trail.length; k++) {
+            const pt = o.trail[k];
+            if (k === 0) ctx.moveTo(pt.x * cw, pt.y * ch);
+            else ctx.lineTo(pt.x * cw, pt.y * ch);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw Adorable Procedural Cryptids
+      const bobPhase = sim.tick * 0.25;
+      for (let i = 0; i < sim.organisms.length; i++) {
+        const o = sim.organisms[i];
+        const px = o.x * cw;
+        const py = o.y * ch + Math.sin(bobPhase + i) * 1.1;
+        const r = 4.2 + o.genome.size * 5.8;
+
+        let bodyCol = sim.lineages[o.lineage] ? sim.lineages[o.lineage].color : `#38e8ff`;
+        if (currentOverlay === `guilds`) {
+          bodyCol = o.guild === `Carnivore` ? `#f27474` : (o.guild === `Scavenger` ? `#fbbf24` : (o.guild === `Herbivore` ? `#34d399` : `#38e8ff`));
+        } else if (currentOverlay === `trait`) {
+          const v = o.genome[currentOverlayTrait];
+          bodyCol = v > 0.66 ? `#38e8ff` : (v > 0.33 ? `#a78bfa` : `#415861`);
+        } else if (currentOverlay === `birthplaces`) {
+          const curReg = getRegionName(o.x, sim.regionDividePct);
+          bodyCol = o.provenance !== `natural` && o.provenance !== `founder` ? `#a78bfa` : (o.birthRegion !== curReg ? `#fbbf24` : `#34d399`);
+        } else if (currentOverlay === `repro`) {
+          bodyCol = o.offspringCount >= 3 ? `#34d399` : (o.offspringCount >= 1 ? `#fbbf24` : `#5d7882`);
+        }
+
+        // Selection or favorite halo
+        if (o.id === selectedOrgId || sim.favorites.has(o.id)) {
+          ctx.save();
+          ctx.strokeStyle = o.id === selectedOrgId ? `#38e8ff` : `#fbbf24`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(px, py, r + 4.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Speed legs / tail
+        if (o.genome.speed > 0.45) {
+          ctx.strokeStyle = bodyCol;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(px - r * 0.8, py + r * 0.3);
+          ctx.lineTo(px - r * 1.35, py + r * 0.75);
+          ctx.moveTo(px + r * 0.5, py + r * 0.6);
+          ctx.lineTo(px + r * 0.9, py + r * 1.05);
+          ctx.stroke();
+        }
+
+        // Armor carapace ring
+        if (o.genome.armor > 0.55) {
+          ctx.strokeStyle = `#e2e8f0`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(px, py, r + 1.2, Math.PI * 0.9, Math.PI * 2.1);
+          ctx.stroke();
+        }
+
+        // Main plump cryptid silhouette
+        ctx.fillStyle = bodyCol;
+        ctx.beginPath();
+        ctx.ellipse(px, py, r, r * 0.84, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Horns / mandibles for hunters or high aggression
+        if (o.genome.hunting > 0.55 || o.genome.aggression > 0.68) {
+          ctx.fillStyle = `#edf3f5`;
+          ctx.beginPath();
+          ctx.moveTo(px - r * 0.4, py - r * 0.6);
+          ctx.lineTo(px - r * 0.7, py - r * 1.25);
+          ctx.lineTo(px - r * 0.1, py - r * 0.75);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(px + r * 0.4, py - r * 0.6);
+          ctx.lineTo(px + r * 0.7, py - r * 1.25);
+          ctx.lineTo(px + r * 0.1, py - r * 0.75);
+          ctx.fill();
+        }
+
+        // Expressive eyes scaled by senses
+        const eyeR = 1.1 + o.genome.senses * 1.4;
+        ctx.fillStyle = `#061317`;
+        ctx.beginPath();
+        ctx.arc(px - r * 0.34, py - r * 0.15, eyeR, 0, Math.PI * 2);
+        ctx.arc(px + r * 0.34, py - r * 0.15, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `#ffffff`;
+        ctx.beginPath();
+        ctx.arc(px - r * 0.38, py - r * 0.2, eyeR * 0.38, 0, Math.PI * 2);
+        ctx.arc(px + r * 0.30, py - r * 0.2, eyeR * 0.38, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Canvas click -> inspect organism
+    document.getElementById(`worldCanvas`).addEventListener(`click`, function(ev) {
+      const rect = this.getBoundingClientRect();
+      const sx = ((ev.clientX - rect.left) / rect.width) * GRID_W;
+      const sy = ((ev.clientY - rect.top) / rect.height) * GRID_H;
+      let best = null, bestD = 2.6;
+      for (const o of sim.organisms) {
+        const d = Math.hypot(o.x - sx, o.y - sy);
+        if (d < bestD) { bestD = d; best = o; }
+      }
+      if (best) {
+        inspectSpecimen(best.id);
+      }
+    });
+
+    function sampleRegionNoninvasive() {
+      if (sim.organisms.length === 0) return;
+      const idx = Math.floor(observerRng.next() * sim.organisms.length);
+      inspectSpecimen(sim.organisms[idx].id);
+    }
+
+    function inspectSpecimen(id) {
+      const org = sim.archive.get(id);
+      if (!org) return;
+      selectedOrgId = id;
+      const badge = document.getElementById(`inspector-badge`);
+      if (badge) badge.textContent = `${org.id} (${org.lineage})`;
+      const body = document.getElementById(`inspector-body`);
+      if (!body) return;
+
+      const isFav = sim.favorites.has(id);
+      const curReg = org.alive ? getRegionName(org.x, sim.regionDividePct) : `—`;
+      let html = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <div>
+            <strong>${org.id}</strong> · <span class="chip">${org.lineage}</span> <span class="chip emerald">${org.guild}</span>
+          </div>
+          <button class="btn btn-sm ${isFav ? `btn-marigold` : ``}" onclick="toggleFavorite('${org.id}')">${isFav ? `★ Favorited` : `☆ Favorite`}</button>
+        </div>
+        <div class="well" style="font-size:0.78rem;">
+          Status: <strong>${org.alive ? `Living` : `Deceased (${org.deathCause})`}</strong> · Provenance: <strong>${org.provenance}</strong><br>
+          Parents: <strong>${org.parentA || `Founder`}</strong> ${org.parentB ? `+ ${org.parentB}` : ``}<br>
+          Birth: <strong>T${org.birthTick} (${org.birthRegion})</strong> · Current: <strong>${curReg}</strong><br>
+          Age: <strong>${org.age}/${org.maxAge}</strong> · Energy: <strong>${org.energy.toFixed(1)}</strong> · Offspring: <strong>${org.offspringCount}</strong><br>
+          Crossings: <strong>${org.crossings}</strong> · Distance: <strong>${org.distance.toFixed(1)}</strong> cells
+        </div>
+        <div class="trait-grid">
+      `;
+      for (const t of TRAITS) {
+        const pct = Math.round(org.genome[t] * 100);
+        html += `
+          <div class="trait-bar-row">
+            <div class="trait-bar-head"><span>${TRAIT_LABELS[t]}</span><span>${org.genome[t].toFixed(2)}</span></div>
+            <div class="trait-track"><div class="trait-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }
+      html += `</div>`;
+      html += `<div style="display:flex; gap:6px; margin-top:4px;">
+        <button class="btn btn-sm btn-violet" onclick="sendIdToLab('${org.id}')">Send to Genetics Lab</button>
+      </div>`;
+      body.innerHTML = html;
+      renderWorldCanvas();
+    }
+
+    function toggleFavorite(id) {
+      if (sim.favorites.has(id)) sim.favorites.delete(id);
+      else sim.favorites.add(id);
+      inspectSpecimen(id);
+      persistAppSettings();
+    }
+
+    function sendIdToLab(id) {
+      const inp = document.getElementById(`lab-target-id`);
+      if (inp) inp.value = id;
+      switchTab(`interventions`);
+    }
+
+    // =========================================================================
+    // CONTROLS: REGULATION, SEEDING, CATASTROPHES
+    // =========================================================================
+    function updateRegulation() {
+      const modeEl = document.getElementById(`reg-mode`);
+      const capEl = document.getElementById(`global-cap-input`);
+      const ceilEl = document.getElementById(`safety-ceil-input`);
+      if (modeEl) sim.regMode = modeEl.value;
+      if (capEl) sim.capVal = clamp(parseInt(capEl.value, 10) || 450, 50, 750);
+      if (ceilEl) sim.safetyCeiling = clamp(parseInt(ceilEl.value, 10) || 800, 200, 1200);
+      const chip = document.getElementById(`reg-mode-chip`);
+      if (chip) chip.textContent = modeEl.options[modeEl.selectedIndex].text.split(` (`)[0];
+    }
+
+    function updateMutRate(val) {
+      sim.mutationRate = parseFloat(val) || 0.08;
+      const lbl = document.getElementById(`mut-rate-val`);
+      if (lbl) lbl.textContent = sim.mutationRate.toFixed(2);
+    }
+
+    function resetWorldWithSeed() {
+      const seed = parseInt(document.getElementById(`seed-input`).value, 10) || 4208;
+      const founders = clamp(parseInt(document.getElementById(`init-pop-input`).value, 10) || 96, 20, 300);
+      const regMode = document.getElementById(`reg-mode`).value;
+      const capVal = clamp(parseInt(document.getElementById(`global-cap-input`).value, 10) || 450, 50, 750);
+      sim = createSimulationState(seed, founders, regMode, capVal);
+      selectedOrgId = null;
+      renderAllViews();
+    }
+
+    function loadSeed4208Preset() {
+      document.getElementById(`seed-input`).value = 4208;
+      document.getElementById(`init-pop-input`).value = 96;
+      document.getElementById(`reg-mode`).value = `global`;
+      document.getElementById(`global-cap-input`).value = 450;
+      resetWorldWithSeed();
+    }
+
+    function triggerCatastrophe() {
+      const type = document.getElementById(`cat-type`).value;
+      const region = document.getElementById(`cat-region`).value;
+      const duration = clamp(parseInt(document.getElementById(`cat-duration`).value, 10) || 180, 30, 1000);
+      const magnitude = clamp(parseFloat(document.getElementById(`cat-mag`).value) || 1.2, 0.2, 2.0);
+      const cat = {
+        type, region, magnitude,
+        startTick: sim.tick,
+        endTick: sim.tick + duration,
+        baselinePop: sim.organisms.length,
+        minPop: sim.organisms.length,
+        postPop: null,
+        recoveryRatio: null,
+        completed: false
+      };
+      sim.catastrophes.push(cat);
+      renderCatastropheMetrics();
+    }
+
+    function renderCatastropheMetrics() {
+      const chip = document.getElementById(`cat-status-chip`);
+      const box = document.getElementById(`cat-metrics`);
+      if (!box || !chip) return;
+      const active = sim.catastrophes.filter(c => sim.tick >= c.startTick && sim.tick < c.endTick);
+      chip.textContent = active.length ? `${active.length} Active` : `Nominal`;
+      if (sim.catastrophes.length === 0) {
+        box.textContent = `No active or prior catastrophes recorded in this run.`;
+        return;
+      }
+      box.innerHTML = sim.catastrophes.slice(-3).reverse().map(c => {
+        const res = c.baselinePop > 0 ? (c.minPop / c.baselinePop * 100).toFixed(0) : `0`;
+        const rec = c.completed ? ` · Recovery ${(c.recoveryRatio * 100).toFixed(0)}%` : ` · Active (${c.endTick - sim.tick}t left)`;
+        return `<div><strong>${c.type.toUpperCase()}</strong> [${c.region}, ${c.magnitude}×] · Resistance ${res}%${rec}</div>`;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // TAB 2: MIGRATION OBSERVATORY
+    // =========================================================================
+    function setRegionDivide(val) {
+      sim.regionDividePct = parseInt(val, 10) || 50;
+      const lbl = document.getElementById(`custom-split-val`);
+      if (lbl) lbl.textContent = sim.regionDividePct;
+      if (currentTab === `migration`) renderMigrationTab();
+      renderWorldCanvas();
+    }
+
+    function pearson(xs, ys) {
+      const n = xs.length;
+      if (n < 3) return 0;
+      let mx = 0, my = 0;
+      for (let i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; }
+      mx /= n; my /= n;
+      let num = 0, dx2 = 0, dy2 = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = xs[i] - mx;
+        const dy = ys[i] - my;
+        num += dx * dy;
+        dx2 += dx * dx;
+        dy2 += dy * dy;
+      }
+      const den = Math.sqrt(dx2 * dy2);
+      return den > 1e-8 ? num / den : 0;
+    }
+
+    function renderMigrationTab() {
+      const regs = {
+        west: { label: `Western Basin`, pop: 0, natives: 0, immigrants: 0, desc: 0, speedSum: 0, births: 0, deaths: 0 },
+        central: { label: `Central Rift`, pop: 0, natives: 0, immigrants: 0, desc: 0, speedSum: 0, births: 0, deaths: 0 },
+        east: { label: `Eastern Steppe`, pop: 0, natives: 0, immigrants: 0, desc: 0, speedSum: 0, births: 0, deaths: 0 }
+      };
+      const speeds = [], disps = [], eastImmFit = [], eastDescFit = [];
+
+      for (const o of sim.organisms) {
+        const cur = getRegionName(o.x, sim.regionDividePct);
+        const r = regs[cur];
+        r.pop++;
+        r.speedSum += o.genome.speed;
+        if (o.birthRegion === cur) {
+          r.natives++;
+          if (o.parentA) r.desc++;
+        } else {
+          r.immigrants++;
+        }
+        const disp = Math.hypot(o.x - o.birthX, o.y - o.birthY);
+        speeds.push(o.genome.speed);
+        disps.push(disp);
+        if (cur === `east`) {
+          if (o.birthRegion === `east` && o.parentA) eastDescFit.push(o.energy + o.offspringCount * 20);
+          else if (o.birthRegion !== `east`) eastImmFit.push(o.energy + o.offspringCount * 20);
+        }
+      }
+      for (const rec of sim.archive.values()) {
+        if (regs[rec.birthRegion]) regs[rec.birthRegion].births++;
+        if (!rec.alive && rec.deathX !== null) {
+          const dr = getRegionName(rec.deathX, sim.regionDividePct);
+          if (regs[dr]) regs[dr].deaths++;
+        }
+      }
+
+      const sortCorr = pearson(speeds, disps);
+      const meanEastImm = eastImmFit.length ? eastImmFit.reduce((a, b) => a + b, 0) / eastImmFit.length : 0;
+      const meanEastDesc = eastDescFit.length ? eastDescFit.reduce((a, b) => a + b, 0) / eastDescFit.length : 0;
+
+      const kpiEl = document.getElementById(`migration-kpis`);
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="kpi-card"><div class="data-label">West → East Crossings</div><div class="kpi-num" style="color:var(--primary)">${sim.migrationMatrix.westToCentral + sim.migrationMatrix.centralToEast + sim.migrationMatrix.westToEast}</div><div class="kpi-note">Cumulative eastward flux</div></div>
+          <div class="kpi-card"><div class="data-label">East → West Crossings</div><div class="kpi-num" style="color:var(--secondary)">${sim.migrationMatrix.eastToCentral + sim.migrationMatrix.centralToWest + sim.migrationMatrix.eastToWest}</div><div class="kpi-note">Cumulative westward flux</div></div>
+          <div class="kpi-card"><div class="data-label">Spatial Sorting (r)</div><div class="kpi-num" style="color:var(--marigold)">${sortCorr.toFixed(3)}</div><div class="kpi-note">Speed vs displacement corr.</div></div>
+          <div class="kpi-card"><div class="data-label">East Local vs Immigrant</div><div class="kpi-num" style="color:var(--tertiary)">${meanEastDesc.toFixed(1)} vs ${meanEastImm.toFixed(1)}</div><div class="kpi-note">Fitness proxy (Energy+20·Off)</div></div>
+        `;
+      }
+
+      const tbody = document.getElementById(`migration-region-tbody`);
+      if (tbody) {
+        tbody.innerHTML = Object.values(regs).map(r => `
+          <tr>
+            <td><strong>${r.label}</strong></td>
+            <td class="num">${r.pop}</td>
+            <td class="num">${r.natives}</td>
+            <td class="num">${r.immigrants}</td>
+            <td class="num">${r.desc}</td>
+            <td class="num">${r.pop ? (r.speedSum / r.pop).toFixed(2) : `—`}</td>
+            <td class="num">${r.births} / ${r.deaths}</td>
+          </tr>
+        `).join(``);
+      }
+
+      const diag = document.getElementById(`sorting-diagnostic`);
+      if (diag) {
+        diag.innerHTML = `<strong>Diagnostic Summary:</strong> Speed–displacement correlation is <strong>r = ${sortCorr.toFixed(3)}</strong> (${sortCorr > 0.15 ? `positive spatial sorting signal` : `weak/neutral dispersal sorting`}). In the Eastern Steppe, locally born F1+ descendants (n=${eastDescFit.length}) score <strong>${meanEastDesc.toFixed(1)}</strong> vs immigrants (n=${eastImmFit.length}) at <strong>${meanEastImm.toFixed(1)}</strong>.`;
+      }
+
+      // Draw Migration Flow Canvas
+      const canvas = document.getElementById(`migrationFlowCanvas`);
+      if (canvas) {
+        const ctx = canvas.getContext(`2d`);
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const nodes = [
+          { key: `west`, x: 110, y: 160, color: `#34d399`, r: regs.west },
+          { key: `central`, x: 320, y: 160, color: `#fbbf24`, r: regs.central },
+          { key: `east`, x: 530, y: 160, color: `#38e8ff`, r: regs.east }
+        ];
+        const flows = [
+          { from: 0, to: 1, val: sim.migrationMatrix.westToCentral, cy: 85, col: `#38e8ff` },
+          { from: 1, to: 2, val: sim.migrationMatrix.centralToEast, cy: 85, col: `#38e8ff` },
+          { from: 2, to: 1, val: sim.migrationMatrix.eastToCentral, cy: 235, col: `#a78bfa` },
+          { from: 1, to: 0, val: sim.migrationMatrix.centralToWest, cy: 235, col: `#a78bfa` }
+        ];
+        for (const f of flows) {
+          const a = nodes[f.from], b = nodes[f.to];
+          ctx.strokeStyle = f.col;
+          ctx.lineWidth = clamp(1.5 + Math.sqrt(f.val) * 0.45, 1.5, 9);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.quadraticCurveTo((a.x + b.x) / 2, f.cy, b.x, b.y);
+          ctx.stroke();
+          ctx.fillStyle = `#edf3f5`;
+          ctx.font = `12px "Geist Mono", monospace`;
+          ctx.textAlign = `center`;
+          ctx.fillText(`${f.val} crossings`, (a.x + b.x) / 2, f.cy + (f.cy < 160 ? -8 : 16));
+        }
+        for (const n of nodes) {
+          ctx.fillStyle = `#132028`;
+          ctx.strokeStyle = n.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 44, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = `#edf3f5`;
+          ctx.font = `600 13px "Instrument Sans", sans-serif`;
+          ctx.textAlign = `center`;
+          ctx.fillText(n.r.label.split(` `)[0], n.x, n.y - 4);
+          ctx.font = `12px "Geist Mono", monospace`;
+          ctx.fillStyle = n.color;
+          ctx.fillText(`n=${n.r.pop}`, n.x, n.y + 14);
+        }
+      }
+
+      // Top Travelers Table
+      const travTbody = document.getElementById(`migration-travelers-tbody`);
+      if (travTbody) {
+        const sorted = [...sim.organisms].sort((a, b) => (b.crossings * 20 + b.distance) - (a.crossings * 20 + a.distance)).slice(0, 15);
+        travTbody.innerHTML = sorted.map(o => `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td><span class="chip">${o.lineage}</span></td>
+            <td>${o.birthRegion}</td>
+            <td>${getRegionName(o.x, sim.regionDividePct)}</td>
+            <td class="num">${o.crossings}</td>
+            <td class="num">${o.distance.toFixed(1)}</td>
+            <td class="num">${o.genome.speed.toFixed(2)}</td>
+            <td class="num">${o.offspringCount}</td>
+            <td><button class="btn btn-sm" onclick="inspectAndJump('${o.id}')">Inspect</button></td>
+          </tr>
+        `).join(``);
+      }
+    }
+
+    function inspectAndJump(id) {
+      switchTab(`vivarium`);
+      inspectSpecimen(id);
+    }
+
+    // =========================================================================
+    // TAB 3: POPULATION GENETICS
+    // =========================================================================
+    function renderGeneticsTab() {
+      const orgs = sim.organisms;
+      const activeLins = new Set(orgs.map(o => o.lineage)).size;
+      const guilds = new Set(orgs.map(o => o.guild)).size;
+      const morphospecies = computeMorphospecies(orgs);
+
+      // Mean pairwise Euclidean divergence (sampled up to 60)
+      let divSum = 0, divPairs = 0;
+      const sample = orgs.slice(0, 50);
+      for (let i = 0; i < sample.length; i++) {
+        for (let j = i + 1; j < sample.length; j++) {
+          let d2 = 0;
+          for (const t of TRAITS) {
+            const d = sample[i].genome[t] - sample[j].genome[t];
+            d2 += d * d;
+          }
+          divSum += Math.sqrt(d2);
+          divPairs++;
+        }
+      }
+      const meanDiv = divPairs ? divSum / divPairs : 0;
+
+      const kpiEl = document.getElementById(`genetics-kpis`);
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="kpi-card"><div class="data-label">Active Lineages (Ancestry)</div><div class="kpi-num" style="color:var(--secondary)">${activeLins}</div><div class="kpi-note">Descent-based founder clades</div></div>
+          <div class="kpi-card"><div class="data-label">Mean Genetic Divergence</div><div class="kpi-num" style="color:var(--primary)">${meanDiv.toFixed(3)}</div><div class="kpi-note">14D Euclidean trait distance</div></div>
+          <div class="kpi-card"><div class="data-label">Ecological Guilds</div><div class="kpi-num" style="color:var(--tertiary)">${guilds} / 4</div><div class="kpi-note">Behavioral trophic niches</div></div>
+          <div class="kpi-card"><div class="data-label">Morphospecies (d&lt;0.48)</div><div class="kpi-num" style="color:var(--marigold)">${morphospecies}</div><div class="kpi-note">Operational trait clusters</div></div>
+        `;
+      }
+
+      // 1. Histogram
+      const histTrait = document.getElementById(`gen-hist-trait`)?.value || `speed`;
+      const hc = document.getElementById(`genHistCanvas`);
+      if (hc) {
+        const ctx = hc.getContext(`2d`);
+        const W = hc.width, H = hc.height;
+        ctx.clearRect(0, 0, W, H);
+        const binsW = new Array(10).fill(0);
+        const binsE = new Array(10).fill(0);
+        for (const o of orgs) {
+          const b = clamp(Math.floor(o.genome[histTrait] * 10), 0, 9);
+          if (getRegionName(o.x, sim.regionDividePct) === `east`) binsE[b]++;
+          else binsW[b]++;
+        }
+        const maxB = Math.max(1, ...binsW.map((v, idx) => v + binsE[idx]));
+        const pad = 34, bw = (W - pad * 2) / 10;
+        for (let b = 0; b < 10; b++) {
+          const hW = (binsW[b] / maxB) * (H - 54);
+          const hE = (binsE[b] / maxB) * (H - 54);
+          const x = pad + b * bw + 4;
+          ctx.fillStyle = `#34d399`;
+          ctx.fillRect(x, H - 30 - hW, bw - 8, hW);
+          ctx.fillStyle = `#38e8ff`;
+          ctx.fillRect(x, H - 30 - hW - hE, bw - 8, hE);
+          ctx.fillStyle = `#94a8b0`;
+          ctx.font = `10px "Geist Mono", monospace`;
+          ctx.textAlign = `center`;
+          ctx.fillText(`0.${b}`, x + (bw - 8) / 2, H - 12);
+        }
+        ctx.fillStyle = `#edf3f5`;
+        ctx.textAlign = `left`;
+        ctx.fillText(`Green: West+Central · Cyan: East`, pad, 16);
+      }
+
+      // 2. Phenotype Scatterplot
+      const sxKey = document.getElementById(`gen-scatter-x`)?.value || `size`;
+      const syKey = document.getElementById(`gen-scatter-y`)?.value || `speed`;
+      const sc = document.getElementById(`genScatterCanvas`);
+      if (sc) {
+        const ctx = sc.getContext(`2d`);
+        const W = sc.width, H = sc.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.strokeStyle = `#21343d`;
+        ctx.strokeRect(36, 18, W - 54, H - 46);
+        for (const o of orgs) {
+          const px = 36 + o.genome[sxKey] * (W - 54);
+          const py = (H - 28) - o.genome[syKey] * (H - 46);
+          ctx.fillStyle = sim.lineages[o.lineage]?.color || `#38e8ff`;
+          ctx.beginPath();
+          ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = `#94a8b0`;
+        ctx.font = `11px "Geist Mono", monospace`;
+        ctx.fillText(`${TRAIT_LABELS[sxKey]} →`, W / 2 - 40, H - 8);
+        ctx.fillText(`↑ ${TRAIT_LABELS[syKey]}`, 42, 32);
+      }
+
+      // 3. Correlation & Reproductive Fitness Canvas (Top 8 traits)
+      const cc = document.getElementById(`genCorrCanvas`);
+      if (cc) {
+        const ctx = cc.getContext(`2d`);
+        const W = cc.width, H = cc.height;
+        ctx.clearRect(0, 0, W, H);
+        const sub = TRAITS.slice(0, 8);
+        const cell = 28;
+        const ox = 98, oy = 32;
+        const offArr = orgs.map(o => o.offspringCount);
+        for (let r = 0; r < sub.length; r++) {
+          ctx.fillStyle = `#94a8b0`;
+          ctx.font = `10px "Geist Mono", monospace`;
+          ctx.textAlign = `right`;
+          ctx.fillText(sub[r].slice(0, 7), ox - 8, oy + r * cell + 18);
+          for (let c = 0; c < sub.length; c++) {
+            const corr = r === c ? 1 : pearson(orgs.map(o => o.genome[sub[r]]), orgs.map(o => o.genome[sub[c]]));
+            ctx.fillStyle = corr >= 0 ? `rgba(56, 232, 255, ${Math.abs(corr) * 0.85})` : `rgba(240, 140, 112, ${Math.abs(corr) * 0.85})`;
+            ctx.fillRect(ox + c * cell, oy + r * cell, cell - 2, cell - 2);
+            ctx.fillStyle = `#edf3f5`;
+            ctx.textAlign = `center`;
+            ctx.fillText(corr.toFixed(1), ox + c * cell + cell / 2 - 1, oy + r * cell + 17);
+          }
+          // Fitness correlation bar on right
+          const fitR = pearson(orgs.map(o => o.genome[sub[r]]), offArr);
+          const bx = ox + sub.length * cell + 18;
+          const bw = Math.abs(fitR) * 90;
+          ctx.fillStyle = fitR >= 0 ? `#34d399` : `#f27474`;
+          ctx.fillRect(bx, oy + r * cell + 6, Math.max(2, bw), 14);
+          ctx.fillStyle = `#94a8b0`;
+          ctx.textAlign = `left`;
+          ctx.fillText(`r=${fitR.toFixed(2)}`, bx + bw + 6, oy + r * cell + 17);
+        }
+        ctx.fillStyle = `#edf3f5`;
+        ctx.fillText(`Trait Correlation Matrix (8×8) & Reproductive Fitness r`, 14, 16);
+      }
+
+      // 4. Parent-Offspring Heritability Regression + Mutation Delta Distribution
+      const h2c = document.getElementById(`genHeritCanvas`);
+      if (h2c) {
+        const ctx = h2c.getContext(`2d`);
+        const W = h2c.width, H = h2c.height;
+        ctx.clearRect(0, 0, W, H);
+        const plotW = Math.floor(W * 0.56);
+        ctx.strokeStyle = `#21343d`;
+        ctx.strokeRect(42, 28, plotW - 56, H - 64);
+        const pxArr = [], cyArr = [], deltas = [];
+        for (const o of sim.archive.values()) {
+          if (!o.parentA) continue;
+          const pA = sim.archive.get(o.parentA);
+          if (!pA) continue;
+          const pB = o.parentB ? sim.archive.get(o.parentB) : null;
+          const midP = pB ? (pA.genome[histTrait] + pB.genome[histTrait]) * 0.5 : pA.genome[histTrait];
+          pxArr.push(midP);
+          cyArr.push(o.genome[histTrait]);
+          deltas.push(o.genome[histTrait] - midP);
+          if (pxArr.length <= 260) {
+            ctx.fillStyle = `rgba(167, 139, 250, 0.65)`;
+            ctx.beginPath();
+            ctx.arc(42 + midP * (plotW - 56), (H - 36) - o.genome[histTrait] * (H - 64), 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        const h2 = pearson(pxArr, cyArr);
+        ctx.strokeStyle = `rgba(56, 232, 255, 0.5)`;
+        ctx.beginPath();
+        ctx.moveTo(42, H - 36);
+        ctx.lineTo(plotW - 14, 28);
+        ctx.stroke();
+        ctx.fillStyle = `#edf3f5`;
+        ctx.font = `11px "Geist Mono", monospace`;
+        ctx.textAlign = `left`;
+        ctx.fillText(`Heritability (${TRAIT_LABELS[histTrait]}) r=${h2.toFixed(2)}`, 14, 16);
+
+        // Mutation delta distribution on right half (-0.25 to +0.25)
+        const mx = plotW + 14;
+        const mw = W - mx - 16;
+        ctx.fillText(`Mutation Δ Dist (n=${deltas.length})`, mx, 16);
+        ctx.strokeStyle = `#21343d`;
+        ctx.strokeRect(mx, 28, mw, H - 64);
+        const mBins = new Array(11).fill(0);
+        for (const d of deltas) {
+          const idx = clamp(Math.floor(((d + 0.275) / 0.55) * 11), 0, 10);
+          mBins[idx]++;
+        }
+        const maxM = Math.max(1, ...mBins);
+        const mbw = mw / 11;
+        for (let b = 0; b < 11; b++) {
+          const bh = (mBins[b] / maxM) * (H - 78);
+          ctx.fillStyle = b === 5 ? `#38e8ff` : `#fbbf24`;
+          ctx.fillRect(mx + b * mbw + 2, H - 36 - bh, mbw - 4, bh);
+        }
+        ctx.fillStyle = `#94a8b0`;
+        ctx.font = `10px "Geist Mono", monospace`;
+        ctx.fillText(`-0.25`, mx, H - 16);
+        ctx.textAlign = `center`;
+        ctx.fillText(`0`, mx + mw / 2, H - 16);
+        ctx.textAlign = `right`;
+        ctx.fillText(`+0.25`, mx + mw, H - 16);
+        ctx.textAlign = `left`;
+      }
+    }
+
+    // =========================================================================
+    // TAB 4: TROPHIC WEB
+    // =========================================================================
+    function renderTrophicTab() {
+      const guilds = {
+        Herbivore: { count: 0, energy: 0, size: 0 },
+        Omnivore: { count: 0, energy: 0, size: 0 },
+        Scavenger: { count: 0, energy: 0, size: 0 },
+        Carnivore: { count: 0, energy: 0, size: 0 }
+      };
+      let totalBiomass = 0;
+      for (const o of sim.organisms) {
+        const g = guilds[o.guild];
+        if (g) { g.count++; g.energy += o.energy; g.size += o.genome.size; }
+        totalBiomass += o.energy;
+      }
+
+      const tbody = document.getElementById(`trophic-guild-tbody`);
+      if (tbody) {
+        tbody.innerHTML = Object.entries(guilds).map(([name, g]) => `
+          <tr>
+            <td><strong>${name}</strong></td>
+            <td class="num">${g.count}</td>
+            <td class="num">${g.count ? (g.energy / g.count).toFixed(1) : `—`}</td>
+            <td class="num">${name === `Carnivore` ? sim.trophicStats.predKills : (name === `Scavenger` ? sim.trophicStats.scavIntake.toFixed(0) : sim.trophicStats.herbIntake.toFixed(0))}</td>
+            <td class="num">${g.count ? (g.size / g.count).toFixed(2) : `—`}</td>
+          </tr>
+        `).join(``);
+      }
+
+      let floraSum = 0, carrionSum = 0;
+      for (let i = 0; i < sim.flora.length; i++) { floraSum += sim.flora[i]; carrionSum += sim.carrion[i]; }
+      const sumBox = document.getElementById(`trophic-energy-summary`);
+      if (sumBox) {
+        sumBox.innerHTML = `Standing Flora: <strong>${floraSum.toFixed(0)}</strong> · Carrion Pool: <strong>${carrionSum.toFixed(1)}</strong> · Organism Energy: <strong>${totalBiomass.toFixed(0)}</strong> · Predation Kills: <strong>${sim.trophicStats.predKills}</strong>`;
+      }
+
+      // Trophic Web Network Canvas
+      const wc = document.getElementById(`trophicWebCanvas`);
+      if (wc) {
+        const ctx = wc.getContext(`2d`);
+        const W = wc.width, H = wc.height;
+        ctx.clearRect(0, 0, W, H);
+        const nodes = [
+          { label: `Flora`, sub: floraSum.toFixed(0), x: 110, y: 165, col: `#34d399` },
+          { label: `Herbivores`, sub: `n=${guilds.Herbivore.count}`, x: 290, y: 80, col: `#38e8ff` },
+          { label: `Omnivores`, sub: `n=${guilds.Omnivore.count}`, x: 290, y: 245, col: `#a78bfa` },
+          { label: `Carnivores`, sub: `n=${guilds.Carnivore.count}`, x: 500, y: 95, col: `#f27474` },
+          { label: `Scavengers`, sub: `n=${guilds.Scavenger.count}`, x: 500, y: 240, col: `#fbbf24` }
+        ];
+        const edges = [
+          [0, 1, `#34d399`], [0, 2, `#34d399`], [1, 3, `#f27474`],
+          [2, 3, `#f27474`], [1, 4, `#fbbf24`], [3, 4, `#fbbf24`]
+        ];
+        for (const [a, b, col] of edges) {
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(nodes[a].x, nodes[a].y);
+          ctx.lineTo(nodes[b].x, nodes[b].y);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        for (const n of nodes) {
+          ctx.fillStyle = `#132028`;
+          ctx.strokeStyle = n.col;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 40, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = `#edf3f5`;
+          ctx.font = `600 12px "Instrument Sans", sans-serif`;
+          ctx.textAlign = `center`;
+          ctx.fillText(n.label, n.x, n.y - 3);
+          ctx.fillStyle = n.col;
+          ctx.font = `11px "Geist Mono", monospace`;
+          ctx.fillText(n.sub, n.x, n.y + 14);
+        }
+      }
+
+      // Time-Series Canvas
+      const tc = document.getElementById(`trophicSeriesCanvas`);
+      if (tc && sim.telemetry.length > 1) {
+        const ctx = tc.getContext(`2d`);
+        const W = tc.width, H = tc.height;
+        ctx.clearRect(0, 0, W, H);
+        const pts = sim.telemetry;
+        const maxPop = Math.max(50, ...pts.map(p => p.pop));
+        const maxFl = Math.max(100, ...pts.map(p => p.flora));
+        const plotLine = (fn, maxV, col) => {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          pts.forEach((p, idx) => {
+            const x = 36 + (idx / (pts.length - 1)) * (W - 56);
+            const y = (H - 26) - (fn(p) / maxV) * (H - 48);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        };
+        plotLine(p => p.flora, maxFl, `rgba(52, 211, 153, 0.45)`);
+        plotLine(p => p.pop, maxPop, `#38e8ff`);
+        plotLine(p => p.west, maxPop, `#fbbf24`);
+        plotLine(p => p.east, maxPop, `#a78bfa`);
+        ctx.fillStyle = `#edf3f5`;
+        ctx.font = `11px "Geist Mono", monospace`;
+        ctx.fillText(`Cyan: Total Pop · Amber: West · Violet: East · Green: Flora`, 40, 16);
+      }
+    }
+
+    // =========================================================================
+    // TAB 5: ANCESTRY ARCHIVE
+    // =========================================================================
+    function renderArchiveTab() {
+      const countChip = document.getElementById(`archive-count-chip`);
+      if (countChip) countChip.textContent = `${sim.archive.size} / ${MAX_ARCHIVE} Records`;
+
+      const linTbody = document.getElementById(`lineage-memorial-tbody`);
+      const linArr = Object.values(sim.lineages).sort((a, b) => b.totalBorn - a.totalBorn);
+      if (linTbody) {
+        linTbody.innerHTML = linArr.map(l => `
+          <tr onclick="filterArchiveByLineage('${l.id}')" style="cursor:pointer;">
+            <td><span class="chip" style="border-color:${l.color}; color:${l.color}">${l.id}</span></td>
+            <td>${l.living > 0 ? `<span class="chip emerald">Active</span>` : `<span class="chip error">Extinct T${l.extinctTick ?? `?`}</span>`}</td>
+            <td class="num">${l.living}</td>
+            <td class="num">${l.totalBorn}</td>
+            <td class="num">${l.peakPop}</td>
+            <td>${l.originRegion}</td>
+          </tr>
+        `).join(``);
+      }
+
+      // Phylogeny Canvas
+      const pc = document.getElementById(`phyloCanvas`);
+      if (pc) {
+        const ctx = pc.getContext(`2d`);
+        const W = pc.width, H = pc.height;
+        ctx.clearRect(0, 0, W, H);
+        const topLins = linArr.slice(0, 16);
+        const rowH = (H - 36) / Math.max(1, topLins.length);
+        const maxTick = Math.max(10, sim.tick);
+        topLins.forEach((l, idx) => {
+          const y = 24 + idx * rowH;
+          const x0 = 56 + (l.founderTick / maxTick) * (W - 90);
+          const endT = l.living > 0 ? sim.tick : (l.extinctTick || sim.tick);
+          const x1 = Math.max(x0 + 12, 56 + (endT / maxTick) * (W - 90));
+          ctx.strokeStyle = l.color;
+          ctx.lineWidth = clamp(1.5 + Math.sqrt(l.peakPop) * 0.4, 1.5, 8);
+          ctx.beginPath();
+          ctx.moveTo(x0, y);
+          ctx.lineTo(x1, y);
+          ctx.stroke();
+          ctx.fillStyle = `#edf3f5`;
+          ctx.font = `11px "Geist Mono", monospace`;
+          ctx.fillText(l.id, 12, y + 4);
+          if (l.living === 0) {
+            ctx.fillStyle = `#f27474`;
+            ctx.fillText(`†`, x1 + 6, y + 4);
+          } else {
+            ctx.fillStyle = l.color;
+            ctx.fillText(`n=${l.living}`, x1 + 6, y + 4);
+          }
+        });
+      }
+
+      // Specimen search table
+      const q = (document.getElementById(`archive-search`)?.value || ``).toLowerCase().trim();
+      const statusF = document.getElementById(`archive-status-filter`)?.value || `all`;
+      const spTbody = document.getElementById(`archive-specimens-tbody`);
+      if (spTbody) {
+        const list = [];
+        for (const o of sim.archive.values()) {
+          if (statusF === `living` && !o.alive) continue;
+          if (statusF === `extinct` && o.alive) continue;
+          if (statusF === `fav` && !sim.favorites.has(o.id)) continue;
+          if (selectedLineageFilter && o.lineage !== selectedLineageFilter) continue;
+          if (q && !`${o.id} ${o.lineage} ${o.guild} ${o.deathCause || ``} ${o.provenance}`.toLowerCase().includes(q)) continue;
+          list.push(o);
+        }
+        list.sort((a, b) => b.birthTick - a.birthTick);
+        spTbody.innerHTML = list.slice(0, 60).map(o => `
+          <tr>
+            <td><strong>${o.id}</strong> ${sim.favorites.has(o.id) ? `★` : ``}</td>
+            <td><span class="chip">${o.lineage}</span></td>
+            <td>${o.alive ? `<span class="chip emerald">Living</span>` : `<span class="chip">Deceased</span>`}</td>
+            <td>${o.birthRegion} (T${o.birthTick})</td>
+            <td>${o.alive ? `—` : `${o.deathCause} (T${o.deathTick})`}</td>
+            <td class="num">${o.age}</td>
+            <td class="num">${o.offspringCount}</td>
+            <td class="num">${(o.energyGained - o.energySpent).toFixed(1)}</td>
+            <td class="num">${o.distance.toFixed(1)}</td>
+            <td>
+              <button class="btn btn-sm" onclick="inspectAndJump('${o.id}')">Inspect</button>
+              <button class="btn btn-sm btn-violet" onclick="sendIdToLab('${o.id}')">Lab</button>
+            </td>
+          </tr>
+        `).join(``);
+      }
+    }
+
+    function filterArchiveByLineage(linId) {
+      selectedLineageFilter = selectedLineageFilter === linId ? null : linId;
+      renderArchiveTab();
+    }
+
+    // =========================================================================
+    // TAB 6: FORBIDDEN GENETICS LABORATORY ("FOR SCIENCE. PROBABLY.")
+    // =========================================================================
+    function logIntervention(action, provenance, target, details) {
+      sim.interventions.unshift({ tick: sim.tick, action, provenance, target, details });
+      renderInterventionsTab();
+    }
+
+    function getRegionCoords(region) {
+      if (region === `west`) return { x: sim.rng.range(4, GRID_W * 0.42), y: sim.rng.range(3, GRID_H - 3) };
+      if (region === `east`) return { x: sim.rng.range(GRID_W * 0.57, GRID_W - 3), y: sim.rng.range(3, GRID_H - 3) };
+      return { x: sim.rng.range(GRID_W * 0.47, GRID_W * 0.53), y: sim.rng.range(9, GRID_H - 9) };
+    }
+
+    function labCloneOrReconstruct() {
+      const id = (document.getElementById(`lab-target-id`)?.value || ``).trim();
+      const reg = document.getElementById(`lab-drop-region`)?.value || `west`;
+      const fb = document.getElementById(`lab-fb-1`);
+      const src = sim.archive.get(id);
+      if (!src) {
+        if (fb) { fb.textContent = `Specimen "${id}" not found in active or bounded archive.`; fb.className = `inline-feedback err`; }
+        return;
+      }
+      const pos = getRegionCoords(reg);
+      const prov = src.alive ? `cloned:${src.id}` : `reconstructed:${src.id}`;
+      const newOrg = spawnOrganism(sim, {
+        x: pos.x, y: pos.y, genome: { ...src.genome }, lineage: src.lineage,
+        parentA: src.id, parentB: null, energy: 52, provenance: prov
+      });
+      if (fb) { fb.textContent = `Spawned ${newOrg.id} (${prov}) in ${reg}.`; fb.className = `inline-feedback`; }
+      logIntervention(src.alive ? `Clone` : `De-Extinct Reconstruct`, prov, newOrg.id, `Source ${src.id} → ${reg}`);
+      renderAllViews();
+    }
+
+    function labTransplant() {
+      const id = (document.getElementById(`lab-target-id`)?.value || ``).trim();
+      const reg = document.getElementById(`lab-drop-region`)?.value || `east`;
+      const fb = document.getElementById(`lab-fb-1`);
+      const org = sim.organisms.find(o => o.id === id);
+      if (!org) {
+        if (fb) { fb.textContent = `Living organism "${id}" not found.`; fb.className = `inline-feedback err`; }
+        return;
+      }
+      const pos = getRegionCoords(reg);
+      org.x = pos.x; org.y = pos.y;
+      org.provenance = `transplanted->${reg}`;
+      if (fb) { fb.textContent = `Transplanted ${org.id} to ${reg}.`; fb.className = `inline-feedback`; }
+      logIntervention(`Transplant`, org.provenance, org.id, `Relocated to ${reg}`);
+      renderWorldCanvas();
+    }
+
+    function labEditAndSpawn() {
+      const trait = document.getElementById(`lab-trait-key`)?.value || `speed`;
+      const val = clamp(parseFloat(document.getElementById(`lab-trait-val`)?.value) || 0.9, 0.05, 0.98);
+      const count = clamp(parseInt(document.getElementById(`lab-cohort-size`)?.value, 10) || 12, 1, 40);
+      const reg = document.getElementById(`lab-cohort-region`)?.value || `east`;
+      const fb = document.getElementById(`lab-fb-2`);
+      const linId = `L${sim.nextLineageNum++}`;
+      sim.lineages[linId] = {
+        id: linId, color: LINEAGE_COLORS[(sim.nextLineageNum - 2) % LINEAGE_COLORS.length],
+        founderTick: sim.tick, originRegion: reg, living: 0, totalBorn: 0, peakPop: 0, extinctTick: null
+      };
+      for (let i = 0; i < count; i++) {
+        const pos = getRegionCoords(reg);
+        const g = {};
+        for (const t of TRAITS) g[t] = clamp(0.35 + sim.rng.next() * 0.3, 0.05, 0.95);
+        g[trait] = val;
+        spawnOrganism(sim, { x: pos.x, y: pos.y, genome: g, lineage: linId, energy: 50, provenance: `edited:${trait}=${val}` });
+      }
+      if (fb) { fb.textContent = `Spawned ${count} edited ${linId} specimens (${trait}=${val}) in ${reg}.`; fb.className = `inline-feedback`; }
+      logIntervention(`Trait Edit Cohort`, `edited:${trait}=${val}`, `${linId} (×${count})`, `Deployed to ${reg}`);
+      renderAllViews();
+    }
+
+    function labMutantBurst() {
+      const count = clamp(parseInt(document.getElementById(`lab-cohort-size`)?.value, 10) || 12, 1, 40);
+      const reg = document.getElementById(`lab-cohort-region`)?.value || `east`;
+      const fb = document.getElementById(`lab-fb-2`);
+      const linId = `L${sim.nextLineageNum++}`;
+      sim.lineages[linId] = {
+        id: linId, color: LINEAGE_COLORS[(sim.nextLineageNum - 2) % LINEAGE_COLORS.length],
+        founderTick: sim.tick, originRegion: reg, living: 0, totalBorn: 0, peakPop: 0, extinctTick: null
+      };
+      for (let i = 0; i < count; i++) {
+        const pos = getRegionCoords(reg);
+        const g = {};
+        for (const t of TRAITS) g[t] = clamp(sim.rng.next(), 0.04, 0.96);
+        spawnOrganism(sim, { x: pos.x, y: pos.y, genome: g, lineage: linId, energy: 50, provenance: `mutant-cohort` });
+      }
+      if (fb) { fb.textContent = `Injected ${count} stochastic mutants (${linId}) into ${reg}.`; fb.className = `inline-feedback`; }
+      logIntervention(`Mutant Cohort`, `mutant-cohort`, `${linId} (×${count})`, `Randomized genomes in ${reg}`);
+      renderAllViews();
+    }
+
+    function toggleQuarantine() {
+      sim.quarantineRift = !sim.quarantineRift;
+      const btn = document.getElementById(`btn-quarantine`);
+      if (btn) btn.textContent = sim.quarantineRift ? `Quarantine Rift: SEALED` : `Quarantine Rift: OPEN`;
+      logIntervention(`Population Isolation`, `quarantine:${sim.quarantineRift}`, `Central Rift`, sim.quarantineRift ? `Barrier sealed` : `Barrier opened`);
+      renderWorldCanvas();
+    }
+
+    function labIntroduceAncestors() {
+      const count = clamp(parseInt(document.getElementById(`lab-ancestral-count`)?.value, 10) || 15, 2, 50);
+      const fb = document.getElementById(`lab-fb-3`);
+      if (!sim.ancestralPool.length) return;
+      for (let i = 0; i < count; i++) {
+        const anc = sim.ancestralPool[i % sim.ancestralPool.length];
+        const pos = getRegionCoords(i % 2 === 0 ? `west` : `east`);
+        spawnOrganism(sim, {
+          x: pos.x, y: pos.y, genome: { ...anc.genome }, lineage: anc.lineage,
+          energy: 52, provenance: `ancestral-competitor`
+        });
+      }
+      if (fb) { fb.textContent = `Reintroduced ${count} Tick-0 ancestral competitors.`; fb.className = `inline-feedback`; }
+      logIntervention(`Ancestral Injection`, `ancestral-competitor`, `×${count}`, `Reintroduced Tick-0 genomes`);
+      renderAllViews();
+    }
+
+    function renderInterventionsTab() {
+      const chip = document.getElementById(`intervention-count-chip`);
+      if (chip) chip.textContent = `${sim.interventions.length} Interventions Logged`;
+      const tbody = document.getElementById(`intervention-log-tbody`);
+      if (tbody) {
+        tbody.innerHTML = sim.interventions.map(iv => `
+          <tr>
+            <td class="num">${iv.tick}</td>
+            <td><strong>${iv.action}</strong></td>
+            <td><span class="chip violet">${iv.provenance}</span></td>
+            <td>${iv.target}</td>
+            <td>${iv.details}</td>
+          </tr>
+        `).join(``);
+      }
+    }
+
+    // =========================================================================
+    // TAB 7: EXPERIMENT COMPARATOR, SNAPSHOTS & EXPORTS
+    // =========================================================================
+    function serializeSnapshot(s) {
+      return {
+        version: 2,
+        seed: s.seed,
+        rngState: s.rng.getState(),
+        tick: s.tick,
+        nextOrgId: s.nextOrgId,
+        nextLineageNum: s.nextLineageNum,
+        regionDividePct: s.regionDividePct,
+        quarantineRift: s.quarantineRift,
+        mutationRate: s.mutationRate,
+        regMode: s.regMode,
+        capVal: s.capVal,
+        safetyCeiling: s.safetyCeiling,
+        biome: Array.from(s.biome),
+        barrier: Array.from(s.barrier),
+        flora: Array.from(s.flora),
+        floraCap: Array.from(s.floraCap),
+        nutrients: Array.from(s.nutrients),
+        carrion: Array.from(s.carrion),
+        baseTemp: Array.from(s.baseTemp),
+        baseMoist: Array.from(s.baseMoist),
+        organisms: s.organisms,
+        lineages: s.lineages,
+        ancestralPool: s.ancestralPool,
+        interventions: s.interventions,
+        catastrophes: s.catastrophes,
+        telemetry: s.telemetry,
+        reproStats: s.reproStats,
+        trophicStats: s.trophicStats,
+        migrationMatrix: s.migrationMatrix
+      };
+    }
+
+    function hydrateSnapshot(snap) {
+      const s = createSimulationState(snap.seed, 0, snap.regMode, snap.capVal);
+      s.rng.setState(snap.rngState);
+      s.tick = snap.tick;
+      s.nextOrgId = snap.nextOrgId;
+      s.nextLineageNum = snap.nextLineageNum;
+      s.regionDividePct = snap.regionDividePct;
+      s.quarantineRift = snap.quarantineRift;
+      s.mutationRate = snap.mutationRate;
+      s.safetyCeiling = snap.safetyCeiling;
+      s.biome = new Uint8Array(snap.biome);
+      s.barrier = new Uint8Array(snap.barrier);
+      s.flora = new Float32Array(snap.flora);
+      s.floraCap = new Float32Array(snap.floraCap);
+      s.nutrients = new Float32Array(snap.nutrients);
+      s.carrion = new Float32Array(snap.carrion);
+      s.baseTemp = new Float32Array(snap.baseTemp);
+      s.baseMoist = new Float32Array(snap.baseMoist);
+      s.organisms = JSON.parse(JSON.stringify(snap.organisms));
+      s.lineages = JSON.parse(JSON.stringify(snap.lineages));
+      s.ancestralPool = JSON.parse(JSON.stringify(snap.ancestralPool || []));
+      s.interventions = JSON.parse(JSON.stringify(snap.interventions || []));
+      s.catastrophes = JSON.parse(JSON.stringify(snap.catastrophes || []));
+      s.telemetry = JSON.parse(JSON.stringify(snap.telemetry || []));
+      s.reproStats = JSON.parse(JSON.stringify(snap.reproStats));
+      s.trophicStats = JSON.parse(JSON.stringify(snap.trophicStats));
+      s.migrationMatrix = JSON.parse(JSON.stringify(snap.migrationMatrix));
+      s.archive = new Map();
+      s.archiveOrder = [];
+      for (const o of s.organisms) addToArchive(s, o);
+      return s;
+    }
+
+    function captureFork(slot) {
+      const snap = serializeSnapshot(sim);
+      if (slot === `A`) forkA = { label: `Fork A (${sim.regMode}, T${sim.tick})`, snap, sim: hydrateSnapshot(snap) };
+      else forkB = { label: `Fork B (${sim.regMode}, T${sim.tick})`, snap, sim: hydrateSnapshot(snap) };
+      const fb = document.getElementById(`comparator-fb`);
+      if (fb) fb.textContent = `Captured ${slot} at Tick ${sim.tick} (RNG=${snap.rngState}).`;
+      renderComparatorTab();
+    }
+
+    function runHeadlessComparison() {
+      if (!forkA || !forkB) {
+        const snap = serializeSnapshot(sim);
+        forkA = { label: `Fork A (Global Cap 450)`, snap, sim: hydrateSnapshot(snap) };
+        forkB = { label: `Fork B (Regional Cap 450)`, snap, sim: hydrateSnapshot(snap) };
+        forkA.sim.regMode = `global`;
+        forkB.sim.regMode = `regional`;
+      }
+      for (let i = 0; i < 400; i++) {
+        stepSimulation(forkA.sim);
+        stepSimulation(forkB.sim);
+      }
+      renderComparatorTab();
+    }
+
+    function runSeed4208HypothesisSuite() {
+      const base = createSimulationState(4208, 96, `global`, 450);
+      const snap = serializeSnapshot(base);
+      forkA = { label: `Seed 4208 · Global Cap (450)`, snap, sim: hydrateSnapshot(snap) };
+      forkB = { label: `Seed 4208 · Regional Cap (225/225)`, snap, sim: hydrateSnapshot(snap) };
+      forkB.sim.regMode = `regional`;
+      for (let i = 0; i < 400; i++) {
+        stepSimulation(forkA.sim);
+        stepSimulation(forkB.sim);
+      }
+      renderComparatorTab();
+    }
+
+    function renderComparatorTab() {
+      const box = document.getElementById(`fork-summary-box`);
+      if (box && forkA && forkB) {
+        const aLins = new Set(forkA.sim.organisms.map(o => o.lineage)).size;
+        const bLins = new Set(forkB.sim.organisms.map(o => o.lineage)).size;
+        const aEast = forkA.sim.organisms.filter(o => getRegionName(o.x, forkA.sim.regionDividePct) === `east`).length;
+        const bEast = forkB.sim.organisms.filter(o => getRegionName(o.x, forkB.sim.regionDividePct) === `east`).length;
+        box.innerHTML = `
+          <strong>${forkA.label}</strong> → Tick ${forkA.sim.tick} · Pop <strong>${forkA.sim.organisms.length}</strong> · Active Lineages <strong>${aLins}</strong> · East Pop <strong>${aEast}</strong> · Blocked by Cap <strong>${forkA.sim.reproStats.reasons.cap}</strong><br>
+          <strong>${forkB.label}</strong> → Tick ${forkB.sim.tick} · Pop <strong>${forkB.sim.organisms.length}</strong> · Active Lineages <strong>${bLins}</strong> · East Pop <strong>${bEast}</strong> · Blocked by Cap <strong>${forkB.sim.reproStats.reasons.cap}</strong>
+        `;
+      }
+
+      const cc = document.getElementById(`comparatorCanvas`);
+      if (cc && forkA && forkB) {
+        const ctx = cc.getContext(`2d`);
+        const W = cc.width, H = cc.height;
+        ctx.clearRect(0, 0, W, H);
+        const tA = forkA.sim.telemetry;
+        const tB = forkB.sim.telemetry;
+        const maxPop = Math.max(100, ...tA.map(p => p.pop), ...tB.map(p => p.pop));
+        const plot = (arr, fn, maxV, col, dash = []) => {
+          if (arr.length < 2) return;
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash(dash);
+          ctx.beginPath();
+          arr.forEach((p, idx) => {
+            const x = 40 + (idx / (arr.length - 1)) * (W - 64);
+            const y = (H - 30) - (fn(p) / maxV) * (H - 56);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          ctx.restore();
+        };
+        plot(tA, p => p.pop, maxPop, `#38e8ff`);
+        plot(tB, p => p.pop, maxPop, `#34d399`);
+        plot(tA, p => p.east, maxPop, `#38e8ff`, [4, 4]);
+        plot(tB, p => p.east, maxPop, `#34d399`, [4, 4]);
+        ctx.fillStyle = `#edf3f5`;
+        ctx.font = `11px "Geist Mono", monospace`;
+        ctx.fillText(`Solid: Total Pop · Dashed: Eastern Steppe Pop | Cyan: Fork A · Emerald: Fork B`, 40, 18);
+      }
+    }
+
+    function downloadFile(content, filename, contentType) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({ content, contentType, encoding: `UTF-8`, filename });
+      }
+    }
+
+    function exportSnapshotJSON() {
+      const json = JSON.stringify(serializeSnapshot(sim));
+      const io = document.getElementById(`snapshot-json-io`);
+      if (io) io.value = json;
+      downloadFile(json, `cryptida_seed${sim.seed}_t${sim.tick}.json`, `text/plain`);
+      const fb = document.getElementById(`comparator-fb`);
+      if (fb) fb.textContent = `Exported full snapshot JSON (${(json.length / 1024).toFixed(1)} KB).`;
+    }
+
+    function importSnapshotJSON() {
+      const raw = document.getElementById(`snapshot-json-io`)?.value.trim();
+      const fb = document.getElementById(`comparator-fb`);
+      if (!raw) {
+        if (fb) { fb.textContent = `Paste a valid snapshot JSON payload first.`; fb.className = `inline-feedback warn`; }
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.rngState !== `number` || !Array.isArray(parsed.organisms)) {
+          throw new Error(`Invalid snapshot schema`);
+        }
+        sim = hydrateSnapshot(parsed);
+        if (fb) { fb.textContent = `Restored Seed ${sim.seed} at Tick ${sim.tick} with exact RNG state.`; fb.className = `inline-feedback`; }
+        renderAllViews();
+      } catch (err) {
+        if (fb) { fb.textContent = `Import failed: ${err.message}`; fb.className = `inline-feedback err`; }
+      }
+    }
+
+    function exportTelemetryCSV() {
+      const rows = [`tick,population,active_lineages,mean_speed,mean_size,west_pop,east_pop,east_share,flora_total`];
+      for (const t of sim.telemetry) {
+        rows.push(`${t.tick},${t.pop},${t.lineages},${t.meanSpeed.toFixed(4)},${t.meanSize.toFixed(4)},${t.west},${t.east},${t.eastShare.toFixed(4)},${t.flora.toFixed(1)}`);
+      }
+      downloadFile(rows.join(`\n`), `cryptida_telemetry_seed${sim.seed}.csv`, `text/csv`);
+    }
+
+    function exportCensusCSV() {
+      const hdr = [`id,lineage,guild,alive,birth_tick,birth_region,current_region,age,offspring,crossings,distance,energy,provenance`, ...TRAITS].join(`,`);
+      const rows = [hdr];
+      for (const o of sim.organisms) {
+        const curReg = getRegionName(o.x, sim.regionDividePct);
+        const vals = [
+          o.id, o.lineage, o.guild, o.alive, o.birthTick, o.birthRegion, curReg,
+          o.age, o.offspringCount, o.crossings, o.distance.toFixed(2), o.energy.toFixed(2), o.provenance,
+          ...TRAITS.map(t => o.genome[t].toFixed(4))
+        ];
+        rows.push(vals.join(`,`));
+      }
+      downloadFile(rows.join(`\n`), `cryptida_census_seed${sim.seed}_t${sim.tick}.csv`, `text/csv`);
+    }
+
+    // =========================================================================
+    // TAB 8: LAB NOTEBOOK & STATE PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    async function saveNotebookNotes() {
+      const notes = document.getElementById(`lab-notes-area`)?.value || ``;
+      await persistAppSettings(notes);
+      const fb = document.getElementById(`notebook-fb`);
+      if (fb) fb.textContent = `Field notes saved at Tick ${sim.tick}.`;
+    }
+
+    function appendCurrentMetricsToNotes() {
+      const area = document.getElementById(`lab-notes-area`);
+      if (!area) return;
+      const west = sim.organisms.filter(o => getRegionName(o.x, sim.regionDividePct) === `west`).length;
+      const east = sim.organisms.filter(o => getRegionName(o.x, sim.regionDividePct) === `east`).length;
+      const lins = new Set(sim.organisms.map(o => o.lineage)).size;
+      const line = `[Tick ${sim.tick} | Seed ${sim.seed} | ${sim.regMode}] Pop=${sim.organisms.length} (W:${west}, E:${east}), Lineages=${lins}, Births=${sim.reproStats.ok}, Blocked=${sim.reproStats.blocked}\n`;
+      area.value = (area.value ? area.value + `\n` : ``) + line;
+    }
+
+    async function persistAppSettings(explicitNotes = null) {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      const notes = explicitNotes !== null ? explicitNotes : (document.getElementById(`lab-notes-area`)?.value || ``);
+      try {
+        await window.notebookAppApi.setAppState({
+          notes,
+          seed: sim.seed,
+          regMode: sim.regMode,
+          capVal: sim.capVal,
+          regionDividePct: sim.regionDividePct,
+          favorites: Array.from(sim.favorites)
+        });
+      } catch (e) { /* Ignore transient shim save errors */ }
+    }
+
+    // =========================================================================
+    // HUD & RENDER DISPATCH
+    // =========================================================================
+    function renderHUD() {
+      const tEl = document.getElementById(`hud-tick`);
+      const sEl = document.getElementById(`hud-season`);
+      const pEl = document.getElementById(`hud-pop`);
+      const lEl = document.getElementById(`hud-lineages`);
+      const sdEl = document.getElementById(`hud-seed`);
+      if (tEl) tEl.textContent = sim.tick;
+      if (sEl) sEl.textContent = getSeasonInfo(sim.tick).name;
+      if (pEl) pEl.textContent = sim.organisms.length;
+      if (lEl) lEl.textContent = new Set(sim.organisms.map(o => o.lineage)).size;
+      if (sdEl) sdEl.textContent = sim.seed;
+
+      const bOk = document.getElementById(`tel-births-ok`);
+      const bBlk = document.getElementById(`tel-births-blk`);
+      const bRsn = document.getElementById(`tel-block-reasons`);
+      if (bOk) bOk.textContent = sim.reproStats.ok;
+      if (bBlk) bBlk.textContent = sim.reproStats.blocked;
+      if (bRsn) {
+        const r = sim.reproStats.reasons;
+        bRsn.textContent = `Cap: ${r.cap} · Energy: ${r.energy} · Density: ${r.density} · Cooldown: ${r.cooldown}`;
+      }
+      renderCatastropheMetrics();
+    }
+
+    function renderActiveTabPanels() {
+      if (currentTab === `vivarium`) {
+        renderWorldCanvas();
+        if (selectedOrgId) inspectSpecimen(selectedOrgId);
+      } else if (currentTab === `migration`) renderMigrationTab();
+      else if (currentTab === `genetics`) renderGeneticsTab();
+      else if (currentTab === `trophic`) renderTrophicTab();
+      else if (currentTab === `archive`) renderArchiveTab();
+      else if (currentTab === `interventions`) renderInterventionsTab();
+      else if (currentTab === `comparator`) renderComparatorTab();
+    }
+
+    function renderAllViews() {
+      renderHUD();
+      renderActiveTabPanels();
+    }
+
+    // Main Animation Loop (Single Owner)
+    function loop(ts) {
+      if (isPlaying && ts - lastRenderTime >= 50) {
+        for (let i = 0; i < speedMult; i++) {
+          stepSimulation(sim);
+        }
+        renderHUD();
+        if (currentTab === `vivarium`) renderWorldCanvas();
+        else if (sim.tick % 10 === 0) renderActiveTabPanels();
+        lastRenderTime = ts;
+      }
+      animFrameId = requestAnimationFrame(loop);
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    async function initApp() {
+      populateTraitSelectors();
+      updateOverlayLegend();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            if (typeof saved.notes === `string`) {
+              const area = document.getElementById(`lab-notes-area`);
+              if (area) area.value = saved.notes;
+            }
+            if (Array.isArray(saved.favorites)) {
+              saved.favorites.forEach(id => sim.favorites.add(id));
+            }
+            if (typeof saved.regionDividePct === `number`) {
+              sim.regionDividePct = saved.regionDividePct;
+              const sl = document.getElementById(`custom-split-slider`);
+              if (sl) sl.value = saved.regionDividePct;
+              const lbl = document.getElementById(`custom-split-val`);
+              if (lbl) lbl.textContent = saved.regionDividePct;
+            }
+          }
+        } catch (e) { /* Use clean defaults */ }
+      }
+
+      renderAllViews();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+      cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(loop);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

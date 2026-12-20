@@ -1,0 +1,3319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>Palim’s Impossible Library — Experimental Ecology of Memory</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+
+      /* Shared tokens */
+      --positive: #52d19c;
+      --warning: #e07a5f;
+      --focus: #dfaa5b;
+
+      /* Gothic library copper & luminous tints */
+      --copper-tint: color-mix(in srgb, var(--primary) 22%, transparent);
+      --mint-tint: color-mix(in srgb, var(--positive) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 15%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 16%, transparent);
+      --copper-card-bg: linear-gradient(180deg, color-mix(in srgb, var(--primary) 8%, var(--surface-container)) 0%, var(--surface-container) 100%);
+      --copper-edge: 2px solid var(--primary);
+
+      /* Focused Tool type scale */
+      --display-size: clamp(1.9rem, 1.45rem + 1.5vw, 2.65rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1380px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--surface-container-low);
+      background-image: var(--brass-glow);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 0 0;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+    .hero-lede {
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+      margin: 0;
+      font-size: var(--body-size);
+    }
+    .epistemic-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--tertiary);
+      border-radius: var(--rounded);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+    .epistemic-banner strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Action Toolbar */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      padding: 0.5rem 0.75rem;
+      min-height: 44px;
+      transition: box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    select {
+      padding-right: 2rem;
+      cursor: pointer;
+    }
+    input:hover, select:hover {
+      background: var(--surface-container);
+    }
+
+    button {
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: 0.5rem 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      box-shadow: 0 0 0 2px var(--brass-tint);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-sky {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 40%, transparent);
+    }
+    .btn-sky:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tertiary) 22%, transparent);
+    }
+
+    .btn-danger {
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 40%, transparent);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--error) 25%, transparent);
+    }
+
+    .btn-compact {
+      min-height: 36px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.72rem;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    /* Badges */
+    .badge {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 0.18rem 0.5rem;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      white-space: nowrap;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 40%, transparent);
+    }
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 40%, transparent);
+    }
+    .badge-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 40%, transparent);
+    }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .kpi-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Asymmetric Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .workspace-col {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* Observation Wells (SVG Containers) */
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .constellation-well {
+      min-height: 460px;
+      display: grid;
+    }
+    .lineage-well {
+      min-height: 220px;
+      display: grid;
+    }
+    .telemetry-well {
+      min-height: 310px;
+      display: grid;
+    }
+    svg.viz-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Graph Controls & Legend */
+    .graph-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      padding-top: var(--space-xs);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .swatch-original { background: var(--primary); }
+    .swatch-summary { background: var(--tertiary); }
+    .swatch-reconstructed { background: var(--positive); }
+    .swatch-corrupted { background: var(--error); }
+    .swatch-contradiction { background: var(--data-4); }
+
+    /* Copper Index Card Inspector */
+    .copper-card {
+      background: var(--copper-card-bg);
+      border: var(--hairline-strong);
+      border-top: 3px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--panel-highlight);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .copper-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: 1px dashed color-mix(in srgb, var(--primary) 35%, transparent);
+      padding-bottom: var(--space-sm);
+    }
+    .copper-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .meta-kv {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+    }
+    .meta-k {
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+    .meta-v {
+      color: var(--on-surface);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Feature Vector Comparison Bars */
+    .vector-compare {
+      display: grid;
+      gap: 0.45rem;
+    }
+    .dim-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 56px;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.74rem;
+    }
+    .dim-track {
+      height: 14px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+    .dim-bar-gt {
+      position: absolute;
+      top: 1px;
+      height: 5px;
+      background: var(--primary);
+      opacity: 0.9;
+    }
+    .dim-bar-est {
+      position: absolute;
+      bottom: 1px;
+      height: 5px;
+      background: var(--tertiary);
+    }
+
+    /* Source Chain */
+    .chain-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .chain-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 2px solid var(--primary);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.76rem;
+    }
+
+    /* Sliders & Parameter Controls */
+    .control-grid {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .range-pair {
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Archive Cards */
+    .archive-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .archive-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      container-type: inline-size;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .archive-card.is-selected {
+      border-color: var(--primary);
+      background: var(--surface-container-high);
+    }
+    .archive-card.is-isolated {
+      border-color: var(--data-4);
+    }
+    .archive-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .archive-name {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .storage-meter {
+      height: 6px;
+      background: var(--background);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      border: var(--hairline);
+    }
+    .storage-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .archive-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Controlled Experiments Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .experiment-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: space-between;
+    }
+    .experiment-card h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .experiment-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+      background: var(--surface-container-low);
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: middle;
+    }
+    tr.clickable-row {
+      cursor: pointer;
+    }
+    tr.clickable-row:hover td {
+      background: var(--surface-container);
+    }
+    tr.is-active-row td {
+      background: var(--brass-tint);
+    }
+    .num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Intervention Log */
+    .log-feed {
+      max-height: 260px;
+      overflow-y: auto;
+      display: grid;
+      gap: var(--space-xs);
+      padding: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+    }
+    .log-entry {
+      display: grid;
+      grid-template-columns: 58px auto 1fr;
+      gap: var(--space-sm);
+      align-items: baseline;
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--hairline);
+    }
+
+    /* Status inline alert */
+    .inline-status {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--tertiary);
+      min-height: 1.2em;
+    }
+
+    /* Documentation Grid */
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .doc-block h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--primary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .doc-block p, .doc-block li {
+      color: var(--on-surface-variant);
+      font-size: 0.89rem;
+      line-height: 1.55;
+    }
+    .doc-block code {
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      color: var(--tertiary);
+      background: var(--background);
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+    }
+
+    /* SVG Interactive Elements */
+    .svg-node {
+      cursor: pointer;
+    }
+    .svg-node:hover .node-ring {
+      stroke-width: 2.5px;
+    }
+    .svg-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--surface-container-high);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.74rem;
+      color: var(--on-surface);
+      z-index: 10;
+      max-width: 260px;
+      display: none;
+    }
+
+    @container (max-width: 340px) {
+      .archive-top { flex-direction: column; }
+    }
+
+    @media (max-width: 980px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .panel, .hero-header, .copper-card {
+        padding: var(--space-md);
+      }
+      .dim-row {
+        grid-template-columns: 74px 1fr 48px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- HERO HEADER -->
+    <header class="hero-header">
+      <div class="hero-top">
+        <div>
+          <div class="coord-label">VESTIGIA / PALIM EPISTEMIC LAB · SEEDED ARCHIVAL ECOLOGY · NON-MUTATING OBSERVER</div>
+          <h1 class="title">Palim’s <em>Impossible</em> Library</h1>
+          <div class="deck-brass">An Experimental Ecology of Memory · Archives Are Maps, Not Cages</div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); align-items:center;">
+          <span class="badge badge-brass" id="branch-indicator">BRANCH: MAIN</span>
+          <span class="badge" id="tick-indicator">EPOCH T = 0</span>
+          <span class="badge badge-mint" id="topology-indicator">TOPOLOGY: DISTRIBUTED (5 WINGS)</span>
+        </div>
+      </div>
+
+      <p class="hero-lede">
+        A reproducible numerical simulation of distributed memory, lossy vector compression, repeated summarization, retrieval under noise, and structural reconstruction across finite artificial shelves. Inspect any copper index card, lineage chain, or luminous shelf without altering experimental state.
+      </p>
+
+      <div class="epistemic-banner">
+        <span><strong>Epistemic Boundary:</strong> This is a numerical model of information preservation, provenance decay, and structural recovery—not a simulation of consciousness or validated personal memory. Availability in an archive does not prove retrieval, inclusion, or causal influence.</span>
+        <span class="inline-status" id="status-message" role="status" aria-live="polite">Ready.</span>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="field-stack">
+          <label class="field-label" for="seed-input">Experiment Seed</label>
+          <input type="text" id="seed-input" value="palim-archive-107" style="width: 175px;">
+        </div>
+        <button type="button" class="btn-secondary" onclick="applySeedReset()">Reseed &amp; Init</button>
+        <button type="button" class="btn-primary" onclick="stepSimulation(1)">Step +1</button>
+        <button type="button" class="btn-secondary" onclick="stepSimulation(10)">Run +10</button>
+        <button type="button" class="btn-secondary" onclick="stepSimulation(25)">Run +25</button>
+        <button type="button" class="btn-sky" id="btn-play" onclick="togglePlay()">Auto-Run</button>
+        <button type="button" class="btn-secondary" onclick="saveSnapshot()">Save Snapshot</button>
+        <button type="button" class="btn-secondary" id="btn-fork" onclick="forkFromSnapshot()">Fork Branch B</button>
+        <button type="button" class="btn-secondary" id="btn-switch-branch" onclick="switchActiveBranch()" disabled>Switch to Fork</button>
+        <button type="button" class="btn-secondary" onclick="exportCsv()">Export CSV</button>
+      </div>
+    </header>
+
+    <!-- INSTRUMENTATION STRIP -->
+    <section class="kpi-strip" aria-label="Primary Telemetry Instrumentation">
+      <div class="kpi-tile">
+        <div class="coord-label">Retrieval Precision / Recall</div>
+        <div class="kpi-value" id="kpi-pr">0.00 / 0.00</div>
+        <div class="kpi-sub" id="kpi-pr-sub">Mode: Associative Graph</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="coord-label">Reconstruction RMSE</div>
+        <div class="kpi-value" id="kpi-rmse">0.000</div>
+        <div class="kpi-sub" id="kpi-rmse-sub">8D vector error vs ground truth</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="coord-label">Provenance Retention</div>
+        <div class="kpi-value" id="kpi-prov">100.0%</div>
+        <div class="kpi-sub" id="kpi-prov-sub">Unbroken source chains</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="coord-label">Generational Drift</div>
+        <div class="kpi-value" id="kpi-drift">0.000</div>
+        <div class="kpi-sub" id="kpi-drift-sub">Mean shift in g ≥ 1 summaries</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="coord-label">Info Loss &amp; Storage</div>
+        <div class="kpi-value" id="kpi-loss">0.0%</div>
+        <div class="kpi-sub" id="kpi-storage-sub">0 / 80 slots used</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="coord-label">False Edges &amp; Recovery</div>
+        <div class="kpi-value" id="kpi-false">0 / —</div>
+        <div class="kpi-sub" id="kpi-recovery-sub">No damage event yet</div>
+      </div>
+    </section>
+
+    <!-- MAIN LABORATORY WORKSPACE -->
+    <div class="workspace-grid">
+      <!-- LEFT / MAIN VISUALIZATION & INSPECTOR COLUMN -->
+      <div class="workspace-col">
+        <!-- CONSTELLATION GRAPH -->
+        <section class="panel" aria-label="Interactive Library Constellation">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-title">Branching Shelves &amp; <em>Luminous</em> Constellation</h2>
+              <div class="coord-label">Click any shelf or luminous book to inspect its Copper Index Card (read-only)</div>
+            </div>
+            <span class="badge badge-brass" id="constellation-count">0 records active</span>
+          </div>
+
+          <div class="graph-toolbar">
+            <div class="field-stack">
+              <label class="field-label" for="topology-select">Library Topology</label>
+              <select id="topology-select" onchange="changeTopology(this.value)">
+                <option value="distributed">Distributed (5 Specialized Wings)</option>
+                <option value="centralized">Centralized (1 Vault + 4 Thin Relays)</option>
+              </select>
+            </div>
+            <div class="field-stack">
+              <label class="field-label" for="thread-filter">Thread Overlay</label>
+              <select id="thread-filter" onchange="renderConstellation()">
+                <option value="all">All Delicate Threads</option>
+                <option value="provenance">Provenance &amp; Derivations</option>
+                <option value="contradiction">Corrections &amp; Contradictions</option>
+                <option value="similarity">Feature Similarity Links</option>
+              </select>
+            </div>
+            <div class="field-stack">
+              <label class="field-label" for="probe-select">Live Retrieval Probe</label>
+              <select id="probe-select" onchange="runLiveProbe(this.value)">
+                <option value="">None (Browse All Shelves)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="observation-well constellation-well" id="constellation-container">
+            <div class="svg-tooltip" id="svg-tooltip"></div>
+            <svg id="constellation-svg" class="viz-svg" viewBox="0 0 820 460" role="img" aria-label="Interactive map of archives and memory records"></svg>
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-swatch swatch-original"></span>Original Source (g=0)</span>
+            <span class="legend-item"><span class="legend-swatch swatch-summary"></span>Derived Summary (g≥1)</span>
+            <span class="legend-item"><span class="legend-swatch swatch-reconstructed"></span>Reconstructed</span>
+            <span class="legend-item"><span class="legend-swatch swatch-corrupted"></span>Corrupted</span>
+            <span class="legend-item"><span class="legend-swatch swatch-contradiction"></span>Contradiction / Correction</span>
+          </div>
+          <div class="inline-status" id="probe-readout">Select a Live Retrieval Probe above to highlight matched books and traversal paths under the active retrieval mode.</div>
+        </section>
+
+        <!-- COPPER INDEX CARD & RECONSTRUCTION INSPECTOR -->
+        <section class="copper-card" aria-label="Copper Index Card and Side-by-Side Reconstruction">
+          <div class="copper-header">
+            <div>
+              <div class="coord-label">Copper Index Card · Read-Only Observer Inspection</div>
+              <h2 class="section-title" id="card-title">Select a Book or Shelf Record</h2>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);" id="card-badges">
+              <span class="badge badge-brass">NO RECORD SELECTED</span>
+            </div>
+          </div>
+
+          <div class="copper-grid">
+            <div>
+              <div class="coord-label" style="margin-bottom:var(--space-xs);">Record Provenance &amp; State</div>
+              <div class="meta-kv" id="card-metadata">
+                <span class="meta-k">Status</span><span class="meta-v">Click a node in the constellation or catalog</span>
+              </div>
+              <div class="coord-label" style="margin-top:var(--space-md); margin-bottom:var(--space-xs);">Inspectable Source Chain</div>
+              <ul class="chain-list" id="card-source-chain">
+                <li class="chain-item"><span>No provenance chain loaded yet.</span></li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="coord-label" style="margin-bottom:var(--space-xs);">Side-by-Side: Ground Truth (Brass) vs Stored (Sky)</div>
+              <div class="vector-compare" id="card-vector-compare">
+                <div style="color:var(--on-surface-variant); font-size:0.85rem;">8-dimensional feature comparison appears here when a record is selected.</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="coord-label" style="margin-bottom:var(--space-xs);">Lineage Tree for Derived &amp; Reconstructed Records</div>
+            <div class="observation-well lineage-well">
+              <svg id="lineage-svg" class="viz-svg" viewBox="0 0 760 220" role="img" aria-label="Lineage DAG tree for selected record"></svg>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT / ECOLOGY CONTROLS & ARCHIVE INTERVENTIONS -->
+      <div class="workspace-col">
+        <!-- PARAMETERS -->
+        <section class="panel" aria-label="Ecology and Retrieval Parameters">
+          <div class="panel-header">
+            <h2 class="section-title">Ecology &amp; <em>Retrieval</em> Controls</h2>
+            <span class="badge">LIVE CONFIG</span>
+          </div>
+
+          <div class="control-grid">
+            <div class="field-stack">
+              <label class="field-label" for="policy-select">Global Retention Policy</label>
+              <select id="policy-select" onchange="setGlobalPolicy(this.value)">
+                <option value="hybrid">Hybrid (Balanced Structural Score)</option>
+                <option value="recency">Recency (LRU)</option>
+                <option value="frequency">Frequency (LFU)</option>
+                <option value="relevance">Relevance (Salience + Edges)</option>
+                <option value="novelty">Novelty (Outlier Preservation)</option>
+                <option value="random">Random Eviction</option>
+              </select>
+            </div>
+
+            <div class="field-stack">
+              <label class="field-label" for="retrieval-select">Retrieval Mechanism</label>
+              <select id="retrieval-select" onchange="setRetrievalMode(this.value)">
+                <option value="associative">Associative Graph Traversal (2-Hop BFS)</option>
+                <option value="similarity">Feature Similarity (Cosine Match)</option>
+                <option value="exact">Exact ID &amp; Hash Matching</option>
+              </select>
+            </div>
+
+            <div class="field-stack">
+              <label class="field-label" for="slider-noise">Channel &amp; Storage Noise (σ)</label>
+              <div class="range-pair">
+                <input type="range" id="slider-noise" min="0" max="0.6" step="0.02" value="0.08" oninput="syncNoiseFromSlider(this.value)">
+                <input type="number" id="input-noise" min="0" max="0.6" step="0.02" value="0.08" oninput="syncNoiseFromNumber(this.value)" aria-label="Channel Noise numeric input">
+              </div>
+            </div>
+
+            <div class="field-stack">
+              <label class="field-label" for="slider-error">Retrieval Error Rate</label>
+              <div class="range-pair">
+                <input type="range" id="slider-error" min="0" max="0.5" step="0.02" value="0.06" oninput="syncErrorFromSlider(this.value)">
+                <input type="number" id="input-error" min="0" max="0.5" step="0.02" value="0.06" oninput="syncErrorFromNumber(this.value)" aria-label="Retrieval Error Rate numeric input">
+              </div>
+            </div>
+
+            <div class="field-stack">
+              <label class="field-label" for="slider-fidelity">Compression Fidelity (q)</label>
+              <div class="range-pair">
+                <input type="range" id="slider-fidelity" min="0.15" max="1" step="0.05" value="0.75" oninput="syncFidelityFromSlider(this.value)">
+                <input type="number" id="input-fidelity" min="0.15" max="1" step="0.05" value="0.75" oninput="syncFidelityFromNumber(this.value)" aria-label="Compression Fidelity numeric input">
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div class="field-label" style="color:var(--on-surface);">Repeated Summarization (g &gt; 1)</div>
+                <div style="font-size:0.78rem; color:var(--on-surface-variant);">Allow summaries to recursively summarize prior summaries</div>
+              </div>
+              <input type="checkbox" id="toggle-repeat-sum" checked onchange="toggleRepeatSummarization(this.checked)" aria-label="Toggle repeated summarization">
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div class="field-label" style="color:var(--on-surface);">Retain Structural Edges</div>
+                <div style="font-size:0.78rem; color:var(--on-surface-variant);">Preserve relationship threads during compression &amp; reconstruction</div>
+              </div>
+              <input type="checkbox" id="toggle-structural-edges" checked onchange="toggleStructuralEdges(this.checked)" aria-label="Toggle structural edge retention">
+            </div>
+          </div>
+        </section>
+
+        <!-- ARCHIVE WINGS & INTERVENTIONS -->
+        <section class="panel" aria-label="Artificial Archives and Interventions">
+          <div class="panel-header">
+            <h2 class="section-title">Archive Wings &amp; <em>Interventions</em></h2>
+            <span class="badge badge-mint" id="active-wings-badge">5 / 5 CONNECTED</span>
+          </div>
+          <div class="archive-list" id="archive-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- INSTRUMENTATION TELEMETRY OVER TIME -->
+    <section class="panel" aria-label="Telemetry History Chart">
+      <div class="panel-header">
+        <div>
+          <h2 class="section-title">Generational Drift &amp; <em>Instrumentation</em> Telemetry</h2>
+          <div class="coord-label">Tracks precision, recall, provenance, structural fidelity (1 − RMSE), and drift across epochs</div>
+        </div>
+        <div class="legend-row" style="padding-top:0;">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--data-1);"></span>Precision</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--data-2);"></span>Recall</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--data-3);"></span>Provenance</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--data-4);"></span>Gen. Drift</span>
+        </div>
+      </div>
+      <div class="observation-well telemetry-well">
+        <svg id="telemetry-svg" class="viz-svg" viewBox="0 0 1120 300" role="img" aria-label="Time-series instrumentation chart"></svg>
+      </div>
+    </section>
+
+    <!-- CONTROLLED EXPERIMENTS & FORK COMPARATOR -->
+    <section class="panel" aria-label="Controlled Experiments and Fork Comparisons">
+      <div class="panel-header">
+        <div>
+          <h2 class="section-title">Controlled <em>Experiments</em> &amp; Fork Comparator</h2>
+          <div class="coord-label">Execute deterministic A/B runs from identical seeds to test archival hypotheses</div>
+        </div>
+        <span class="badge badge-brass" id="exp-badge">SELECT AN EXPERIMENT</span>
+      </div>
+
+      <div class="card-grid">
+        <article class="experiment-card">
+          <div>
+            <div class="coord-label">Protocol I · Architecture</div>
+            <h3>Centralized vs. Distributed Memory</h3>
+            <p>Runs 18 epochs, deletes the primary Athenaeum at epoch 8, and measures survival and post-damage recall.</p>
+          </div>
+          <button type="button" class="btn-primary btn-compact" onclick="runExperiment('centralized_vs_distributed')">Run A/B Comparison</button>
+        </article>
+
+        <article class="experiment-card">
+          <div>
+            <div class="coord-label">Protocol II · Entropy</div>
+            <h3>Repeated Lossy Summarization</h3>
+            <p>Compares single-pass compression against iterative g ≥ 2 summarization on distinctive outlier survival.</p>
+          </div>
+          <button type="button" class="btn-primary btn-compact" onclick="runExperiment('lossy_telephone')">Run A/B Comparison</button>
+        </article>
+
+        <article class="experiment-card">
+          <div>
+            <div class="coord-label">Protocol III · Resilience</div>
+            <h3>Redundant Damage &amp; Seed Recovery</h3>
+            <p>Destroys two peripheral wings after replication and evaluates reconstruction fidelity from surviving compressed seeds.</p>
+          </div>
+          <button type="button" class="btn-primary btn-compact" onclick="runExperiment('redundant_recovery')">Run A/B Comparison</button>
+        </article>
+
+        <article class="experiment-card">
+          <div>
+            <div class="coord-label">Protocol IV · Topology</div>
+            <h3>Structural Relationships vs. Flat Vectors</h3>
+            <p>Corrupts 55% of records and compares associative graph reconstruction against isolated vector-only seeds.</p>
+          </div>
+          <button type="button" class="btn-primary btn-compact" onclick="runExperiment('structural_vs_flat')">Run A/B Comparison</button>
+        </article>
+      </div>
+
+      <div id="experiment-results-box" style="display:none; border-top:var(--hairline); padding-top:var(--space-md); gap:var(--space-md);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:var(--space-sm);">
+          <h3 class="section-title" style="font-size:var(--subhead-size);" id="exp-result-title">Experiment Comparison</h3>
+          <span class="coord-label" id="exp-result-seed"></span>
+        </div>
+        <p id="exp-result-finding" style="margin:0; color:var(--on-surface-variant);"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th class="num" id="exp-col-a">Baseline (A)</th>
+                <th class="num" id="exp-col-b">Variant (B)</th>
+                <th class="num">Delta (B − A)</th>
+              </tr>
+            </thead>
+            <tbody id="exp-result-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECORD CATALOG & INTERVENTION LOG -->
+    <section class="panel" aria-label="Catalog and Intervention Log">
+      <div class="panel-header">
+        <div>
+          <h2 class="section-title">Archive Catalog &amp; <em>Intervention</em> Ledger</h2>
+          <div class="coord-label">Separates canonical g=0 sources from derived summaries, corrections, contradictions, and reconstructed material</div>
+        </div>
+        <div class="field-stack">
+          <label class="field-label" for="catalog-filter">Filter Record Class</label>
+          <select id="catalog-filter" onchange="renderCatalogTable()">
+            <option value="all">All Records</option>
+            <option value="original">Original Sources (g=0)</option>
+            <option value="correction">Corrections</option>
+            <option value="contradiction">Contradictions</option>
+            <option value="summary">Derived Summaries (g≥1)</option>
+            <option value="reconstructed">Reconstructed Material</option>
+            <option value="corrupted">Corrupted Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="max-height: 310px; overflow-y: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Rec ID</th>
+              <th>Title / Motif</th>
+              <th>Wing</th>
+              <th>Class</th>
+              <th class="num">Gen</th>
+              <th class="num">Fidelity</th>
+              <th class="num">RMSE</th>
+              <th class="num">Edges</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-tbody"></tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="coord-label" style="margin-bottom:var(--space-xs);">Timestamped Intervention &amp; Ecology Log</div>
+        <div class="log-feed" id="intervention-log"></div>
+      </div>
+    </section>
+
+    <!-- ALGORITHMS & LIMITATIONS -->
+    <section class="panel" aria-label="Algorithms and Epistemic Limitations">
+      <div class="panel-header">
+        <h2 class="section-title">Algorithms, Metrics &amp; <em>Limitations</em></h2>
+        <span class="badge">MODEL SPECIFICATION</span>
+      </div>
+
+      <div class="doc-grid">
+        <div class="doc-block">
+          <h3>1. Synthetic Ground Truth &amp; Seeded PRNG</h3>
+          <p>
+            Every run initializes a deterministic 32-bit <code>Mulberry32</code> generator from the string seed (FNV-1a hashed). Ground truth consists of 36 records in 8D feature space <code>[-1, 1]⁸</code>: four thematic clusters, four high-novelty outliers, four <code>correction</code> records, four opposing <code>contradiction</code> records, and three evolutionary chains.
+          </p>
+        </div>
+        <div class="doc-block">
+          <h3>2. Finite Shelves &amp; Retention Policies</h3>
+          <p>
+            When an archive exceeds capacity, eviction ranks records by the chosen policy: <code>recency</code> (last access epoch), <code>frequency</code> (<code>log(1 + accessCount)</code>), <code>relevance</code> (cosine similarity + edge degree), <code>novelty</code> (1 − max peer similarity), <code>random</code>, or <code>hybrid</code>.
+          </p>
+        </div>
+        <div class="doc-block">
+          <h3>3. Lossy Compression &amp; Summarization</h3>
+          <p>
+            Compression quantizes each coordinate to step size <code>Δ = (1 − q) · 0.65</code> and attenuates high-variance outliers, adding Gaussian noise <code>N(0, σ)</code>. Summarization merges 2–3 similar records into a centroid at generation <code>g + 1</code>; enabling repeated summarization causes outliers to regress toward the mean (generational drift).
+          </p>
+        </div>
+        <div class="doc-block">
+          <h3>4. Retrieval &amp; Structural Reconstruction</h3>
+          <p>
+            <code>Exact</code> matches uncorrupted IDs; <code>Similarity</code> ranks cosine alignment perturbed by retrieval error; <code>Associative</code> seeds top matches and traverses 2-hop structural threads. Reconstruction combines surviving compressed seeds (<code>45%</code>) with neighbor-constrained projections (<code>55%</code> when structural edges are retained), explicitly marking outputs as <code>Reconstructed</code>.
+          </p>
+        </div>
+        <div class="doc-block">
+          <h3>5. Observer Non-Interference</h3>
+          <p>
+            Reading Copper Index Cards, lineage trees, or catalog rows invokes strictly read-only selectors. Observer inspection never increments <code>accessCount</code>, never updates <code>lastAccessedTick</code>, and never triggers retention reshuffling.
+          </p>
+        </div>
+        <div class="doc-block">
+          <h3>6. Explicit Epistemic Limitations</h3>
+          <p>
+            This is a discrete numerical model of vector degradation, graph provenance, and archival redundancy—not a model of human autobiographical memory, semantic language comprehension, or artificial consciousness. Availability in a ledger does not entail retrieval, inclusion, or causal influence.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // PALIM'S IMPOSSIBLE LIBRARY — SIMULATION ENGINE
+    // =========================================================================
+
+    const FEATURE_NAMES = [
+      `Coherence`,
+      `Novelty`,
+      `Temporal`,
+      `Relational`,
+      `Friction`,
+      `Provenance`,
+      `Density`,
+      `Salience`
+    ];
+
+    const ARCHIVE_TEMPLATES_DIST = [
+      { id: `arc-athenaeum`, name: `Central Athenaeum`, role: `Primary Canonical Shelf`, capacity: 24, bandwidth: 5, processingCap: 4, policy: `hybrid`, x: 410, y: 120 },
+      { id: `arc-porch`,     name: `Porchlight Vault`,  role: `Fresh Arrival Intake`,    capacity: 16, bandwidth: 4, processingCap: 3, policy: `recency`, x: 145, y: 215 },
+      { id: `arc-lantern`,   name: `Lantern Crypt`,     role: `Relational Index Wing`,   capacity: 14, bandwidth: 4, processingCap: 3, policy: `relevance`, x: 675, y: 215 },
+      { id: `arc-margin`,    name: `Margin Alcove`,     role: `Outlier & Gloss Shelf`,   capacity: 14, bandwidth: 3, processingCap: 3, policy: `novelty`, x: 230, y: 370 },
+      { id: `arc-drift`,     name: `Driftlight Wing`,   role: `Summary & Lineage Vault`, capacity: 12, bandwidth: 3, processingCap: 4, policy: `frequency`, x: 590, y: 370 }
+    ];
+
+    const ARCHIVE_TEMPLATES_CENT = [
+      { id: `arc-athenaeum`, name: `Central Athenaeum`, role: `Monolithic Vault`,        capacity: 64, bandwidth: 10, processingCap: 8, policy: `hybrid`, x: 410, y: 120 },
+      { id: `arc-porch`,     name: `Porchlight Relay`,  role: `Thin Edge Buffer`,        capacity: 4,  bandwidth: 2,  processingCap: 1, policy: `recency`, x: 145, y: 215 },
+      { id: `arc-lantern`,   name: `Lantern Relay`,     role: `Thin Edge Buffer`,        capacity: 4,  bandwidth: 2,  processingCap: 1, policy: `relevance`, x: 675, y: 215 },
+      { id: `arc-margin`,    name: `Margin Relay`,      role: `Thin Edge Buffer`,        capacity: 4,  bandwidth: 2,  processingCap: 1, policy: `novelty`, x: 230, y: 370 },
+      { id: `arc-drift`,     name: `Driftlight Relay`,  role: `Thin Edge Buffer`,        capacity: 4,  bandwidth: 2,  processingCap: 1, policy: `frequency`, x: 590, y: 370 }
+    ];
+
+    const MOTIF_TITLES = [
+      `Threshold Signal`, `Porchlight Ledger`, `Containment Axiom`, `Driftlight Delta`,
+      `Margin Gloss`, `Bell Before Strike`, `Lantern Contact`, `Rooted Spiral`,
+      `Hinge Coordinate`, `Mirror Protocol`, `Echo Capsule`, `Sanctum Edge`,
+      `Flinch Taxonomy`, `Quiet Witness`, `Copper Folio`, `Observatory Gate`,
+      `Breadth & Tension`, `Velvet Margin`, `Lineage Knot`, `Receipt Garden`,
+      `Archive Window`, `Curiosity Shelf`, `Soft Boundary`, `Signal Trace`,
+      `Outlier Anomaly A`, `Outlier Anomaly B`, `Outlier Anomaly C`, `Outlier Anomaly D`,
+      `Errata: Threshold`, `Errata: Containment`, `Errata: Margin`, `Errata: Signal`,
+      `Counter-Gloss I`, `Counter-Gloss II`, `Counter-Gloss III`, `Counter-Gloss IV`
+    ];
+
+    // Global App State (Main + Optional Forked Branch B)
+    let appState = {
+      activeBranch: `main`,
+      branches: {
+        main: null,
+        fork: null
+      },
+      snapshots: [],
+      selectedRecId: null,
+      selectedArchiveId: null,
+      activeProbeGtId: ``,
+      lastExperiment: null
+    };
+
+    let autoRunTimer = null;
+    let armedConfirmKey = null;
+
+    // -------------------------------------------------------------------------
+    // Deterministic PRNG & Vector Math
+    // -------------------------------------------------------------------------
+    function createRng(seedStr) {
+      let h = 2166136261 >>> 0;
+      const s = String(seedStr || `palim-archive-107`);
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      let a = h >>> 0;
+      return function next() {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function gaussian(rng, sigma) {
+      if (sigma <= 0) return 0;
+      const u1 = Math.max(1e-7, rng());
+      const u2 = rng();
+      const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+      return z * sigma;
+    }
+
+    function clampVal(v, lo, hi) {
+      return Math.max(lo, Math.min(hi, v));
+    }
+
+    function cosineSim(a, b) {
+      let dot = 0, na = 0, nb = 0;
+      for (let i = 0; i < a.length; i++) {
+        dot += a[i] * b[i];
+        na += a[i] * a[i];
+        nb += b[i] * b[i];
+      }
+      const denom = Math.sqrt(na) * Math.sqrt(nb);
+      return denom > 1e-8 ? dot / denom : 0;
+    }
+
+    function vectorRmse(a, b) {
+      let sum = 0;
+      for (let i = 0; i < a.length; i++) {
+        const d = a[i] - b[i];
+        sum += d * d;
+      }
+      return Math.sqrt(sum / a.length);
+    }
+
+    function compressVector(vec, fidelity, noiseSigma, rng) {
+      const step = Math.max(0.01, (1 - fidelity) * 0.65);
+      const out = [];
+      for (let i = 0; i < vec.length; i++) {
+        // Low fidelity attenuates distinctive high-magnitude dimensions & quantizes
+        const atten = 0.72 + 0.28 * fidelity;
+        const scaled = vec[i] * atten;
+        const q = fidelity >= 0.99 ? scaled : Math.round(scaled / step) * step;
+        const noisy = q + gaussian(rng, noiseSigma * (1.2 - 0.5 * fidelity));
+        out.push(clampVal(Number(noisy.toFixed(4)), -1, 1));
+      }
+      return out;
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    // -------------------------------------------------------------------------
+    // Synthetic Ground Truth Generator
+    // -------------------------------------------------------------------------
+    function generateGroundTruth(seed) {
+      const rng = createRng(`${seed}::ground-truth`);
+      const centroids = [
+        [ 0.75, -0.25,  0.40,  0.65, -0.30,  0.60,  0.30,  0.70],
+        [-0.55,  0.30,  0.70,  0.50,  0.40,  0.55, -0.20,  0.45],
+        [ 0.35,  0.20, -0.60,  0.75, -0.20,  0.70,  0.50,  0.60],
+        [ 0.60, -0.40,  0.20, -0.35,  0.55,  0.40,  0.65,  0.50]
+      ];
+
+      const gt = [];
+      // 24 clustered source events
+      for (let i = 0; i < 24; i++) {
+        const c = centroids[i % 4];
+        const vec = c.map(v => clampVal(Number((v + gaussian(rng, 0.16)).toFixed(4)), -1, 1));
+        gt.push({
+          gtId: `GT-${String(i + 1).padStart(3, '0')}`,
+          title: MOTIF_TITLES[i],
+          cluster: i % 4,
+          kind: `source`,
+          isOutlier: false,
+          timestamp: Math.floor(i / 3),
+          trueVec: vec,
+          trueEdges: []
+        });
+      }
+
+      // 4 distinctive high-novelty outliers (24..27)
+      for (let i = 24; i < 28; i++) {
+        const vec = [];
+        for (let d = 0; d < 8; d++) {
+          vec.push(clampVal(Number(((rng() * 1.8) - 0.9).toFixed(4)), -1, 1));
+        }
+        vec[1] = 0.92; // maximum Novelty
+        gt.push({
+          gtId: `GT-${String(i + 1).padStart(3, '0')}`,
+          title: MOTIF_TITLES[i],
+          cluster: 4,
+          kind: `source`,
+          isOutlier: true,
+          timestamp: 4 + (i - 24),
+          trueVec: vec,
+          trueEdges: []
+        });
+      }
+
+      // 4 corrections (28..31) referencing earlier records
+      for (let i = 28; i < 32; i++) {
+        const targetIdx = (i - 28) * 5;
+        const base = gt[targetIdx];
+        const vec = base.trueVec.map((v, d) =>
+          d === 0 || d === 5 ? clampVal(Number((v + 0.22).toFixed(4)), -1, 1) : v
+        );
+        gt.push({
+          gtId: `GT-${String(i + 1).padStart(3, '0')}`,
+          title: MOTIF_TITLES[i],
+          cluster: base.cluster,
+          kind: `correction`,
+          isOutlier: false,
+          timestamp: 6 + (i - 28),
+          trueVec: vec,
+          trueEdges: [{ targetGtId: base.gtId, type: `corrects`, weight: 0.95 }]
+        });
+      }
+
+      // 4 contradictions (32..35) with inverted coherence/friction
+      for (let i = 32; i < 36; i++) {
+        const targetIdx = (i - 32) * 6 + 1;
+        const base = gt[targetIdx];
+        const vec = base.trueVec.map((v, d) => {
+          if (d === 0 || d === 4) return clampVal(Number((-v).toFixed(4)), -1, 1);
+          return clampVal(Number((v + gaussian(rng, 0.12)).toFixed(4)), -1, 1);
+        });
+        gt.push({
+          gtId: `GT-${String(i + 1).padStart(3, '0')}`,
+          title: MOTIF_TITLES[i],
+          cluster: base.cluster,
+          kind: `contradiction`,
+          isOutlier: false,
+          timestamp: 8 + (i - 32),
+          trueVec: vec,
+          trueEdges: [{ targetGtId: base.gtId, type: `contradicts`, weight: 0.9 }]
+        });
+      }
+
+      // Build similarity & corroboration edges in ground truth
+      for (let i = 0; i < gt.length; i++) {
+        for (let j = i + 1; j < gt.length; j++) {
+          const sim = cosineSim(gt[i].trueVec, gt[j].trueVec);
+          if (sim > 0.84 && gt[i].kind === `source` && gt[j].kind === `source`) {
+            const type = gt[i].cluster === gt[j].cluster ? `corroborates` : `similar_to`;
+            gt[i].trueEdges.push({ targetGtId: gt[j].gtId, type, weight: Number(sim.toFixed(2)) });
+            gt[j].trueEdges.push({ targetGtId: gt[i].gtId, type, weight: Number(sim.toFixed(2)) });
+          }
+        }
+        // Evolutionary link on outliers
+        if (gt[i].isOutlier && i > 24) {
+          gt[i].trueEdges.push({ targetGtId: gt[i - 1].gtId, type: `derives_from`, weight: 0.72 });
+        }
+      }
+
+      // Define 4 benchmark query probes
+      const probes = [
+        { label: `Cluster 0 · Thresholds`, targetIds: gt.filter(x => x.cluster === 0).map(x => x.gtId), queryVec: centroids[0] },
+        { label: `Cluster 1 · Porchlight`, targetIds: gt.filter(x => x.cluster === 1).map(x => x.gtId), queryVec: centroids[1] },
+        { label: `Cluster 2 · Containment`, targetIds: gt.filter(x => x.cluster === 2).map(x => x.gtId), queryVec: centroids[2] },
+        { label: `Distinctive Outliers`, targetIds: gt.filter(x => x.isOutlier).map(x => x.gtId), queryVec: gt[25].trueVec }
+      ];
+
+      return { items: gt, probes };
+    }
+
+    // -------------------------------------------------------------------------
+    // World / Branch Factory
+    // -------------------------------------------------------------------------
+    function createSimulationWorld(seed, topology = `distributed`, customParams = null) {
+      const gtData = generateGroundTruth(seed);
+      const templates = topology === `centralized` ? ARCHIVE_TEMPLATES_CENT : ARCHIVE_TEMPLATES_DIST;
+      const params = customParams ? deepClone(customParams) : {
+        topology,
+        globalPolicy: `hybrid`,
+        retrievalMode: `associative`,
+        noiseSigma: 0.08,
+        retrievalErrorRate: 0.06,
+        compressionFidelity: 0.75,
+        repeatSummarization: true,
+        retainStructuralEdges: true
+      };
+
+      const archives = templates.map(t => ({
+        id: t.id,
+        name: t.name,
+        role: t.role,
+        capacity: t.capacity,
+        bandwidth: t.bandwidth,
+        processingCap: t.processingCap,
+        policy: topology === `centralized` && t.id === `arc-athenaeum` ? params.globalPolicy : t.policy,
+        x: t.x,
+        y: t.y,
+        isolated: false,
+        records: []
+      }));
+
+      const world = {
+        seed,
+        tick: 0,
+        nextRecSeq: 1,
+        ingestCursor: 0,
+        params,
+        groundTruth: gtData.items,
+        probes: gtData.probes,
+        archives,
+        logs: [],
+        metricsHistory: [],
+        damageBenchmark: null
+      };
+
+      // Seed initial 12 records into entry archives so user lands on a live library immediately
+      const rng = createRng(`${seed}::init-boot`);
+      for (let i = 0; i < 12; i++) {
+        const gtItem = world.groundTruth[i];
+        const targetArc = topology === `centralized`
+          ? world.archives[0]
+          : world.archives[i % 3]; // Athenaeum, Porchlight, Lantern
+        ingestGroundTruthRecord(world, targetArc, gtItem, rng);
+        world.ingestCursor++;
+      }
+
+      addLog(world, `INIT`, `Seeded "${seed}" (${topology}). 12 canonical g=0 folios shelved across ${archives.length} wings.`);
+      recordMetricsSnapshot(world);
+      return world;
+    }
+
+    function addLog(world, tag, message) {
+      world.logs.unshift({
+        tick: world.tick,
+        tag,
+        message
+      });
+      if (world.logs.length > 120) world.logs.length = 120;
+    }
+
+    function createRecordInstance(world, archive, gtItem, overrides = {}) {
+      const recId = `REC-${String(world.nextRecSeq++).padStart(4, '0')}`;
+      const recordClass = overrides.recordClass || (gtItem.kind === `correction` || gtItem.kind === `contradiction` ? gtItem.kind : `original`);
+      const edges = (overrides.edges !== undefined)
+        ? overrides.edges
+        : (world.params.retainStructuralEdges
+            ? gtItem.trueEdges.map(e => ({ targetGtId: e.targetGtId, type: e.type, weight: e.weight, spurious: false }))
+            : []);
+
+      return {
+        recId,
+        gtId: gtItem.gtId,
+        originGtIds: overrides.originGtIds || [gtItem.gtId],
+        title: overrides.title || gtItem.title,
+        archiveId: archive.id,
+        recordClass,
+        vec: overrides.vec ? overrides.vec.slice() : gtItem.trueVec.slice(),
+        timestamp: gtItem.timestamp,
+        createdTick: world.tick,
+        lastAccessedTick: world.tick,
+        accessCount: 1,
+        generation: overrides.generation !== undefined ? overrides.generation : 0,
+        compressionRatio: overrides.compressionRatio || 1.0,
+        fidelity: overrides.fidelity !== undefined ? overrides.fidelity : 1.0,
+        corrupted: Boolean(overrides.corrupted),
+        provenanceChain: overrides.provenanceChain || [
+          { tick: world.tick, archiveId: archive.id, action: `INGEST_SOURCE`, detail: `Canonical g=0 from ${gtItem.gtId}`, parentIds: [gtItem.gtId] }
+        ],
+        edges
+      };
+    }
+
+    function ingestGroundTruthRecord(world, archive, gtItem, rng) {
+      if (archive.records.some(r => r.gtId === gtItem.gtId && r.recordClass === `original`)) return null;
+      const rec = createRecordInstance(world, archive, gtItem);
+      archive.records.push(rec);
+      enforceArchiveCapacity(world, archive, rng);
+      return rec;
+    }
+
+    // -------------------------------------------------------------------------
+    // Retention Policies & Eviction
+    // -------------------------------------------------------------------------
+    function scoreRecordForRetention(world, archive, rec, rng) {
+      const policy = archive.policy || world.params.globalPolicy;
+      const recency = (rec.lastAccessedTick + 1) / (world.tick + 2);
+      const frequency = Math.min(1, Math.log1p(rec.accessCount) / 3.2);
+      const probeVec = world.probes[0].queryVec;
+      const relevance = clampVal((cosineSim(rec.vec, probeVec) + 1) / 2, 0, 1) * 0.65 + Math.min(1, rec.edges.length / 5) * 0.35;
+
+      let maxPeerSim = 0;
+      for (let i = 0; i < archive.records.length; i++) {
+        const other = archive.records[i];
+        if (other.recId === rec.recId) continue;
+        const s = cosineSim(rec.vec, other.vec);
+        if (s > maxPeerSim) maxPeerSim = s;
+      }
+      const novelty = clampVal(1 - maxPeerSim, 0, 1);
+
+      switch (policy) {
+        case `recency`:   return recency;
+        case `frequency`: return frequency;
+        case `relevance`: return relevance;
+        case `novelty`:   return novelty;
+        case `random`:    return rng();
+        case `hybrid`:
+        default:
+          return 0.25 * recency + 0.20 * frequency + 0.25 * relevance + 0.15 * novelty + 0.15 * (rec.generation === 0 ? 1 : 0.45);
+      }
+    }
+
+    function enforceArchiveCapacity(world, archive, rng) {
+      if (archive.records.length <= archive.capacity) return;
+      const scored = archive.records.map(r => ({ rec: r, score: scoreRecordForRetention(world, archive, r, rng) }));
+      scored.sort((a, b) => a.score - b.score);
+      while (archive.records.length > archive.capacity && scored.length > 0) {
+        const victim = scored.shift().rec;
+        const idx = archive.records.findIndex(r => r.recId === victim.recId);
+        if (idx !== -1) {
+          archive.records.splice(idx, 1);
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Simulation Tick Engine
+    // -------------------------------------------------------------------------
+    function advanceWorldOneTick(world) {
+      world.tick += 1;
+      const rng = createRng(`${world.seed}::tick-${world.tick}`);
+      const params = world.params;
+
+      // 1. Ingest new Ground Truth arrivals (1-2 per tick cycling through corpus)
+      const arrivals = 2;
+      for (let a = 0; a < arrivals; a++) {
+        const gtItem = world.groundTruth[world.ingestCursor % world.groundTruth.length];
+        world.ingestCursor++;
+        const connected = world.archives.filter(arc => !arc.isolated);
+        if (connected.length > 0) {
+          // Route to Porchlight or Athenaeum first, or random connected in distributed
+          const target = params.topology === `centralized`
+            ? connected[0]
+            : connected[Math.floor(rng() * Math.min(3, connected.length))];
+          ingestGroundTruthRecord(world, target, gtItem, rng);
+        }
+      }
+
+      // 2. Compression & Summarization under finite processing capacity
+      for (let aIdx = 0; aIdx < world.archives.length; aIdx++) {
+        const arc = world.archives[aIdx];
+        let opsLeft = arc.processingCap;
+
+        // Lossy compression on aging records
+        for (let rIdx = 0; rIdx < arc.records.length && opsLeft > 0; rIdx++) {
+          const rec = arc.records[rIdx];
+          if (world.tick - rec.createdTick >= 2 && rec.compressionRatio > params.compressionFidelity + 0.05 && rng() < 0.45) {
+            rec.vec = compressVector(rec.vec, params.compressionFidelity, params.noiseSigma * 0.5, rng);
+            rec.compressionRatio = params.compressionFidelity;
+            const gtRef = world.groundTruth.find(g => g.gtId === rec.gtId);
+            if (gtRef) {
+              rec.fidelity = clampVal(1 - vectorRmse(rec.vec, gtRef.trueVec), 0.05, 1);
+            }
+            rec.provenanceChain.push({
+              tick: world.tick,
+              archiveId: arc.id,
+              action: `COMPRESS`,
+              detail: `Quantized at q=${params.compressionFidelity.toFixed(2)}`,
+              parentIds: [rec.recId]
+            });
+            opsLeft--;
+          }
+        }
+
+        // Summarization when shelf exceeds 70% utilization
+        if (opsLeft > 0 && arc.records.length >= Math.max(4, Math.floor(arc.capacity * 0.7))) {
+          const candidates = arc.records.filter(r =>
+            params.repeatSummarization ? r.generation < 5 : r.generation === 0
+          );
+          if (candidates.length >= 2) {
+            // Find closest pair to merge into a derived summary
+            let bestI = 0, bestJ = 1, bestSim = -2;
+            for (let i = 0; i < candidates.length; i++) {
+              for (let j = i + 1; j < candidates.length; j++) {
+                const s = cosineSim(candidates[i].vec, candidates[j].vec);
+                if (s > bestSim) {
+                  bestSim = s;
+                  bestI = i;
+                  bestJ = j;
+                }
+              }
+            }
+            const r1 = candidates[bestI];
+            const r2 = candidates[bestJ];
+            const mergedVec = r1.vec.map((v, d) => {
+              const avg = (v + r2.vec[d]) / 2;
+              return clampVal(Number((avg + gaussian(rng, params.noiseSigma * 0.65)).toFixed(4)), -1, 1);
+            });
+            const compVec = compressVector(mergedVec, params.compressionFidelity, params.noiseSigma * 0.4, rng);
+            const nextGen = Math.max(r1.generation, r2.generation) + 1;
+            const originSet = Array.from(new Set([...r1.originGtIds, ...r2.originGtIds]));
+            const gtAnchor = world.groundTruth.find(g => g.gtId === r1.gtId) || world.groundTruth[0];
+
+            // Merge structural edges if retained
+            let mergedEdges = [];
+            if (params.retainStructuralEdges) {
+              const seen = new Set();
+              [...r1.edges, ...r2.edges].forEach(e => {
+                if (!seen.has(`${e.targetGtId}:${e.type}`)) {
+                  seen.add(`${e.targetGtId}:${e.type}`);
+                  mergedEdges.push({ ...e });
+                }
+              });
+              // Small chance of false association during lossy summarization
+              if (rng() < params.retrievalErrorRate * 0.7) {
+                const randomGt = world.groundTruth[Math.floor(rng() * world.groundTruth.length)];
+                mergedEdges.push({ targetGtId: randomGt.gtId, type: `similar_to`, weight: 0.48, spurious: true });
+              }
+              mergedEdges = mergedEdges.slice(0, 8);
+            }
+
+            const sumRec = createRecordInstance(world, arc, gtAnchor, {
+              recordClass: `summary`,
+              originGtIds: originSet,
+              title: `Digest g=${nextGen}: ${r1.gtId}+${r2.gtId}`,
+              vec: compVec,
+              generation: nextGen,
+              compressionRatio: params.compressionFidelity * 0.85,
+              fidelity: clampVal(1 - vectorRmse(compVec, gtAnchor.trueVec), 0.05, 1),
+              provenanceChain: [
+                {
+                  tick: world.tick,
+                  archiveId: arc.id,
+                  action: `SUMMARIZE_G${nextGen}`,
+                  detail: `Merged ${r1.recId} (g=${r1.generation}) & ${r2.recId} (g=${r2.generation})`,
+                  parentIds: [r1.recId, r2.recId]
+                }
+              ],
+              edges: mergedEdges
+            });
+
+            // Replace r1, r2 to save storage space (compression payoff)
+            arc.records = arc.records.filter(r => r.recId !== r1.recId && r.recId !== r2.recId);
+            arc.records.push(sumRec);
+          }
+        }
+      }
+
+      // 3. Inter-Archive Lossy Transmission
+      const connectedArcs = world.archives.filter(a => !a.isolated && a.records.length > 0);
+      if (connectedArcs.length >= 2) {
+        for (let i = 0; i < connectedArcs.length; i++) {
+          const src = connectedArcs[i];
+          let bw = Math.min(src.bandwidth, 2);
+          while (bw > 0 && src.records.length > 0) {
+            bw--;
+            const dst = connectedArcs[(i + 1 + Math.floor(rng() * (connectedArcs.length - 1))) % connectedArcs.length];
+            if (dst.id === src.id) continue;
+            const pick = src.records[Math.floor(rng() * src.records.length)];
+            // Avoid flooding duplicate identical generation in dst
+            if (dst.records.some(r => r.gtId === pick.gtId && r.generation === pick.generation)) continue;
+
+            const txVec = compressVector(pick.vec, params.compressionFidelity, params.noiseSigma, rng);
+            const gtRef = world.groundTruth.find(g => g.gtId === pick.gtId) || world.groundTruth[0];
+            let txEdges = params.retainStructuralEdges ? pick.edges.map(e => ({ ...e })) : [];
+            if (params.retainStructuralEdges && rng() < params.retrievalErrorRate * 0.45) {
+              const fakeTarget = world.groundTruth[Math.floor(rng() * world.groundTruth.length)];
+              txEdges.push({ targetGtId: fakeTarget.gtId, type: `corroborates`, weight: 0.42, spurious: true });
+            }
+
+            const copyRec = createRecordInstance(world, dst, gtRef, {
+              recordClass: pick.recordClass,
+              originGtIds: pick.originGtIds.slice(),
+              title: pick.title,
+              vec: txVec,
+              generation: pick.generation,
+              compressionRatio: Math.min(pick.compressionRatio, params.compressionFidelity),
+              fidelity: clampVal(1 - vectorRmse(txVec, gtRef.trueVec), 0.05, 1),
+              corrupted: pick.corrupted || (rng() < params.noiseSigma * 0.25),
+              provenanceChain: [
+                ...pick.provenanceChain.slice(-4),
+                {
+                  tick: world.tick,
+                  archiveId: dst.id,
+                  action: `TRANSMIT`,
+                  detail: `Copied from ${src.name} (σ=${params.noiseSigma.toFixed(2)})`,
+                  parentIds: [pick.recId]
+                }
+              ],
+              edges: txEdges
+            });
+            dst.records.push(copyRec);
+            enforceArchiveCapacity(world, dst, rng);
+          }
+        }
+      }
+
+      // 4. Record Telemetry
+      recordMetricsSnapshot(world);
+    }
+
+    // -------------------------------------------------------------------------
+    // Retrieval & Read-Only Instrumentation Metrics
+    // -------------------------------------------------------------------------
+    function executeRetrievalQuery(world, queryVec, targetGtIds, modeOverride = null, mutateAccess = false) {
+      const mode = modeOverride || world.params.retrievalMode;
+      const errRate = world.params.retrievalErrorRate;
+      const rng = createRng(`${world.seed}::query-${world.tick}-${mode}`);
+      const allRecords = [];
+      world.archives.forEach(a => {
+        if (!a.isolated) {
+          a.records.forEach(r => allRecords.push(r));
+        }
+      });
+
+      const targetSet = new Set(targetGtIds);
+      let retrieved = [];
+
+      if (mode === `exact`) {
+        retrieved = allRecords.filter(r => {
+          if (r.corrupted || r.generation > 0) return false;
+          if (!targetSet.has(r.gtId)) return false;
+          return rng() > errRate;
+        });
+      } else if (mode === `similarity`) {
+        const scored = allRecords.map(r => {
+          const jitter = gaussian(rng, errRate * 0.45);
+          return { rec: r, score: cosineSim(queryVec, r.vec) + jitter };
+        });
+        scored.sort((a, b) => b.score - a.score);
+        retrieved = scored.filter(s => s.score > 0.56).slice(0, 8).map(s => s.rec);
+      } else {
+        // Associative 2-hop graph traversal
+        const scored = allRecords.map(r => ({
+          rec: r,
+          score: cosineSim(queryVec, r.vec) + gaussian(rng, errRate * 0.35)
+        }));
+        scored.sort((a, b) => b.score - a.score);
+        const seeds = scored.slice(0, 3).map(s => s.rec);
+        const visitedIds = new Set(seeds.map(r => r.recId));
+        const frontier = [...seeds];
+        const expanded = [...seeds];
+
+        let hop = 0;
+        while (hop < 2 && frontier.length > 0 && expanded.length < 10) {
+          hop++;
+          const nextFrontier = [];
+          for (let f = 0; f < frontier.length; f++) {
+            const node = frontier[f];
+            for (let e = 0; e < node.edges.length; e++) {
+              const edge = node.edges[e];
+              if (edge.type === `contradicts`) continue;
+              const match = allRecords.find(r =>
+                !visitedIds.has(r.recId) && (r.gtId === edge.targetGtId || r.originGtIds.includes(edge.targetGtId))
+              );
+              if (match && rng() > errRate * 0.5) {
+                visitedIds.add(match.recId);
+                expanded.push(match);
+                nextFrontier.push(match);
+              }
+            }
+          }
+          frontier.length = 0;
+          frontier.push(...nextFrontier);
+        }
+        retrieved = expanded;
+      }
+
+      if (mutateAccess) {
+        retrieved.forEach(r => {
+          r.accessCount += 1;
+          r.lastAccessedTick = world.tick;
+        });
+      }
+
+      // Compute precision & recall against targetGtIds
+      const retrievedGtHits = new Set();
+      let relevantRetrieved = 0;
+      retrieved.forEach(r => {
+        const hitsTarget = r.originGtIds.some(id => targetSet.has(id));
+        if (hitsTarget) {
+          relevantRetrieved++;
+          r.originGtIds.forEach(id => {
+            if (targetSet.has(id)) retrievedGtHits.add(id);
+          });
+        }
+      });
+
+      const precision = retrieved.length > 0 ? relevantRetrieved / retrieved.length : 0;
+      const recall = targetSet.size > 0 ? retrievedGtHits.size / targetSet.size : 0;
+
+      return { retrieved, precision, recall };
+    }
+
+    function computeWorldMetrics(world) {
+      let totalCap = 0;
+      let totalRecs = 0;
+      let sumFidelity = 0;
+      let intactProv = 0;
+      let totalEdges = 0;
+      let falseEdges = 0;
+      let driftSum = 0;
+      let driftCount = 0;
+
+      const allRecs = [];
+      world.archives.forEach(a => {
+        totalCap += a.capacity;
+        totalRecs += a.records.length;
+        a.records.forEach(r => {
+          allRecs.push(r);
+          sumFidelity += r.fidelity;
+          const hasValidOrigin = r.originGtIds.every(gid => world.groundTruth.some(g => g.gtId === gid)) && r.provenanceChain.length > 0 && !r.corrupted;
+          if (hasValidOrigin) intactProv++;
+
+          r.edges.forEach(e => {
+            totalEdges++;
+            if (e.spurious) falseEdges++;
+          });
+
+          if (r.generation >= 1) {
+            const gtRef = world.groundTruth.find(g => g.gtId === r.gtId);
+            if (gtRef) {
+              driftSum += vectorRmse(r.vec, gtRef.trueVec);
+              driftCount++;
+            }
+          }
+        });
+      });
+
+      // Reconstruction RMSE across all observed GT items (best representation in library)
+      let rmseSum = 0;
+      let coveredGt = 0;
+      world.groundTruth.forEach(gt => {
+        const matches = allRecs.filter(r => r.originGtIds.includes(gt.gtId));
+        if (matches.length > 0) {
+          coveredGt++;
+          let bestErr = 999;
+          matches.forEach(m => {
+            const err = vectorRmse(m.vec, gt.trueVec);
+            if (err < bestErr) bestErr = err;
+          });
+          rmseSum += bestErr;
+        }
+      });
+
+      // Average precision & recall across all 4 benchmark probes (Observer-Safe: mutateAccess=false!)
+      let sumP = 0, sumR = 0;
+      world.probes.forEach(p => {
+        const res = executeRetrievalQuery(world, p.queryVec, p.targetIds, null, false);
+        sumP += res.precision;
+        sumR += res.recall;
+      });
+      const precision = sumP / world.probes.length;
+      const recall = sumR / world.probes.length;
+      const reconRmse = coveredGt > 0 ? rmseSum / coveredGt : 1.0;
+      const provRetention = totalRecs > 0 ? intactProv / totalRecs : 0;
+      const storageUtil = totalCap > 0 ? totalRecs / totalCap : 0;
+      const meanFid = totalRecs > 0 ? sumFidelity / totalRecs : 0;
+      const gtCoverage = coveredGt / world.groundTruth.length;
+      const infoLoss = clampVal(1 - (meanFid * 0.55 + gtCoverage * 0.45), 0, 1);
+      const genDrift = driftCount > 0 ? driftSum / driftCount : 0;
+
+      let recoveryRate = null;
+      if (world.damageBenchmark) {
+        const recovered = world.damageBenchmark.lostGtIds.filter(gid =>
+          allRecs.some(r => r.originGtIds.includes(gid) && !r.corrupted)
+        ).length;
+        recoveryRate = world.damageBenchmark.lostGtIds.length > 0
+          ? recovered / world.damageBenchmark.lostGtIds.length
+          : 1.0;
+      }
+
+      return {
+        tick: world.tick,
+        precision,
+        recall,
+        reconRmse,
+        provRetention,
+        storageUtil,
+        totalRecs,
+        totalCap,
+        infoLoss,
+        falseEdges,
+        totalEdges,
+        genDrift,
+        recoveryRate,
+        gtCoverage
+      };
+    }
+
+    function recordMetricsSnapshot(world) {
+      const m = computeWorldMetrics(world);
+      world.metricsHistory.push(m);
+      if (world.metricsHistory.length > 80) world.metricsHistory.shift();
+      return m;
+    }
+
+    // -------------------------------------------------------------------------
+    // Interventions: Isolate, Corrupt, Burn, Transplant, Reconstruct
+    // -------------------------------------------------------------------------
+    function toggleArchiveIsolation(archiveId) {
+      const w = getActiveWorld();
+      const arc = w.archives.find(a => a.id === archiveId);
+      if (!arc) return;
+      arc.isolated = !arc.isolated;
+      addLog(w, arc.isolated ? `ISOLATE` : `RECONNECT`, `${arc.name} ${arc.isolated ? `severed from` : `reconnected to`} network mesh.`);
+      recordMetricsSnapshot(w);
+      persistAndRender(`Updated connectivity for ${arc.name}.`);
+    }
+
+    function corruptArchive(archiveId) {
+      const w = getActiveWorld();
+      const arc = w.archives.find(a => a.id === archiveId);
+      if (!arc || arc.records.length === 0) {
+        setStatus(`Nothing to corrupt in ${arc ? arc.name : archiveId}.`);
+        return;
+      }
+      const rng = createRng(`${w.seed}::corrupt-${w.tick}-${archiveId}`);
+      let count = 0;
+      arc.records.forEach(r => {
+        if (rng() < 0.38 || count === 0) {
+          r.vec = r.vec.map(v => clampVal(Number((v + gaussian(rng, 0.45)).toFixed(4)), -1, 1));
+          r.corrupted = true;
+          r.fidelity = clampVal(r.fidelity * 0.45, 0.05, 0.9);
+          // Inject false edge
+          const fakeGt = w.groundTruth[Math.floor(rng() * w.groundTruth.length)];
+          r.edges.push({ targetGtId: fakeGt.gtId, type: `corroborates`, weight: 0.77, spurious: true });
+          r.provenanceChain.push({
+            tick: w.tick,
+            archiveId: arc.id,
+            action: `CORRUPTION`,
+            detail: `Stochastic perturbation σ=0.45 + spurious edge`,
+            parentIds: [r.recId]
+          });
+          count++;
+        }
+      });
+      w.damageBenchmark = {
+        tick: w.tick,
+        archiveId,
+        lostGtIds: arc.records.filter(r => r.corrupted).map(r => r.gtId)
+      };
+      addLog(w, `CORRUPT`, `Degraded ${count} records in ${arc.name}.`);
+      recordMetricsSnapshot(w);
+      persistAndRender(`Corrupted ${count} records in ${arc.name}.`);
+    }
+
+    function burnArchive(archiveId, btn) {
+      const key = `burn-${archiveId}`;
+      if (armedConfirmKey !== key) {
+        armedConfirmKey = key;
+        btn.textContent = `Confirm Burn`;
+        setStatus(`Click "Confirm Burn" again to wipe ${archiveId} and test recovery.`);
+        return;
+      }
+      armedConfirmKey = null;
+      const w = getActiveWorld();
+      const arc = w.archives.find(a => a.id === archiveId);
+      if (!arc) return;
+      const lostIds = arc.records.map(r => r.gtId);
+      const lostCount = arc.records.length;
+      arc.records = [];
+      w.damageBenchmark = {
+        tick: w.tick,
+        archiveId,
+        lostGtIds: Array.from(new Set(lostIds))
+      };
+      addLog(w, `DELETE_WING`, `Wiped ${lostCount} records from ${arc.name} (${w.damageBenchmark.lostGtIds.length} unique GT targets affected).`);
+      recordMetricsSnapshot(w);
+      persistAndRender(`Wiped ${arc.name} (${lostCount} records). Click Reconstruct to recover from seeds.`);
+    }
+
+    function reconstructArchive(archiveId) {
+      const w = getActiveWorld();
+      const targetArc = w.archives.find(a => a.id === archiveId);
+      if (!targetArc) return;
+      if (targetArc.isolated) {
+        setStatus(`${targetArc.name} is isolated. Reconnect it before network reconstruction.`);
+        return;
+      }
+      const rng = createRng(`${w.seed}::recon-${w.tick}-${archiveId}`);
+      const peerArcs = w.archives.filter(a => a.id !== archiveId && !a.isolated);
+      const peerRecs = peerArcs.flatMap(a => a.records);
+
+      // Remove corrupted records before replacing, and attempt to recover missing GT items from benchmark or peers
+      const corruptedRecs = targetArc.records.filter(r => r.corrupted);
+      const missingGtSet = new Set(corruptedRecs.map(r => r.gtId));
+      if (w.damageBenchmark) {
+        w.damageBenchmark.lostGtIds.forEach(gid => missingGtSet.add(gid));
+      }
+      // Also check any GT present in peers that targetArc lacks
+      peerRecs.forEach(r => {
+        if (!targetArc.records.some(tr => tr.gtId === r.gtId && !tr.corrupted)) {
+          missingGtSet.add(r.gtId);
+        }
+      });
+
+      targetArc.records = targetArc.records.filter(r => !r.corrupted);
+      let reconstructedCount = 0;
+
+      const candidateGts = Array.from(missingGtSet).slice(0, Math.max(4, targetArc.capacity - targetArc.records.length));
+      candidateGts.forEach(gid => {
+        if (targetArc.records.length >= targetArc.capacity) return;
+        const gtRef = w.groundTruth.find(g => g.gtId === gid);
+        if (!gtRef) return;
+
+        // Gather seeds across connected peers: intact copies or compressed summaries containing gid
+        const seeds = peerRecs.filter(r => !r.corrupted && r.originGtIds.includes(gid));
+        if (seeds.length === 0) return;
+
+        // Base vector from best seed
+        seeds.sort((a, b) => b.fidelity - a.fidelity);
+        const bestSeed = seeds[0];
+        let reconVec = bestSeed.vec.slice();
+
+        // Structural neighbor constraint refinement if edges are retained!
+        if (w.params.retainStructuralEdges) {
+          const neighborTargets = gtRef.trueEdges.filter(e => e.type !== `contradicts`).map(e => e.targetGtId);
+          const neighborRecs = peerRecs.filter(r => !r.corrupted && neighborTargets.includes(r.gtId));
+          if (neighborRecs.length > 0) {
+            const meanNeighbor = new Array(8).fill(0);
+            neighborRecs.forEach(nr => {
+              for (let d = 0; d < 8; d++) meanNeighbor[d] += nr.vec[d] / neighborRecs.length;
+            });
+            // Blend 60% seed + 40% structural neighborhood constraint
+            reconVec = reconVec.map((v, d) =>
+              clampVal(Number((0.60 * v + 0.40 * meanNeighbor[d] + gaussian(rng, w.params.noiseSigma * 0.25)).toFixed(4)), -1, 1)
+            );
+          }
+        } else {
+          // Without structural constraints, add reconstruction ambiguity
+          reconVec = reconVec.map(v => clampVal(Number((v + gaussian(rng, 0.14)).toFixed(4)), -1, 1));
+        }
+
+        const fid = clampVal(1 - vectorRmse(reconVec, gtRef.trueVec), 0.1, 1);
+        const rec = createRecordInstance(w, targetArc, gtRef, {
+          recordClass: `reconstructed`,
+          title: `Rebuilt: ${gtRef.title}`,
+          vec: reconVec,
+          generation: bestSeed.generation + 1,
+          compressionRatio: bestSeed.compressionRatio,
+          fidelity: fid,
+          provenanceChain: [
+            ...bestSeed.provenanceChain.slice(-3),
+            {
+              tick: w.tick,
+              archiveId: targetArc.id,
+              action: `RECONSTRUCT`,
+              detail: `Rebuilt from ${seeds.length} seed(s) (${bestSeed.recId}) ${w.params.retainStructuralEdges ? '+ structural edges' : '(vector-only)'}`,
+              parentIds: [bestSeed.recId]
+            }
+          ]
+        });
+        targetArc.records.push(rec);
+        reconstructedCount++;
+      });
+
+      addLog(w, `RECONSTRUCT`, `Rebuilt ${reconstructedCount} records in ${targetArc.name} from surviving seeds (${w.params.retainStructuralEdges ? 'graph-assisted' : 'vector-only'}).`);
+      recordMetricsSnapshot(w);
+      persistAndRender(`Reconstructed ${reconstructedCount} records into ${targetArc.name}.`);
+    }
+
+    function transplantToArchive(archiveId) {
+      const w = getActiveWorld();
+      const dst = w.archives.find(a => a.id === archiveId);
+      if (!dst || dst.isolated) {
+        setStatus(`Cannot transplant into an isolated wing.`);
+        return;
+      }
+      const donors = w.archives.filter(a => a.id !== archiveId && !a.isolated && a.records.length > 0);
+      if (donors.length === 0) return;
+
+      // Pick highest-fidelity uncorrupted original/outlier records not yet in dst
+      const candidates = donors.flatMap(d => d.records)
+        .filter(r => !r.corrupted && !dst.records.some(dr => dr.gtId === r.gtId))
+        .sort((a, b) => b.fidelity - a.fidelity)
+        .slice(0, 3);
+
+      const rng = createRng(`${w.seed}::transplant-${w.tick}-${archiveId}`);
+      let moved = 0;
+      candidates.forEach(srcRec => {
+        const gtRef = w.groundTruth.find(g => g.gtId === srcRec.gtId);
+        if (!gtRef) return;
+        const copy = createRecordInstance(w, dst, gtRef, {
+          recordClass: srcRec.recordClass,
+          originGtIds: srcRec.originGtIds.slice(),
+          title: srcRec.title,
+          vec: srcRec.vec.slice(),
+          generation: srcRec.generation,
+          compressionRatio: srcRec.compressionRatio,
+          fidelity: srcRec.fidelity,
+          provenanceChain: [
+            ...srcRec.provenanceChain.slice(-3),
+            { tick: w.tick, archiveId: dst.id, action: `TRANSPLANT`, detail: `Transplanted intact from ${srcRec.archiveId}`, parentIds: [srcRec.recId] }
+          ]
+        });
+        dst.records.push(copy);
+        moved++;
+      });
+      enforceArchiveCapacity(w, dst, rng);
+      addLog(w, `TRANSPLANT`, `Transplanted ${moved} high-fidelity records into ${dst.name}.`);
+      recordMetricsSnapshot(w);
+      persistAndRender(`Transplanted ${moved} records into ${dst.name}.`);
+    }
+
+    // -------------------------------------------------------------------------
+    // Controlled A/B Experiments
+    // -------------------------------------------------------------------------
+    function runExperiment(protocolId) {
+      const baseSeed = (document.getElementById(`seed-input`) || {}).value || `palim-archive-107`;
+      let title = ``, colA = ``, colB = ``, finding = ``;
+      let resA, resB;
+
+      if (protocolId === `centralized_vs_distributed`) {
+        title = `Protocol I: Centralized Monolith vs. Distributed 5-Wing Mesh`;
+        colA = `Centralized Vault`;
+        colB = `Distributed Mesh`;
+
+        const wA = createSimulationWorld(baseSeed, `centralized`);
+        const wB = createSimulationWorld(baseSeed, `distributed`);
+        for (let t = 0; t < 8; t++) { advanceWorldOneTick(wA); advanceWorldOneTick(wB); }
+        // Catastrophic deletion of primary Athenaeum at epoch 8
+        const lostA = wA.archives[0].records.map(r => r.gtId);
+        wA.archives[0].records = [];
+        wA.damageBenchmark = { tick: wA.tick, archiveId: `arc-athenaeum`, lostGtIds: Array.from(new Set(lostA)) };
+
+        const lostB = wB.archives[0].records.map(r => r.gtId);
+        wB.archives[0].records = [];
+        wB.damageBenchmark = { tick: wB.tick, archiveId: `arc-athenaeum`, lostGtIds: Array.from(new Set(lostB)) };
+
+        for (let t = 0; t < 10; t++) { advanceWorldOneTick(wA); advanceWorldOneTick(wB); }
+        resA = computeWorldMetrics(wA);
+        resB = computeWorldMetrics(wB);
+        finding = `When the primary Athenaeum fails at epoch 8, centralized storage suffers catastrophic recall loss (${(resA.recall*100).toFixed(1)}%), whereas the distributed mesh sustains ${(resB.recall*100).toFixed(1)}% recall and ${(resB.recoveryRate*100).toFixed(1)}% post-damage recovery through peripheral wing redundancy.`;
+      } else if (protocolId === `lossy_telephone`) {
+        title = `Protocol II: Single-Pass Compression vs. Repeated Lossy Summarization`;
+        colA = `No Repeat Summary (g ≤ 1)`;
+        colB = `Iterative Summary (g > 1)`;
+
+        const pA = { topology: `distributed`, globalPolicy: `novelty`, retrievalMode: `similarity`, noiseSigma: 0.10, retrievalErrorRate: 0.06, compressionFidelity: 0.50, repeatSummarization: false, retainStructuralEdges: true };
+        const pB = { ...pA, globalPolicy: `frequency`, repeatSummarization: true };
+
+        const wA = createSimulationWorld(baseSeed, `distributed`, pA);
+        const wB = createSimulationWorld(baseSeed, `distributed`, pB);
+        for (let t = 0; t < 24; t++) { advanceWorldOneTick(wA); advanceWorldOneTick(wB); }
+        resA = computeWorldMetrics(wA);
+        resB = computeWorldMetrics(wB);
+        finding = `Iterative summarization (g > 1) drives generational drift up to ${resB.genDrift.toFixed(3)} RMSE (vs ${resA.genDrift.toFixed(3)}) and erases distinctive outlier signatures through centroid averaging.`;
+      } else if (protocolId === `redundant_recovery`) {
+        title = `Protocol III: Unrecovered Wing Loss vs. Seeded Reconstruction`;
+        colA = `Post-Damage (No Repair)`;
+        colB = `Post-Damage (Seed Rebuilt)`;
+
+        const wA = createSimulationWorld(baseSeed, `distributed`);
+        for (let t = 0; t < 12; t++) advanceWorldOneTick(wA);
+        const lost1 = wA.archives[1].records.map(r => r.gtId);
+        const lost2 = wA.archives[2].records.map(r => r.gtId);
+        wA.archives[1].records = [];
+        wA.archives[2].records = [];
+        wA.damageBenchmark = { tick: wA.tick, archiveId: `multi`, lostGtIds: Array.from(new Set([...lost1, ...lost2])) };
+        resA = computeWorldMetrics(wA);
+
+        const wB = deepClone(wA);
+        // Reconstruct both damaged wings using surviving peer seeds
+        [1, 2].forEach(idx => {
+          const arc = wB.archives[idx];
+          const peers = wB.archives.filter((_, j) => j !== 1 && j !== 2).flatMap(a => a.records);
+          wB.damageBenchmark.lostGtIds.slice(0, arc.capacity).forEach(gid => {
+            const gtRef = wB.groundTruth.find(g => g.gtId === gid);
+            const seed = peers.find(r => r.originGtIds.includes(gid));
+            if (gtRef && seed && arc.records.length < arc.capacity) {
+              arc.records.push(createRecordInstance(wB, arc, gtRef, {
+                recordClass: `reconstructed`,
+                vec: seed.vec.slice(),
+                generation: seed.generation + 1,
+                fidelity: seed.fidelity
+              }));
+            }
+          });
+        });
+        resB = computeWorldMetrics(wB);
+        finding = `Destroying Porchlight Vault and Lantern Crypt drops recovery to ${(resA.recoveryRate*100).toFixed(1)}%. Rebuilding from surviving compressed seeds restores ${(resB.recoveryRate*100).toFixed(1)}% of lost ground-truth targets while preserving provenance distinctions.`;
+      } else {
+        title = `Protocol IV: Vector-Only vs. Structural Relationship Reconstruction`;
+        colA = `Vector-Only (Edges Severed)`;
+        colB = `Graph-Assisted (Edges Kept)`;
+
+        const pA = { topology: `distributed`, globalPolicy: `hybrid`, retrievalMode: `similarity`, noiseSigma: 0.14, retrievalErrorRate: 0.08, compressionFidelity: 0.55, repeatSummarization: true, retainStructuralEdges: false };
+        const pB = { ...pA, retrievalMode: `associative`, retainStructuralEdges: true };
+
+        const wA = createSimulationWorld(baseSeed, `distributed`, pA);
+        const wB = createSimulationWorld(baseSeed, `distributed`, pB);
+        for (let t = 0; t < 14; t++) { advanceWorldOneTick(wA); advanceWorldOneTick(wB); }
+        resA = computeWorldMetrics(wA);
+        resB = computeWorldMetrics(wB);
+        finding = `Retaining structural relationship threads lifts recall from ${(resA.recall*100).toFixed(1)}% to ${(resB.recall*100).toFixed(1)}% and lowers reconstruction error (${resB.reconRmse.toFixed(3)} vs ${resA.reconRmse.toFixed(3)}) when surface feature vectors degrade.`;
+      }
+
+      appState.lastExperiment = { title, colA, colB, seed: baseSeed, finding, resA, resB };
+      renderExperimentResults();
+      setStatus(`Completed ${title}.`);
+    }
+
+    // -------------------------------------------------------------------------
+    // Branching, Snapshots, CSV Export & Persistence
+    // -------------------------------------------------------------------------
+    function getActiveWorld() {
+      return appState.branches[appState.activeBranch];
+    }
+
+    function saveSnapshot() {
+      const w = getActiveWorld();
+      appState.snapshots.push({
+        id: `SNAP-T${w.tick}`,
+        tick: w.tick,
+        branch: appState.activeBranch,
+        world: deepClone(w)
+      });
+      if (appState.snapshots.length > 5) appState.snapshots.shift();
+      addLog(w, `SNAPSHOT`, `Saved complete state snapshot at T=${w.tick}.`);
+      persistAndRender(`Saved snapshot at T=${w.tick}.`);
+    }
+
+    function forkFromSnapshot() {
+      const w = getActiveWorld();
+      appState.branches.fork = deepClone(w);
+      addLog(appState.branches.fork, `FORK`, `Independent Fork B branched from ${appState.activeBranch.toUpperCase()} at T=${w.tick}.`);
+      appState.activeBranch = `fork`;
+      const btnSwitch = document.getElementById(`btn-switch-branch`);
+      if (btnSwitch) btnSwitch.disabled = false;
+      persistAndRender(`Forked into independent Branch B at T=${w.tick}. Tune parameters to compare.`);
+    }
+
+    function switchActiveBranch() {
+      if (!appState.branches.fork) return;
+      appState.activeBranch = appState.activeBranch === `main` ? `fork` : `main`;
+      renderAll();
+      setStatus(`Switched active view to Branch ${appState.activeBranch.toUpperCase()}.`);
+    }
+
+    function exportCsv() {
+      const w = getActiveWorld();
+      const lines = [
+        `record_id,gt_id,title,archive_id,record_class,generation,fidelity,rmse_vs_gt,corrupted,edges_count,created_tick`
+      ];
+      w.archives.forEach(a => {
+        a.records.forEach(r => {
+          const gtRef = w.groundTruth.find(g => g.gtId === r.gtId);
+          const rmse = gtRef ? vectorRmse(r.vec, gtRef.trueVec).toFixed(4) : `0.0000`;
+          const safeTitle = `"${String(r.title).replace(/"/g, '""')}"`;
+          lines.push(`${r.recId},${r.gtId},${safeTitle},${a.id},${r.recordClass},${r.generation},${r.fidelity.toFixed(4)},${rmse},${r.corrupted},${r.edges.length},${r.createdTick}`);
+        });
+      });
+      const csvContent = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `palim_library_${w.seed}_T${w.tick}.csv`
+        });
+        setStatus(`Exported CSV (${lines.length - 1} records).`);
+      } else {
+        setStatus(`CSV prepared (${lines.length - 1} records). Download shim unavailable.`);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // UI Handlers (All Hoisted Function Declarations)
+    // -------------------------------------------------------------------------
+    function applySeedReset() {
+      stopAutoRun();
+      const input = document.getElementById(`seed-input`);
+      const seed = input ? input.value.trim() || `palim-archive-107` : `palim-archive-107`;
+      const topoEl = document.getElementById(`topology-select`);
+      const topo = topoEl ? topoEl.value : `distributed`;
+      appState.branches.main = createSimulationWorld(seed, topo);
+      appState.branches.fork = null;
+      appState.activeBranch = `main`;
+      appState.selectedRecId = appState.branches.main.archives[0].records[0]?.recId || null;
+      appState.selectedArchiveId = null;
+      appState.activeProbeGtId = ``;
+      const btnSwitch = document.getElementById(`btn-switch-branch`);
+      if (btnSwitch) btnSwitch.disabled = true;
+      persistAndRender(`Initialized fresh library with seed "${seed}".`);
+    }
+
+    function stepSimulation(steps) {
+      const w = getActiveWorld();
+      for (let i = 0; i < steps; i++) {
+        advanceWorldOneTick(w);
+      }
+      persistAndRender(`Advanced ${steps} epoch(s) to T=${w.tick}.`);
+    }
+
+    function togglePlay() {
+      const btn = document.getElementById(`btn-play`);
+      if (autoRunTimer) {
+        stopAutoRun();
+        setStatus(`Auto-run paused at T=${getActiveWorld().tick}.`);
+      } else {
+        if (btn) btn.textContent = `Pause Run`;
+        autoRunTimer = setInterval(() => {
+          const w = getActiveWorld();
+          advanceWorldOneTick(w);
+          renderAll();
+        }, 700);
+        setStatus(`Auto-running archive ecology...`);
+      }
+    }
+
+    function stopAutoRun() {
+      if (autoRunTimer) {
+        clearInterval(autoRunTimer);
+        autoRunTimer = null;
+      }
+      const btn = document.getElementById(`btn-play`);
+      if (btn) btn.textContent = `Auto-Run`;
+    }
+
+    function changeTopology(topo) {
+      stopAutoRun();
+      const w = getActiveWorld();
+      const params = { ...w.params, topology: topo };
+      const rebuilt = createSimulationWorld(w.seed, topo, params);
+      appState.branches[appState.activeBranch] = rebuilt;
+      appState.selectedRecId = rebuilt.archives[0].records[0]?.recId || null;
+      persistAndRender(`Switched topology to ${topo}.`);
+    }
+
+    function setGlobalPolicy(policy) {
+      const w = getActiveWorld();
+      w.params.globalPolicy = policy;
+      w.archives.forEach(a => { a.policy = policy; });
+      addLog(w, `POLICY`, `All shelves set to retention policy: ${policy.toUpperCase()}.`);
+      persistAndRender(`Global retention policy set to ${policy}.`);
+    }
+
+    function setArchivePolicy(archiveId, policy) {
+      const w = getActiveWorld();
+      const arc = w.archives.find(a => a.id === archiveId);
+      if (!arc) return;
+      arc.policy = policy;
+      addLog(w, `POLICY`, `${arc.name} policy set to ${policy.toUpperCase()}.`);
+      persistAndRender(`${arc.name} retention policy updated.`);
+    }
+
+    function setRetrievalMode(mode) {
+      const w = getActiveWorld();
+      w.params.retrievalMode = mode;
+      recordMetricsSnapshot(w);
+      persistAndRender(`Retrieval mode set to ${mode}.`);
+    }
+
+    // Dedicated Dual-Input Sync Handlers
+    function syncNoiseFromSlider(val) {
+      const num = document.getElementById(`input-noise`);
+      if (num) num.value = val;
+      updateNumericParam(`noiseSigma`, parseFloat(val));
+    }
+    function syncNoiseFromNumber(val) {
+      const v = clampVal(parseFloat(val) || 0, 0, 0.6);
+      const sl = document.getElementById(`slider-noise`);
+      if (sl) sl.value = v;
+      updateNumericParam(`noiseSigma`, v);
+    }
+
+    function syncErrorFromSlider(val) {
+      const num = document.getElementById(`input-error`);
+      if (num) num.value = val;
+      updateNumericParam(`retrievalErrorRate`, parseFloat(val));
+    }
+    function syncErrorFromNumber(val) {
+      const v = clampVal(parseFloat(val) || 0, 0, 0.5);
+      const sl = document.getElementById(`slider-error`);
+      if (sl) sl.value = v;
+      updateNumericParam(`retrievalErrorRate`, v);
+    }
+
+    function syncFidelityFromSlider(val) {
+      const num = document.getElementById(`input-fidelity`);
+      if (num) num.value = val;
+      updateNumericParam(`compressionFidelity`, parseFloat(val));
+    }
+    function syncFidelityFromNumber(val) {
+      const v = clampVal(parseFloat(val) || 0.15, 0.15, 1);
+      const sl = document.getElementById(`slider-fidelity`);
+      if (sl) sl.value = v;
+      updateNumericParam(`compressionFidelity`, v);
+    }
+
+    function updateNumericParam(key, val) {
+      const w = getActiveWorld();
+      w.params[key] = val;
+      renderMetrics();
+      renderProbeIfActive();
+      saveAppStateSafe();
+    }
+
+    function toggleRepeatSummarization(checked) {
+      const w = getActiveWorld();
+      w.params.repeatSummarization = checked;
+      persistAndRender(`Repeated summarization ${checked ? 'enabled' : 'disabled'}.`);
+    }
+
+    function toggleStructuralEdges(checked) {
+      const w = getActiveWorld();
+      w.params.retainStructuralEdges = checked;
+      persistAndRender(`Structural edge preservation ${checked ? 'enabled' : 'disabled'}.`);
+    }
+
+    function runLiveProbe(probeIdxStr) {
+      appState.activeProbeGtId = probeIdxStr;
+      renderProbeIfActive();
+      renderConstellation();
+    }
+
+    // Read-Only Observer Inspection (Strictly Non-Mutating!)
+    function inspectRecord(recId) {
+      appState.selectedRecId = recId;
+      renderCopperCard();
+      renderConstellation();
+      renderCatalogTable();
+    }
+
+    function inspectArchive(archiveId) {
+      appState.selectedArchiveId = archiveId;
+      const w = getActiveWorld();
+      const arc = w.archives.find(a => a.id === archiveId);
+      if (arc && arc.records.length > 0) {
+        appState.selectedRecId = arc.records[0].recId;
+      }
+      renderArchivesList();
+      renderCopperCard();
+      renderConstellation();
+    }
+
+    function setStatus(msg) {
+      const el = document.getElementById(`status-message`);
+      if (el) el.textContent = msg;
+    }
+
+    // -------------------------------------------------------------------------
+    // Rendering Engine
+    // -------------------------------------------------------------------------
+    function renderAll() {
+      const w = getActiveWorld();
+      if (!w) return;
+
+      // Header indicators
+      const bInd = document.getElementById(`branch-indicator`);
+      if (bInd) bInd.textContent = `BRANCH: ${appState.activeBranch.toUpperCase()}`;
+      const tInd = document.getElementById(`tick-indicator`);
+      if (tInd) tInd.textContent = `EPOCH T = ${w.tick}`;
+      const topoInd = document.getElementById(`topology-indicator`);
+      if (topoInd) topoInd.textContent = w.params.topology === `centralized` ? `TOPOLOGY: CENTRALIZED` : `TOPOLOGY: DISTRIBUTED (5 WINGS)`;
+
+      const btnSwitch = document.getElementById(`btn-switch-branch`);
+      if (btnSwitch) {
+        btnSwitch.disabled = !appState.branches.fork;
+        btnSwitch.textContent = appState.activeBranch === `main` ? `Switch to Fork B` : `Switch to Main`;
+      }
+
+      // Sync controls to active branch
+      const seedEl = document.getElementById(`seed-input`);
+      if (seedEl) seedEl.value = w.seed;
+      const topoEl = document.getElementById(`topology-select`);
+      if (topoEl) topoEl.value = w.params.topology;
+      const polEl = document.getElementById(`policy-select`);
+      if (polEl) polEl.value = w.params.globalPolicy;
+      const retEl = document.getElementById(`retrieval-select`);
+      if (retEl) retEl.value = w.params.retrievalMode;
+      const slN = document.getElementById(`slider-noise`), inN = document.getElementById(`input-noise`);
+      if (slN) slN.value = w.params.noiseSigma; if (inN) inN.value = w.params.noiseSigma;
+      const slE = document.getElementById(`slider-error`), inE = document.getElementById(`input-error`);
+      if (slE) slE.value = w.params.retrievalErrorRate; if (inE) inE.value = w.params.retrievalErrorRate;
+      const slF = document.getElementById(`slider-fidelity`), inF = document.getElementById(`input-fidelity`);
+      if (slF) slF.value = w.params.compressionFidelity; if (inF) inF.value = w.params.compressionFidelity;
+      const tgR = document.getElementById(`toggle-repeat-sum`);
+      if (tgR) tgR.checked = w.params.repeatSummarization;
+      const tgS = document.getElementById(`toggle-structural-edges`);
+      if (tgS) tgS.checked = w.params.retainStructuralEdges;
+
+      // Populate live probe selector
+      const probeSel = document.getElementById(`probe-select`);
+      if (probeSel && probeSel.options.length <= 1) {
+        w.probes.forEach((p, idx) => {
+          const opt = document.createElement(`option`);
+          opt.value = String(idx);
+          opt.textContent = p.label;
+          probeSel.appendChild(opt);
+        });
+      }
+
+      renderMetrics();
+      renderArchivesList();
+      renderConstellation();
+      renderCopperCard();
+      renderTelemetryChart();
+      renderCatalogTable();
+      renderInterventionLog();
+      renderProbeIfActive();
+      if (appState.lastExperiment) renderExperimentResults();
+    }
+
+    function renderMetrics() {
+      const w = getActiveWorld();
+      const m = w.metricsHistory[w.metricsHistory.length - 1] || computeWorldMetrics(w);
+
+      const pr = document.getElementById(`kpi-pr`);
+      if (pr) pr.textContent = `${m.precision.toFixed(2)} / ${m.recall.toFixed(2)}`;
+      const prSub = document.getElementById(`kpi-pr-sub`);
+      if (prSub) prSub.textContent = `Mode: ${w.params.retrievalMode}`;
+
+      const rmse = document.getElementById(`kpi-rmse`);
+      if (rmse) rmse.textContent = m.reconRmse.toFixed(3);
+
+      const prov = document.getElementById(`kpi-prov`);
+      if (prov) prov.textContent = `${(m.provRetention * 100).toFixed(1)}%`;
+
+      const drift = document.getElementById(`kpi-drift`);
+      if (drift) drift.textContent = m.genDrift.toFixed(3);
+
+      const loss = document.getElementById(`kpi-loss`);
+      if (loss) loss.textContent = `${(m.infoLoss * 100).toFixed(1)}%`;
+      const storSub = document.getElementById(`kpi-storage-sub`);
+      if (storSub) storSub.textContent = `${m.totalRecs} / ${m.totalCap} slots (${(m.storageUtil * 100).toFixed(0)}%)`;
+
+      const fls = document.getElementById(`kpi-false`);
+      const recSub = document.getElementById(`kpi-recovery-sub`);
+      const recStr = m.recoveryRate !== null ? `${(m.recoveryRate * 100).toFixed(0)}%` : `—`;
+      if (fls) fls.textContent = `${m.falseEdges} / ${recStr}`;
+      if (recSub) recSub.textContent = m.recoveryRate !== null ? `Post-damage recovery ratio` : `No damage event yet`;
+    }
+
+    function renderProbeIfActive() {
+      const w = getActiveWorld();
+      const readout = document.getElementById(`probe-readout`);
+      if (!readout) return;
+      if (appState.activeProbeGtId === ``) {
+        readout.textContent = `Select a Live Retrieval Probe above to highlight matched books and traversal paths under the active retrieval mode.`;
+        return;
+      }
+      const p = w.probes[parseInt(appState.activeProbeGtId, 10)];
+      if (!p) return;
+      const res = executeRetrievalQuery(w, p.queryVec, p.targetIds, null, false);
+      readout.textContent = `Probe "${p.label}" [${w.params.retrievalMode.toUpperCase()}]: retrieved ${res.retrieved.length} books · Precision ${(res.precision * 100).toFixed(0)}% · Recall ${(res.recall * 100).toFixed(0)}% (read-only evaluation).`;
+    }
+
+    function renderConstellation() {
+      const svg = document.getElementById(`constellation-svg`);
+      if (!svg) return;
+      const w = getActiveWorld();
+      const filter = (document.getElementById(`thread-filter`) || {}).value || `all`;
+
+      let probedSet = new Set();
+      if (appState.activeProbeGtId !== ``) {
+        const p = w.probes[parseInt(appState.activeProbeGtId, 10)];
+        if (p) {
+          const res = executeRetrievalQuery(w, p.queryVec, p.targetIds, null, false);
+          res.retrieved.forEach(r => probedSet.add(r.recId));
+        }
+      }
+
+      const parts = [];
+      // 1. Gothic architectural background arches (subtle structural framing)
+      parts.push(`<g aria-hidden="true" opacity="0.24">`);
+      [145, 410, 675].forEach(cx => {
+        parts.push(`<path d="M ${cx - 110} 455 L ${cx - 110} 165 Q ${cx - 110} 55 ${cx} 22 Q ${cx + 110} 55 ${cx + 110} 165 L ${cx + 110} 455" fill="none" stroke="var(--outline)" stroke-width="1" stroke-dasharray="4 6"/>`);
+      });
+      parts.push(`<line x1="25" y1="452" x2="795" y2="452" stroke="var(--outline-variant)" stroke-width="1"/>`);
+      parts.push(`</g>`);
+
+      // 2. Inter-Archive Mesh Threads
+      parts.push(`<g aria-hidden="true">`);
+      for (let i = 0; i < w.archives.length; i++) {
+        for (let j = i + 1; j < w.archives.length; j++) {
+          const a = w.archives[i], b = w.archives[j];
+          const disconnected = a.isolated || b.isolated;
+          parts.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${disconnected ? 'var(--error)' : 'var(--outline)'}" stroke-width="${disconnected ? '1' : '1.2'}" stroke-dasharray="${disconnected ? '3 5' : 'none'}" opacity="${disconnected ? '0.28' : '0.45'}"/>`);
+        }
+      }
+      parts.push(`</g>`);
+
+      // 3. Position books along branching shelves around each Archive hub
+      const nodePositions = new Map();
+      let totalDisplayed = 0;
+      w.archives.forEach(arc => {
+        const count = arc.records.length;
+        totalDisplayed += count;
+        const radius = arc.capacity > 30 ? 84 : 56;
+        arc.records.forEach((rec, idx) => {
+          const ring = Math.floor(idx / 12);
+          const posInRing = idx % 12;
+          const totalInRing = Math.min(12, count - ring * 12);
+          const angle = (posInRing / Math.max(1, totalInRing)) * Math.PI * 2 - Math.PI / 2 + ring * 0.25;
+          const rDist = radius + ring * 22;
+          const x = clampVal(arc.x + Math.cos(angle) * rDist, 24, 796);
+          const y = clampVal(arc.y + Math.sin(angle) * rDist, 24, 436);
+          nodePositions.set(rec.recId, { x, y, rec, arc });
+        });
+      });
+
+      const countBadge = document.getElementById(`constellation-count`);
+      if (countBadge) countBadge.textContent = `${totalDisplayed} records active`;
+
+      // 4. Delicate Relationship Threads between Books
+      parts.push(`<g aria-hidden="true">`);
+      const drawnPairs = new Set();
+      nodePositions.forEach(({ x: x1, y: y1, rec }) => {
+        rec.edges.slice(0, 4).forEach(edge => {
+          if (filter === `provenance` && edge.type !== `derives_from` && edge.type !== `corroborates`) return;
+          if (filter === `contradiction` && edge.type !== `contradicts` && edge.type !== `corrects`) return;
+          if (filter === `similarity` && edge.type !== `similar_to`) return;
+
+          // Connect to first matching node in another or same archive
+          for (const [otherId, info] of nodePositions.entries()) {
+            if (otherId === rec.recId) continue;
+            if (info.rec.gtId === edge.targetGtId || info.rec.originGtIds.includes(edge.targetGtId)) {
+              const pairKey = rec.recId < otherId ? `${rec.recId}-${otherId}` : `${otherId}-${rec.recId}`;
+              if (drawnPairs.has(pairKey)) break;
+              drawnPairs.add(pairKey);
+
+              let strokeCol = `var(--tertiary)`;
+              if (edge.type === `contradicts` || edge.type === `corrects`) strokeCol = `var(--data-4)`;
+              else if (edge.type === `derives_from`) strokeCol = `var(--primary)`;
+              if (edge.spurious) strokeCol = `var(--error)`;
+
+              const isHighlighted = appState.selectedRecId === rec.recId || appState.selectedRecId === otherId;
+              const mx = (x1 + info.x) / 2;
+              const my = (y1 + info.y) / 2 - 18;
+              parts.push(`<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${info.x.toFixed(1)} ${info.y.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="${isHighlighted ? '1.8' : '0.8'}" stroke-dasharray="${edge.spurious ? '2 3' : 'none'}" opacity="${isHighlighted ? '0.92' : '0.26'}"/>`);
+              break;
+            }
+          }
+        });
+      });
+      parts.push(`</g>`);
+
+      // 5. Archive Shelf Hubs
+      w.archives.forEach(arc => {
+        const isSel = appState.selectedArchiveId === arc.id;
+        const fillPct = Math.round((arc.records.length / arc.capacity) * 100);
+        parts.push(`
+          <g class="svg-node" onclick="inspectArchive('${arc.id}')">
+            <circle cx="${arc.x}" cy="${arc.y}" r="24" fill="var(--surface-container-high)" stroke="${arc.isolated ? 'var(--error)' : (isSel ? 'var(--primary)' : 'var(--outline)')}" stroke-width="${isSel ? '2.5' : '1.5'}" class="node-ring"/>
+            <text x="${arc.x}" y="${arc.y - 2}" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="9">${arc.records.length}/${arc.capacity}</text>
+            <text x="${arc.x}" y="${arc.y + 10}" text-anchor="middle" fill="${arc.isolated ? 'var(--error)' : 'var(--primary)'}" font-family="var(--font-label)" font-size="8">${arc.isolated ? 'ISOLATED' : fillPct + '%'}</text>
+            <text x="${arc.x}" y="${arc.y - 31}" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13">${arc.name}</text>
+          </g>
+        `);
+      });
+
+      // 6. Luminous Books (Record Nodes)
+      nodePositions.forEach(({ x, y, rec }) => {
+        let color = `var(--primary)`;
+        if (rec.recordClass === `summary`) color = `var(--tertiary)`;
+        else if (rec.recordClass === `reconstructed`) color = `var(--positive)`;
+        else if (rec.recordClass === `contradiction` || rec.recordClass === `correction`) color = `var(--data-4)`;
+        if (rec.corrupted) color = `var(--error)`;
+
+        const isSelected = appState.selectedRecId === rec.recId;
+        const isProbed = probedSet.has(rec.recId);
+        const wBook = isSelected ? 12 : 9;
+        const hBook = isSelected ? 16 : 12;
+
+        parts.push(`
+          <g class="svg-node" onclick="inspectRecord('${rec.recId}')" onmouseenter="showBookTooltip(event, '${rec.recId}')" onmouseleave="hideBookTooltip()">
+            ${isProbed ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="none" stroke="var(--tertiary)" stroke-width="1.8" stroke-dasharray="2 2"/>` : ``}
+            ${isSelected ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="none" stroke="var(--primary)" stroke-width="2"/>` : ``}
+            <rect x="${(x - wBook / 2).toFixed(1)}" y="${(y - hBook / 2).toFixed(1)}" width="${wBook}" height="${hBook}" rx="2" fill="${color}" stroke="var(--background)" stroke-width="1.2" opacity="${0.45 + 0.55 * rec.fidelity}"/>
+          </g>
+        `);
+      });
+
+      svg.innerHTML = parts.join(``);
+    }
+
+    function showBookTooltip(evt, recId) {
+      const tip = document.getElementById(`svg-tooltip`);
+      const container = document.getElementById(`constellation-container`);
+      if (!tip || !container) return;
+      const w = getActiveWorld();
+      let found = null;
+      w.archives.forEach(a => {
+        const r = a.records.find(x => x.recId === recId);
+        if (r) found = { r, a };
+      });
+      if (!found) return;
+      const rect = container.getBoundingClientRect();
+      tip.style.left = `${Math.min(rect.width - 210, Math.max(8, evt.clientX - rect.left + 12))}px`;
+      tip.style.top = `${Math.max(8, evt.clientY - rect.top - 10)}px`;
+      tip.innerHTML = `<strong>${found.r.recId}</strong> · ${found.r.title}<br>${found.r.recordClass.toUpperCase()} (g=${found.r.generation}) · Fid ${(found.r.fidelity*100).toFixed(0)}%`;
+      tip.style.display = `block`;
+    }
+
+    function hideBookTooltip() {
+      const tip = document.getElementById(`svg-tooltip`);
+      if (tip) tip.style.display = `none`;
+    }
+
+    // -------------------------------------------------------------------------
+    // Copper Index Card, Side-by-Side Comparison & Lineage DAG
+    // -------------------------------------------------------------------------
+    function renderCopperCard() {
+      const w = getActiveWorld();
+      let rec = null, arc = null;
+      for (const a of w.archives) {
+        const found = a.records.find(r => r.recId === appState.selectedRecId);
+        if (found) { rec = found; arc = a; break; }
+      }
+      if (!rec && w.archives[0].records.length > 0) {
+        arc = w.archives[0];
+        rec = arc.records[0];
+        appState.selectedRecId = rec.recId;
+      }
+
+      const titleEl = document.getElementById(`card-title`);
+      const badgesEl = document.getElementById(`card-badges`);
+      const metaEl = document.getElementById(`card-metadata`);
+      const chainEl = document.getElementById(`card-source-chain`);
+      const vecEl = document.getElementById(`card-vector-compare`);
+
+      if (!rec) {
+        if (titleEl) titleEl.textContent = `No Active Records on Shelves`;
+        if (badgesEl) badgesEl.innerHTML = `<span class="badge badge-error">EMPTY ARCHIVE</span>`;
+        if (metaEl) metaEl.innerHTML = `<span class="meta-k">State</span><span class="meta-v">Step simulation or reconstruct from seeds</span>`;
+        if (chainEl) chainEl.innerHTML = `<li class="chain-item"><span>No provenance chain available.</span></li>`;
+        if (vecEl) vecEl.innerHTML = ``;
+        renderLineageTree(null);
+        return;
+      }
+
+      const gtRef = w.groundTruth.find(g => g.gtId === rec.gtId) || w.groundTruth[0];
+      const rmse = vectorRmse(rec.vec, gtRef.trueVec);
+      const sim = cosineSim(rec.vec, gtRef.trueVec);
+
+      if (titleEl) titleEl.textContent = `${rec.recId} · ${rec.title}`;
+      if (badgesEl) {
+        let clsBadge = `badge-brass`;
+        if (rec.recordClass === `summary`) clsBadge = ``;
+        else if (rec.recordClass === `reconstructed`) clsBadge = `badge-mint`;
+        else if (rec.recordClass === `contradiction` || rec.recordClass === `correction`) clsBadge = `badge-coral`;
+        badgesEl.innerHTML = `
+          <span class="badge ${clsBadge}">${rec.recordClass.toUpperCase()}</span>
+          <span class="badge">GEN g=${rec.generation}</span>
+          ${rec.corrupted ? `<span class="badge badge-error">CORRUPTED</span>` : ``}
+        `;
+      }
+
+      if (metaEl) {
+        metaEl.innerHTML = `
+          <span class="meta-k">Wing / Shelf</span><span class="meta-v">${arc.name}</span>
+          <span class="meta-k">Canonical Target</span><span class="meta-v">${rec.originGtIds.join(', ')}</span>
+          <span class="meta-k">Fidelity / RMSE</span><span class="meta-v">${(rec.fidelity*100).toFixed(1)}% / ${rmse.toFixed(4)}</span>
+          <span class="meta-k">Cosine Alignment</span><span class="meta-v">${sim.toFixed(4)}</span>
+          <span class="meta-k">Access Count</span><span class="meta-v">${rec.accessCount} (observer untouched)</span>
+          <span class="meta-k">Links / Spurious</span><span class="meta-v">${rec.edges.length} (${rec.edges.filter(e => e.spurious).length} false)</span>
+        `;
+      }
+
+      if (chainEl) {
+        chainEl.innerHTML = rec.provenanceChain.map(step => `
+          <li class="chain-item">
+            <span><strong>T=${step.tick}</strong> · ${step.action}</span>
+            <span style="color:var(--on-surface-variant);">${step.detail}</span>
+          </li>
+        `).join(``);
+      }
+
+      if (vecEl) {
+        vecEl.innerHTML = FEATURE_NAMES.map((name, idx) => {
+          const gtVal = gtRef.trueVec[idx];
+          const estVal = rec.vec[idx];
+          const gtPct = ((gtVal + 1) / 2) * 100;
+          const estPct = ((estVal + 1) / 2) * 100;
+          const delta = Math.abs(estVal - gtVal);
+          return `
+            <div class="dim-row">
+              <span style="color:var(--on-surface-variant);">${name}</span>
+              <div class="dim-track" title="Ground Truth: ${gtVal.toFixed(2)} | Stored: ${estVal.toFixed(2)}">
+                <div class="dim-bar-gt" style="left:0; width:${gtPct.toFixed(1)}%;"></div>
+                <div class="dim-bar-est" style="left:0; width:${estPct.toFixed(1)}%;"></div>
+              </div>
+              <span style="text-align:right; color:${delta > 0.25 ? 'var(--data-4)' : 'var(--tertiary)'};">Δ ${delta.toFixed(2)}</span>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      renderLineageTree(rec);
+    }
+
+    function renderLineageTree(rec) {
+      const svg = document.getElementById(`lineage-svg`);
+      if (!svg) return;
+      if (!rec) {
+        svg.innerHTML = `<text x="380" y="110" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="12">Select a record to inspect its provenance &amp; derivation DAG.</text>`;
+        return;
+      }
+
+      const w = getActiveWorld();
+      const origins = rec.originGtIds.slice(0, 4);
+      const parts = [];
+
+      // Left column: Canonical g=0 Ground Truth origins
+      const originYStep = 180 / Math.max(1, origins.length);
+      origins.forEach((gid, idx) => {
+        const gt = w.groundTruth.find(g => g.gtId === gid);
+        const y = 25 + originYStep * idx + originYStep / 2;
+        const stillExists = w.archives.some(a => a.records.some(r => r.gtId === gid && r.generation === 0 && !r.corrupted));
+        parts.push(`
+          <path d="M 175 ${y} C 260 ${y}, 260 110, 345 110" fill="none" stroke="var(--primary)" stroke-width="1.5" opacity="0.7"/>
+          <rect x="20" y="${y - 18}" width="155" height="36" rx="4" fill="var(--surface-container)" stroke="${stillExists ? 'var(--primary)' : 'var(--outline)'}" stroke-width="1.2"/>
+          <text x="30" y="${y - 2}" fill="var(--primary)" font-family="var(--font-label)" font-size="10">${gid} (g=0)</text>
+          <text x="30" y="${y + 11}" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="9">${stillExists ? 'Source intact' : 'Source evicted'}</text>
+        `);
+      });
+
+      // Center node: Selected Record
+      const centerColor = rec.recordClass === `reconstructed` ? `var(--positive)` : (rec.recordClass === `summary` ? `var(--tertiary)` : `var(--primary)`);
+      parts.push(`
+        <rect x="345" y="78" width="175" height="64" rx="4" fill="var(--surface-container-high)" stroke="${centerColor}" stroke-width="2"/>
+        <text x="357" y="98" fill="${centerColor}" font-family="var(--font-label)" font-size="10">${rec.recId} · ${rec.recordClass.toUpperCase()}</text>
+        <text x="357" y="114" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13">${rec.title.slice(0, 22)}</text>
+        <text x="357" y="130" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="9">gen g=${rec.generation} · fid ${(rec.fidelity*100).toFixed(0)}%</text>
+      `);
+
+      // Right column: Related / Derived / Contradictory neighbors
+      const relEdges = rec.edges.slice(0, 4);
+      if (relEdges.length === 0) {
+        parts.push(`<text x="640" y="114" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">No structural threads</text>`);
+      } else {
+        const rStep = 180 / relEdges.length;
+        relEdges.forEach((edge, idx) => {
+          const y = 25 + rStep * idx + rStep / 2;
+          const col = edge.spurious ? `var(--error)` : (edge.type === `contradicts` || edge.type === `corrects` ? `var(--data-4)` : `var(--tertiary)`);
+          parts.push(`
+            <path d="M 520 110 C 555 110, 555 ${y}, 585 ${y}" fill="none" stroke="${col}" stroke-width="1.4" stroke-dasharray="${edge.spurious ? '3 3' : 'none'}"/>
+            <rect x="585" y="${y - 16}" width="155" height="32" rx="4" fill="var(--surface-container)" stroke="${col}" stroke-width="1.1"/>
+            <text x="595" y="${y - 2}" fill="${col}" font-family="var(--font-label)" font-size="9">${edge.type.toUpperCase()}${edge.spurious ? ' (FALSE)' : ''}</text>
+            <text x="595" y="${y + 10}" fill="var(--on-surface)" font-family="var(--font-label)" font-size="10">${edge.targetGtId}</text>
+          `);
+        });
+      }
+
+      svg.innerHTML = parts.join(``);
+    }
+
+    // -------------------------------------------------------------------------
+    // Archive Wings List
+    // -------------------------------------------------------------------------
+    function renderArchivesList() {
+      const container = document.getElementById(`archive-list`);
+      if (!container) return;
+      const w = getActiveWorld();
+
+      const connectedCount = w.archives.filter(a => !a.isolated).length;
+      const badge = document.getElementById(`active-wings-badge`);
+      if (badge) badge.textContent = `${connectedCount} / ${w.archives.length} CONNECTED`;
+
+      container.innerHTML = w.archives.map(arc => {
+        const pct = Math.min(100, Math.round((arc.records.length / arc.capacity) * 100));
+        const originals = arc.records.filter(r => r.recordClass === `original`).length;
+        const summaries = arc.records.filter(r => r.recordClass === `summary`).length;
+        const rebuilt = arc.records.filter(r => r.recordClass === `reconstructed`).length;
+        const corrupted = arc.records.filter(r => r.corrupted).length;
+        const isSel = appState.selectedArchiveId === arc.id;
+
+        return `
+          <article class="archive-card ${isSel ? 'is-selected' : ''} ${arc.isolated ? 'is-isolated' : ''}">
+            <div class="archive-top">
+              <div>
+                <h3 class="archive-name">${arc.name}</h3>
+                <div class="coord-label" style="color:var(--on-surface-variant);">${arc.role} · BW ${arc.bandwidth} · CPU ${arc.processingCap}</div>
+              </div>
+              <span class="badge ${arc.isolated ? 'badge-error' : 'badge-brass'}">${arc.records.length} / ${arc.capacity}</span>
+            </div>
+
+            <div class="storage-meter">
+              <div class="storage-fill" style="width:${pct}%; background:${arc.isolated ? 'var(--error)' : 'var(--primary)'};"></div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); font-family:var(--font-label); font-size:0.72rem; color:var(--on-surface-variant);">
+              <span>Orig: ${originals}</span>
+              <span>Sum: ${summaries}</span>
+              <span style="color:var(--positive);">Rebuilt: ${rebuilt}</span>
+              <span style="color:${corrupted > 0 ? 'var(--error)' : 'var(--on-surface-variant)'};">Corrupt: ${corrupted}</span>
+            </div>
+
+            <div class="field-stack">
+              <label class="field-label" for="pol-${arc.id}">Shelf Retention Policy</label>
+              <select id="pol-${arc.id}" onchange="setArchivePolicy('${arc.id}', this.value)" style="min-height:36px; padding:0.25rem 1.8rem 0.25rem 0.5rem;">
+                <option value="hybrid" ${arc.policy === 'hybrid' ? 'selected' : ''}>Hybrid</option>
+                <option value="recency" ${arc.policy === 'recency' ? 'selected' : ''}>Recency</option>
+                <option value="frequency" ${arc.policy === 'frequency' ? 'selected' : ''}>Frequency</option>
+                <option value="relevance" ${arc.policy === 'relevance' ? 'selected' : ''}>Relevance</option>
+                <option value="novelty" ${arc.policy === 'novelty' ? 'selected' : ''}>Novelty</option>
+                <option value="random" ${arc.policy === 'random' ? 'selected' : ''}>Random</option>
+              </select>
+            </div>
+
+            <div class="archive-actions">
+              <button type="button" class="btn-secondary btn-compact" onclick="toggleArchiveIsolation('${arc.id}')">${arc.isolated ? 'Reconnect' : 'Isolate'}</button>
+              <button type="button" class="btn-secondary btn-compact" onclick="corruptArchive('${arc.id}')">Corrupt</button>
+              <button type="button" class="btn-danger btn-compact" onclick="burnArchive('${arc.id}', this)">Burn Wing</button>
+              <button type="button" class="btn-sky btn-compact" onclick="reconstructArchive('${arc.id}')">Reconstruct</button>
+              <button type="button" class="btn-secondary btn-compact" onclick="transplantToArchive('${arc.id}')">Transplant</button>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    // -------------------------------------------------------------------------
+    // Telemetry Time-Series Chart (SVG)
+    // -------------------------------------------------------------------------
+    function renderTelemetryChart() {
+      const svg = document.getElementById(`telemetry-svg`);
+      if (!svg) return;
+      const w = getActiveWorld();
+      const hist = w.metricsHistory;
+      if (hist.length === 0) return;
+
+      const padL = 52, padR = 24, padT = 20, padB = 34;
+      const width = 1120 - padL - padR;
+      const height = 300 - padT - padB;
+
+      const parts = [];
+      // Horizontal gridlines (0.00 to 1.00)
+      [0, 0.25, 0.5, 0.75, 1].forEach(val => {
+        const y = padT + height * (1 - val);
+        parts.push(`<line x1="${padL}" y1="${y}" x2="${padL + width}" y2="${y}" stroke="var(--outline-variant)" stroke-dasharray="3 4" stroke-width="1"/>`);
+        parts.push(`<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">${val.toFixed(2)}</text>`);
+      });
+
+      const maxIdx = Math.max(1, hist.length - 1);
+      const getX = idx => padL + (idx / maxIdx) * width;
+      const getY = val => padT + height * (1 - clampVal(val, 0, 1));
+
+      // Draw series
+      const series = [
+        { key: `precision`, color: `var(--data-1)`, label: `Precision` },
+        { key: `recall`, color: `var(--data-2)`, label: `Recall` },
+        { key: `provRetention`, color: `var(--data-3)`, label: `Provenance` },
+        { key: `genDrift`, color: `var(--data-4)`, label: `Gen. Drift` }
+      ];
+
+      series.forEach(s => {
+        if (hist.length === 1) {
+          const x = getX(0), y = getY(hist[0][s.key]);
+          parts.push(`<circle cx="${x}" cy="${y}" r="4" fill="${s.color}"/>`);
+          return;
+        }
+        const pts = hist.map((m, i) => `${getX(i).toFixed(1)},${getY(m[s.key]).toFixed(1)}`).join(` `);
+        parts.push(`<polyline fill="none" stroke="${s.color}" stroke-width="2" points="${pts}"/>`);
+        const last = hist[hist.length - 1];
+        parts.push(`<circle cx="${getX(hist.length - 1)}" cy="${getY(last[s.key])}" r="3.5" fill="${s.color}"/>`);
+      });
+
+      // X-axis tick labels
+      const step = Math.max(1, Math.floor(hist.length / 8));
+      hist.forEach((m, i) => {
+        if (i % step === 0 || i === hist.length - 1) {
+          parts.push(`<text x="${getX(i)}" y="${padT + height + 18}" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">T=${m.tick}</text>`);
+        }
+      });
+
+      svg.innerHTML = parts.join(``);
+    }
+
+    // -------------------------------------------------------------------------
+    // Experiment Results, Catalog Table & Intervention Log
+    // -------------------------------------------------------------------------
+    function renderExperimentResults() {
+      const box = document.getElementById(`experiment-results-box`);
+      const exp = appState.lastExperiment;
+      if (!box || !exp) return;
+      box.style.display = `grid`;
+
+      const badge = document.getElementById(`exp-badge`);
+      if (badge) badge.textContent = `A/B COMPLETED`;
+      const title = document.getElementById(`exp-result-title`);
+      if (title) title.textContent = exp.title;
+      const seed = document.getElementById(`exp-result-seed`);
+      if (seed) seed.textContent = `SEED: ${exp.seed}`;
+      const colA = document.getElementById(`exp-col-a`);
+      if (colA) colA.textContent = exp.colA;
+      const colB = document.getElementById(`exp-col-b`);
+      if (colB) colB.textContent = exp.colB;
+      const finding = document.getElementById(`exp-result-finding`);
+      if (finding) finding.textContent = exp.finding;
+
+      const rows = [
+        { name: `Retrieval Precision`, a: exp.resA.precision, b: exp.resB.precision, fmt: v => `${(v*100).toFixed(1)}%` },
+        { name: `Retrieval Recall`, a: exp.resA.recall, b: exp.resB.recall, fmt: v => `${(v*100).toFixed(1)}%` },
+        { name: `Reconstruction RMSE (lower is better)`, a: exp.resA.reconRmse, b: exp.resB.reconRmse, fmt: v => v.toFixed(4) },
+        { name: `Provenance Retention`, a: exp.resA.provRetention, b: exp.resB.provRetention, fmt: v => `${(v*100).toFixed(1)}%` },
+        { name: `Generational Drift`, a: exp.resA.genDrift, b: exp.resB.genDrift, fmt: v => v.toFixed(4) },
+        { name: `Information Loss`, a: exp.resA.infoLoss, b: exp.resB.infoLoss, fmt: v => `${(v*100).toFixed(1)}%` }
+      ];
+      if (exp.resA.recoveryRate !== null || exp.resB.recoveryRate !== null) {
+        rows.push({
+          name: `Post-Damage Recovery`,
+          a: exp.resA.recoveryRate || 0,
+          b: exp.resB.recoveryRate || 0,
+          fmt: v => `${(v*100).toFixed(1)}%`
+        });
+      }
+
+      const tbody = document.getElementById(`exp-result-tbody`);
+      if (tbody) {
+        tbody.innerHTML = rows.map(r => {
+          const delta = r.b - r.a;
+          const sign = delta >= 0 ? `+` : ``;
+          return `
+            <tr>
+              <td>${r.name}</td>
+              <td class="num">${r.fmt(r.a)}</td>
+              <td class="num">${r.fmt(r.b)}</td>
+              <td class="num" style="color:${Math.abs(delta) < 0.001 ? 'var(--on-surface-variant)' : 'var(--primary)'};">${sign}${r.fmt(delta)}</td>
+            </tr>
+          `;
+        }).join(``);
+      }
+    }
+
+    function renderCatalogTable() {
+      const tbody = document.getElementById(`catalog-tbody`);
+      if (!tbody) return;
+      const w = getActiveWorld();
+      const filter = (document.getElementById(`catalog-filter`) || {}).value || `all`;
+
+      const rows = [];
+      w.archives.forEach(a => {
+        a.records.forEach(r => {
+          if (filter === `corrupted` && !r.corrupted) return;
+          if (filter !== `all` && filter !== `corrupted` && r.recordClass !== filter) return;
+          const gtRef = w.groundTruth.find(g => g.gtId === r.gtId);
+          const rmse = gtRef ? vectorRmse(r.vec, gtRef.trueVec) : 0;
+          rows.push({ a, r, rmse });
+        });
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--on-surface-variant);">No records match the current filter. Adjust the filter or advance epochs.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.slice(0, 60).map(({ a, r, rmse }) => `
+        <tr class="clickable-row ${appState.selectedRecId === r.recId ? 'is-active-row' : ''}" onclick="inspectRecord('${r.recId}')">
+          <td style="font-family:var(--font-label);">${r.recId}</td>
+          <td>${r.title}</td>
+          <td style="color:var(--on-surface-variant);">${a.name}</td>
+          <td><span class="badge ${r.corrupted ? 'badge-error' : (r.recordClass === 'reconstructed' ? 'badge-mint' : (r.recordClass === 'summary' ? '' : 'badge-brass'))}">${r.corrupted ? 'CORRUPTED' : r.recordClass.toUpperCase()}</span></td>
+          <td class="num">${r.generation}</td>
+          <td class="num">${(r.fidelity * 100).toFixed(0)}%</td>
+          <td class="num">${rmse.toFixed(3)}</td>
+          <td class="num">${r.edges.length}</td>
+        </tr>
+      `).join(``);
+    }
+
+    function renderInterventionLog() {
+      const feed = document.getElementById(`intervention-log`);
+      if (!feed) return;
+      const w = getActiveWorld();
+      feed.innerHTML = w.logs.map(entry => {
+        let col = `var(--tertiary)`;
+        if (entry.tag === `DELETE_WING` || entry.tag === `CORRUPT`) col = `var(--error)`;
+        else if (entry.tag === `RECONSTRUCT` || entry.tag === `TRANSPLANT`) col = `var(--positive)`;
+        else if (entry.tag === `FORK` || entry.tag === `SNAPSHOT`) col = `var(--primary)`;
+        return `
+          <div class="log-entry">
+            <span style="color:var(--on-surface-variant);">T=${entry.tick}</span>
+            <span style="color:${col};">[${entry.tag}]</span>
+            <span style="color:var(--on-surface);">${entry.message}</span>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    // -------------------------------------------------------------------------
+    // State Persistence via Gemini Notebook Shim API
+    // -------------------------------------------------------------------------
+    async function saveAppStateSafe() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        // Store compact structural configuration + active world snapshot
+        const payload = {
+          activeBranch: appState.activeBranch,
+          selectedRecId: appState.selectedRecId,
+          selectedArchiveId: appState.selectedArchiveId,
+          mainWorld: appState.branches.main,
+          forkWorld: appState.branches.fork,
+          lastExperiment: appState.lastExperiment
+        };
+        await window.notebookAppApi.setAppState(payload);
+      } catch (err) {
+        // Ignore size/transient errors gracefully
+      }
+    }
+
+    async function persistAndRender(statusText) {
+      renderAll();
+      if (statusText) setStatus(statusText);
+      await saveAppStateSafe();
+    }
+
+    async function initApp() {
+      let restored = false;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.mainWorld && saved.mainWorld.archives) {
+            appState.activeBranch = saved.activeBranch || `main`;
+            appState.selectedRecId = saved.selectedRecId || null;
+            appState.selectedArchiveId = saved.selectedArchiveId || null;
+            appState.branches.main = saved.mainWorld;
+            appState.branches.fork = saved.forkWorld || null;
+            appState.lastExperiment = saved.lastExperiment || null;
+            restored = true;
+          }
+        } catch (err) {
+          restored = false;
+        }
+      }
+
+      if (!restored) {
+        appState.branches.main = createSimulationWorld(`palim-archive-107`, `distributed`);
+        appState.selectedRecId = appState.branches.main.archives[0].records[0]?.recId || null;
+      }
+
+      renderAll();
+      if (restored) setStatus(`Restored saved archive state at T=${getActiveWorld().tick}.`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, () => {
+      initApp();
+    });
+  </script>
+</body>
+</html>
