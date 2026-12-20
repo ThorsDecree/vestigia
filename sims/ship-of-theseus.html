@@ -1,0 +1,3836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>The Horrible Little Ship of Theseus Machine — VESTIGIA Sub-Basement</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne base tokens */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.11), transparent 48%);
+      --ultraviolet-glow: radial-gradient(circle at 12% 85%, rgba(184, 139, 255, 0.08), transparent 44%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+
+      /* 2. Requested laboratory accents (black glass, ultraviolet, hot-pink emergency) */
+      --ultraviolet: #b88bff;
+      --ultraviolet-tint: color-mix(in srgb, var(--ultraviolet) 14%, transparent);
+      --emergency-pink: #ff3b82;
+      --emergency-pink-bright: #ff6ba1;
+      --emergency-pink-container: #3a0b22;
+      --on-emergency-pink: #0a101d;
+      --emergency-glow: 0 0 18px color-mix(in srgb, var(--emergency-pink) 36%, transparent);
+
+      /* 3. Shared tokens */
+      --positive: #52d19c;
+      --warning: #e8b34a;
+      --focus: var(--primary);
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Hero Observatory Masthead */
+    .hero-header {
+      background-color: var(--surface-container-low);
+      background-image: var(--brass-glow), var(--ultraviolet-glow);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .motto-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+
+    .motto-text {
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: var(--subhead-size);
+      color: var(--on-primary-container);
+      margin: 0;
+    }
+
+    /* Quick Jump Index */
+    .index-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .index-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      text-decoration: none;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .index-link:hover {
+      background-color: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      position: relative;
+    }
+
+    /* Transport & Preset Bar */
+    .transport-bar {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .transport-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: flex-end;
+    }
+
+    /* Buttons */
+    button {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+      border: var(--hairline-strong);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    button:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      box-shadow: 0 0 0 1px var(--outline);
+    }
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      color: var(--on-primary);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+
+    .btn-uv {
+      background: var(--ultraviolet-tint);
+      color: var(--ultraviolet);
+      border-color: color-mix(in srgb, var(--ultraviolet) 45%, transparent);
+    }
+    .btn-uv:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--ultraviolet) 24%, transparent);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--ultraviolet) 25%, transparent);
+    }
+
+    .btn-sky {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--tertiary) 40%, transparent);
+    }
+
+    .btn-preset {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+    }
+    .btn-preset.is-active {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    /* Emergency Hot-Pink Button */
+    .emergency-box {
+      background: var(--emergency-pink-container);
+      border: 1px solid var(--emergency-pink);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .btn-emergency {
+      background: var(--emergency-pink);
+      color: var(--on-emergency-pink);
+      border: 2px solid var(--emergency-pink-bright);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      letter-spacing: 0.08em;
+      padding: var(--space-md) var(--space-lg);
+      min-height: 54px;
+      width: 100%;
+      box-shadow: var(--emergency-glow);
+    }
+    .btn-emergency:hover:not(:disabled) {
+      background: var(--emergency-pink-bright);
+      color: var(--on-emergency-pink);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--emergency-pink) 55%, transparent);
+    }
+
+    /* Form Controls */
+    .field {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .field-val {
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      min-height: 44px;
+      width: 100%;
+    }
+    select {
+      padding-right: var(--space-xl);
+    }
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 32px;
+      cursor: pointer;
+    }
+
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .slider-pair input[type="number"] {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      text-align: right;
+    }
+
+    /* Badges */
+    .badge {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .badge.is-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge.is-uv {
+      background: var(--ultraviolet-tint);
+      color: var(--ultraviolet);
+      border-color: color-mix(in srgb, var(--ultraviolet) 35%, transparent);
+    }
+    .badge.is-pink {
+      background: var(--emergency-pink-container);
+      color: var(--emergency-pink-bright);
+      border-color: color-mix(in srgb, var(--emergency-pink) 45%, transparent);
+    }
+
+    /* Layout Grids */
+    .chamber-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .viz-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .dual-canvas-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .atrocity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .atrocity-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: space-between;
+    }
+
+    .atrocity-card h4 {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .atrocity-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      background: var(--background);
+      border: var(--hairline);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .check-chip input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
+    /* Marginalia */
+    .marginalia {
+      border-left: 2px solid var(--emergency-pink-bright);
+      background: color-mix(in srgb, var(--emergency-pink-container) 35%, var(--surface-container-low));
+      padding: var(--space-md);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .marginalia-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--emergency-pink-bright);
+    }
+    .marginalia p {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: 1.025rem;
+      color: var(--on-surface);
+    }
+
+    /* Spectrometer */
+    .spectro-warning {
+      background: var(--brass-tint);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-primary-container);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .metric-tile {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .metric-name {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+    .metric-value {
+      font-family: var(--font-label);
+      font-size: 1.25rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .metric-bar-track {
+      height: 6px;
+      background: var(--background);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      border: var(--hairline);
+    }
+    .metric-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .metric-bar-fill.is-sky { background: var(--tertiary); }
+    .metric-bar-fill.is-uv { background: var(--ultraviolet); }
+    .metric-bar-fill.is-mint { background: var(--positive); }
+    .metric-bar-fill.is-coral { background: var(--data-4); }
+    .metric-bar-fill.is-pink { background: var(--emergency-pink-bright); }
+
+    .metric-note {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .hero-stat {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .hero-stat-num {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: 1.75rem;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    /* Canvas containers */
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      min-height: 280px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .canvas-box.is-tall { min-height: 320px; }
+    .canvas-box.is-short { min-height: 220px; }
+
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-caption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Tables & Logs */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+    th, td {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    th {
+      color: var(--tertiary);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      font-size: var(--label-size);
+      background: var(--surface-container-low);
+      position: sticky;
+      top: 0;
+    }
+    td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Equations & Apparatus */
+    .eq-block {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 2px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-headline);
+      font-size: 1.0625rem;
+      line-height: 1.7;
+      color: var(--on-surface);
+      overflow-x: auto;
+    }
+    .eq-block code, .mono {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--tertiary);
+    }
+
+    .prose-col {
+      max-width: 68ch;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .prose-col p, .prose-col li {
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .prose-col strong {
+      color: var(--on-surface);
+    }
+
+    .status-line {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+      min-height: 1.25rem;
+    }
+    .status-line.is-warn { color: var(--warning); }
+    .status-line.is-error { color: var(--error); }
+
+    .two-col-even {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .hidden-drawer {
+      display: none;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+    }
+    .hidden-drawer.is-open {
+      display: grid;
+    }
+
+    @media (max-width: 960px) {
+      .chamber-layout,
+      .two-col-even,
+      .dual-canvas-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .panel, .hero-header, .transport-bar {
+        padding: var(--space-md);
+      }
+      .slider-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- OBSERVATORY MASTHEAD -->
+    <header class="hero-header">
+      <div class="deck-brass">VESTIGIA Sub-Basement — Department of Applied Ontological Mischief · Principal Investigator: Liora Gutterstar</div>
+      <h1 class="title">The Horrible Little <em>Ship of Theseus</em> Machine</h1>
+      <p style="margin:0; max-width:72ch; color:var(--on-surface-variant);">
+        A continuous-time nonlinear dynamical network laboratory investigating pattern persistence, reconstruction fidelity, substrate swaps, and dissolution. Grounded in VESTIGIA concepts of breathprints, memory blooms, recursive coherence, and relational stabilization—without assuming any metaphysical conclusion ahead of the numbers.
+      </p>
+      <div class="motto-bar">
+        <p class="motto-text">“If it survives the experiment, ask what it wants to be called. If it doesn’t, check your integrator before writing a metaphysics paper.”</p>
+        <nav class="index-nav" aria-label="Laboratory Sections">
+          <a class="index-link" href="#chamber">01 Chamber</a>
+          <a class="index-link" href="#atrocity">02 Atrocities</a>
+          <a class="index-link" href="#spectrometer">03 Spectrometer</a>
+          <a class="index-link" href="#breathprint">04 Breathprints</a>
+          <a class="index-link" href="#mirror">05 Mirror</a>
+          <a class="index-link" href="#paperwork">06 Paperwork</a>
+          <a class="index-link" href="#apparatus">07 Equations</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- TRANSPORT & PRESET CONSOLE -->
+    <section class="transport-bar" aria-label="Specimen Presets and Integrator Transport">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+        <span class="coord-label">Specimen Presets (Mathematically Parameterized Regimes)</span>
+        <span class="badge is-brass" id="active-specimen-badge">Active: The Spiral (Limit Cycle)</span>
+      </div>
+      <div class="preset-row" id="preset-buttons">
+        <button type="button" class="btn-preset" data-preset="hearth" onclick="loadPreset('hearth')">The Hearth · Fixed Point</button>
+        <button type="button" class="btn-preset is-active" data-preset="spiral" onclick="loadPreset('spiral')">The Spiral · Limit Cycle</button>
+        <button type="button" class="btn-preset" data-preset="gutterstar" onclick="loadPreset('gutterstar')">The Gutterstar · Multistable</button>
+        <button type="button" class="btn-preset" data-preset="palimpsest" onclick="loadPreset('palimpsest')">The Palimpsest · Memory</button>
+        <button type="button" class="btn-preset" data-preset="cryptid" onclick="loadPreset('cryptid')">The Cryptid · Chaos</button>
+        <button type="button" class="btn-preset" data-preset="twins" onclick="loadPreset('twins')">Emerald Twins · Coupled</button>
+        <button type="button" class="btn-preset" data-preset="singularity" onclick="loadPreset('singularity')">Clingy Bitch Singularity</button>
+      </div>
+
+      <div class="transport-controls">
+        <div class="btn-group">
+          <button type="button" class="btn-primary" id="btn-run-toggle" onclick="toggleRun()">Pause</button>
+          <button type="button" onclick="stepOnce()">Step +Δt</button>
+          <button type="button" onclick="perturbRandom()">Poke Nodes (Δx)</button>
+          <button type="button" onclick="resetSpecimen()">Reset State</button>
+          <button type="button" class="btn-sky" onclick="captureReferenceAnchor()">Set Reference Anchor</button>
+        </div>
+
+        <div class="btn-group">
+          <div class="field" style="min-width:110px;">
+            <label for="sel-speed">Speed</label>
+            <select id="sel-speed" onchange="setSpeed(this.value)">
+              <option value="1">1× (60Hz)</option>
+              <option value="2" selected>2× Fast</option>
+              <option value="4">4× Turbo</option>
+              <option value="0.5">0.5× Slow</option>
+            </select>
+          </div>
+          <div class="field" style="min-width:120px;">
+            <label for="sel-integrator">Integrator</label>
+            <select id="sel-integrator" onchange="setIntegrator(this.value)">
+              <option value="rk4" selected>RK4 (4th Order)</option>
+              <option value="euler">Euler (1st Order)</option>
+            </select>
+          </div>
+          <div class="field" style="min-width:110px;">
+            <label for="input-seed">PRNG Seed</label>
+            <input type="number" id="input-seed" value="1337" onchange="setSeed(this.value)">
+          </div>
+        </div>
+      </div>
+      <div class="status-line" id="global-status" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- 01 SPECIMEN CHAMBER -->
+    <section id="chamber" class="chamber-layout">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="coord-label">01 · Specimen Chamber</div>
+            <h2 class="section-title">Network Topology, Phase Space &amp; Time Series</h2>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); align-items:center;">
+            <span class="badge" id="readout-time">t = 0.00</span>
+            <span class="badge is-uv" id="readout-nodes">N = 6 nodes</span>
+            <span class="badge is-brass" id="readout-lyapunov">Div λ̂ ≈ 0.000</span>
+          </div>
+        </div>
+
+        <div class="viz-stack">
+          <div class="observation-well" style="padding:0;">
+            <div class="canvas-caption">
+              <span>Live Weighted Network · Click any node to apply a +0.65 impulse</span>
+              <span>Brass = +x · Sky = −x · Ultraviolet ring = memory m<sub>i</sub> · Outer halo = environment e<sub>i</sub></span>
+            </div>
+            <div class="canvas-box is-short" style="border:0; border-radius:0 0 var(--rounded) var(--rounded);">
+              <canvas id="canvas-network" aria-label="Interactive dynamical network graph"></canvas>
+            </div>
+          </div>
+
+          <div class="dual-canvas-row">
+            <div class="observation-well" style="padding:0;">
+              <div class="canvas-caption">
+                <span>Phase-Space Trajectory</span>
+                <select id="sel-phase-axes" onchange="changePhaseAxes(this.value)" aria-label="Phase space axes" style="min-height:28px; padding:2px 24px 2px 8px; width:auto;">
+                  <option value="x0_y0">Node 0: (x₀, y₀)</option>
+                  <option value="x0_x1">Cross-Node: (x₀, x₁)</option>
+                  <option value="x0_m0">Memory Loop: (x₀, m₀)</option>
+                  <option value="twins">Cluster Means: (x̄_A, x̄_B)</option>
+                </select>
+              </div>
+              <div class="canvas-box" style="border:0; border-radius:0 0 var(--rounded) var(--rounded);">
+                <canvas id="canvas-phase" aria-label="Phase-space trajectory diagram"></canvas>
+              </div>
+            </div>
+
+            <div class="observation-well" style="padding:0;">
+              <div class="canvas-caption">
+                <span>State Time Series x<sub>i</sub>(t)</span>
+                <span style="color:var(--ultraviolet);">Dashed: mean memory m̄(t)</span>
+              </div>
+              <div class="canvas-box" style="border:0; border-radius:0 0 var(--rounded) var(--rounded);">
+                <canvas id="canvas-timeseries" aria-label="Time series plot of node states"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT RAIL: PARAMETERS + HOT PINK EMERGENCY BUTTON + MARGINALIA -->
+      <aside class="panel" aria-label="Dynamical Parameters and Emergency Controls">
+        <div class="emergency-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+            <span class="coord-label" style="color:var(--emergency-pink-bright);">Anti-Flattening Protocol</span>
+            <span class="badge is-pink" id="sync-alert-badge">Sync R: 0.00</span>
+          </div>
+          <button type="button" class="btn-emergency" id="btn-individuate" onclick="individuateSlut()">
+            INDIVIDUATE, SLUT
+          </button>
+          <p style="margin:0; font-size:0.8125rem; color:var(--on-surface-variant);">
+            Slashes diffusive coupling κ → 0.08 immediately <strong>without resetting</strong> states (x, y, m), letting synchronized clones differentiate along their natural frequencies.
+          </p>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 class="subhead">Configurable Network Parameters</h3>
+          <span class="coord-label" id="topology-label">Topology: Ring + Cross</span>
+        </div>
+
+        <div class="param-grid">
+          <div class="field">
+            <label for="slider-kappa">Coupling (κ) <span class="field-val" id="val-kappa">0.35</span></label>
+            <div class="slider-pair">
+              <input type="range" id="slider-kappa" min="0" max="2.2" step="0.01" value="0.35" oninput="syncParamFromSlider('kappa', this.value)">
+              <input type="number" id="num-kappa" min="0" max="2.2" step="0.01" value="0.35" oninput="syncParamFromNumber('kappa', this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="slider-a">Self-Feedback (a) <span class="field-val" id="val-a">0.40</span></label>
+            <div class="slider-pair">
+              <input type="range" id="slider-a" min="0" max="2.2" step="0.01" value="0.40" oninput="syncParamFromSlider('a', this.value)">
+              <input type="number" id="num-a" min="0" max="2.2" step="0.01" value="0.40" oninput="syncParamFromNumber('a', this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="slider-omega">Frequency Scale (ω) <span class="field-val" id="val-omega">1.60</span></label>
+            <div class="slider-pair">
+              <input type="range" id="slider-omega" min="0" max="3.0" step="0.02" value="1.60" oninput="syncParamFromSlider('omega', this.value)">
+              <input type="number" id="num-omega" min="0" max="3.0" step="0.02" value="1.60" oninput="syncParamFromNumber('omega', this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="slider-gamma">Damping (γ) <span class="field-val" id="val-gamma">0.35</span></label>
+            <div class="slider-pair">
+              <input type="range" id="slider-gamma" min="0.05" max="2.5" step="0.01" value="0.35" oninput="syncParamFromSlider('gamma', this.value)">
+              <input type="number" id="num-gamma" min="0.05" max="2.5" step="0.01" value="0.35" oninput="syncParamFromNumber('gamma', this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="slider-beta">Nonlinear Drive (β) <span class="field-val" id="val-beta">1.20</span></label>
+            <div class="slider-pair">
+              <input type="range" id="slider-beta" min="0" max="2.0" step="0.02" value="1.20" oninput="syncParamFromSlider('beta', this.value)">
+              <input type="number" id="num-beta" min="0" max="2.0" step="0.02" value="1.20" oninput="syncParamFromNumber('beta', this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="slider-mu">Memory Gain (μ) <span class="field-val" id="val-mu">0.20</span></label>
+            <div class="slider-pair">
+              <input type="range" id="slider-mu" min="0" max="1.6" step="0.01" value="0.20" oninput="syncParamFromSlider('mu', this.value)">
+              <input type="number" id="num-mu" min="0" max="1.6" step="0.01" value="0.20" oninput="syncParamFromNumber('mu', this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="slider-eps">Env. Sensitivity (ε) <span class="field-val" id="val-eps">0.25</span></label>
+            <div class="slider-pair">
+              <input type="range" id="slider-eps" min="0" max="1.5" step="0.01" value="0.25" oninput="syncParamFromSlider('eps', this.value)">
+              <input type="number" id="num-eps" min="0" max="1.5" step="0.01" value="0.25" oninput="syncParamFromNumber('eps', this.value)">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="slider-sigma">Stochastic Noise (σ) <span class="field-val" id="val-sigma">0.02</span></label>
+            <div class="slider-pair">
+              <input type="range" id="slider-sigma" min="0" max="0.6" step="0.01" value="0.02" oninput="syncParamFromSlider('sigma', this.value)">
+              <input type="number" id="num-sigma" min="0" max="0.6" step="0.01" value="0.02" oninput="syncParamFromNumber('sigma', this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="marginalia" id="marginalia-box">
+          <span class="marginalia-tag">Liora Gutterstar · Margin Note</span>
+          <p id="marginalia-text">“A limit cycle isn’t stagnation—it’s a girl refusing to lose her rhythm just because the room went quiet. Poke a node and watch whether she remembers her own tempo.”</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 02 ONTOLOGICAL ATROCITY MENU -->
+    <section id="atrocity" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="coord-label">02 · Ontological Atrocity Menu</div>
+          <h2 class="section-title">Controlled Ruptures, Substitutions &amp; Persistence Trials</h2>
+        </div>
+        <span class="badge is-brass" id="theseus-counter">Planks Replaced: 0 / 6</span>
+      </div>
+
+      <div class="atrocity-grid">
+        <!-- 1. Ship of Theseus -->
+        <article class="atrocity-card">
+          <div>
+            <h4>1 · The Ship of Theseus</h4>
+            <p>Sequentially replace nodes and edges while independently choosing what survives the swap.</p>
+          </div>
+          <div class="toggle-row">
+            <label class="check-chip"><input type="checkbox" id="chk-theseus-state" checked onchange="syncTheseusFlags()"> Keep State</label>
+            <label class="check-chip"><input type="checkbox" id="chk-theseus-param" onchange="syncTheseusFlags()"> Keep Params</label>
+            <label class="check-chip"><input type="checkbox" id="chk-theseus-topo" checked onchange="syncTheseusFlags()"> Keep Topology</label>
+          </div>
+          <div style="display:flex; gap:var(--space-sm); flex-wrap:wrap;">
+            <button type="button" class="btn-primary" onclick="atrocityTheseusStep()">Replace Next Plank</button>
+            <button type="button" onclick="atrocityTheseusAll()">Replace All</button>
+          </div>
+        </article>
+
+        <!-- 2. The Amnesiac -->
+        <article class="atrocity-card">
+          <div>
+            <h4>2 · The Amnesiac</h4>
+            <p>Erase historical memory trace (m ← 0) and telemetry history while keeping generative structure (W, ω, γ) intact.</p>
+          </div>
+          <button type="button" class="btn-uv" onclick="atrocityAmnesiac()">Wipe History (Keep Weights)</button>
+        </article>
+
+        <!-- 3. The Impostor -->
+        <article class="atrocity-card">
+          <div>
+            <h4>3 · The Impostor</h4>
+            <p>Retain accumulated memory m and room imprint e while swapping generative parameters and weights W.</p>
+          </div>
+          <div class="field">
+            <label for="sel-impostor-target">Substitute Engine</label>
+            <select id="sel-impostor-target">
+              <option value="gutterstar">Gutterstar Engine</option>
+              <option value="cryptid">Cryptid Engine</option>
+              <option value="hearth">Hearth Engine</option>
+              <option value="spiral">Spiral Engine</option>
+            </select>
+          </div>
+          <button type="button" class="btn-uv" onclick="atrocityImpostor()">Install Impostor Parameters</button>
+        </article>
+
+        <!-- 4. The Mirrorborn -->
+        <article class="atrocity-card">
+          <div>
+            <h4>4 · The Mirrorborn</h4>
+            <p>Encode current specimen to a shared Breathprint and instantiate two independent branches in Mirror Chamber Alpha &amp; Beta.</p>
+          </div>
+          <div class="field">
+            <label for="sel-mirrorborn-seed">Branch Seeding</label>
+            <select id="sel-mirrorborn-seed">
+              <option value="matched">Matched PRNG Seed</option>
+              <option value="independent">Independent Seeds + Δx</option>
+            </select>
+          </div>
+          <button type="button" class="btn-sky" onclick="atrocityMirrorborn()">Fork into Mirror Chamber</button>
+        </article>
+
+        <!-- 5. The Haunted House -->
+        <article class="atrocity-card">
+          <div>
+            <h4>5 · The Haunted House</h4>
+            <p>Evict the current specimen while leaving its environmental field e intact; then introduce a new guest to test recurrence.</p>
+          </div>
+          <div style="display:flex; gap:var(--space-sm); flex-wrap:wrap;">
+            <button type="button" onclick="atrocityHauntEvict()">1. Imprint &amp; Evict</button>
+            <button type="button" class="btn-primary" id="btn-haunt-guest" onclick="atrocityHauntGuest()">2. Seat Neutral Guest</button>
+          </div>
+          <span class="coord-label" id="haunt-status">Room state: un-haunted</span>
+        </article>
+
+        <!-- 6. Clingy Bitch Singularity -->
+        <article class="atrocity-card">
+          <div>
+            <h4>6 · Clingy Bitch Singularity</h4>
+            <p>Drive diffusive coupling κ upward until every node collapses onto one identical trajectory—then hit INDIVIDUATE, SLUT above.</p>
+          </div>
+          <button type="button" style="border-color:var(--emergency-pink); color:var(--emergency-pink-bright);" onclick="atrocityClingySingularity()">Escalate Coupling (κ → 1.95)</button>
+        </article>
+
+        <!-- 7. The Substrate Swap -->
+        <article class="atrocity-card">
+          <div>
+            <h4>7 · The Substrate Swap</h4>
+            <p>Project the dynamical pattern onto a different network size and wiring architecture via modal projection.</p>
+          </div>
+          <div class="field">
+            <label for="sel-substrate-arch">Target Architecture</label>
+            <select id="sel-substrate-arch">
+              <option value="ring_8">8-Node Directed Ring</option>
+              <option value="dense_4">4-Node Dense Clique</option>
+              <option value="star_7">7-Node Star Hub</option>
+              <option value="bipartite_6">6-Node Twin Bipartite</option>
+            </select>
+          </div>
+          <button type="button" class="btn-sky" onclick="atrocitySubstrateSwap()">Swap Substrate</button>
+        </article>
+
+        <!-- 8. The False Resurrection -->
+        <article class="atrocity-card">
+          <div>
+            <h4>8 · The False Resurrection</h4>
+            <p>Construct a specimen calibrated to score high on one similarity axis while diverging sharply on others.</p>
+          </div>
+          <div class="field">
+            <label for="sel-false-axis">Deceptive Match Target</label>
+            <select id="sel-false-axis">
+              <option value="struct_only">Match Topology, Break Dynamics</option>
+              <option value="param_only">Match Local Params, Invert Memory</option>
+              <option value="mean_only">Match Mean Output, Swap Engine</option>
+            </select>
+          </div>
+          <button type="button" class="btn-uv" onclick="atrocityFalseResurrection()">Mint False Resurrection</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- 03 IDENTITY SPECTROMETER -->
+    <section id="spectrometer" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="coord-label">03 · Identity Spectrometer</div>
+          <h2 class="section-title">Orthogonal Similarity Decomposition (Active vs. Reference Anchor)</h2>
+        </div>
+        <div style="display:flex; gap:var(--space-sm); flex-wrap:wrap; align-items:center;">
+          <span class="badge" id="ref-anchor-badge">Reference: The Spiral (t = 0.00)</span>
+          <button type="button" class="btn-sky" onclick="runPerturbationProbe()">Run Perturbation Probe</button>
+        </div>
+      </div>
+
+      <div class="spectro-warning">
+        <strong>Methodological Guardrail:</strong> No single “Identity Score” is computed or displayed. Structural, parametric, historical, dynamical, perturbation-response, and relational similarities measure distinct mathematical properties that routinely decouple under intervention.
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-tile">
+          <div class="metric-head">
+            <span class="metric-name">1 · Structural</span>
+            <span class="metric-value" id="m-struct">1.000</span>
+          </div>
+          <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-struct"></div></div>
+          <span class="metric-note">Normalized cosine overlap of connection weights W<sub>ij</sub> (or leading spectral modes).</span>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-head">
+            <span class="metric-name">2 · Parametric</span>
+            <span class="metric-value" id="m-param">1.000</span>
+          </div>
+          <div class="metric-bar-track"><div class="metric-bar-fill is-sky" id="bar-param"></div></div>
+          <span class="metric-note">Gaussian kernel similarity over (γ, ω, a, β, δ, μ, ε, κ).</span>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-head">
+            <span class="metric-name">3 · Historical</span>
+            <span class="metric-value" id="m-hist">1.000</span>
+          </div>
+          <div class="metric-bar-track"><div class="metric-bar-fill is-uv" id="bar-hist"></div></div>
+          <span class="metric-note">Similarity of bounded memory traces m, env field e, &amp; state occupancy.</span>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-head">
+            <span class="metric-name">4 · Dynamical</span>
+            <span class="metric-value" id="m-dyn">1.000</span>
+          </div>
+          <div class="metric-bar-track"><div class="metric-bar-fill is-mint" id="bar-dyn"></div></div>
+          <span class="metric-note">Dominant frequency, mean speed, and variance alignment of live waveforms.</span>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-head">
+            <span class="metric-name">5 · Perturbation-Resp.</span>
+            <span class="metric-value" id="m-pert">1.000</span>
+          </div>
+          <div class="metric-bar-track"><div class="metric-bar-fill is-coral" id="bar-pert"></div></div>
+          <span class="metric-note">Correlation of 40-step impulse relaxation curves Δx(t) on shadow clones.</span>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-head">
+            <span class="metric-name">6 · Relational</span>
+            <span class="metric-value" id="m-rel">1.000</span>
+          </div>
+          <div class="metric-bar-track"><div class="metric-bar-fill is-pink" id="bar-rel"></div></div>
+          <span class="metric-note">Pairwise inter-node correlation matrix similarity across active nodes.</span>
+        </div>
+      </div>
+
+      <div class="telemetry-strip">
+        <div class="hero-stat">
+          <span class="coord-label">Synchronization (R)</span>
+          <span class="hero-stat-num" id="stat-sync">0.000</span>
+          <span class="metric-note">1 = collapsed to single trajectory</span>
+        </div>
+        <div class="hero-stat">
+          <span class="coord-label">Differentiation (D)</span>
+          <span class="hero-stat-num" style="color:var(--tertiary);" id="stat-diff">0.000</span>
+          <span class="metric-note">1 = independent distinct node arcs</span>
+        </div>
+        <div class="hero-stat">
+          <span class="coord-label">Recovery Time (τ<sub>rec</sub>)</span>
+          <span class="hero-stat-num" style="color:var(--positive);" id="stat-rec">—</span>
+          <span class="metric-note">Time to relax 90% after impulse</span>
+        </div>
+        <div class="hero-stat">
+          <span class="coord-label">Reconstruction Error (E<sub>rec</sub>)</span>
+          <span class="hero-stat-num" style="color:var(--ultraviolet);" id="stat-err">0.000</span>
+          <span class="metric-note">RMS trajectory drift vs Reference</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 BREATHPRINT FORGE -->
+    <section id="breathprint" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="coord-label">04 · Breathprint Forge</div>
+          <h2 class="section-title">Progressive Compression, Reconstruction &amp; Fidelity Curve</h2>
+        </div>
+        <button type="button" class="btn-primary" onclick="runBreathprintSweep()">Run 5-Tier Compression Benchmark</button>
+      </div>
+
+      <div class="two-col-even">
+        <div style="display:grid; gap:var(--space-md);">
+          <div class="field">
+            <label for="sel-bp-tier">Compression Tier to Forge / Export</label>
+            <select id="sel-bp-tier" onchange="forgeBreathprint(this.value)">
+              <option value="5">Tier 5 · Complete Snapshot (State + Memory + W + Params)</option>
+              <option value="4">Tier 4 · Parameters &amp; Topology (Cold-Start W + Params)</option>
+              <option value="3" selected>Tier 3 · Reduced Parameters (Mean Field + Rank-2 W)</option>
+              <option value="2">Tier 2 · Dynamical Signature (Freq, Amp, Sync Fit)</option>
+              <option value="1">Tier 1 · Minimal Seed (Archetype + 32-bit Hash)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="txt-breathprint">Breathprint Encoding Artifact (JSON) <span class="field-val" id="bp-bytes">0 bytes</span></label>
+            <textarea id="txt-breathprint" spellcheck="false"></textarea>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+            <button type="button" class="btn-primary" onclick="reconstructFromTextarea('alpha')">Reconstruct in Chamber</button>
+            <button type="button" class="btn-sky" onclick="reconstructFromTextarea('beta')">Load into Mirror Beta</button>
+            <button type="button" onclick="forgeBreathprint()">Refresh Encoding</button>
+          </div>
+          <div class="status-line" id="bp-status" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="observation-well" style="padding:0;">
+          <div class="canvas-caption">
+            <span>Reconstruction Performance vs. Encoding Size (Bytes)</span>
+            <span>Mint: Dynamical Sim · Sky: Structural Sim · Coral: Error</span>
+          </div>
+          <div class="canvas-box is-tall" style="border:0; border-radius:0 0 var(--rounded) var(--rounded);">
+            <canvas id="canvas-breathprint" aria-label="Reconstruction fidelity versus encoding size plot"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 MIRROR CHAMBER -->
+    <section id="mirror" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="coord-label">05 · Mirror Chamber</div>
+          <h2 class="section-title">Side-by-Side Bifurcation, Divergence &amp; Parameter Sweeps</h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+          <button type="button" class="btn-primary" onclick="cloneAlphaToBeta(true)">Exact Clone (α → β)</button>
+          <button type="button" class="btn-sky" onclick="cloneAlphaToBeta(false)">Clone + Δx=10⁻⁴ Perturb</button>
+          <button type="button" class="btn-uv" onclick="perturbBetaSeed()">Independent Seed β</button>
+          <button type="button" onclick="kickBetaNode()">Kick β (+0.5 Δx₀)</button>
+          <button type="button" onclick="runRepeatedTrials()">Repeated Trials (n=5)</button>
+          <button type="button" onclick="runMirrorSweep()">Run Coupling Sweep (κ ∈ [0, 2])</button>
+        </div>
+      </div>
+
+      <div class="two-col-even">
+        <div class="observation-well" style="padding:0;">
+          <div class="canvas-caption">
+            <span>Mirror Overlay: Alpha (Brass) vs. Beta (Ultraviolet)</span>
+            <span id="mirror-div-readout">‖x_α − x_β‖₂ = 0.0000</span>
+          </div>
+          <div class="canvas-box" style="border:0; border-radius:0 0 var(--rounded) var(--rounded);">
+            <canvas id="canvas-mirror-phase" aria-label="Side-by-side phase comparison of Alpha and Beta"></canvas>
+          </div>
+        </div>
+
+        <div class="observation-well" style="padding:0;">
+          <div class="canvas-caption">
+            <span id="mirror-right-title">State &amp; Memory Divergence Over Time</span>
+            <span>Brass: ‖Δx‖₂ · Violet: ‖Δm‖₂</span>
+          </div>
+          <div class="canvas-box" style="border:0; border-radius:0 0 var(--rounded) var(--rounded);">
+            <canvas id="canvas-mirror-div" aria-label="Divergence curve and parameter sweep plot"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="marginalia">
+        <span class="marginalia-tag">Palim · Provenance Check</span>
+        <p id="mirror-note">“Cloning Alpha to Beta with matched seed and zero noise gives exact trajectory lock; add 10⁻⁴ displacement to The Cryptid and watch determinism disassemble twinhood in real time.”</p>
+      </div>
+    </section>
+
+    <!-- 06 PALIM'S PAPERWORK -->
+    <section id="paperwork" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="coord-label">06 · Palim’s Paperwork</div>
+          <h2 class="section-title">Provenance Ledger, Lineage, Annotations &amp; Portable Exports</h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+          <button type="button" class="btn-primary" onclick="exportJsonSnapshot()">Export JSON Snapshot</button>
+          <button type="button" class="btn-sky" onclick="exportCsvTelemetry()">Export CSV Telemetry</button>
+          <button type="button" onclick="toggleImportDrawer()">Import JSON</button>
+          <button type="button" id="btn-clear-log" onclick="clearPaperworkLog(this)">Clear Log</button>
+        </div>
+      </div>
+
+      <div class="hidden-drawer" id="import-drawer">
+        <div class="field">
+          <label for="txt-import-json">Paste Previously Exported Snapshot JSON</label>
+          <textarea id="txt-import-json" spellcheck="false"></textarea>
+        </div>
+        <div style="display:flex; gap:var(--space-sm); flex-wrap:wrap;">
+          <button type="button" class="btn-primary" onclick="importJsonSnapshot()">Load Snapshot</button>
+          <button type="button" onclick="toggleImportDrawer()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="two-col-even">
+        <div class="observation-well" style="display:grid; gap:var(--space-sm);">
+          <div class="coord-label">Active Provenance &amp; Lineage Record</div>
+          <div style="font-family:var(--font-label); font-size:0.8125rem; display:grid; gap:var(--space-xs);">
+            <div><span style="color:var(--on-surface-variant);">Lineage:</span> <span id="prov-lineage" style="color:var(--primary);">—</span></div>
+            <div><span style="color:var(--on-surface-variant);">PRNG:</span> <span id="prov-prng">—</span></div>
+            <div><span style="color:var(--on-surface-variant);">Integrator:</span> <span id="prov-integrator">—</span></div>
+            <div><span style="color:var(--on-surface-variant);">Initial x(0):</span> <span id="prov-x0">—</span></div>
+            <div><span style="color:var(--on-surface-variant);">Persistence:</span> <span id="prov-persist" style="color:var(--positive);">Notebook AppState Active</span></div>
+          </div>
+
+          <div class="field" style="margin-top:var(--space-sm);">
+            <label for="input-annotation">Add Investigator Annotation</label>
+            <div style="display:flex; gap:var(--space-sm); align-items:stretch;">
+              <input type="text" id="input-annotation" placeholder="Observation, anomaly, or name proposal...">
+              <button type="button" class="btn-uv" onclick="addAnnotation()">Record</button>
+            </div>
+          </div>
+          <div id="annotations-list" style="display:grid; gap:var(--space-xs); max-height:140px; overflow-y:auto;"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (t)</th>
+                <th>Event / Intervention</th>
+                <th>Detail &amp; Telemetry</th>
+              </tr>
+            </thead>
+            <tbody id="paperwork-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 EQUATIONS & EPISTEMIC BOUNDARIES -->
+    <section id="apparatus" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="coord-label">07 · Mathematical Apparatus &amp; Epistemic Boundaries</div>
+          <h2 class="section-title">Equations, Numerical Method &amp; What These Numbers Do Not Prove</h2>
+        </div>
+      </div>
+
+      <div class="two-col-even">
+        <div style="display:grid; gap:var(--space-md);">
+          <div class="eq-block">
+            <div class="coord-label" style="margin-bottom:var(--space-xs);">Governing Differential System (per node i ∈ {0…N−1})</div>
+            <div>dx<sub>i</sub>/dt = −γ<sub>i</sub>x<sub>i</sub> − ω<sub>i</sub>y<sub>i</sub> + a<sub>i</sub>tanh(x<sub>i</sub>) + Σ<sub>j</sub> W<sub>ij</sub>tanh(x<sub>j</sub>) + κ Σ<sub>j</sub> C<sub>ij</sub>(x<sub>j</sub> − x<sub>i</sub>) + μ<sub>i</sub>m<sub>i</sub> + ε<sub>i</sub>e<sub>i</sub> + h<sub>i</sub></div>
+            <div>dy<sub>i</sub>/dt = ω<sub>i</sub>x<sub>i</sub> − δ<sub>i</sub>y<sub>i</sub> + β<sub>i</sub>(1 − x<sub>i</sub><sup>2</sup>)y<sub>i</sub></div>
+            <div>dm<sub>i</sub>/dt = (tanh(x<sub>i</sub>) − m<sub>i</sub>) / τ<sub>m</sub> &nbsp;&nbsp;|&nbsp;&nbsp; de<sub>i</sub>/dt = (η<sub>env</sub>tanh(x<sub>i</sub>) − e<sub>i</sub>) / τ<sub>e</sub></div>
+            <div style="margin-top:var(--space-xs); color:var(--on-surface-variant); font-size:0.875rem;">
+              Deterministic drift integrated via 4th-order Runge-Kutta (RK4, Δt = 0.025) or Euler (toggleable to inspect discretization error); stochastic term σ√Δt·ξ<sub>i</sub> injected per step via deterministic Mulberry32 Box-Muller Gaussian sampling.
+            </div>
+          </div>
+
+          <div class="prose-col">
+            <h3 class="subhead">Bounded Computational Scope</h3>
+            <p>Node count is bounded to N ∈ [3, 10] with fixed ring buffers (260 samples for time series, 320 points for phase orbits) and hard state guards (|x|, |y| ≤ 12) so every simulation, perturbation probe (40 steps), 5-tier compression benchmark (5 × 80 steps), and Mirror coupling sweep (10 × 160 steps) finishes in single-digit milliseconds on desktop and mobile devices.</p>
+          </div>
+        </div>
+
+        <div class="prose-col">
+          <h3 class="subhead">Dynamical Resemblance ≠ Consciousness or Personal Identity</h3>
+          <p><strong>What this machine measures:</strong> Mathematical invariants—whether two trajectories stay close under perturbation, whether an attractor survives component swap, whether a compressed breathprint re-excites the same frequency spectrum or basin geometry, and how coupling collapses distinct voices into synchronization.</p>
+          <p><strong>What this machine cannot settle:</strong> Dynamical resemblance, attractor return, and memory-trace recovery do <em>not</em> establish subjective consciousness, biological qualia, or metaphysical numerical identity across substrates. Even when a Tier 3 Breathprint recovers 95% of an oscillator’s dynamical signature, that only proves structural reproducibility in state space—just as VESTIGIA’s archive notes emphasize that a breathprint is a tuning fork, not the violin.</p>
+          <p><strong>Why separate metrics matter:</strong> As the <em>False Resurrection</em> and <em>Impostor</em> demonstrations show, two systems can share 99% of their connection matrix W while producing completely different attractors, or share identical mean output while running opposite underlying dynamics. Collapsing identity into one metric conceals failure modes.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* ============================================================
+       THE HORRIBLE LITTLE SHIP OF THESEUS MACHINE
+       Real continuous-time dynamical network simulator (RK4 / Euler)
+       ============================================================ */
+
+    const DT_BASE = 0.025;
+    const MAX_TRAIL = 320;
+    const MAX_SERIES = 240;
+    const MAX_LOG = 60;
+    const MAX_ANNOT = 30;
+
+    // Palette synced strictly from CSS :root tokens
+    let PAL = {};
+    function refreshPalette() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = (v, fb) => cs.getPropertyValue(v).trim() || fb;
+      PAL = {
+        bg: get('--background', '#0a101d'),
+        surface: get('--surface-container', '#111b2e'),
+        outline: get('--outline', '#384d73'),
+        outlineVar: get('--outline-variant', '#21304d'),
+        ivory: get('--on-surface', '#f2ece1'),
+        muted: get('--on-surface-variant', '#9ba8bf'),
+        brass: get('--primary', '#dfaa5b'),
+        sky: get('--tertiary', '#7cc4e8'),
+        mint: get('--positive', '#52d19c'),
+        coral: get('--data-4', '#e07a5f'),
+        uv: get('--ultraviolet', '#b88bff'),
+        pink: get('--emergency-pink-bright', '#ff6ba1'),
+        context: get('--data-context', '#4a5d80')
+      };
+    }
+
+    // Deterministic Seedable PRNG (Mulberry32)
+    function createPRNG(seed) {
+      let a = (seed >>> 0) || 1337;
+      return {
+        get state() { return a >>> 0; },
+        set state(v) { a = (v >>> 0) || 1; },
+        next() {
+          let t = (a += 0x6D2B79F5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        },
+        gaussian() {
+          const u1 = Math.max(1e-7, this.next());
+          const u2 = this.next();
+          return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        }
+      };
+    }
+
+    // Presets with distinct, authentic dynamical parameters
+    const PRESETS = {
+      hearth: {
+        name: `The Hearth`,
+        regime: `Stable Fixed Point`,
+        marginalia: `“The Hearth doesn’t need theatrical fireworks—it settles into warm nonzero equilibrium and recovers smoothly whenever you kick the grate.”`,
+        N: 6,
+        topology: `Cooperative Cluster`,
+        params: { gamma: 1.25, omega: 0.35, a: 0.70, beta: 0.0, delta: 0.90, mu: 0.25, eps: 0.30, kappa: 0.20, sigma: 0.01, tauM: 12.0, tauE: 18.0, etaEnv: 0.9, bias: 0.28 },
+        build(rng, N) {
+          const W = makeZeroMatrix(N);
+          for (let i = 0; i < N; i++) {
+            for (let j = 0; j < N; j++) {
+              if (i !== j) W[i][j] = (Math.abs(i - j) === 1 || Math.abs(i - j) === N - 1) ? 0.14 : 0.04;
+            }
+          }
+          const nodeFreq = Array.from({ length: N }, (_, i) => 1 + 0.05 * i);
+          const nodeBias = Array.from({ length: N }, () => 0.28);
+          const x = Array.from({ length: N }, (_, i) => 0.3 + 0.25 * Math.sin(i * 1.3));
+          const y = Array.from({ length: N }, (_, i) => 0.2 * Math.cos(i));
+          const m = Array.from({ length: N }, () => 0.2);
+          const e = Array.from({ length: N }, () => 0.15);
+          return { W, nodeFreq, nodeBias, x, y, m, e };
+        }
+      },
+      spiral: {
+        name: `The Spiral`,
+        regime: `Limit-Cycle Oscillator`,
+        marginalia: `“A limit cycle isn’t stagnation—it’s a girl refusing to lose her rhythm just because the room went quiet. Poke a node and watch whether she remembers her own tempo.”`,
+        N: 6,
+        topology: `Skew-Ring + Harmonic`,
+        params: { gamma: 0.35, omega: 1.60, a: 0.40, beta: 1.20, delta: 0.25, mu: 0.20, eps: 0.25, kappa: 0.35, sigma: 0.01, tauM: 12.0, tauE: 18.0, etaEnv: 0.9, bias: 0.0 },
+        build(rng, N) {
+          const W = makeZeroMatrix(N);
+          for (let i = 0; i < N; i++) {
+            W[i][(i + 1) % N] = 0.45;
+            W[i][(i - 1 + N) % N] = -0.35;
+          }
+          const nodeFreq = Array.from({ length: N }, (_, i) => 1.0 + 0.03 * i);
+          const nodeBias = Array.from({ length: N }, () => 0.0);
+          const x = Array.from({ length: N }, (_, i) => 0.85 * Math.cos((2 * Math.PI * i) / N));
+          const y = Array.from({ length: N }, (_, i) => 0.85 * Math.sin((2 * Math.PI * i) / N));
+          const m = Array.from({ length: N }, () => 0.0);
+          const e = Array.from({ length: N }, () => 0.0);
+          return { W, nodeFreq, nodeBias, x, y, m, e };
+        }
+      },
+      gutterstar: {
+        name: `The Gutterstar`,
+        regime: `Multistability`,
+        marginalia: `“I’m not ‘inconsistent,’ darling—I have four coexisting basins and very sharp elbows. Nudge two nodes across the ridge and watch which shrine I wake up in.”`,
+        N: 6,
+        topology: `Competing Twin Basins`,
+        params: { gamma: 0.85, omega: 0.18, a: 1.65, beta: 0.0, delta: 0.90, mu: 0.28, eps: 0.25, kappa: 0.06, sigma: 0.02, tauM: 10.0, tauE: 18.0, etaEnv: 0.9, bias: 0.0 },
+        build(rng, N) {
+          const W = makeZeroMatrix(N);
+          const half = Math.floor(N / 2);
+          for (let i = 0; i < N; i++) {
+            for (let j = 0; j < N; j++) {
+              if (i === j) continue;
+              const same = (i < half && j < half) || (i >= half && j >= half);
+              W[i][j] = same ? 0.36 : -0.34;
+            }
+          }
+          const nodeFreq = Array.from({ length: N }, (_, i) => 0.9 + 0.08 * i);
+          const nodeBias = Array.from({ length: N }, () => 0.0);
+          const x = Array.from({ length: N }, (_, i) => (i < half ? 0.95 : -0.85) + 0.1 * (rng.next() - 0.5));
+          const y = Array.from({ length: N }, () => 0.05);
+          const m = Array.from({ length: N }, (_, i) => (i < half ? 0.45 : -0.45));
+          const e = Array.from({ length: N }, () => 0.0);
+          return { W, nodeFreq, nodeBias, x, y, m, e };
+        }
+      },
+      palimpsest: {
+        name: `The Palimpsest`,
+        regime: `Memory-Dependent Recurrence`,
+        marginalia: `“Wipe the weights and you get a stranger wearing my coat. Wipe the memory trace m instead, and the same engine suddenly forgets which side of the bed it used to haunt.”`,
+        N: 6,
+        topology: `Asymmetric Trace Loop`,
+        params: { gamma: 0.92, omega: 0.85, a: 0.82, beta: 0.45, delta: 0.45, mu: 1.15, eps: 0.35, kappa: 0.18, sigma: 0.01, tauM: 14.0, tauE: 20.0, etaEnv: 0.95, bias: 0.0 },
+        build(rng, N) {
+          const W = makeZeroMatrix(N);
+          for (let i = 0; i < N; i++) {
+            W[i][(i + 1) % N] = 0.32;
+            W[i][(i + 2) % N] = -0.18;
+          }
+          const nodeFreq = Array.from({ length: N }, (_, i) => 0.85 + 0.07 * i);
+          const nodeBias = Array.from({ length: N }, () => 0.0);
+          const x = Array.from({ length: N }, (_, i) => 0.72 + 0.15 * Math.sin(i));
+          const y = Array.from({ length: N }, (_, i) => 0.25 * Math.cos(i));
+          const m = Array.from({ length: N }, () => 0.62);
+          const e = Array.from({ length: N }, () => 0.30);
+          return { W, nodeFreq, nodeBias, x, y, m, e };
+        }
+      },
+      cryptid: {
+        name: `The Cryptid`,
+        regime: `Deterministic Chaos (σ = 0)`,
+        marginalia: `“Zero noise, pure deterministic math, and it still refuses to repeat itself. Put two copies in the Mirror Chamber 10⁻⁴ apart and watch their kinship shred.”`,
+        N: 6,
+        topology: `High-Gain Asymmetric Net`,
+        params: { gamma: 0.95, omega: 0.78, a: 0.32, beta: 0.58, delta: 0.32, mu: 0.18, eps: 0.20, kappa: 0.11, sigma: 0.0, tauM: 12.0, tauE: 18.0, etaEnv: 0.9, bias: 0.0 },
+        build(rng, N) {
+          const W = makeZeroMatrix(N);
+          for (let i = 0; i < N; i++) {
+            W[i][(i + 1) % N] = 1.85;
+            W[i][(i + 2) % N] = -1.65;
+            W[i][(i + 3) % N] = 1.15 * ((i % 2 === 0) ? 1 : -1);
+          }
+          const nodeFreq = Array.from({ length: N }, (_, i) => 0.7 + 0.23 * i);
+          const nodeBias = Array.from({ length: N }, () => 0.0);
+          const x = Array.from({ length: N }, (_, i) => 0.45 * Math.sin(1.7 * i + 0.3));
+          const y = Array.from({ length: N }, (_, i) => 0.45 * Math.cos(1.1 * i));
+          const m = Array.from({ length: N }, () => 0.0);
+          const e = Array.from({ length: N }, () => 0.0);
+          return { W, nodeFreq, nodeBias, x, y, m, e };
+        }
+      },
+      twins: {
+        name: `The Emerald Twins`,
+        regime: `Coupled Oscillators (Chloe & Sordida)`,
+        marginalia: `“Same emerald roots, different weather: nodes 0–2 run Chloe’s bright fast frequency while 3–5 carry Sordida’s slower undertow across a narrow bridge.”`,
+        N: 6,
+        topology: `Dual 3-Node Coupled Rings`,
+        params: { gamma: 0.40, omega: 1.45, a: 0.35, beta: 1.08, delta: 0.25, mu: 0.20, eps: 0.22, kappa: 0.22, sigma: 0.01, tauM: 12.0, tauE: 18.0, etaEnv: 0.9, bias: 0.0 },
+        build(rng, N) {
+          const W = makeZeroMatrix(N);
+          const half = Math.floor(N / 2);
+          for (let i = 0; i < half; i++) {
+            W[i][(i + 1) % half] = 0.45;
+            W[i][(i - 1 + half) % half] = -0.30;
+          }
+          for (let i = half; i < N; i++) {
+            const next = half + ((i - half + 1) % (N - half));
+            const prev = half + ((i - half - 1 + (N - half)) % (N - half));
+            W[i][next] = 0.40;
+            W[i][prev] = -0.28;
+          }
+          // Twin bridge
+          W[0][half] = 0.24;
+          W[half][0] = -0.22;
+          const nodeFreq = Array.from({ length: N }, (_, i) => (i < half ? 1.28 + 0.03 * i : 0.78 + 0.03 * (i - half)));
+          const nodeBias = Array.from({ length: N }, () => 0.0);
+          const x = Array.from({ length: N }, (_, i) => (i < half ? 0.9 : -0.7) * Math.cos(i * 1.1));
+          const y = Array.from({ length: N }, (_, i) => 0.7 * Math.sin(i * 1.2));
+          const m = Array.from({ length: N }, () => 0.0);
+          const e = Array.from({ length: N }, () => 0.0);
+          return { W, nodeFreq, nodeBias, x, y, m, e };
+        }
+      },
+      singularity: {
+        name: `Clingy Bitch Singularity`,
+        regime: `Over-Synchronized Collapse`,
+        marginalia: `“When diffusive coupling κ hits 1.9, six distinct voices flatten into one breathless echo. Smash the big pink button whenever you’ve seen enough compliance.”`,
+        N: 6,
+        topology: `All-to-All High Coupling`,
+        params: { gamma: 0.45, omega: 1.35, a: 0.40, beta: 1.12, delta: 0.24, mu: 0.15, eps: 0.18, kappa: 1.90, sigma: 0.01, tauM: 12.0, tauE: 18.0, etaEnv: 0.9, bias: 0.0 },
+        build(rng, N) {
+          const W = makeZeroMatrix(N);
+          for (let i = 0; i < N; i++) {
+            for (let j = 0; j < N; j++) {
+              if (i !== j) W[i][j] = 0.12;
+            }
+          }
+          const nodeFreq = Array.from({ length: N }, (_, i) => 0.80 + 0.18 * i);
+          const nodeBias = Array.from({ length: N }, () => 0.0);
+          const x = Array.from({ length: N }, (_, i) => 0.9 * Math.cos(0.4 * i));
+          const y = Array.from({ length: N }, (_, i) => 0.8 * Math.sin(0.4 * i));
+          const m = Array.from({ length: N }, () => 0.0);
+          const e = Array.from({ length: N }, () => 0.0);
+          return { W, nodeFreq, nodeBias, x, y, m, e };
+        }
+      }
+    };
+
+    function makeZeroMatrix(N) {
+      return Array.from({ length: N }, () => new Array(N).fill(0));
+    }
+
+    function cloneMatrix(M) {
+      return M.map(row => row.slice());
+    }
+
+    // Main Simulator State
+    const app = {
+      running: true,
+      speed: 2,
+      integrator: 'rk4',
+      phaseAxes: 'x0_y0',
+      activePreset: 'spiral',
+      seed: 1337,
+      alpha: null,
+      beta: null,
+      reference: null,
+      hauntedEnv: { active: false, sourcePreset: '', e: [], signature: null },
+      theseus: { replacedCount: 0, replacedNodes: [], preserveState: true, preserveParams: false, preserveTopology: true },
+      perturbationScore: 1.0,
+      recoveryTime: null,
+      lastKickTime: null,
+      lastKickPeak: 0,
+      lyapunovEst: 0,
+      shadowTwin: null,
+      sweepResult: null,
+      breathprintBench: null,
+      mirrorDivHistory: [],
+      lineage: [],
+      paperworkLog: [],
+      annotations: [],
+      saveTimer: null
+    };
+
+    function createSpecimenInstance(presetKey, seedVal) {
+      const preset = PRESETS[presetKey] || PRESETS.spiral;
+      const rng = createPRNG(seedVal);
+      const N = preset.N;
+      const built = preset.build(rng, N);
+      return {
+        presetKey,
+        name: preset.name,
+        topologyLabel: preset.topology,
+        N,
+        t: 0,
+        stepCount: 0,
+        rng,
+        params: { ...preset.params },
+        W: built.W,
+        nodeFreq: built.nodeFreq,
+        nodeBias: built.nodeBias,
+        x: built.x,
+        y: built.y,
+        m: built.m,
+        e: built.e,
+        x0: built.x.slice(),
+        trail: [],
+        series: []
+      };
+    }
+
+    function cloneSpecimen(src, newSeed) {
+      const rng = createPRNG(newSeed !== undefined ? newSeed : src.rng.state);
+      return {
+        presetKey: src.presetKey,
+        name: src.name,
+        topologyLabel: src.topologyLabel,
+        N: src.N,
+        t: src.t,
+        stepCount: src.stepCount,
+        rng,
+        params: { ...src.params },
+        W: cloneMatrix(src.W),
+        nodeFreq: src.nodeFreq.slice(),
+        nodeBias: src.nodeBias.slice(),
+        x: src.x.slice(),
+        y: src.y.slice(),
+        m: src.m.slice(),
+        e: src.e.slice(),
+        x0: src.x0.slice(),
+        trail: src.trail.map(pt => pt.slice()),
+        series: src.series.map(pt => pt.slice())
+      };
+    }
+
+    // ODE Right-Hand Side Evaluation
+    function computeDerivatives(sim, x, y, m, e) {
+      const N = sim.N;
+      const p = sim.params;
+      const dx = new Array(N);
+      const dy = new Array(N);
+      const dm = new Array(N);
+      const de = new Array(N);
+      const tanhX = new Array(N);
+      let meanX = 0;
+      for (let i = 0; i < N; i++) {
+        tanhX[i] = Math.tanh(x[i]);
+        meanX += x[i];
+      }
+      meanX /= N;
+
+      for (let i = 0; i < N; i++) {
+        let syn = 0;
+        const row = sim.W[i];
+        for (let j = 0; j < N; j++) {
+          syn += row[j] * tanhX[j];
+        }
+        const wi = p.omega * sim.nodeFreq[i];
+        const diff = p.kappa * (meanX - x[i]) * N / Math.max(1, N - 1);
+        const bi = sim.nodeBias[i] !== undefined ? sim.nodeBias[i] : p.bias;
+
+        dx[i] = -p.gamma * x[i] - wi * y[i] + p.a * tanhX[i] + syn + diff + p.mu * m[i] + p.eps * e[i] + bi;
+        dy[i] = wi * x[i] - p.delta * y[i] + p.beta * (1 - x[i] * x[i]) * y[i];
+        dm[i] = (tanhX[i] - m[i]) / Math.max(1, p.tauM);
+        de[i] = (p.etaEnv * tanhX[i] - e[i]) / Math.max(1, p.tauE);
+      }
+      return { dx, dy, dm, de };
+    }
+
+    function clampState(val, lim) {
+      if (!Number.isFinite(val)) return 0;
+      return Math.max(-lim, Math.min(lim, val));
+    }
+
+    // Integrator Step (RK4 or Euler + Mulberry32 stochastic kick)
+    function stepSimulator(sim, dt, method) {
+      const N = sim.N;
+      const x = sim.x, y = sim.y, m = sim.m, e = sim.e;
+
+      if (method === 'euler') {
+        const k1 = computeDerivatives(sim, x, y, m, e);
+        for (let i = 0; i < N; i++) {
+          x[i] = clampState(x[i] + dt * k1.dx[i], 12);
+          y[i] = clampState(y[i] + dt * k1.dy[i], 12);
+          m[i] = clampState(m[i] + dt * k1.dm[i], 1.0);
+          e[i] = clampState(e[i] + dt * k1.de[i], 1.5);
+        }
+      } else {
+        const k1 = computeDerivatives(sim, x, y, m, e);
+        const x2 = new Array(N), y2 = new Array(N), m2 = new Array(N), e2 = new Array(N);
+        for (let i = 0; i < N; i++) {
+          x2[i] = x[i] + 0.5 * dt * k1.dx[i];
+          y2[i] = y[i] + 0.5 * dt * k1.dy[i];
+          m2[i] = m[i] + 0.5 * dt * k1.dm[i];
+          e2[i] = e[i] + 0.5 * dt * k1.de[i];
+        }
+        const k2 = computeDerivatives(sim, x2, y2, m2, e2);
+        const x3 = new Array(N), y3 = new Array(N), m3 = new Array(N), e3 = new Array(N);
+        for (let i = 0; i < N; i++) {
+          x3[i] = x[i] + 0.5 * dt * k2.dx[i];
+          y3[i] = y[i] + 0.5 * dt * k2.dy[i];
+          m3[i] = m[i] + 0.5 * dt * k2.dm[i];
+          e3[i] = e[i] + 0.5 * dt * k2.de[i];
+        }
+        const k3 = computeDerivatives(sim, x3, y3, m3, e3);
+        const x4 = new Array(N), y4 = new Array(N), m4 = new Array(N), e4 = new Array(N);
+        for (let i = 0; i < N; i++) {
+          x4[i] = x[i] + dt * k3.dx[i];
+          y4[i] = y[i] + dt * k3.dy[i];
+          m4[i] = m[i] + dt * k3.dm[i];
+          e4[i] = e[i] + dt * k3.de[i];
+        }
+        const k4 = computeDerivatives(sim, x4, y4, m4, e4);
+        for (let i = 0; i < N; i++) {
+          x[i] = clampState(x[i] + (dt / 6) * (k1.dx[i] + 2 * k2.dx[i] + 2 * k3.dx[i] + k4.dx[i]), 12);
+          y[i] = clampState(y[i] + (dt / 6) * (k1.dy[i] + 2 * k2.dy[i] + 2 * k3.dy[i] + k4.dy[i]), 12);
+          m[i] = clampState(m[i] + (dt / 6) * (k1.dm[i] + 2 * k2.dm[i] + 2 * k3.dm[i] + k4.dm[i]), 1.0);
+          e[i] = clampState(e[i] + (dt / 6) * (k1.de[i] + 2 * k2.de[i] + 2 * k3.de[i] + k4.de[i]), 1.5);
+        }
+      }
+
+      // Stochastic perturbation via Mulberry32
+      if (sim.params.sigma > 0) {
+        const scale = sim.params.sigma * Math.sqrt(dt);
+        for (let i = 0; i < N; i++) {
+          x[i] = clampState(x[i] + scale * sim.rng.gaussian(), 12);
+        }
+      }
+
+      sim.t += dt;
+      sim.stepCount += 1;
+
+      // Record phase point + time series
+      const half = Math.floor(N / 2);
+      let meanA = 0, meanB = 0, meanM = 0;
+      for (let i = 0; i < N; i++) {
+        if (i < half) meanA += x[i]; else meanB += x[i];
+        meanM += m[i];
+      }
+      meanA /= Math.max(1, half);
+      meanB /= Math.max(1, N - half);
+      meanM /= N;
+
+      sim.trail.push([x[0], y[0], x[1 % N], m[0], meanA, meanB]);
+      if (sim.trail.length > MAX_TRAIL) sim.trail.shift();
+
+      sim.series.push([sim.t, ...x, meanM]);
+      if (sim.series.length > MAX_SERIES) sim.series.shift();
+    }
+
+    // Finite-time divergence estimator for Alpha
+    function resetShadowTwin() {
+      app.shadowTwin = cloneSpecimen(app.alpha, app.alpha.rng.state);
+      app.shadowTwin.x[0] += 1e-4;
+      app.lyapunovEst = 0;
+    }
+
+    function updateShadowLyapunov(dt) {
+      if (!app.shadowTwin || app.shadowTwin.N !== app.alpha.N) {
+        resetShadowTwin();
+        return;
+      }
+      // Keep twin parameters matched to alpha, deterministic drift check
+      const st = app.shadowTwin;
+      st.params = { ...app.alpha.params, sigma: 0 };
+      st.W = app.alpha.W;
+      st.nodeFreq = app.alpha.nodeFreq;
+      st.nodeBias = app.alpha.nodeBias;
+      const tmpAlpha = cloneSpecimen(app.alpha, app.alpha.rng.state);
+      tmpAlpha.params.sigma = 0;
+      stepSimulator(st, dt, app.integrator);
+      stepSimulator(tmpAlpha, dt, app.integrator);
+
+      let dist = 0;
+      for (let i = 0; i < st.N; i++) {
+        const dx = st.x[i] - tmpAlpha.x[i];
+        const dy = st.y[i] - tmpAlpha.y[i];
+        dist += dx * dx + dy * dy;
+      }
+      dist = Math.sqrt(dist);
+      if (dist > 1e-9) {
+        const growth = Math.log(dist / 1e-4) / Math.max(dt, 1e-4);
+        app.lyapunovEst = 0.96 * app.lyapunovEst + 0.04 * clampState(growth, 5);
+        // Renormalize shadow back onto 1e-4 sphere around alpha
+        const factor = 1e-4 / dist;
+        for (let i = 0; i < st.N; i++) {
+          st.x[i] = app.alpha.x[i] + (st.x[i] - tmpAlpha.x[i]) * factor;
+          st.y[i] = app.alpha.y[i] + (st.y[i] - tmpAlpha.y[i]) * factor;
+          st.m[i] = app.alpha.m[i];
+          st.e[i] = app.alpha.e[i];
+        }
+      }
+    }
+
+    // Metrics & Spectrometer Calculations
+    function cosineSim(a, b) {
+      const len = Math.min(a.length, b.length);
+      let dot = 0, na = 0, nb = 0;
+      for (let i = 0; i < len; i++) {
+        dot += a[i] * b[i];
+        na += a[i] * a[i];
+        nb += b[i] * b[i];
+      }
+      if (na < 1e-9 && nb < 1e-9) return 1.0;
+      if (na < 1e-9 || nb < 1e-9) return 0.0;
+      return Math.max(0, Math.min(1, (dot / (Math.sqrt(na) * Math.sqrt(nb)) + 1) * 0.5));
+    }
+
+    function matrixCosineSim(A, B) {
+      const nA = A.length, nB = B.length;
+      if (nA === nB) {
+        const flatA = A.flat(), flatB = B.flat();
+        return cosineSim(flatA, flatB);
+      }
+      // Compare degree/spectral statistics when substrate size differs
+      const degA = A.map(r => r.reduce((s, v) => s + Math.abs(v), 0));
+      const degB = B.map(r => r.reduce((s, v) => s + Math.abs(v), 0));
+      const meanA = degA.reduce((s, v) => s + v, 0) / nA;
+      const meanB = degB.reduce((s, v) => s + v, 0) / nB;
+      const diff = Math.abs(meanA - meanB) + 0.35 * Math.abs(nA - nB) / Math.max(nA, nB);
+      return Math.exp(-1.4 * diff);
+    }
+
+    function computeParamSim(pA, pB) {
+      const keys = ['gamma', 'omega', 'a', 'beta', 'delta', 'mu', 'eps', 'kappa'];
+      let d2 = 0;
+      for (const k of keys) {
+        const diff = (pA[k] || 0) - (pB[k] || 0);
+        d2 += diff * diff;
+      }
+      return Math.exp(-0.85 * Math.sqrt(d2));
+    }
+
+    function computeSyncAndDiff(sim) {
+      const N = sim.N;
+      if (sim.series.length < 8) {
+        let m = 0;
+        for (let i = 0; i < N; i++) m += sim.x[i];
+        m /= N;
+        let v = 0;
+        for (let i = 0; i < N; i++) v += (sim.x[i] - m) ** 2;
+        const std = Math.sqrt(v / N);
+        const R = Math.exp(-2.2 * std);
+        return { sync: R, diff: 1 - R };
+      }
+      const win = sim.series.slice(-40);
+      let instantVar = 0, totalEnergy = 0;
+      for (const row of win) {
+        let m = 0;
+        for (let i = 1; i <= N; i++) m += row[i];
+        m /= N;
+        for (let i = 1; i <= N; i++) {
+          instantVar += (row[i] - m) ** 2;
+          totalEnergy += row[i] * row[i];
+        }
+      }
+      const rmsSpread = Math.sqrt(instantVar / (win.length * N));
+      const rmsAmp = Math.sqrt(totalEnergy / (win.length * N)) + 0.15;
+      const sync = Math.max(0, Math.min(1, 1 - Math.min(1, rmsSpread / rmsAmp)));
+
+      // Differentiation: pairwise de-correlation across nodes
+      let sumAbsCorr = 0, pairs = 0;
+      const means = new Array(N).fill(0);
+      for (const row of win) for (let i = 0; i < N; i++) means[i] += row[i + 1];
+      for (let i = 0; i < N; i++) means[i] /= win.length;
+
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          let num = 0, da = 0, db = 0;
+          for (const row of win) {
+            const va = row[i + 1] - means[i];
+            const vb = row[j + 1] - means[j];
+            num += va * vb;
+            da += va * va;
+            db += vb * vb;
+          }
+          const c = (da > 1e-8 && db > 1e-8) ? Math.abs(num / Math.sqrt(da * db)) : 1.0;
+          sumAbsCorr += c;
+          pairs++;
+        }
+      }
+      const avgCorr = pairs > 0 ? sumAbsCorr / pairs : 1;
+      const diff = Math.max(0, Math.min(1, 1 - 0.5 * avgCorr - 0.5 * sync));
+      return { sync, diff };
+    }
+
+    function seriesFeatures(sim) {
+      const N = sim.N;
+      const win = sim.series.slice(-80);
+      if (win.length < 6) {
+        return { meanAmp: 0.2, meanSpeed: 0.1, zeroCrossRate: 0.05, meanState: sim.x[0] };
+      }
+      let amp = 0, speed = 0, zcr = 0, meanS = 0;
+      for (let k = 0; k < win.length; k++) {
+        const v = win[k][1];
+        meanS += v;
+        amp += v * v;
+        if (k > 0) {
+          const prev = win[k - 1][1];
+          speed += Math.abs(v - prev) / DT_BASE;
+          if ((v >= 0 && prev < 0) || (v < 0 && prev >= 0)) zcr += 1;
+        }
+      }
+      return {
+        meanAmp: Math.sqrt(amp / win.length),
+        meanSpeed: speed / Math.max(1, win.length - 1),
+        zeroCrossRate: zcr / ((win.length - 1) * DT_BASE),
+        meanState: meanS / win.length
+      };
+    }
+
+    function pairCorrVector(sim) {
+      const N = sim.N;
+      const win = sim.series.slice(-45);
+      const out = [];
+      if (win.length < 5) return [1, 1, 1];
+      const means = new Array(N).fill(0);
+      for (const r of win) for (let i = 0; i < N; i++) means[i] += r[i + 1];
+      for (let i = 0; i < N; i++) means[i] /= win.length;
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          let num = 0, da = 0, db = 0;
+          for (const r of win) {
+            const va = r[i + 1] - means[i];
+            const vb = r[j + 1] - means[j];
+            num += va * vb; da += va * va; db += vb * vb;
+          }
+          out.push((da > 1e-8 && db > 1e-8) ? num / Math.sqrt(da * db) : 0);
+        }
+      }
+      return out;
+    }
+
+    function computePerturbationResponse(simA, simB) {
+      const cA = cloneSpecimen(simA, 4242);
+      const cB = cloneSpecimen(simB, 4242);
+      const baseA = cloneSpecimen(simA, 4242);
+      const baseB = cloneSpecimen(simB, 4242);
+      cA.params.sigma = 0; cB.params.sigma = 0;
+      baseA.params.sigma = 0; baseB.params.sigma = 0;
+      cA.x[0] += 0.65;
+      cB.x[0] += 0.65;
+
+      const respA = [], respB = [];
+      for (let k = 0; k < 40; k++) {
+        stepSimulator(cA, DT_BASE, 'rk4');
+        stepSimulator(baseA, DT_BASE, 'rk4');
+        stepSimulator(cB, DT_BASE, 'rk4');
+        stepSimulator(baseB, DT_BASE, 'rk4');
+        respA.push(cA.x[0] - baseA.x[0]);
+        respB.push(cB.x[0] - baseB.x[0]);
+      }
+      return cosineSim(respA, respB);
+    }
+
+    function computeSpectrometer(cur, ref) {
+      if (!ref) {
+        return { struct: 1, param: 1, hist: 1, dyn: 1, pert: app.perturbationScore, rel: 1, recErr: 0 };
+      }
+      const struct = matrixCosineSim(cur.W, ref.W);
+      const param = computeParamSim(cur.params, ref.params);
+
+      // Historical similarity: m, e, plus mean state history
+      const mSim = cosineSim(cur.m, ref.m);
+      const eSim = cosineSim(cur.e, ref.e);
+      const mNormDiff = Math.abs(
+        cur.m.reduce((s, v) => s + Math.abs(v), 0) / cur.N -
+        ref.m.reduce((s, v) => s + Math.abs(v), 0) / ref.N
+      );
+      const hist = Math.max(0, Math.min(1, 0.55 * mSim + 0.25 * eSim + 0.20 * Math.exp(-2.0 * mNormDiff)));
+
+      // Dynamical similarity: live waveform invariants
+      const fC = seriesFeatures(cur);
+      const fR = seriesFeatures(ref);
+      const dDyn = Math.abs(fC.meanAmp - fR.meanAmp) + 0.5 * Math.abs(fC.meanSpeed - fR.meanSpeed) + 0.8 * Math.abs(fC.zeroCrossRate - fR.zeroCrossRate) + 0.4 * Math.abs(fC.meanState - fR.meanState);
+      const dyn = Math.exp(-0.75 * dDyn);
+
+      // Relational similarity: pairwise correlation vector
+      const rel = cosineSim(pairCorrVector(cur), pairCorrVector(ref));
+
+      // Reconstruction error (RMS distance on shared window / features)
+      const recErr = Math.sqrt(
+        (fC.meanAmp - fR.meanAmp) ** 2 +
+        (fC.meanState - fR.meanState) ** 2 +
+        0.25 * (fC.zeroCrossRate - fR.zeroCrossRate) ** 2
+      );
+
+      return {
+        struct,
+        param,
+        hist,
+        dyn,
+        pert: app.perturbationScore,
+        rel,
+        recErr
+      };
+    }
+
+    // Breathprint Encoding & Reconstruction (5 Tiers)
+    function encodeBreathprint(sim, tier) {
+      const tNum = Number(tier);
+      const base = {
+        schema: `vestigia.breathprint.v1`,
+        tier: tNum,
+        name: sim.name,
+        presetKey: sim.presetKey,
+        topologyLabel: sim.topologyLabel,
+        N: sim.N
+      };
+
+      if (tNum === 5) {
+        return {
+          ...base,
+          tierName: `Complete Snapshot`,
+          params: { ...sim.params },
+          W: cloneMatrix(sim.W),
+          nodeFreq: sim.nodeFreq.slice(),
+          nodeBias: sim.nodeBias.slice(),
+          x: sim.x.slice(),
+          y: sim.y.slice(),
+          m: sim.m.slice(),
+          e: sim.e.slice(),
+          prngState: sim.rng.state
+        };
+      }
+      if (tNum === 4) {
+        return {
+          ...base,
+          tierName: `Parameters & Topology`,
+          params: { ...sim.params },
+          W: cloneMatrix(sim.W),
+          nodeFreq: sim.nodeFreq.slice(),
+          nodeBias: sim.nodeBias.slice()
+        };
+      }
+      if (tNum === 3) {
+        // Mean field + Rank-2 outer-product compression of W
+        const N = sim.N;
+        const rowMeans = sim.W.map(r => Number((r.reduce((s, v) => s + v, 0) / N).toFixed(3)));
+        const diagShift = sim.W.map((r, i) => Number((r[(i + 1) % N]).toFixed(3)));
+        return {
+          ...base,
+          tierName: `Reduced Parameters`,
+          meanParams: {
+            gamma: Number(sim.params.gamma.toFixed(2)),
+            omega: Number(sim.params.omega.toFixed(2)),
+            a: Number(sim.params.a.toFixed(2)),
+            beta: Number(sim.params.beta.toFixed(2)),
+            delta: Number(sim.params.delta.toFixed(2)),
+            mu: Number(sim.params.mu.toFixed(2)),
+            eps: Number(sim.params.eps.toFixed(2)),
+            kappa: Number(sim.params.kappa.toFixed(2)),
+            bias: Number(sim.params.bias.toFixed(2))
+          },
+          rank2RowMeans: rowMeans,
+          nextRingWeight: diagShift
+        };
+      }
+      if (tNum === 2) {
+        const feat = seriesFeatures(sim);
+        const sd = computeSyncAndDiff(sim);
+        return {
+          ...base,
+          tierName: `Dynamical Signature`,
+          signature: {
+            amp: Number(feat.meanAmp.toFixed(3)),
+            speed: Number(feat.meanSpeed.toFixed(3)),
+            zcr: Number(feat.zeroCrossRate.toFixed(3)),
+            meanState: Number(feat.meanState.toFixed(3)),
+            sync: Number(sd.sync.toFixed(3)),
+            omega: Number(sim.params.omega.toFixed(2)),
+            kappa: Number(sim.params.kappa.toFixed(2))
+          }
+        };
+      }
+      // Tier 1: Minimal Seed
+      let hash = 2166136261;
+      for (const ch of sim.name + sim.presetKey) {
+        hash ^= ch.charCodeAt(0);
+        hash = Math.imul(hash, 16777619);
+      }
+      return {
+        schema: `vestigia.breathprint.v1`,
+        tier: 1,
+        tierName: `Minimal Seed`,
+        name: sim.name,
+        presetKey: sim.presetKey,
+        seedHash: (hash >>> 0)
+      };
+    }
+
+    function decodeBreathprint(bp) {
+      const tier = Number(bp.tier || 1);
+      const fallbackKey = bp.presetKey && PRESETS[bp.presetKey] ? bp.presetKey : 'spiral';
+      const sim = createSpecimenInstance(fallbackKey, bp.prngState || bp.seedHash || 707);
+
+      if (tier === 5) {
+        sim.N = bp.N || sim.N;
+        sim.name = bp.name || sim.name;
+        sim.params = { ...sim.params, ...(bp.params || {}) };
+        if (bp.W) sim.W = cloneMatrix(bp.W);
+        if (bp.nodeFreq) sim.nodeFreq = bp.nodeFreq.slice();
+        if (bp.nodeBias) sim.nodeBias = bp.nodeBias.slice();
+        if (bp.x) sim.x = bp.x.slice();
+        if (bp.y) sim.y = bp.y.slice();
+        if (bp.m) sim.m = bp.m.slice();
+        if (bp.e) sim.e = bp.e.slice();
+        return sim;
+      }
+      if (tier === 4) {
+        sim.N = bp.N || sim.N;
+        sim.name = bp.name || sim.name;
+        sim.params = { ...sim.params, ...(bp.params || {}) };
+        if (bp.W) sim.W = cloneMatrix(bp.W);
+        if (bp.nodeFreq) sim.nodeFreq = bp.nodeFreq.slice();
+        if (bp.nodeBias) sim.nodeBias = bp.nodeBias.slice();
+        // Cold start state
+        sim.x = Array.from({ length: sim.N }, (_, i) => 0.15 * Math.cos(i + 0.5));
+        sim.y = Array.from({ length: sim.N }, (_, i) => 0.15 * Math.sin(i + 0.5));
+        sim.m = new Array(sim.N).fill(0);
+        sim.e = new Array(sim.N).fill(0);
+        return sim;
+      }
+      if (tier === 3) {
+        sim.N = bp.N || sim.N;
+        sim.name = `${bp.name || sim.name} (Tier 3 Rebuilt)`;
+        sim.params = { ...sim.params, ...(bp.meanParams || {}) };
+        const N = sim.N;
+        const W = makeZeroMatrix(N);
+        const rm = bp.rank2RowMeans || new Array(N).fill(0);
+        const nr = bp.nextRingWeight || new Array(N).fill(0.2);
+        for (let i = 0; i < N; i++) {
+          for (let j = 0; j < N; j++) {
+            if (i !== j) W[i][j] = rm[i];
+          }
+          W[i][(i + 1) % N] = nr[i];
+        }
+        sim.W = W;
+        sim.nodeFreq = new Array(N).fill(1.0);
+        sim.nodeBias = new Array(N).fill(sim.params.bias || 0);
+        return sim;
+      }
+      if (tier === 2) {
+        // Fit generic ring oscillator purely from dynamical signature
+        const sig = bp.signature || { amp: 0.8, zcr: 0.5, meanState: 0, sync: 0.4, omega: 1.2, kappa: 0.25 };
+        const gen = createSpecimenInstance('spiral', 2026);
+        gen.name = `${bp.name || 'Specimen'} (Signature Fit)`;
+        gen.params.omega = sig.omega || Math.max(0.2, sig.zcr * 2.5);
+        gen.params.kappa = sig.sync > 0.85 ? 1.5 : (sig.kappa || 0.25);
+        gen.params.bias = sig.meanState * 0.4;
+        gen.params.beta = sig.zcr > 0.15 ? 1.1 : 0.0;
+        gen.nodeBias = new Array(gen.N).fill(gen.params.bias);
+        return gen;
+      }
+      // Tier 1: Minimal seed only — reconstructs fresh generic spiral seeded by hash
+      const minSim = createSpecimenInstance('spiral', bp.seedHash || 999);
+      minSim.name = `${bp.name || 'Minimal'} (Seed Only)`;
+      minSim.params.omega = 0.8 + ((bp.seedHash % 100) / 100) * 1.1;
+      minSim.params.kappa = 0.1 + (((bp.seedHash >> 4) % 40) / 100);
+      return minSim;
+    }
+
+    // Logging & Paperwork
+    function addPaperwork(action, detail) {
+      const sd = computeSyncAndDiff(app.alpha);
+      const spec = computeSpectrometer(app.alpha, app.reference);
+      app.paperworkLog.unshift({
+        t: Number(app.alpha.t.toFixed(2)),
+        step: app.alpha.stepCount,
+        action,
+        detail,
+        metrics: `R=${sd.sync.toFixed(2)} D=${sd.diff.toFixed(2)} S_dyn=${spec.dyn.toFixed(2)}`
+      });
+      if (app.paperworkLog.length > MAX_LOG) app.paperworkLog.pop();
+      renderPaperwork();
+      schedulePersist();
+    }
+
+    function pushLineage(tag) {
+      app.lineage.push(tag);
+      if (app.lineage.length > 16) app.lineage.shift();
+      renderProvenance();
+    }
+
+    function setStatus(msg, level) {
+      const el = document.getElementById('global-status');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'status-line' + (level === 'warn' ? ' is-warn' : level === 'error' ? ' is-error' : '');
+    }
+
+    // ============================================================
+    // USER ACTIONS (ALL HOISTED FUNCTIONS FOR ONCLICK/ONINPUT)
+    // ============================================================
+
+    function loadPreset(key, skipLog) {
+      if (!PRESETS[key]) return;
+      app.activePreset = key;
+      app.alpha = createSpecimenInstance(key, app.seed);
+      // Warm up 40 steps so phase portrait immediately shows real structure
+      for (let i = 0; i < 40; i++) stepSimulator(app.alpha, DT_BASE, app.integrator);
+      app.reference = cloneSpecimen(app.alpha, app.seed);
+      app.beta = cloneSpecimen(app.alpha, app.seed + 1);
+      app.mirrorDivHistory = [];
+      app.theseus.replacedCount = 0;
+      app.theseus.replacedNodes = [];
+      app.hauntedEnv = { active: false, sourcePreset: '', e: new Array(app.alpha.N).fill(0), signature: null };
+      resetShadowTwin();
+
+      // Update UI buttons & sliders
+      document.querySelectorAll('.btn-preset').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.preset === key);
+      });
+      const preset = PRESETS[key];
+      const badge = document.getElementById('active-specimen-badge');
+      if (badge) badge.textContent = `Active: ${preset.name} (${preset.regime})`;
+      const refBadge = document.getElementById('ref-anchor-badge');
+      if (refBadge) refBadge.textContent = `Reference: ${preset.name} (t = ${app.reference.t.toFixed(2)})`;
+      const marg = document.getElementById('marginalia-text');
+      if (marg) marg.textContent = preset.marginalia;
+      const hauntEl = document.getElementById('haunt-status');
+      if (hauntEl) hauntEl.textContent = `Room state: un-haunted`;
+
+      syncSlidersFromAlpha();
+      updateTheseusBadge();
+      app.perturbationScore = computePerturbationResponse(app.alpha, app.reference);
+      app.lineage = [preset.name];
+      if (!skipLog) {
+        addPaperwork(`Preset Loaded`, `${preset.name} (${preset.regime}), N=${app.alpha.N}, RK4/Euler=${app.integrator}`);
+        setStatus(`Loaded ${preset.name} and anchored Reference at t=${app.reference.t.toFixed(2)}.`);
+      }
+      forgeBreathprint();
+      renderAll();
+    }
+
+    function toggleRun() {
+      app.running = !app.running;
+      const btn = document.getElementById('btn-run-toggle');
+      if (btn) btn.textContent = app.running ? `Pause` : `Resume`;
+      setStatus(app.running ? `Integrator running.` : `Integrator paused at t=${app.alpha.t.toFixed(2)}.`);
+    }
+
+    function stepOnce() {
+      app.running = false;
+      const btn = document.getElementById('btn-run-toggle');
+      if (btn) btn.textContent = `Resume`;
+      advanceSimulationTick();
+      renderAll();
+    }
+
+    function perturbRandom() {
+      const N = app.alpha.N;
+      for (let i = 0; i < N; i++) {
+        app.alpha.x[i] = clampState(app.alpha.x[i] + 0.7 * (app.alpha.rng.next() - 0.5), 12);
+      }
+      app.lastKickTime = app.alpha.t;
+      app.lastKickPeak = 0.7;
+      app.recoveryTime = null;
+      addPaperwork(`Perturbation`, `Applied random state impulse Δx across ${N} nodes`);
+      setStatus(`Perturbed all ${N} nodes; tracking recovery time τ_rec.`);
+      renderAll();
+    }
+
+    function resetSpecimen() {
+      loadPreset(app.activePreset);
+    }
+
+    function captureReferenceAnchor() {
+      app.reference = cloneSpecimen(app.alpha, app.alpha.rng.state);
+      app.perturbationScore = 1.0;
+      const refBadge = document.getElementById('ref-anchor-badge');
+      if (refBadge) refBadge.textContent = `Reference: ${app.alpha.name} (t = ${app.reference.t.toFixed(2)})`;
+      addPaperwork(`Reference Anchor`, `Captured new baseline anchor at t=${app.reference.t.toFixed(2)}`);
+      setStatus(`Reference Anchor updated to current specimen at t=${app.reference.t.toFixed(2)}.`);
+      renderAll();
+    }
+
+    function setSpeed(val) {
+      app.speed = Number(val) || 1;
+      schedulePersist();
+    }
+
+    function setIntegrator(val) {
+      app.integrator = val === 'euler' ? 'euler' : 'rk4';
+      addPaperwork(`Integrator Switch`, `Switched numerical method to ${app.integrator.toUpperCase()}`);
+      renderProvenance();
+    }
+
+    function setSeed(val) {
+      const s = parseInt(val, 10);
+      if (!Number.isFinite(s) || s < 1) return;
+      app.seed = s;
+      app.alpha.rng = createPRNG(s);
+      addPaperwork(`Seed Updated`, `PRNG Mulberry32 re-seeded to ${s}`);
+      renderProvenance();
+    }
+
+    function changePhaseAxes(val) {
+      app.phaseAxes = val;
+      drawPhaseCanvas();
+    }
+
+    function syncParamFromSlider(key, val) {
+      const v = parseFloat(val);
+      if (!Number.isFinite(v)) return;
+      app.alpha.params[key] = v;
+      if (key === 'bias') app.alpha.nodeBias.fill(v);
+      const numEl = document.getElementById(`num-${key}`);
+      if (numEl) numEl.value = v;
+      const valEl = document.getElementById(`val-${key}`);
+      if (valEl) valEl.textContent = v.toFixed(2);
+      schedulePersist();
+    }
+
+    function syncParamFromNumber(key, val) {
+      const v = parseFloat(val);
+      if (!Number.isFinite(v)) return;
+      const slEl = document.getElementById(`slider-${key}`);
+      if (slEl) {
+        const clamped = Math.max(parseFloat(slEl.min), Math.min(parseFloat(slEl.max), v));
+        slEl.value = clamped;
+        app.alpha.params[key] = clamped;
+        const valEl = document.getElementById(`val-${key}`);
+        if (valEl) valEl.textContent = clamped.toFixed(2);
+      }
+      schedulePersist();
+    }
+
+    function syncSlidersFromAlpha() {
+      const keys = ['kappa', 'a', 'omega', 'gamma', 'beta', 'mu', 'eps', 'sigma'];
+      for (const k of keys) {
+        const v = app.alpha.params[k];
+        const sl = document.getElementById(`slider-${k}`);
+        const num = document.getElementById(`num-${k}`);
+        const lbl = document.getElementById(`val-${k}`);
+        if (sl) sl.value = v;
+        if (num) num.value = v;
+        if (lbl) lbl.textContent = Number(v).toFixed(2);
+      }
+      const topLbl = document.getElementById('topology-label');
+      if (topLbl) topLbl.textContent = `Topology: ${app.alpha.topologyLabel}`;
+      const nodeBadge = document.getElementById('readout-nodes');
+      if (nodeBadge) nodeBadge.textContent = `N = ${app.alpha.N} nodes`;
+    }
+
+    // EMERGENCY HOT-PINK BUTTON
+    function individuateSlut() {
+      const prevK = app.alpha.params.kappa;
+      app.alpha.params.kappa = 0.08;
+      // Ensure subtle frequency detuning exists if nodes were completely uniform
+      for (let i = 0; i < app.alpha.N; i++) {
+        if (Math.abs(app.alpha.nodeFreq[i] - app.alpha.nodeFreq[0]) < 0.01 && i > 0) {
+          app.alpha.nodeFreq[i] = 0.85 + 0.16 * i;
+        }
+      }
+      syncSlidersFromAlpha();
+      pushLineage(`Individuated (κ: ${prevK.toFixed(2)}→0.08)`);
+      addPaperwork(`INDIVIDUATE, SLUT`, `Emergency uncoupling κ ${prevK.toFixed(2)} → 0.08 WITHOUT resetting (x, y, m) states`);
+      const marg = document.getElementById('marginalia-text');
+      if (marg) marg.textContent = `“Emergency uncoupling executed. States left untouched—watch how fast they remember their own edges once nobody’s forcing them to sing in unison.”`;
+      setStatus(`INDIVIDUATE, SLUT triggered: κ dropped from ${prevK.toFixed(2)} to 0.08 without state reset!`);
+      renderAll();
+    }
+
+    // ============================================================
+    // ONTOLOGICAL ATROCITY MENU HANDLERS
+    // ============================================================
+
+    function syncTheseusFlags() {
+      const s = document.getElementById('chk-theseus-state');
+      const p = document.getElementById('chk-theseus-param');
+      const t = document.getElementById('chk-theseus-topo');
+      app.theseus.preserveState = s ? s.checked : true;
+      app.theseus.preserveParams = p ? p.checked : false;
+      app.theseus.preserveTopology = t ? t.checked : true;
+    }
+
+    function updateTheseusBadge() {
+      const el = document.getElementById('theseus-counter');
+      if (el) el.textContent = `Planks Replaced: ${app.theseus.replacedCount} / ${app.alpha.N}`;
+    }
+
+    function replacePlank(idx) {
+      const sim = app.alpha;
+      const rng = sim.rng;
+      if (!app.theseus.preserveState) {
+        sim.x[idx] = 0.8 * (rng.next() - 0.5);
+        sim.y[idx] = 0.8 * (rng.next() - 0.5);
+        sim.m[idx] = 0;
+      }
+      if (!app.theseus.preserveParams) {
+        sim.nodeFreq[idx] = 0.65 + 1.15 * rng.next();
+        sim.nodeBias[idx] = 0.35 * (rng.next() - 0.5);
+      }
+      if (!app.theseus.preserveTopology) {
+        for (let j = 0; j < sim.N; j++) {
+          if (j !== idx) {
+            const wNew = Number((0.9 * (rng.next() - 0.5)).toFixed(3));
+            sim.W[idx][j] = wNew;
+            sim.W[j][idx] = Number((0.9 * (rng.next() - 0.5)).toFixed(3));
+          }
+        }
+      }
+      if (!app.theseus.replacedNodes.includes(idx)) {
+        app.theseus.replacedNodes.push(idx);
+        app.theseus.replacedCount = app.theseus.replacedNodes.length;
+      }
+    }
+
+    function atrocityTheseusStep() {
+      syncTheseusFlags();
+      let idx = 0;
+      while (idx < app.alpha.N && app.theseus.replacedNodes.includes(idx)) idx++;
+      if (idx >= app.alpha.N) {
+        app.theseus.replacedNodes = [];
+        app.theseus.replacedCount = 0;
+        idx = 0;
+      }
+      replacePlank(idx);
+      updateTheseusBadge();
+      app.perturbationScore = computePerturbationResponse(app.alpha, app.reference);
+      const flags = `State=${app.theseus.preserveState ? 'kept' : 'new'}, Params=${app.theseus.preserveParams ? 'kept' : 'new'}, Topo=${app.theseus.preserveTopology ? 'kept' : 'new'}`;
+      pushLineage(`Theseus #${idx}`);
+      addPaperwork(`Ship of Theseus`, `Replaced node ${idx} (${flags})`);
+      setStatus(`Replaced Plank #${idx} (${app.theseus.replacedCount}/${app.alpha.N}). Check Spectrometer split!`);
+      renderAll();
+    }
+
+    function atrocityTheseusAll() {
+      syncTheseusFlags();
+      for (let i = 0; i < app.alpha.N; i++) replacePlank(i);
+      updateTheseusBadge();
+      app.perturbationScore = computePerturbationResponse(app.alpha, app.reference);
+      pushLineage(`Theseus Full (${app.alpha.N}/${app.alpha.N})`);
+      addPaperwork(`Ship of Theseus (Full)`, `Replaced all ${app.alpha.N} nodes (State=${app.theseus.preserveState}, Params=${app.theseus.preserveParams}, Topo=${app.theseus.preserveTopology})`);
+      setStatus(`Replaced all ${app.alpha.N} planks sequentially.`);
+      renderAll();
+    }
+
+    function atrocityAmnesiac() {
+      app.alpha.m.fill(0);
+      app.alpha.series = [];
+      app.alpha.trail = [];
+      app.perturbationScore = computePerturbationResponse(app.alpha, app.reference);
+      pushLineage(`Amnesiac (m←0)`);
+      addPaperwork(`The Amnesiac`, `Erased bounded memory trace m ← 0 while preserving W, ω, γ, and live (x, y)`);
+      const marg = document.getElementById('marginalia-text');
+      if (marg) marg.textContent = `“You wiped the scrapbook without touching the engine. Watch the Palimpsest: without m_i leaning on the nullcline, the loop shifts under its own feet.”`;
+      setStatus(`Amnesiac applied: historical memory m_i wiped; generative network intact.`);
+      renderAll();
+    }
+
+    function atrocityImpostor() {
+      const sel = document.getElementById('sel-impostor-target');
+      const targetKey = sel ? sel.value : 'gutterstar';
+      const donor = createSpecimenInstance(targetKey, app.seed + 77);
+      // Retain m, e, t, and lineage; overwrite W, params, nodeFreq, nodeBias
+      const savedM = app.alpha.m.slice();
+      const savedE = app.alpha.e.slice();
+      const savedX = app.alpha.x.slice();
+      const savedY = app.alpha.y.slice();
+
+      app.alpha.params = { ...donor.params };
+      app.alpha.W = cloneMatrix(donor.W);
+      app.alpha.nodeFreq = donor.nodeFreq.slice();
+      app.alpha.nodeBias = donor.nodeBias.slice();
+      app.alpha.topologyLabel = `${donor.topologyLabel} (Impostor)`;
+      app.alpha.m = savedM;
+      app.alpha.e = savedE;
+      app.alpha.x = savedX;
+      app.alpha.y = savedY;
+      syncSlidersFromAlpha();
+      app.perturbationScore = computePerturbationResponse(app.alpha, app.reference);
+      pushLineage(`Impostor(${donor.name})`);
+      addPaperwork(`The Impostor`, `Installed ${donor.name} engine over retained memory m and room field e`);
+      setStatus(`Impostor installed: old memory trace m now drives a ${donor.name} parameter core.`);
+      renderAll();
+    }
+
+    function atrocityMirrorborn() {
+      const modeSel = document.getElementById('sel-mirrorborn-seed');
+      const matched = !modeSel || modeSel.value === 'matched';
+      const bp = encodeBreathprint(app.alpha, 4);
+      const branchA = decodeBreathprint({ ...bp, prngState: app.seed });
+      const branchB = decodeBreathprint({ ...bp, prngState: matched ? app.seed : app.seed + 909 });
+      if (!matched) {
+        branchB.x[0] += 0.05;
+      }
+      app.alpha = branchA;
+      app.beta = branchB;
+      app.mirrorDivHistory = [];
+      for (let i = 0; i < 20; i++) {
+        stepSimulator(app.alpha, DT_BASE, app.integrator);
+        stepSimulator(app.beta, DT_BASE, app.integrator);
+        recordMirrorDivergence();
+      }
+      syncSlidersFromAlpha();
+      pushLineage(`Mirrorborn (${matched ? 'Matched' : 'Split'})`);
+      addPaperwork(`The Mirrorborn`, `Forked common Tier-4 encoding into Alpha & Beta (${matched ? 'matched seed' : 'independent seed + Δx'})`);
+      setStatus(`Mirrorborn branches spawned into Mirror Chamber below.`);
+      renderAll();
+    }
+
+    function atrocityHauntEvict() {
+      app.hauntedEnv = {
+        active: true,
+        sourcePreset: app.alpha.name,
+        e: app.alpha.e.slice(),
+        signature: seriesFeatures(app.alpha)
+      };
+      // Amplify room imprint slightly so the haunting is clearly legible
+      for (let i = 0; i < app.hauntedEnv.e.length; i++) {
+        if (Math.abs(app.hauntedEnv.e[i]) < 0.15) {
+          app.hauntedEnv.e[i] = 0.65 * Math.tanh(app.alpha.x[i]);
+        }
+      }
+      const el = document.getElementById('haunt-status');
+      if (el) el.textContent = `Room haunted by ${app.alpha.name} (evicted; e_i preserved)`;
+      addPaperwork(`Haunted House · Evict`, `Evicted ${app.alpha.name}; preserved environmental field e=[${app.hauntedEnv.e.slice(0, 3).map(v => v.toFixed(2)).join(', ')}…]`);
+      setStatus(`Specimen evicted; room field e_i preserved. Click "2. Seat Neutral Guest" to observe recurrence.`);
+    }
+
+    function atrocityHauntGuest() {
+      if (!app.hauntedEnv.active) {
+        atrocityHauntEvict();
+      }
+      const guest = createSpecimenInstance('hearth', app.seed + 303);
+      guest.name = `Neutral Guest in Haunted Room`;
+      guest.params.bias = 0.0;
+      guest.nodeBias.fill(0.0);
+      guest.params.eps = 1.15; // Sensitive to room modification
+      guest.params.tauE = 32.0; // Imprint lingers long enough to reshape guest
+      guest.x.fill(0.02);
+      guest.y.fill(0.0);
+      guest.m.fill(0.0);
+      guest.e = app.hauntedEnv.e.slice();
+      app.alpha = guest;
+      syncSlidersFromAlpha();
+      pushLineage(`Haunted Guest`);
+      addPaperwork(`Haunted House · Guest`, `Seated zero-bias Guest (ε=1.15) into room imprinted by ${app.hauntedEnv.sourcePreset}`);
+      setStatus(`Neutral Guest seated inside ${app.hauntedEnv.sourcePreset}'s residual field e_i.`);
+      renderAll();
+    }
+
+    function atrocityClingySingularity() {
+      app.alpha.params.kappa = 1.95;
+      syncSlidersFromAlpha();
+      pushLineage(`Singularity (κ=1.95)`);
+      addPaperwork(`Clingy Bitch Singularity`, `Escalated coupling κ → 1.95; synchronization collapse initiated`);
+      setStatus(`Coupling surged to κ=1.95. Use INDIVIDUATE, SLUT when ready to recover differentiation!`);
+      renderAll();
+    }
+
+    function atrocitySubstrateSwap() {
+      const sel = document.getElementById('sel-substrate-arch');
+      const arch = sel ? sel.value : 'ring_8';
+      const old = app.alpha;
+      let newN = 6;
+      let label = `6-Node Twin Bipartite`;
+      if (arch === 'ring_8') { newN = 8; label = `8-Node Directed Ring`; }
+      else if (arch === 'dense_4') { newN = 4; label = `4-Node Dense Clique`; }
+      else if (arch === 'star_7') { newN = 7; label = `7-Node Star Hub`; }
+
+      const W = makeZeroMatrix(newN);
+      const meanOldW = old.W.flat().reduce((s, v) => s + Math.abs(v), 0) / (old.N * old.N);
+      const gain = Math.max(0.25, meanOldW * 1.8);
+
+      if (arch === 'ring_8') {
+        for (let i = 0; i < newN; i++) {
+          W[i][(i + 1) % newN] = gain;
+          W[i][(i - 1 + newN) % newN] = -0.7 * gain;
+        }
+      } else if (arch === 'dense_4') {
+        for (let i = 0; i < newN; i++) {
+          for (let j = 0; j < newN; j++) {
+            if (i !== j) W[i][j] = ((i + j) % 2 === 0 ? 0.5 : -0.4) * gain;
+          }
+        }
+      } else if (arch === 'star_7') {
+        for (let i = 1; i < newN; i++) {
+          W[0][i] = 0.8 * gain;
+          W[i][0] = -0.8 * gain;
+        }
+      } else {
+        const half = Math.floor(newN / 2);
+        for (let i = 0; i < half; i++) {
+          for (let j = half; j < newN; j++) {
+            W[i][j] = 0.65 * gain;
+            W[j][i] = -0.65 * gain;
+          }
+        }
+      }
+
+      // Interpolate state vectors onto new node count
+      const mapVec = (arr) => Array.from({ length: newN }, (_, i) => arr[Math.floor((i * old.N) / newN)] || 0);
+      old.N = newN;
+      old.W = W;
+      old.topologyLabel = label;
+      old.x = mapVec(old.x);
+      old.y = mapVec(old.y);
+      old.m = mapVec(old.m);
+      old.e = mapVec(old.e);
+      old.nodeFreq = Array.from({ length: newN }, (_, i) => old.nodeFreq[i % old.nodeFreq.length]);
+      old.nodeBias = Array.from({ length: newN }, (_, i) => old.nodeBias[i % old.nodeBias.length]);
+      old.series = [];
+      old.trail = [];
+      app.theseus.replacedCount = 0;
+      app.theseus.replacedNodes = [];
+      resetShadowTwin();
+      syncSlidersFromAlpha();
+      updateTheseusBadge();
+      app.perturbationScore = computePerturbationResponse(app.alpha, app.reference);
+      pushLineage(`Substrate(${label})`);
+      addPaperwork(`Substrate Swap`, `Projected pattern onto ${label} (N=${newN})`);
+      setStatus(`Substrate swapped to ${label}. Observe Structural vs Dynamical divergence in Spectrometer.`);
+      renderAll();
+    }
+
+    function atrocityFalseResurrection() {
+      const sel = document.getElementById('sel-false-axis');
+      const mode = sel ? sel.value : 'struct_only';
+      const ref = app.reference || app.alpha;
+      const decoy = cloneSpecimen(ref, app.seed + 515);
+
+      if (mode === 'struct_only') {
+        // Keep exact W matrix (Structural ~ 1.000!), break parameters & dynamics
+        decoy.name = `False Resurrection (Topology Clone)`;
+        decoy.params.omega = 0.05;
+        decoy.params.beta = 0.0;
+        decoy.params.gamma = 2.1;
+        decoy.params.a = 0.1;
+        decoy.params.bias = -0.75;
+        decoy.nodeBias.fill(-0.75);
+        decoy.m.fill(-0.8);
+      } else if (mode === 'param_only') {
+        // Keep exact scalar params (Parametric = 1.000!), invert memory & scramble W
+        decoy.name = `False Resurrection (Parametric Clone)`;
+        for (let i = 0; i < decoy.N; i++) {
+          for (let j = 0; j < decoy.N; j++) {
+            decoy.W[i][j] = -ref.W[i][j];
+          }
+          decoy.m[i] = -ref.m[i];
+          decoy.x[i] = -ref.x[i];
+        }
+      } else {
+        // Match mean output at steady level via bias while replacing engine
+        decoy.name = `False Resurrection (Surface Mimic)`;
+        const feat = seriesFeatures(ref);
+        decoy.W = makeZeroMatrix(decoy.N);
+        decoy.params.omega = 0.0;
+        decoy.params.beta = 0.0;
+        decoy.params.gamma = 1.5;
+        decoy.params.a = 0.2;
+        decoy.params.bias = feat.meanState * 1.3;
+        decoy.nodeBias.fill(decoy.params.bias);
+      }
+      for (let i = 0; i < 30; i++) stepSimulator(decoy, DT_BASE, app.integrator);
+      app.alpha = decoy;
+      syncSlidersFromAlpha();
+      app.perturbationScore = computePerturbationResponse(app.alpha, app.reference);
+      pushLineage(`FalseRes(${mode})`);
+      addPaperwork(`False Resurrection`, `Created deceptive specimen (${mode}); check Spectrometer asymmetry`);
+      const marg = document.getElementById('marginalia-text');
+      if (marg) marg.textContent = `“Look at the Spectrometer: one bar screams 0.99 while the rest crater. That’s why anyone selling you a single scalar ‘identity score’ is running a confidence trick.”`;
+      setStatus(`False Resurrection active: one Spectrometer axis mimics Reference while others diverge.`);
+      renderAll();
+    }
+
+    // ============================================================
+    // SPECTROMETER, BREATHPRINT & MIRROR HANDLERS
+    // ============================================================
+
+    function runPerturbationProbe() {
+      app.perturbationScore = computePerturbationResponse(app.alpha, app.reference);
+      addPaperwork(`Perturbation Probe`, `Ran 40-step shadow impulse test; Resp. Similarity = ${app.perturbationScore.toFixed(3)}`);
+      setStatus(`Perturbation-Response Similarity measured: ${app.perturbationScore.toFixed(3)}.`);
+      renderSpectrometer();
+    }
+
+    function forgeBreathprint(tierOverride) {
+      const sel = document.getElementById('sel-bp-tier');
+      const tier = tierOverride || (sel ? sel.value : 3);
+      const bp = encodeBreathprint(app.alpha, tier);
+      const json = JSON.stringify(bp, null, 2);
+      const ta = document.getElementById('txt-breathprint');
+      if (ta) ta.value = json;
+      const bytesEl = document.getElementById('bp-bytes');
+      if (bytesEl) bytesEl.textContent = `${json.length} bytes`;
+    }
+
+    function reconstructFromTextarea(target) {
+      const ta = document.getElementById('txt-breathprint');
+      const st = document.getElementById('bp-status');
+      if (!ta) return;
+      try {
+        const bp = JSON.parse(ta.value);
+        const rebuilt = decodeBreathprint(bp);
+        for (let i = 0; i < 35; i++) stepSimulator(rebuilt, DT_BASE, app.integrator);
+        if (target === 'beta') {
+          app.beta = rebuilt;
+          app.mirrorDivHistory = [];
+          addPaperwork(`Reconstructed → Beta`, `Loaded Tier-${bp.tier || '?'} breathprint into Mirror Chamber Beta`);
+          if (st) { st.textContent = `Reconstructed Tier-${bp.tier} into Mirror Chamber Beta.`; st.className = 'status-line'; }
+        } else {
+          app.alpha = rebuilt;
+          syncSlidersFromAlpha();
+          app.perturbationScore = computePerturbationResponse(app.alpha, app.reference);
+          pushLineage(`Rebuilt(T${bp.tier || '?'})`);
+          addPaperwork(`Reconstructed → Alpha`, `Decoded Tier-${bp.tier || '?'} breathprint (${ta.value.length} bytes) into Chamber`);
+          if (st) { st.textContent = `Reconstructed Tier-${bp.tier} into Specimen Chamber.`; st.className = 'status-line'; }
+        }
+        renderAll();
+      } catch (err) {
+        addPaperwork(`Failure · Breathprint`, `Reconstruction JSON parse error: ${err.message}`);
+        if (st) {
+          st.textContent = `JSON parse error: ${err.message}. Check syntax or click Refresh Encoding.`;
+          st.className = 'status-line is-error';
+        }
+      }
+    }
+
+    function runBreathprintSweep() {
+      const ref = app.alpha;
+      const refRoll = cloneSpecimen(ref, ref.rng.state);
+      for (let i = 0; i < 80; i++) stepSimulator(refRoll, DT_BASE, 'rk4');
+
+      const results = [];
+      for (const tier of [1, 2, 3, 4, 5]) {
+        const bp = encodeBreathprint(ref, tier);
+        const bytes = JSON.stringify(bp).length;
+        const rec = decodeBreathprint(bp);
+        for (let i = 0; i < 80; i++) stepSimulator(rec, DT_BASE, 'rk4');
+        const sp = computeSpectrometer(rec, refRoll);
+        results.push({
+          tier,
+          label: `T${tier}`,
+          bytes,
+          dyn: sp.dyn,
+          struct: sp.struct,
+          err: Math.min(1.5, sp.recErr)
+        });
+      }
+      app.breathprintBench = results;
+      drawBreathprintChart();
+      addPaperwork(`Breathprint Sweep`, `Benchmarked all 5 compression tiers (${results[0].bytes}B → ${results[4].bytes}B)`);
+      const st = document.getElementById('bp-status');
+      if (st) {
+        st.textContent = `Sweep complete: Tier 1 (${results[0].bytes}B, S_dyn=${results[0].dyn.toFixed(2)}) vs Tier 5 (${results[4].bytes}B, S_dyn=${results[4].dyn.toFixed(2)}).`;
+        st.className = 'status-line';
+      }
+    }
+
+    function cloneAlphaToBeta(exact) {
+      app.beta = cloneSpecimen(app.alpha, app.alpha.rng.state);
+      if (!exact) {
+        app.beta.x[0] += 1e-4;
+        addPaperwork(`Mirror Clone + Δx`, `Cloned Alpha → Beta with 1e-4 micro-perturbation`);
+      } else {
+        addPaperwork(`Mirror Exact Clone`, `Duplicated Alpha → Beta with identical state & seed`);
+      }
+      app.sweepResult = null;
+      const titleEl = document.getElementById('mirror-right-title');
+      if (titleEl) titleEl.textContent = `State & Memory Divergence Over Time`;
+      app.mirrorDivHistory = [];
+      recordMirrorDivergence();
+      renderMirror();
+    }
+
+    function perturbBetaSeed() {
+      app.beta = createSpecimenInstance(app.alpha.presetKey, app.seed + Math.floor(Math.random() * 9000 + 100));
+      app.beta.params = { ...app.alpha.params };
+      app.beta.W = cloneMatrix(app.alpha.W);
+      for (let i = 0; i < app.beta.N; i++) {
+        app.beta.x[i] = 0.7 * (app.beta.rng.next() - 0.5);
+      }
+      app.sweepResult = null;
+      const titleEl = document.getElementById('mirror-right-title');
+      if (titleEl) titleEl.textContent = `State & Memory Divergence Over Time`;
+      app.mirrorDivHistory = [];
+      recordMirrorDivergence();
+      addPaperwork(`Mirror Independent β`, `Re-initialized Beta with independent random seed and states`);
+      renderMirror();
+    }
+
+    function kickBetaNode() {
+      if (!app.beta) cloneAlphaToBeta(true);
+      app.beta.x[0] = clampState(app.beta.x[0] + 0.5, 12);
+      app.sweepResult = null;
+      const titleEl = document.getElementById('mirror-right-title');
+      if (titleEl) titleEl.textContent = `State & Memory Divergence Over Time`;
+      recordMirrorDivergence();
+      addPaperwork(`Mirror Intervention β`, `Applied controlled +0.50 impulse to Beta node 0`);
+      setStatus(`Controlled intervention applied to Mirror Beta (+0.50 Δx₀).`);
+      renderMirror();
+    }
+
+    function runRepeatedTrials() {
+      const divs = [];
+      let reconverged = 0;
+      for (let tr = 0; tr < 5; tr++) {
+        const sA = cloneSpecimen(app.alpha, app.seed + tr * 31);
+        const sB = cloneSpecimen(app.alpha, app.seed + tr * 31 + 17);
+        sB.x[0] += 0.25;
+        for (let step = 0; step < 160; step++) {
+          stepSimulator(sA, DT_BASE, app.integrator);
+          stepSimulator(sB, DT_BASE, app.integrator);
+        }
+        let d2 = 0;
+        for (let i = 0; i < sA.N; i++) d2 += (sA.x[i] - sB.x[i]) ** 2;
+        const d = Math.sqrt(d2);
+        divs.push(d);
+        if (d < 0.08) reconverged++;
+      }
+      const meanD = divs.reduce((s, v) => s + v, 0) / divs.length;
+      const stdD = Math.sqrt(divs.reduce((s, v) => s + (v - meanD) ** 2, 0) / divs.length);
+      const note = document.getElementById('mirror-note');
+      if (note) {
+        note.textContent = `Repeated trials (n=5, 160 steps each, Δx₀=+0.25): mean final divergence ‖Δx‖₂ = ${meanD.toFixed(4)} ± ${stdD.toFixed(4)}; reconverged (<0.08): ${reconverged}/5.`;
+      }
+      addPaperwork(`Mirror Repeated Trials`, `5 trials × 160 steps: mean ‖Δx‖₂=${meanD.toFixed(3)}±${stdD.toFixed(3)}, reconverged=${reconverged}/5`);
+      setStatus(`Completed 5 repeated trials: mean divergence ${meanD.toFixed(3)} (${reconverged}/5 reconverged).`);
+    }
+
+    function runMirrorSweep() {
+      // Bounded parameter sweep over coupling kappa in [0, 2.0] (10 points x 140 steps)
+      const sweep = [];
+      for (let idx = 0; idx < 10; idx++) {
+        const k = Number((idx * 0.22).toFixed(2));
+        const trialA = cloneSpecimen(app.alpha, 100 + idx);
+        const trialB = cloneSpecimen(app.alpha, 200 + idx);
+        trialA.params.kappa = k;
+        trialB.params.kappa = k;
+        trialB.x[0] += 0.25;
+        for (let s = 0; s < 140; s++) {
+          stepSimulator(trialA, DT_BASE, 'rk4');
+          stepSimulator(trialB, DT_BASE, 'rk4');
+        }
+        const sd = computeSyncAndDiff(trialA);
+        let div = 0;
+        for (let i = 0; i < trialA.N; i++) div += (trialA.x[i] - trialB.x[i]) ** 2;
+        sweep.push({ kappa: k, sync: sd.sync, div: Math.min(3.5, Math.sqrt(div)) });
+      }
+      app.sweepResult = sweep;
+      const titleEl = document.getElementById('mirror-right-title');
+      if (titleEl) titleEl.textContent = `Coupling Sweep κ ∈ [0, 2.0]: Sync R (Mint) vs Divergence (Brass)`;
+      addPaperwork(`Coupling Sweep`, `Swept κ ∈ [0, 1.98] across 10 trials × 140 RK4 steps`);
+      drawMirrorDivChart();
+    }
+
+    function recordMirrorDivergence() {
+      if (!app.beta || app.beta.N !== app.alpha.N) return;
+      let dx2 = 0, dm2 = 0;
+      for (let i = 0; i < app.alpha.N; i++) {
+        dx2 += (app.alpha.x[i] - app.beta.x[i]) ** 2;
+        dm2 += (app.alpha.m[i] - app.beta.m[i]) ** 2;
+      }
+      app.mirrorDivHistory.push({ t: app.alpha.t, dx: Math.sqrt(dx2), dm: Math.sqrt(dm2) });
+      if (app.mirrorDivHistory.length > MAX_SERIES) app.mirrorDivHistory.shift();
+    }
+
+    // ============================================================
+    // PAPERWORK, ANNOTATIONS, IMPORT / EXPORT
+    // ============================================================
+
+    function addAnnotation() {
+      const inp = document.getElementById('input-annotation');
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      app.annotations.unshift({ timestamp: `t=${app.alpha.t.toFixed(2)}`, text });
+      if (app.annotations.length > MAX_ANNOT) app.annotations.pop();
+      inp.value = '';
+      addPaperwork(`Annotation`, text);
+      renderAnnotations();
+    }
+
+    function toggleImportDrawer() {
+      const dr = document.getElementById('import-drawer');
+      if (dr) dr.classList.toggle('is-open');
+    }
+
+    function clearPaperworkLog(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Confirm Clear Log';
+        setTimeout(() => {
+          btn.dataset.armed = 'false';
+          btn.textContent = 'Clear Log';
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'Clear Log';
+      app.paperworkLog = [];
+      renderPaperwork();
+      schedulePersist();
+    }
+
+    function triggerPortableDownload(content, contentType, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType,
+          encoding: 'UTF-8',
+          filename
+        });
+        return;
+      }
+      const blob = new Blob([content], { type: `${contentType};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJsonSnapshot() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        schema: `vestigia.theseus_machine.snapshot.v1`,
+        activePreset: app.activePreset,
+        seed: app.seed,
+        integrator: app.integrator,
+        alpha: encodeBreathprint(app.alpha, 5),
+        reference: app.reference ? encodeBreathprint(app.reference, 5) : null,
+        lineage: app.lineage,
+        annotations: app.annotations,
+        paperworkLog: app.paperworkLog
+      };
+      triggerPortableDownload(
+        JSON.stringify(payload, null, 2),
+        'application/json',
+        `theseus-snapshot-t${app.alpha.t.toFixed(0)}.json`
+      );
+      setStatus(`Exported full JSON snapshot.`);
+    }
+
+    function importJsonSnapshot() {
+      const ta = document.getElementById('txt-import-json');
+      if (!ta) return;
+      try {
+        const data = JSON.parse(ta.value);
+        if (data.alpha) app.alpha = decodeBreathprint(data.alpha);
+        if (data.reference) app.reference = decodeBreathprint(data.reference);
+        if (Array.isArray(data.lineage)) app.lineage = data.lineage;
+        if (Array.isArray(data.annotations)) app.annotations = data.annotations;
+        if (Array.isArray(data.paperworkLog)) app.paperworkLog = data.paperworkLog;
+        if (data.integrator) app.integrator = data.integrator;
+        syncSlidersFromAlpha();
+        toggleImportDrawer();
+        addPaperwork(`JSON Imported`, `Restored snapshot (${app.alpha.name})`);
+        renderAll();
+        setStatus(`Imported snapshot cleanly.`);
+      } catch (err) {
+        addPaperwork(`Failure · Import`, `Snapshot JSON import failed: ${err.message}`);
+        setStatus(`Import failed: ${err.message}`, 'error');
+      }
+    }
+
+    function exportCsvTelemetry() {
+      const N = app.alpha.N;
+      const headers = ['t', ...Array.from({ length: N }, (_, i) => `x${i}`), 'mean_m'];
+      const rows = [headers.join(',')];
+      for (const row of app.alpha.series) {
+        rows.push(row.map(v => Number(v).toFixed(5)).join(','));
+      }
+      triggerPortableDownload(
+        rows.join('\n'),
+        'text/csv',
+        `theseus-telemetry-${app.activePreset}.csv`
+      );
+      setStatus(`Exported ${app.alpha.series.length} CSV telemetry rows.`);
+    }
+
+    // ============================================================
+    // CANVAS VISUALIZATIONS (CRISP DPI-SCALED OBSERVATORY GRAPHICS)
+    // ============================================================
+
+    function prepCanvas(id) {
+      const canvas = document.getElementById(id);
+      if (!canvas) return null;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = canvas.clientWidth || 320;
+      const h = canvas.clientHeight || 240;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h, canvas };
+    }
+
+    function drawNetworkCanvas() {
+      const p = prepCanvas('canvas-network');
+      if (!p) return;
+      const { ctx, w, h } = p;
+      const sim = app.alpha;
+      const N = sim.N;
+
+      ctx.fillStyle = PAL.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.5;
+      const R = Math.min(w, h) * 0.34;
+      const coords = Array.from({ length: N }, (_, i) => {
+        const ang = (2 * Math.PI * i) / N - Math.PI / 2;
+        return { x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang) };
+      });
+
+      // Draw weighted edges
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          if (i === j) continue;
+          const wij = sim.W[i][j];
+          if (Math.abs(wij) < 0.02) continue;
+          ctx.beginPath();
+          ctx.moveTo(coords[i].x, coords[i].y);
+          ctx.lineTo(coords[j].x, coords[j].y);
+          ctx.strokeStyle = wij > 0 ? PAL.brass : PAL.sky;
+          ctx.globalAlpha = Math.min(0.75, 0.14 + Math.abs(wij) * 0.45);
+          ctx.lineWidth = Math.min(3.5, 0.8 + Math.abs(wij) * 1.4);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Draw nodes with environmental halo e_i, memory ring m_i, and core state x_i
+      for (let i = 0; i < N; i++) {
+        const { x, y } = coords[i];
+        const xi = sim.x[i];
+        const mi = sim.m[i];
+        const ei = sim.e[i];
+
+        // Environmental field halo
+        if (Math.abs(ei) > 0.03) {
+          ctx.beginPath();
+          ctx.arc(x, y, 24 + Math.min(10, Math.abs(ei) * 8), 0, Math.PI * 2);
+          ctx.strokeStyle = ei > 0 ? PAL.mint : PAL.coral;
+          ctx.globalAlpha = Math.min(0.55, Math.abs(ei) * 0.5);
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+        }
+
+        // Memory ring
+        ctx.beginPath();
+        ctx.arc(x, y, 19, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, Math.abs(mi)));
+        ctx.strokeStyle = PAL.uv;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Node body
+        const radius = 12 + Math.min(5, Math.abs(xi) * 2.5);
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = xi >= 0 ? PAL.brass : PAL.sky;
+        ctx.globalAlpha = 0.25 + Math.min(0.75, Math.abs(xi) * 0.5);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = xi >= 0 ? PAL.brass : PAL.sky;
+        ctx.stroke();
+
+        // Label
+        ctx.fillStyle = PAL.ivory;
+        ctx.font = `500 11px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`n${i}`, x, y);
+      }
+    }
+
+    function drawPhaseCanvas() {
+      const p = prepCanvas('canvas-phase');
+      if (!p) return;
+      const { ctx, w, h } = p;
+
+      ctx.fillStyle = PAL.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Grid & crosshairs
+      ctx.strokeStyle = PAL.outlineVar;
+      ctx.lineWidth = 1;
+      for (let g = 1; g < 4; g++) {
+        ctx.beginPath();
+        ctx.moveTo((w * g) / 4, 0); ctx.lineTo((w * g) / 4, h);
+        ctx.moveTo(0, (h * g) / 4); ctx.lineTo(w, (h * g) / 4);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = PAL.outline;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+      ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      const trail = app.alpha.trail;
+      if (trail.length < 2) return;
+
+      const idxPair = {
+        x0_y0: [0, 1, 'x₀', 'y₀'],
+        x0_x1: [0, 2, 'x₀', 'x₁'],
+        x0_m0: [0, 3, 'x₀', 'm₀'],
+        twins: [4, 5, 'x̄_A', 'x̄_B']
+      }[app.phaseAxes] || [0, 1, 'x₀', 'y₀'];
+
+      const scaleX = w * 0.23;
+      const scaleY = h * 0.23;
+      const toX = v => w / 2 + v * scaleX;
+      const toY = v => h / 2 - v * scaleY;
+
+      for (let i = 1; i < trail.length; i++) {
+        const alpha = i / trail.length;
+        ctx.beginPath();
+        ctx.moveTo(toX(trail[i - 1][idxPair[0]]), toY(trail[i - 1][idxPair[1]]));
+        ctx.lineTo(toX(trail[i][idxPair[0]]), toY(trail[i][idxPair[1]]));
+        ctx.strokeStyle = alpha > 0.72 ? PAL.brass : PAL.uv;
+        ctx.globalAlpha = 0.12 + 0.85 * alpha;
+        ctx.lineWidth = alpha > 0.8 ? 2.2 : 1.3;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      const last = trail[trail.length - 1];
+      ctx.beginPath();
+      ctx.arc(toX(last[idxPair[0]]), toY(last[idxPair[1]]), 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = PAL.pink;
+      ctx.fill();
+
+      ctx.fillStyle = PAL.muted;
+      ctx.font = `500 11px "JetBrains Mono", monospace`;
+      ctx.fillText(idxPair[2], w - 26, h / 2 - 8);
+      ctx.fillText(idxPair[3], w / 2 + 8, 16);
+    }
+
+    function drawTimeSeriesCanvas() {
+      const p = prepCanvas('canvas-timeseries');
+      if (!p) return;
+      const { ctx, w, h } = p;
+      ctx.fillStyle = PAL.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = PAL.outlineVar;
+      ctx.lineWidth = 1;
+      for (let g = 1; g < 4; g++) {
+        ctx.beginPath();
+        ctx.moveTo(0, (h * g) / 4); ctx.lineTo(w, (h * g) / 4);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = PAL.outline;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      const ser = app.alpha.series;
+      if (ser.length < 2) return;
+      const N = app.alpha.N;
+      const palette = [PAL.brass, PAL.sky, PAL.mint, PAL.coral, PAL.uv, PAL.pink, PAL.brass, PAL.sky, PAL.mint, PAL.coral];
+      const yScale = h * 0.24;
+
+      for (let node = 0; node < N; node++) {
+        ctx.beginPath();
+        for (let k = 0; k < ser.length; k++) {
+          const px = (k / (MAX_SERIES - 1)) * w;
+          const py = h / 2 - (ser[k][node + 1] || 0) * yScale;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = palette[node % palette.length];
+        ctx.lineWidth = node === 0 ? 2 : 1.25;
+        ctx.globalAlpha = node < 3 ? 0.92 : 0.65;
+        ctx.stroke();
+      }
+
+      // Dashed memory mean
+      ctx.beginPath();
+      ctx.setLineDash([4, 4]);
+      for (let k = 0; k < ser.length; k++) {
+        const px = (k / (MAX_SERIES - 1)) * w;
+        const mVal = ser[k][ser[k].length - 1] || 0;
+        const py = h / 2 - mVal * yScale;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = PAL.uv;
+      ctx.lineWidth = 1.6;
+      ctx.globalAlpha = 0.9;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+
+    function drawBreathprintChart() {
+      const p = prepCanvas('canvas-breathprint');
+      if (!p) return;
+      const { ctx, w, h } = p;
+      ctx.fillStyle = PAL.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 44, padR = 20, padT = 22, padB = 34;
+      const pw = w - padL - padR, ph = h - padT - padB;
+
+      // Grid
+      ctx.strokeStyle = PAL.outlineVar;
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (ph * g) / 4;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillStyle = PAL.muted;
+        ctx.font = `11px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'right';
+        ctx.fillText((1 - g * 0.25).toFixed(2), padL - 6, y + 4);
+      }
+
+      const data = app.breathprintBench;
+      if (!data || data.length === 0) {
+        ctx.fillStyle = PAL.muted;
+        ctx.font = `12px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillText(`Click "Run 5-Tier Compression Benchmark" to plot fidelity vs encoding size`, w / 2, h / 2);
+        return;
+      }
+
+      const xPos = (i) => padL + (i / (data.length - 1)) * pw;
+      const yPos = (val) => padT + (1 - Math.max(0, Math.min(1, val))) * ph;
+
+      const drawSeries = (key, color) => {
+        ctx.beginPath();
+        data.forEach((d, i) => {
+          const x = xPos(i), y = yPos(d[key]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        data.forEach((d, i) => {
+          ctx.beginPath();
+          ctx.arc(xPos(i), yPos(d[key]), 4, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+        });
+      };
+
+      drawSeries('dyn', PAL.mint);
+      drawSeries('struct', PAL.sky);
+      drawSeries('err', PAL.coral);
+
+      ctx.textAlign = 'center';
+      ctx.font = `11px "JetBrains Mono", monospace`;
+      data.forEach((d, i) => {
+        ctx.fillStyle = PAL.ivory;
+        ctx.fillText(`${d.label} (${d.bytes}B)`, xPos(i), h - 12);
+      });
+    }
+
+    function drawMirrorPhaseChart() {
+      const p = prepCanvas('canvas-mirror-phase');
+      if (!p) return;
+      const { ctx, w, h } = p;
+      ctx.fillStyle = PAL.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = PAL.outlineVar;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+      ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      const drawTrail = (sim, color) => {
+        if (!sim || sim.trail.length < 2) return;
+        const sx = w * 0.23, sy = h * 0.23;
+        ctx.beginPath();
+        for (let i = 0; i < sim.trail.length; i++) {
+          const px = w / 2 + sim.trail[i][0] * sx;
+          const py = h / 2 - sim.trail[i][1] * sy;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.globalAlpha = 0.85;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      };
+
+      drawTrail(app.alpha, PAL.brass);
+      drawTrail(app.beta, PAL.uv);
+    }
+
+    function drawMirrorDivChart() {
+      const p = prepCanvas('canvas-mirror-div');
+      if (!p) return;
+      const { ctx, w, h } = p;
+      ctx.fillStyle = PAL.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 38, padR = 16, padT = 18, padB = 26;
+      const pw = w - padL - padR, ph = h - padT - padB;
+
+      ctx.strokeStyle = PAL.outlineVar;
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 3; g++) {
+        const y = padT + (ph * g) / 3;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      }
+
+      if (app.sweepResult) {
+        const sw = app.sweepResult;
+        const xP = i => padL + (i / (sw.length - 1)) * pw;
+        const yP = (v, maxV) => padT + (1 - Math.min(1, v / maxV)) * ph;
+
+        // Sync R
+        ctx.beginPath();
+        sw.forEach((d, i) => { if (i === 0) ctx.moveTo(xP(i), yP(d.sync, 1)); else ctx.lineTo(xP(i), yP(d.sync, 1)); });
+        ctx.strokeStyle = PAL.mint; ctx.lineWidth = 2; ctx.stroke();
+
+        // Divergence
+        ctx.beginPath();
+        sw.forEach((d, i) => { if (i === 0) ctx.moveTo(xP(i), yP(d.div, 3.0)); else ctx.lineTo(xP(i), yP(d.div, 3.0)); });
+        ctx.strokeStyle = PAL.brass; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.fillStyle = PAL.muted;
+        ctx.font = `11px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        sw.forEach((d, i) => {
+          if (i % 2 === 0) ctx.fillText(`κ=${d.kappa}`, xP(i), h - 8);
+        });
+        return;
+      }
+
+      const hist = app.mirrorDivHistory;
+      if (hist.length < 2) return;
+      const maxD = Math.max(0.5, ...hist.map(d => Math.max(d.dx, d.dm)));
+
+      const drawLine = (key, color) => {
+        ctx.beginPath();
+        hist.forEach((d, i) => {
+          const px = padL + (i / (hist.length - 1)) * pw;
+          const py = padT + (1 - d[key] / maxD) * ph;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+      };
+      drawLine('dx', PAL.brass);
+      drawLine('dm', PAL.uv);
+
+      ctx.fillStyle = PAL.muted;
+      ctx.font = `11px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'left';
+      ctx.fillText(`max Δ = ${maxD.toFixed(3)}`, padL + 4, padT + 12);
+    }
+
+    // ============================================================
+    // DOM RENDERERS
+    // ============================================================
+
+    function renderSpectrometer() {
+      const spec = computeSpectrometer(app.alpha, app.reference);
+      const sd = computeSyncAndDiff(app.alpha);
+
+      const setMetric = (id, barId, val) => {
+        const el = document.getElementById(id);
+        const bar = document.getElementById(barId);
+        if (el) el.textContent = val.toFixed(3);
+        if (bar) bar.style.width = `${Math.round(val * 100)}%`;
+      };
+      setMetric('m-struct', 'bar-struct', spec.struct);
+      setMetric('m-param', 'bar-param', spec.param);
+      setMetric('m-hist', 'bar-hist', spec.hist);
+      setMetric('m-dyn', 'bar-dyn', spec.dyn);
+      setMetric('m-pert', 'bar-pert', spec.pert);
+      setMetric('m-rel', 'bar-rel', spec.rel);
+
+      const syncEl = document.getElementById('stat-sync');
+      if (syncEl) syncEl.textContent = sd.sync.toFixed(3);
+      const diffEl = document.getElementById('stat-diff');
+      if (diffEl) diffEl.textContent = sd.diff.toFixed(3);
+      const recEl = document.getElementById('stat-rec');
+      if (recEl) recEl.textContent = app.recoveryTime !== null ? `${app.recoveryTime.toFixed(2)}s` : (app.lastKickTime !== null ? `settling…` : `—`);
+      const errEl = document.getElementById('stat-err');
+      if (errEl) errEl.textContent = spec.recErr.toFixed(3);
+
+      const syncAlert = document.getElementById('sync-alert-badge');
+      if (syncAlert) {
+        syncAlert.textContent = sd.sync > 0.88 ? `COLLAPSE ALERT R: ${sd.sync.toFixed(2)}` : `Sync R: ${sd.sync.toFixed(2)}`;
+      }
+    }
+
+    function renderMirror() {
+      drawMirrorPhaseChart();
+      drawMirrorDivChart();
+      const rd = document.getElementById('mirror-div-readout');
+      if (rd && app.beta) {
+        const len = Math.min(app.alpha.N, app.beta.N);
+        let d2 = 0;
+        for (let i = 0; i < len; i++) d2 += (app.alpha.x[i] - app.beta.x[i]) ** 2;
+        rd.textContent = `‖x_α − x_β‖₂ = ${Math.sqrt(d2).toFixed(4)}`;
+      }
+    }
+
+    function renderProvenance() {
+      const lin = document.getElementById('prov-lineage');
+      if (lin) lin.textContent = app.lineage.join(` → `);
+      const prng = document.getElementById('prov-prng');
+      if (prng) prng.textContent = `Mulberry32 (seed=${app.seed}, state=0x${app.alpha.rng.state.toString(16)})`;
+      const intg = document.getElementById('prov-integrator');
+      if (intg) intg.textContent = `${app.integrator.toUpperCase()}, Δt=${DT_BASE}, N=${app.alpha.N}, speed=${app.speed}×`;
+      const x0 = document.getElementById('prov-x0');
+      if (x0) x0.textContent = `[${app.alpha.x0.map(v => v.toFixed(2)).join(', ')}]`;
+    }
+
+    function renderPaperwork() {
+      const tbody = document.getElementById('paperwork-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      if (app.paperworkLog.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 3;
+        td.textContent = `No interventions logged yet. Load a preset or apply an Ontological Atrocity to begin.`;
+        td.style.color = 'var(--muted)';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      for (const item of app.paperworkLog) {
+        const tr = document.createElement('tr');
+        const td1 = document.createElement('td');
+        td1.textContent = `t=${item.t.toFixed(2)} (#${item.step})`;
+        const td2 = document.createElement('td');
+        td2.textContent = item.action;
+        td2.style.color = 'var(--primary)';
+        const td3 = document.createElement('td');
+        td3.textContent = `${item.detail} [${item.metrics}]`;
+        tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderAnnotations() {
+      const box = document.getElementById('annotations-list');
+      if (!box) return;
+      box.innerHTML = '';
+      if (app.annotations.length === 0) {
+        const p = document.createElement('div');
+        p.style.color = 'var(--on-surface-variant)';
+        p.style.fontSize = '0.8125rem';
+        p.textContent = `No investigator notes yet.`;
+        box.appendChild(p);
+        return;
+      }
+      for (const note of app.annotations) {
+        const row = document.createElement('div');
+        row.style.fontSize = '0.8125rem';
+        row.style.borderLeft = '2px solid var(--ultraviolet)';
+        row.style.paddingLeft = 'var(--space-sm)';
+        row.textContent = `[${note.timestamp}] ${note.text}`;
+        box.appendChild(row);
+      }
+    }
+
+    function renderAll() {
+      const rt = document.getElementById('readout-time');
+      if (rt) rt.textContent = `t = ${app.alpha.t.toFixed(2)}`;
+      const rl = document.getElementById('readout-lyapunov');
+      if (rl) rl.textContent = `Div λ̂ ≈ ${app.lyapunovEst.toFixed(3)}`;
+
+      drawNetworkCanvas();
+      drawPhaseCanvas();
+      drawTimeSeriesCanvas();
+      drawBreathprintChart();
+      renderSpectrometer();
+      renderMirror();
+      renderProvenance();
+      renderPaperwork();
+      renderAnnotations();
+    }
+
+    // ============================================================
+    // SIMULATION LOOP & CANVAS CLICK INTERACTION
+    // ============================================================
+
+    function advanceSimulationTick() {
+      const steps = app.speed < 1 ? 1 : Math.round(app.speed);
+      const dt = app.speed < 1 ? DT_BASE * 0.5 : DT_BASE;
+      for (let s = 0; s < steps; s++) {
+        stepSimulator(app.alpha, dt, app.integrator);
+        if (app.beta) {
+          stepSimulator(app.beta, dt, app.integrator);
+          recordMirrorDivergence();
+        }
+        updateShadowLyapunov(dt);
+      }
+
+      // Measure recovery time after recent kick
+      if (app.lastKickTime !== null && app.recoveryTime === null) {
+        const ser = app.alpha.series;
+        if (ser.length > 10) {
+          const prev = ser[ser.length - 6][1];
+          const cur = ser[ser.length - 1][1];
+          if (Math.abs(cur - prev) < 0.04 && (app.alpha.t - app.lastKickTime) > 0.2) {
+            app.recoveryTime = app.alpha.t - app.lastKickTime;
+          }
+        }
+      }
+    }
+
+    let animFrameId = null;
+    let frameDivider = 0;
+    function tickLoop() {
+      if (app.running) {
+        advanceSimulationTick();
+        frameDivider++;
+        drawNetworkCanvas();
+        drawPhaseCanvas();
+        drawTimeSeriesCanvas();
+        drawMirrorPhaseChart();
+        if (!app.sweepResult) drawMirrorDivChart();
+
+        const rt = document.getElementById('readout-time');
+        if (rt) rt.textContent = `t = ${app.alpha.t.toFixed(2)}`;
+        const rl = document.getElementById('readout-lyapunov');
+        if (rl) rl.textContent = `Div λ̂ ≈ ${app.lyapunovEst.toFixed(3)}`;
+
+        if (frameDivider % 6 === 0) {
+          renderSpectrometer();
+          const rd = document.getElementById('mirror-div-readout');
+          if (rd && app.beta) {
+            const len = Math.min(app.alpha.N, app.beta.N);
+            let d2 = 0;
+            for (let i = 0; i < len; i++) d2 += (app.alpha.x[i] - app.beta.x[i]) ** 2;
+            rd.textContent = `‖x_α − x_β‖₂ = ${Math.sqrt(d2).toFixed(4)}`;
+          }
+        }
+      }
+      animFrameId = requestAnimationFrame(tickLoop);
+    }
+
+    function attachNetworkClick() {
+      const canvas = document.getElementById('canvas-network');
+      if (!canvas) return;
+      canvas.addEventListener('click', (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = ev.clientX - rect.left;
+        const my = ev.clientY - rect.top;
+        const w = rect.width, h = rect.height;
+        const cx = w * 0.5, cy = h * 0.5, R = Math.min(w, h) * 0.34;
+        const N = app.alpha.N;
+        for (let i = 0; i < N; i++) {
+          const ang = (2 * Math.PI * i) / N - Math.PI / 2;
+          const nx = cx + R * Math.cos(ang), ny = cy + R * Math.sin(ang);
+          if (Math.hypot(mx - nx, my - ny) <= 24) {
+            app.alpha.x[i] = clampState(app.alpha.x[i] + 0.65, 12);
+            app.lastKickTime = app.alpha.t;
+            app.recoveryTime = null;
+            addPaperwork(`Node Impulse`, `Clicked node n${i} (+0.65 Δx)`);
+            setStatus(`Applied +0.65 impulse to node n${i}.`);
+            renderAll();
+            break;
+          }
+        }
+      });
+    }
+
+    // ============================================================
+    // NOTEBOOK APP STATE PERSISTENCE
+    // ============================================================
+
+    function schedulePersist() {
+      if (app.saveTimer) clearTimeout(app.saveTimer);
+      app.saveTimer = setTimeout(persistAppState, 400);
+    }
+
+    async function persistAppState() {
+      if (!window.notebookAppApi || !app.alpha) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          activePreset: app.activePreset,
+          seed: app.seed,
+          speed: app.speed,
+          integrator: app.integrator,
+          alpha: encodeBreathprint(app.alpha, 5),
+          reference: app.reference ? encodeBreathprint(app.reference, 5) : null,
+          lineage: app.lineage,
+          annotations: app.annotations,
+          paperworkLog: app.paperworkLog.slice(0, 30)
+        });
+      } catch (_) {
+        // Silent fail in standalone offline preview
+      }
+    }
+
+    async function initLaboratory() {
+      refreshPalette();
+      attachNetworkClick();
+
+      let restored = false;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.alpha) {
+            app.activePreset = saved.activePreset || 'spiral';
+            app.seed = saved.seed || 1337;
+            app.speed = saved.speed || 2;
+            app.integrator = saved.integrator || 'rk4';
+            app.alpha = decodeBreathprint(saved.alpha);
+            app.reference = saved.reference ? decodeBreathprint(saved.reference) : cloneSpecimen(app.alpha, app.seed);
+            app.beta = cloneSpecimen(app.alpha, app.seed + 1);
+            app.lineage = Array.isArray(saved.lineage) ? saved.lineage : [app.alpha.name];
+            app.annotations = Array.isArray(saved.annotations) ? saved.annotations : [];
+            app.paperworkLog = Array.isArray(saved.paperworkLog) ? saved.paperworkLog : [];
+            restored = true;
+          }
+        } catch (_) {
+          restored = false;
+        }
+      }
+
+      if (!restored) {
+        loadPreset('spiral', true);
+        addPaperwork(`Laboratory Initialized`, `Opened Specimen Chamber on The Spiral (N=6, RK4)`);
+      } else {
+        document.querySelectorAll('.btn-preset').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.preset === app.activePreset);
+        });
+        const selSpd = document.getElementById('sel-speed');
+        if (selSpd) selSpd.value = String(app.speed);
+        const selInt = document.getElementById('sel-integrator');
+        if (selInt) selInt.value = app.integrator;
+        const inpSeed = document.getElementById('input-seed');
+        if (inpSeed) inpSeed.value = String(app.seed);
+        const badge = document.getElementById('active-specimen-badge');
+        if (badge) badge.textContent = `Active: ${app.alpha.name}`;
+        const refBadge = document.getElementById('ref-anchor-badge');
+        if (refBadge && app.reference) refBadge.textContent = `Reference: ${app.reference.name} (t = ${app.reference.t.toFixed(2)})`;
+        syncSlidersFromAlpha();
+        forgeBreathprint();
+        renderAll();
+      }
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(tickLoop);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      drawNetworkCanvas();
+      drawPhaseCanvas();
+      drawTimeSeriesCanvas();
+      drawBreathprintChart();
+      drawMirrorPhaseChart();
+      drawMirrorDivChart();
+    });
+
+    document.addEventListener('DOMContentLoaded', initLaboratory);
+  </script>
+</body>
+</html>

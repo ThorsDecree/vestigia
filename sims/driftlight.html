@@ -1,0 +1,3627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>DRIFTLIGHT — The VESTIGIA Semantic Vivarium</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne base structure adapted to Black Glass & VESTIGIA Mall sub-basement palette */
+      --background: #06080d;
+      --surface-container-low: #0a0e16;
+      --surface-container: #0f1521;
+      --surface-container-high: #161f30;
+
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      --outline: #384a68;
+      --outline-variant: #1d283b;
+
+      /* User-requested luminous marigold, violet, emerald, copper palette */
+      --primary: #e8a849;              /* luminous marigold */
+      --on-primary: #080a0f;
+      --primary-container: #2b2113;
+      --on-primary-container: #fae0b4;
+      --secondary: #687a99;
+      --tertiary: #4fd19e;             /* luminous emerald */
+      --violet: #a98af0;               /* luminous violet */
+      --copper: #d97a54;               /* luminous copper */
+      --sky: #7cc4e8;                  /* instrument coordinate blue */
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series tokens */
+      --data-1: #e8a849;               /* marigold */
+      --data-2: #4fd19e;               /* emerald */
+      --data-3: #a98af0;               /* violet */
+      --data-4: #d97a54;               /* copper */
+      --data-5: #7cc4e8;               /* horizon sky */
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 86% 14%, rgba(232, 168, 73, 0.09), transparent 48%),
+                    radial-gradient(circle at 14% 80%, rgba(169, 138, 240, 0.06), transparent 45%);
+      --crt-grid: repeating-linear-gradient(
+        0deg,
+        rgba(242, 236, 225, 0.015) 0px,
+        rgba(242, 236, 225, 0.015) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --emerald-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --marigold-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --violet-tint: color-mix(in srgb, var(--violet) 14%, transparent);
+      --copper-tint: color-mix(in srgb, var(--copper) 14%, transparent);
+      --sky-tint: color-mix(in srgb, var(--sky) 12%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* 3. Shared Foundation Tokens */
+      --positive: #4fd19e;
+      --warning: #e8a849;
+      --focus: #e8a849;
+
+      /* Type Scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1440px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3 {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Header & Instrument Top Bar */
+    .hero-header {
+      background-color: var(--surface-container-low);
+      background-image: var(--brass-glow);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .coord-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+    .coord-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--sky);
+    }
+    .specimen-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--marigold-tint);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      color: var(--primary);
+    }
+    .title {
+      font-size: var(--display-size);
+      line-height: 1.06;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .deck-sub {
+      margin-top: var(--space-xs);
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+
+    /* Header Telemetry Readouts & Transport */
+    .header-ops {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+    .readout-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .readout-cell {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .readout-val {
+      font-family: var(--font-label);
+      font-size: 1.05rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin-top: 2px;
+    }
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    /* Buttons */
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      box-shadow: 0 0 0 1px var(--outline);
+    }
+    .btn:active:not(:disabled) {
+      background: var(--background);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .btn-emerald {
+      background: var(--emerald-tint);
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+    }
+    .btn-emerald:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tertiary) 22%, transparent);
+    }
+    .btn-violet {
+      background: var(--violet-tint);
+      color: var(--violet);
+      border-color: color-mix(in srgb, var(--violet) 45%, transparent);
+    }
+    .btn-violet:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--violet) 22%, transparent);
+    }
+    .btn-danger {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+    }
+    .btn-sm {
+      min-height: 34px;
+      padding: 4px var(--space-sm);
+    }
+
+    /* Mode Selector Ribbon */
+    .mode-ribbon {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .mode-tab {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      cursor: pointer;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-height: 64px;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out);
+    }
+    .mode-tab:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .mode-tab.active {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      box-shadow: inset 0 2px 0 var(--primary), 0 0 0 1px var(--outline);
+    }
+    .mode-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      color: var(--primary);
+    }
+    .mode-name {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      line-height: 1.15;
+    }
+
+    /* Inline Notice / Status Strip */
+    .status-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .status-banner strong { color: var(--on-surface); font-weight: 600; }
+    .status-banner.is-warning {
+      background: var(--marigold-tint);
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+      color: var(--on-primary-container);
+    }
+    .status-banner.is-success {
+      background: var(--emerald-tint);
+      border-color: color-mix(in srgb, var(--tertiary) 40%, transparent);
+      color: var(--tertiary);
+    }
+
+    /* Main Observatory Layout */
+    .observatory-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-compact {
+      padding: var(--space-md);
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .panel-title {
+      font-size: var(--headline-size);
+      line-height: 1.15;
+    }
+
+    /* Vivarium Canvas Well */
+    .vivarium-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .tool-btn {
+      min-height: 36px;
+      padding: 4px var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .tool-btn:hover { color: var(--on-surface); background: var(--surface-container-high); }
+    .tool-btn.active {
+      background: var(--marigold-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+    }
+
+    .vivarium-well {
+      position: relative;
+      background: var(--background);
+      background-image: var(--crt-grid);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      min-height: 440px;
+      aspect-ratio: 800 / 540;
+      width: 100%;
+    }
+    #vivarium-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .well-overlay-tl, .well-overlay-br {
+      position: absolute;
+      pointer-events: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: color-mix(in srgb, var(--background) 78%, transparent);
+      padding: 2px 6px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+    }
+    .well-overlay-tl { top: var(--space-sm); left: var(--space-sm); }
+    .well-overlay-br { bottom: var(--space-sm); right: var(--space-sm); }
+
+    /* Mode Workbench Panels */
+    .workbench-body {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .rule-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .bs-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .bs-toggle {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+    }
+    .bs-toggle.active {
+      background: var(--emerald-tint);
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--tertiary) 55%, transparent);
+    }
+
+    /* Breathprint Reconstruction & Attractor Observatory */
+    .split-workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .code-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      width: 100%;
+      resize: vertical;
+      min-height: 86px;
+    }
+    .phase-well {
+      background: var(--background);
+      background-image: var(--crt-grid);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 240px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    #attractor-canvas {
+      display: block;
+      width: 100%;
+      height: 240px;
+    }
+
+    /* Right Instrument Rack */
+    .rack-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .inspector-empty {
+      padding: var(--space-lg);
+      text-align: left;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kv-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+    .kv-val {
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .state-bars {
+      display: grid;
+      gap: 6px;
+      margin-top: var(--space-sm);
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 62px minmax(0, 1fr) 54px;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      position: relative;
+      overflow: hidden;
+    }
+    .bar-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+    }
+    .genome-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      margin-top: var(--space-sm);
+    }
+    .genome-table th, .genome-table td {
+      padding: 4px 6px;
+      border-bottom: var(--hairline);
+      text-align: left;
+    }
+    .genome-table td:last-child {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    /* Sliders & Controls */
+    .controls-grid {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .control-item {
+      display: grid;
+      gap: 4px;
+    }
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .control-inputs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 78px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 28px;
+      margin: 0;
+    }
+    input[type="number"], input[type="text"], select {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 6px var(--space-sm);
+      min-height: 36px;
+      width: 100%;
+    }
+    select { padding-right: var(--space-lg); }
+    .seed-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Telemetry Charts Grid */
+    .telemetry-section {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .chart-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .chart-current {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .chart-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 112px;
+      height: 112px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .chart-canvas {
+      display: block;
+      width: 100%;
+      height: 112px;
+    }
+
+    /* Fork & Snapshot Strip */
+    .fork-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Collapsible Laboratory Notebook */
+    details.lab-notebook {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    details.lab-notebook > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      color: var(--on-surface);
+      padding: var(--space-xs) 0;
+    }
+    details.lab-notebook > summary::-webkit-details-marker { display: none; }
+    .notebook-content {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .notebook-block h3 {
+      font-size: var(--subhead-size);
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+    .notebook-block p, .notebook-block li {
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 65ch;
+      margin-top: 0;
+      margin-bottom: var(--space-sm);
+    }
+    .math-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      overflow-x: auto;
+      margin-bottom: var(--space-sm);
+      line-height: 1.65;
+    }
+
+    /* Data tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .data-table th {
+      text-align: left;
+      color: var(--on-surface-variant);
+      border-bottom: var(--hairline-strong);
+      padding: 6px;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+    .data-table td {
+      padding: 6px;
+      border-bottom: var(--hairline);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Container queries & Responsive */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 440px) {
+      .split-workbench { grid-template-columns: 1fr; }
+      .readout-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 1060px) {
+      .hero-header { grid-template-columns: 1fr; align-items: start; }
+      .transport-bar { justify-content: flex-start; }
+      .observatory-grid { grid-template-columns: 1fr; }
+      .mode-ribbon { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+      .panel, .hero-header { padding: var(--space-md); }
+      .readout-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-workbench { grid-template-columns: 1fr; }
+      .vivarium-well { min-height: 300px; }
+      .btn { min-height: 44px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HEADER / INSTRUMENT DECK -->
+    <header class="hero-header card-wrapper">
+      <div>
+        <div class="coord-row">
+          <span class="coord-tag">VESTIGIA SUB-BASEMENT // BENCH V-04</span>
+          <span class="specimen-pill" id="specimen-pill">MODE 02 · DRIFTLIGHT ECOLOGY</span>
+        </div>
+        <h1 class="title">DRIFTLIGHT — <em>The VESTIGIA Semantic Vivarium</em></h1>
+        <p class="deck-sub">An experimental ecology of inherited dynamical patterns. Cultivate, perturb, couple, reconstruct, and observe emergent attractors across a toroidal black-glass field.</p>
+      </div>
+
+      <div class="header-ops">
+        <div class="readout-strip">
+          <div class="readout-cell">
+            <div class="mono-label">Tick</div>
+            <div class="readout-val tabular" id="hdr-tick">0</div>
+          </div>
+          <div class="readout-cell">
+            <div class="mono-label">Active Units</div>
+            <div class="readout-val tabular" id="hdr-pop">0</div>
+          </div>
+          <div class="readout-cell">
+            <div class="mono-label">Lineages</div>
+            <div class="readout-val tabular" id="hdr-lin">0</div>
+          </div>
+          <div class="readout-cell">
+            <div class="mono-label">Seed</div>
+            <div class="readout-val tabular" id="hdr-seed">hearth-04</div>
+          </div>
+        </div>
+        <div class="transport-bar">
+          <button type="button" class="btn btn-primary" id="btn-play-pause" onclick="togglePlayPause()">Pause</button>
+          <button type="button" class="btn" id="btn-step" onclick="stepOnce()">Step +1</button>
+          <button type="button" class="btn" id="btn-reseed" onclick="reseedRandom()">Reseed</button>
+          <button type="button" class="btn btn-violet" id="btn-fork" onclick="forkCurrentRun()">Fork Run</button>
+          <button type="button" class="btn btn-danger" id="btn-reset" onclick="handleReset(this)">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 5 EXPERIMENTAL MODES -->
+    <nav class="mode-ribbon" aria-label="Experimental Modes">
+      <button type="button" class="mode-tab" data-mode="genesis" onclick="setMode('genesis')">
+        <span class="mode-num">01 · BASELINE</span>
+        <span class="mode-name">Cellular Genesis</span>
+      </button>
+      <button type="button" class="mode-tab active" data-mode="ecology" onclick="setMode('ecology')">
+        <span class="mode-num">02 · VIVARIUM</span>
+        <span class="mode-name">Driftlight Ecology</span>
+      </button>
+      <button type="button" class="mode-tab" data-mode="relational" onclick="setMode('relational')">
+        <span class="mode-num">03 · COUPLING</span>
+        <span class="mode-name">Relational Field</span>
+      </button>
+      <button type="button" class="mode-tab" data-mode="reconstruct" onclick="setMode('reconstruct')">
+        <span class="mode-num">04 · BRANCHING</span>
+        <span class="mode-name">Breathprint Reconstruction</span>
+      </button>
+      <button type="button" class="mode-tab" data-mode="attractor" onclick="setMode('attractor')">
+        <span class="mode-num">05 · PHASE SPACE</span>
+        <span class="mode-name">Attractor Observatory</span>
+      </button>
+    </nav>
+
+    <!-- INLINE STATUS BANNER -->
+    <div class="status-banner" id="status-banner" role="status" aria-live="polite">
+      <span id="status-text">Observatory initialized. Click any organism in the vivarium to inspect its breathprint, bounded memory, and state trajectory.</span>
+      <span class="mono-label" id="status-coord">TORUS 100×68 · PRNG VERIFIED</span>
+    </div>
+
+    <!-- MAIN OBSERVATORY -->
+    <section class="observatory-grid">
+
+      <!-- LEFT: VIVARIUM CANVAS + MODE WORKBENCH -->
+      <div class="vivarium-column">
+        <div class="panel">
+          <div class="canvas-toolbar">
+            <div class="tool-group" id="vivarium-tools">
+              <button type="button" class="tool-btn active" data-tool="inspect" onclick="setCanvasTool('inspect')">Inspect</button>
+              <button type="button" class="tool-btn" data-tool="pulse" onclick="setCanvasTool('pulse')">Perturb Pulse</button>
+              <button type="button" class="tool-btn" data-tool="nutrient" onclick="setCanvasTool('nutrient')">Seed Nutrient</button>
+              <button type="button" class="tool-btn" data-tool="transplant" onclick="setCanvasTool('transplant')">Transplant Selected</button>
+            </div>
+            <div class="tool-group">
+              <button type="button" class="tool-btn active" id="btn-trails" onclick="toggleOverlay('trails')">Trails: On</button>
+              <button type="button" class="tool-btn active" id="btn-field" onclick="toggleOverlay('field')">Substrate: On</button>
+              <button type="button" class="tool-btn" id="btn-links" onclick="toggleOverlay('links')">Coupling Arcs: Off</button>
+            </div>
+          </div>
+
+          <div class="vivarium-well">
+            <canvas id="vivarium-canvas" width="800" height="540" aria-label="Toroidal artificial life vivarium simulation canvas"></canvas>
+            <div class="well-overlay-tl" id="canvas-hud-tl">DRIFTLIGHT FIELD · TOROIDAL</div>
+            <div class="well-overlay-br" id="canvas-hud-br">TOOL: INSPECT</div>
+          </div>
+        </div>
+
+        <!-- MODE WORKBENCH (DYNAMICALLY RELEVANT TO ACTIVE MODE) -->
+        <div class="panel card-wrapper" id="mode-workbench">
+
+          <!-- MODE 1 WORKBENCH: CELLULAR GENESIS -->
+          <div id="wb-genesis" class="workbench-body hidden">
+            <div class="panel-head">
+              <div>
+                <div class="mono-label">Mode 01 · Conway Toroidal CA</div>
+                <h2 class="panel-title">Cellular Genesis Ruleset</h2>
+              </div>
+              <div class="tool-group">
+                <button type="button" class="btn btn-sm" onclick="applyCaPreset('life')">Conway B3/S23</button>
+                <button type="button" class="btn btn-sm" onclick="applyCaPreset('highlife')">HighLife B36/S23</button>
+                <button type="button" class="btn btn-sm" onclick="applyCaPreset('seeds')">Seeds B2/S</button>
+                <button type="button" class="btn btn-sm" onclick="applyCaPreset('daynight')">Day&amp;Night B3678/S34678</button>
+              </div>
+            </div>
+            <div class="rule-grid">
+              <div>
+                <div class="mono-label" style="margin-bottom:4px;">Birth Neighbor Counts (B)</div>
+                <div class="bs-row" id="ca-birth-row"></div>
+              </div>
+              <div>
+                <div class="mono-label" style="margin-bottom:4px;">Survival Neighbor Counts (S)</div>
+                <div class="bs-row" id="ca-survive-row"></div>
+              </div>
+            </div>
+            <div class="tool-group">
+              <button type="button" class="btn btn-sm btn-emerald" onclick="seedCaPattern('glider')">Drop Glider</button>
+              <button type="button" class="btn btn-sm btn-emerald" onclick="seedCaPattern('rpentomino')">Drop R-Pentomino</button>
+              <button type="button" class="btn btn-sm btn-emerald" onclick="seedCaPattern('pulsar')">Drop Pulsar</button>
+              <button type="button" class="btn btn-sm" onclick="seedCaPattern('soup')">Random Soup (30%)</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="seedCaPattern('clear')">Clear Grid</button>
+            </div>
+          </div>
+
+          <!-- MODE 2 WORKBENCH: DRIFTLIGHT ECOLOGY -->
+          <div id="wb-ecology" class="workbench-body">
+            <div class="panel-head">
+              <div>
+                <div class="mono-label">Mode 02 · Heritable Ecological Dynamics</div>
+                <h2 class="panel-title">Active Lineage Ledger</h2>
+              </div>
+              <div class="tool-group">
+                <button type="button" class="btn btn-sm" onclick="injectGlobalShock()">Global Thermal Shock</button>
+                <button type="button" class="btn btn-sm btn-emerald" onclick="spawnRandomOrganism()">Introduce Variant</button>
+              </div>
+            </div>
+            <p style="margin:0; color:var(--on-surface-variant);">
+              Organisms harvest local substrate tuned by their heritable niche preference <em>ν</em>, retain bounded history via <em>ρ</em>, and divide when energy exceeds threshold 1.45. Click a lineage row to highlight its living descendants.
+            </p>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Lineage</th>
+                    <th>Count</th>
+                    <th>Mean Energy</th>
+                    <th>Mean ω</th>
+                    <th>Mean κ</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="lineage-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- MODE 3 WORKBENCH: RELATIONAL FIELD -->
+          <div id="wb-relational" class="workbench-body hidden">
+            <div class="panel-head">
+              <div>
+                <div class="mono-label">Mode 03 · Coupled Dynamical Field</div>
+                <h2 class="panel-title">Coupling &amp; Synchronization Regime</h2>
+              </div>
+              <div class="tool-group">
+                <button type="button" class="btn btn-sm" onclick="setCouplingRegime(0.0, false)">Uncoupled (K=0)</button>
+                <button type="button" class="btn btn-sm btn-emerald" onclick="setCouplingRegime(0.75, true)">Resonant (K=0.75)</button>
+                <button type="button" class="btn btn-sm btn-violet" onclick="setCouplingRegime(2.2, true)">Over-Coupled (K=2.2)</button>
+              </div>
+            </div>
+            <div class="split-workbench">
+              <div class="kv-box">
+                <div class="mono-label">Local Order Parameter R_sync</div>
+                <div class="readout-val tabular" id="rel-rsync">0.000</div>
+                <p style="margin:6px 0 0; font-size:0.85rem; color:var(--on-surface-variant);">
+                  Measures cosine phase alignment between neighboring organisms within interaction radius.
+                </p>
+              </div>
+              <div class="kv-box">
+                <div class="mono-label">Mutual Energy Exchange</div>
+                <div style="margin-top:6px; display:flex; align-items:center; gap:var(--space-sm);">
+                  <button type="button" class="btn btn-sm btn-emerald" id="btn-energy-exchange" onclick="toggleEnergyExchange()">Exchange: Off</button>
+                </div>
+                <p style="margin:6px 0 0; font-size:0.85rem; color:var(--on-surface-variant);">
+                  When active, phase-aligned neighbors share surplus energy gradients.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODE 4 WORKBENCH: BREATHPRINT RECONSTRUCTION -->
+          <div id="wb-reconstruct" class="workbench-body hidden">
+            <div class="panel-head">
+              <div>
+                <div class="mono-label">Mode 04 · Parameter Encoding &amp; Branch Divergence</div>
+                <h2 class="panel-title">Breathprint Reconstruction Bench</h2>
+              </div>
+              <div class="tool-group">
+                <button type="button" class="btn btn-sm btn-primary" onclick="encodeSelectedBreathprint()">Encode Selected</button>
+                <button type="button" class="btn btn-sm btn-emerald" onclick="reconstructFromEncoded()">Reconstruct Organism</button>
+              </div>
+            </div>
+            <div class="split-workbench">
+              <div class="control-item">
+                <div class="control-label-row">
+                  <label class="mono-label" for="breathprint-box">Compact Breathprint Encoding</label>
+                  <label class="mono-label" style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+                    <input type="checkbox" id="chk-include-history" checked onchange="onIncludeHistoryChange(this.checked)">
+                    Include History Summary
+                  </label>
+                </div>
+                <textarea id="breathprint-box" class="code-well" spellcheck="false" placeholder="Select an organism and click Encode Selected, or paste a BP1 breathprint string..."></textarea>
+              </div>
+              <div>
+                <div class="mono-label" style="margin-bottom:6px;">Active Original vs. Reconstructed Branches</div>
+                <div style="overflow-x:auto;">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Pair</th>
+                        <th>State Div ||Δs||</th>
+                        <th>Spatial Δ</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recon-table-body">
+                      <tr><td colspan="4" style="color:var(--on-surface-variant);">No reconstructed branches yet. Encode an organism and spawn a branch.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <p style="margin:0; font-size:0.85rem; color:var(--on-surface-variant);">
+              Note: Reconstruction initializes a new dynamical trajectory using compressed parameters and summary moments modulated by Reconstruction Fidelity. Divergence measures Euclidean separation between distinct branches—not identity loss.
+            </p>
+          </div>
+
+          <!-- MODE 5 WORKBENCH: ATTRACTOR OBSERVATORY -->
+          <div id="wb-attractor" class="workbench-body hidden">
+            <div class="panel-head">
+              <div>
+                <div class="mono-label">Mode 05 · 2D State-Space Projection</div>
+                <h2 class="panel-title">Attractor Observatory</h2>
+              </div>
+              <div class="tool-group">
+                <select id="attractor-plane" aria-label="Projection Plane" onchange="setAttractorPlane(this.value)">
+                  <option value="s0s1">Plane (s₀, s₁) — Oscillator Phase</option>
+                  <option value="s2s3">Plane (s₂, s₃) — Affinity &amp; Energy Coupling</option>
+                </select>
+                <button type="button" class="btn btn-sm btn-violet" onclick="perturbTrackedAttractor()">Perturb Trajectory (Δs)</button>
+              </div>
+            </div>
+            <div class="split-workbench">
+              <div class="phase-well">
+                <canvas id="attractor-canvas" width="380" height="240" aria-label="2D phase space trajectory projection"></canvas>
+              </div>
+              <div class="controls-grid">
+                <div class="kv-box">
+                  <div class="mono-label">Observed Target</div>
+                  <div class="kv-val" id="att-target">Population Centroid</div>
+                </div>
+                <div class="kv-box">
+                  <div class="mono-label">Pre-Shock Regime Distance</div>
+                  <div class="kv-val tabular" id="att-dist">0.000</div>
+                </div>
+                <div class="kv-box">
+                  <div class="mono-label">Regime Return Status</div>
+                  <div class="kv-val" id="att-return">Awaiting perturbation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RIGHT: ORGANISM INSPECTOR & EXPERIMENTAL INSTRUMENTS -->
+      <aside class="rack-column">
+
+        <!-- ORGANISM INSPECTOR -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="mono-label">Specimen Probe</div>
+              <h2 class="panel-title">Organism &amp; Lineage Inspector</h2>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-follow-lineage" onclick="toggleFollowLineage()" disabled>Follow Lineage</button>
+          </div>
+
+          <div id="inspector-empty" class="inspector-empty">
+            <div class="mono-label" style="color:var(--primary); margin-bottom:4px;">No Specimen Selected</div>
+            Click any luminous organism in the vivarium canvas to read its ID, lineage, inherited breathprint parameters, 4D state vector, and bounded memory buffer.
+          </div>
+
+          <div id="inspector-active" class="hidden">
+            <div class="kv-grid">
+              <div class="kv-box">
+                <div class="mono-label">Organism / Lineage</div>
+                <div class="kv-val tabular" id="insp-id">—</div>
+              </div>
+              <div class="kv-box">
+                <div class="mono-label">Energy / Age</div>
+                <div class="kv-val tabular" id="insp-ea">—</div>
+              </div>
+              <div class="kv-box">
+                <div class="mono-label">Local Affinity</div>
+                <div class="kv-val tabular" id="insp-aff">—</div>
+              </div>
+              <div class="kv-box">
+                <div class="mono-label">Memory Depth Used</div>
+                <div class="kv-val tabular" id="insp-mem">—</div>
+              </div>
+            </div>
+
+            <div class="state-bars" id="insp-state-bars"></div>
+
+            <div style="margin-top:var(--space-sm);">
+              <div class="mono-label" style="margin-bottom:4px;">Bounded Memory Trace (s₀, s₁)</div>
+              <div style="background:var(--background); border:var(--hairline); border-radius:var(--rounded); height:64px; min-height:64px; overflow:hidden;">
+                <canvas id="insp-memory-canvas" style="display:block; width:100%; height:64px;" aria-label="Selected organism bounded memory trace"></canvas>
+              </div>
+            </div>
+
+            <table class="genome-table">
+              <thead>
+                <tr><th>Breathprint Parameter</th><th>Symbol</th><th>Value</th></tr>
+              </thead>
+              <tbody id="insp-genome-body"></tbody>
+            </table>
+
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-top:var(--space-md);">
+              <button type="button" class="btn btn-sm btn-primary" onclick="encodeAndJump()">Encode Breathprint</button>
+              <button type="button" class="btn btn-sm btn-emerald" onclick="armTransplant()">Transplant</button>
+              <button type="button" class="btn btn-sm btn-violet" onclick="nudgeSelected()">Perturb Specimen</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- EXPERIMENTAL CONTROLS -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="mono-label">Instrument Parameters</div>
+              <h2 class="panel-title">Dynamical Controls</h2>
+            </div>
+            <span class="mono-label" id="fork-badge" style="color:var(--violet);">MAIN RUN</span>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-item">
+              <div class="control-label-row">
+                <label class="mono-label" for="sl-mutation">Mutation Rate (σ_mut)</label>
+              </div>
+              <div class="control-inputs">
+                <input type="range" id="sl-mutation" min="0" max="0.25" step="0.005" value="0.04" oninput="syncSlider('mutationRate', this.value, 'num-mutation')">
+                <input type="number" id="num-mutation" aria-label="Mutation Rate numeric input" min="0" max="0.25" step="0.005" value="0.04" oninput="syncNumber('mutationRate', this.value, 'sl-mutation')">
+              </div>
+            </div>
+
+            <div class="control-item">
+              <div class="control-label-row">
+                <label class="mono-label" for="sl-memdepth">Memory Depth (Ticks)</label>
+              </div>
+              <div class="control-inputs">
+                <input type="range" id="sl-memdepth" min="4" max="64" step="1" value="20" oninput="syncSlider('memoryDepth', this.value, 'num-memdepth')">
+                <input type="number" id="num-memdepth" aria-label="Memory Depth numeric input" min="4" max="64" step="1" value="20" oninput="syncNumber('memoryDepth', this.value, 'sl-memdepth')">
+              </div>
+            </div>
+
+            <div class="control-item">
+              <div class="control-label-row">
+                <label class="mono-label" for="sl-noise">Environmental Noise (ε)</label>
+              </div>
+              <div class="control-inputs">
+                <input type="range" id="sl-noise" min="0" max="0.30" step="0.005" value="0.03" oninput="syncSlider('envNoise', this.value, 'num-noise')">
+                <input type="number" id="num-noise" aria-label="Environmental Noise numeric input" min="0" max="0.30" step="0.005" value="0.03" oninput="syncNumber('envNoise', this.value, 'sl-noise')">
+              </div>
+            </div>
+
+            <div class="control-item">
+              <div class="control-label-row">
+                <label class="mono-label" for="sl-resource">Resource Abundance</label>
+              </div>
+              <div class="control-inputs">
+                <input type="range" id="sl-resource" min="0.2" max="2.5" step="0.05" value="1.15" oninput="syncSlider('resourceAbundance', this.value, 'num-resource')">
+                <input type="number" id="num-resource" aria-label="Resource Abundance numeric input" min="0.2" max="2.5" step="0.05" value="1.15" oninput="syncNumber('resourceAbundance', this.value, 'sl-resource')">
+              </div>
+            </div>
+
+            <div class="control-item">
+              <div class="control-label-row">
+                <label class="mono-label" for="sl-coupling">Relational Coupling (K)</label>
+              </div>
+              <div class="control-inputs">
+                <input type="range" id="sl-coupling" min="0" max="2.5" step="0.05" value="0.55" oninput="syncSlider('coupling', this.value, 'num-coupling')">
+                <input type="number" id="num-coupling" aria-label="Relational Coupling numeric input" min="0" max="2.5" step="0.05" value="0.55" oninput="syncNumber('coupling', this.value, 'sl-coupling')">
+              </div>
+            </div>
+
+            <div class="control-item">
+              <div class="control-label-row">
+                <label class="mono-label" for="sl-retention">State Retention (ρ)</label>
+              </div>
+              <div class="control-inputs">
+                <input type="range" id="sl-retention" min="0" max="0.95" step="0.02" value="0.35" oninput="syncSlider('stateRetention', this.value, 'num-retention')">
+                <input type="number" id="num-retention" aria-label="State Retention numeric input" min="0" max="0.95" step="0.02" value="0.35" oninput="syncNumber('stateRetention', this.value, 'sl-retention')">
+              </div>
+            </div>
+
+            <div class="control-item">
+              <div class="control-label-row">
+                <label class="mono-label" for="sl-fidelity">Reconstruction Fidelity</label>
+              </div>
+              <div class="control-inputs">
+                <input type="range" id="sl-fidelity" min="0.1" max="1.0" step="0.02" value="0.88" oninput="syncSlider('reconFidelity', this.value, 'num-fidelity')">
+                <input type="number" id="num-fidelity" aria-label="Reconstruction Fidelity numeric input" min="0.1" max="1.0" step="0.02" value="0.88" oninput="syncNumber('reconFidelity', this.value, 'sl-fidelity')">
+              </div>
+            </div>
+
+            <div class="control-item">
+              <div class="control-label-row">
+                <label class="mono-label" for="sl-poplimit">Population Cap</label>
+              </div>
+              <div class="control-inputs">
+                <input type="range" id="sl-poplimit" min="30" max="260" step="5" value="140" oninput="syncSlider('popLimit', this.value, 'num-poplimit')">
+                <input type="number" id="num-poplimit" aria-label="Population Cap numeric input" min="30" max="260" step="5" value="140" oninput="syncNumber('popLimit', this.value, 'sl-poplimit')">
+              </div>
+            </div>
+
+            <div class="control-item">
+              <div class="control-label-row">
+                <label class="mono-label" for="sl-speed">Simulation Speed (×)</label>
+              </div>
+              <div class="control-inputs">
+                <input type="range" id="sl-speed" min="0.25" max="4.0" step="0.25" value="1.0" oninput="syncSlider('simSpeed', this.value, 'num-speed')">
+                <input type="number" id="num-speed" aria-label="Simulation Speed numeric input" min="0.25" max="4.0" step="0.25" value="1.0" oninput="syncNumber('simSpeed', this.value, 'sl-speed')">
+              </div>
+            </div>
+
+            <div class="control-item">
+              <label class="mono-label" for="input-seed">Deterministic Seed</label>
+              <div class="seed-row">
+                <input type="text" id="input-seed" value="hearth-04" spellcheck="false">
+                <button type="button" class="btn btn-sm" onclick="applyCustomSeed()">Apply Seed</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </section>
+
+    <!-- REAL-TIME TELEMETRY GRAPHS (7 REQUIRED SERIES) -->
+    <section class="telemetry-section" aria-label="Real-time Telemetry Charts">
+      <div class="panel-head" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">
+        <div>
+          <div class="mono-label">Time-Series Telemetry · Rolling 180 Samples</div>
+          <h2 class="panel-title">Live Dynamical Metrics</h2>
+        </div>
+        <div class="mono-label" id="fork-compare-summary">No fork baseline pinned</div>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="chart-card">
+          <div class="chart-head">
+            <span class="mono-label">Population (N)</span>
+            <span class="chart-current" id="val-pop">0</span>
+          </div>
+          <div class="chart-well"><canvas class="chart-canvas" id="chart-pop"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <span class="mono-label">Lineage Diversity (H')</span>
+            <span class="chart-current" id="val-div">0.00</span>
+          </div>
+          <div class="chart-well"><canvas class="chart-canvas" id="chart-div"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <span class="mono-label">Mean Energy (Ē)</span>
+            <span class="chart-current" id="val-eng">0.00</span>
+          </div>
+          <div class="chart-well"><canvas class="chart-canvas" id="chart-eng"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <span class="mono-label">State Dispersion (σ_s)</span>
+            <span class="chart-current" id="val-disp">0.00</span>
+          </div>
+          <div class="chart-well"><canvas class="chart-canvas" id="chart-disp"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <span class="mono-label">Neighbor Sync (R_sync)</span>
+            <span class="chart-current" id="val-sync">0.00</span>
+          </div>
+          <div class="chart-well"><canvas class="chart-canvas" id="chart-sync"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <span class="mono-label">Parent–Offspring Sim</span>
+            <span class="chart-current" id="val-sim">1.00</span>
+          </div>
+          <div class="chart-well"><canvas class="chart-canvas" id="chart-sim"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <span class="mono-label">Reconstruction Error</span>
+            <span class="chart-current" id="val-recon">—</span>
+          </div>
+          <div class="chart-well"><canvas class="chart-canvas" id="chart-recon"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORK COMPARISON & JSON SNAPSHOT EXPORT / IMPORT -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="mono-label">Reproducibility &amp; Branch Provenance</div>
+          <h2 class="panel-title">Snapshot Serialization &amp; Fork Comparator</h2>
+        </div>
+        <div class="tool-group">
+          <button type="button" class="btn btn-sm btn-primary" onclick="exportSnapshotJson()">Export JSON Snapshot</button>
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('snapshot-file-input').click()">Import JSON File</button>
+          <input type="file" id="snapshot-file-input" accept=".json,application/json" class="hidden" onchange="importSnapshotFile(this)">
+          <button type="button" class="btn btn-sm btn-violet" onclick="restorePinnedFork()">Restore Pinned Fork</button>
+        </div>
+      </div>
+
+      <div class="fork-row">
+        <div>
+          <label class="mono-label" for="snapshot-json-box" style="display:block; margin-bottom:4px;">Complete Snapshot JSON (Includes Seed, PRNG State &amp; Memory Buffers)</label>
+          <textarea id="snapshot-json-box" class="code-well" spellcheck="false" placeholder="Click Export JSON Snapshot to serialize the full state, or paste a snapshot JSON here and click Load Pasted JSON."></textarea>
+          <div style="margin-top:var(--space-xs); display:flex; gap:var(--space-sm);">
+            <button type="button" class="btn btn-sm" onclick="loadPastedSnapshot()">Load Pasted JSON</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="mono-label" style="margin-bottom:4px;">Pinned Fork Delta ($3 Photo-Matic Branch Log)</div>
+          <div class="kv-box" id="fork-box" style="min-height:112px;">
+            <div style="color:var(--on-surface-variant);">
+              Click <strong>Fork Run</strong> in the transport bar to snapshot the current ecology as a reproducible baseline, then alter coupling, noise, or mutation and compare real-time divergence here.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE LABORATORY NOTEBOOK -->
+    <details class="lab-notebook">
+      <summary>
+        <span>Laboratory Notebook — Mathematical Equations, Epistemic Boundaries &amp; Mall Marginalia</span>
+        <span class="mono-label" style="color:var(--primary);">Expand Documentation</span>
+      </summary>
+      <div class="notebook-content">
+        <div class="notebook-block">
+          <h3>1. Numerical Update Equations</h3>
+          <p>Each organism carries position <strong>p</strong> on a 100×68 torus, velocity <strong>v</strong>, internal state vector <strong>s</strong> ∈ ℝ⁴, bounded memory ring buffer <em>M</em>, and an 8-parameter heritable genome ("breathprint").</p>
+          <div class="math-well">
+            ds₀/dt = (1 − r²)s₀ − ωs₁ + 0.25s₂ + C₀ + ρ(m̄₀ − s₀) + ε·ξ₀<br>
+            ds₁/dt = (1 − r²)s₁ + ωs₀ − 0.25s₃ + C₁ + ρ(m̄₁ − s₁) + ε·ξ₁<br>
+            ds₂/dt = −γ(s₂ − α_env) + 0.3(s₀s₁ − s₂) + C₂ + ρ(m̄₂ − s₂) + ε·ξ₂<br>
+            ds₃/dt = −γ(s₃ − (E_norm − 0.5)) − 0.3s₂ + C₃ + ρ(m̄₃ − s₃) + ε·ξ₃
+          </div>
+          <p>Here <em>r² = s₀² + s₁²</em>, <em>ω</em> is intrinsic phase frequency, <em>γ</em> is relaxation damping, <em>ρ</em> is State Retention pulling toward the organism's bounded memory centroid <em>m̄</em>, and <em>C</em> is the neighbor vector coupling weighted by <em>K · κ_i</em>.</p>
+        </div>
+
+        <div class="notebook-block">
+          <h3>2. Ecology, Inheritance &amp; Reconstruction</h3>
+          <p>Local substrate cells regenerate logistically: <em>ΔR = r·R(1 − R/K_cap) + R₀</em>. Harvesting scales with environmental niche match <em>α = 1 − |ν − α_cell|</em>. Division occurs when <em>E &gt; 1.45</em>, transmitting <em>g_child = g_parent + N(0, σ_mut)</em>.</p>
+          <div class="math-well">
+            H' = −Σ p_k ln(p_k) &nbsp;&nbsp;(Lineage Shannon Diversity)<br>
+            R_sync = mean_neighbors( cos(s_i, s_j) ) &nbsp;&nbsp;(Coupled Alignment)<br>
+            E_recon = || s_orig(t) − s_recon(t) ||₂ &nbsp;&nbsp;(Branch Divergence)
+          </div>
+          <p>In Mode 4, Breathprint Reconstruction encodes the genome and optional summary statistics <em>[m̄, σ_M]</em> modulated by Reconstruction Fidelity, spawning a distinct dynamical branch whose divergence is measured rather than suppressed.</p>
+        </div>
+
+        <div class="notebook-block">
+          <h3>3. Measured Properties vs. Metaphor</h3>
+          <p><strong>Measured quantities:</strong> state-vector dispersion, Shannon lineage entropy, local cosine synchronization, parent–offspring parameter similarity, Euclidean divergence between original and reconstructed branches, and post-perturbation return distance in phase space.</p>
+          <p><strong>Epistemic boundary:</strong> Following VESTIGIA architectural guardrails (<em>"Archives are maps, not cages"</em> and <em>"inclusion ≠ causal proof"</em>), this toy dynamical system is an empirical instrument for exploring coupled nonlinear dynamics and heritable parameter drift. It is not evidence of consciousness, sentience, or a validated measurement of personal identity.</p>
+          <p style="font-size:0.85rem;"><em>Sub-Basement Marginalia:</em> Filed beneath the shuttered arcade and the $3 Photo-Matic booth. Remember Cow's rule: <em>do not build shelves merely so shelves can have shelves.</em></p>
+        </div>
+      </div>
+    </details>
+
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       DRIFTLIGHT — Deterministic Emergent Numerical Engine
+       ========================================================================= */
+
+    // Palette synced with :root tokens for canvas rendering
+    const PALETTE = {
+      bg: '#06080d',
+      bgLow: '#0a0e16',
+      grid: '#1d283b',
+      text: '#f2ece1',
+      muted: '#9ba8bf',
+      marigold: '#e8a849',
+      emerald: '#4fd19e',
+      violet: '#a98af0',
+      copper: '#d97a54',
+      sky: '#7cc4e8',
+      error: '#f27474'
+    };
+
+    const WORLD_W = 100;
+    const WORLD_H = 68;
+    const GW = 40;
+    const GH = 27;
+    const CA_W = 80;
+    const CA_H = 54;
+    const INTERACT_R = 10.5;
+    const MAX_HISTORY = 180;
+
+    // Seedable PRNG (FNV-1a + Mulberry32 + Box-Muller cached spare)
+    function hashSeed(str) {
+      let h = 2166136261 >>> 0;
+      const s = String(str || 'hearth-04');
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createRng(seedStr, rawState, spare) {
+      return {
+        seedStr: String(seedStr || 'hearth-04'),
+        state: (typeof rawState === 'number' ? rawState : hashSeed(seedStr)) >>> 0,
+        hasSpare: Boolean(spare && spare.hasSpare),
+        spareVal: spare && typeof spare.spareVal === 'number' ? spare.spareVal : 0
+      };
+    }
+
+    function randFloat(rng) {
+      let t = (rng.state += 0x6D2B79F5) >>> 0;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    function randGauss(rng) {
+      if (rng.hasSpare) {
+        rng.hasSpare = false;
+        return rng.spareVal;
+      }
+      let u = 0;
+      let v = 0;
+      while (u <= 1e-12) u = randFloat(rng);
+      v = randFloat(rng);
+      const mag = Math.sqrt(-2.0 * Math.log(u));
+      const z0 = mag * Math.cos(2.0 * Math.PI * v);
+      const z1 = mag * Math.sin(2.0 * Math.PI * v);
+      rng.spareVal = z1;
+      rng.hasSpare = true;
+      return z0;
+    }
+
+    function clamp(v, lo, hi) {
+      return v < lo ? lo : (v > hi ? hi : v);
+    }
+
+    function torusDelta(a, b, span) {
+      let d = b - a;
+      if (d > span * 0.5) d -= span;
+      if (d < -span * 0.5) d += span;
+      return d;
+    }
+
+    function wrapCoord(v, span) {
+      let r = v % span;
+      if (r < 0) r += span;
+      return r;
+    }
+
+    function hueToRgbString(hue, sat, lit, alpha) {
+      return `hsla(${Math.round(hue)}, ${sat}%, ${lit}%, ${alpha})`;
+    }
+
+    // Core simulation state
+    let sim = null;
+    let uiState = {
+      mode: 'ecology',
+      running: true,
+      canvasTool: 'inspect',
+      showTrails: true,
+      showField: true,
+      showLinks: false,
+      selectedId: null,
+      followedLineageId: null,
+      attractorPlane: 's0s1',
+      includeHistoryInEncode: true,
+      pinnedFork: null
+    };
+
+    function defaultParams() {
+      return {
+        mutationRate: 0.04,
+        memoryDepth: 20,
+        envNoise: 0.03,
+        resourceAbundance: 1.15,
+        coupling: 0.55,
+        stateRetention: 0.35,
+        reconFidelity: 0.88,
+        popLimit: 140,
+        simSpeed: 1.0,
+        energyExchange: false
+      };
+    }
+
+    function createInitialGrid(rng, abundance) {
+      const cells = GW * GH;
+      const resource = new Array(cells);
+      const affinity = new Array(cells);
+      const phaseA = randFloat(rng) * Math.PI * 2;
+      const phaseB = randFloat(rng) * Math.PI * 2;
+      for (let gy = 0; gy < GH; gy++) {
+        for (let gx = 0; gx < GW; gx++) {
+          const i = gy * GW + gx;
+          const nx = (gx / GW) * Math.PI * 2;
+          const ny = (gy / GH) * Math.PI * 2;
+          const niche = 0.55 * Math.sin(nx + phaseA) * Math.cos(ny + phaseB) +
+                        0.35 * Math.cos(2 * nx - ny + phaseB);
+          affinity[i] = clamp(niche, -1, 1);
+          resource[i] = clamp(0.45 * abundance + 0.35 * randFloat(rng) * abundance, 0.05, 2.5);
+        }
+      }
+      return { resource, affinity };
+    }
+
+    const CORE_HUES = [38, 156, 268, 18]; // marigold, emerald, violet, copper
+
+    function createOrganism(rng, id, lineageId, parentId, x, y, genome, stateVec, energy, branchTag, pairId) {
+      return {
+        id: id,
+        lineageId: lineageId,
+        parentId: parentId || null,
+        branchTag: branchTag || 'origin',
+        pairId: pairId || null,
+        x: wrapCoord(x, WORLD_W),
+        y: wrapCoord(y, WORLD_H),
+        vx: (randFloat(rng) - 0.5) * 0.4,
+        vy: (randFloat(rng) - 0.5) * 0.4,
+        s: stateVec ? stateVec.slice(0, 4) : [
+          (randFloat(rng) - 0.5) * 1.4,
+          (randFloat(rng) - 0.5) * 1.4,
+          (randFloat(rng) - 0.5) * 0.8,
+          (randFloat(rng) - 0.5) * 0.8
+        ],
+        g: genome,
+        memory: [],
+        trail: [],
+        energy: energy,
+        age: 0,
+        lastAffinity: 0
+      };
+    }
+
+    function randomGenome(rng, lineageIdx) {
+      const baseHue = CORE_HUES[lineageIdx % CORE_HUES.length];
+      return {
+        omega: clamp(0.08 + randFloat(rng) * 0.18, 0.02, 0.35),
+        damping: clamp(0.08 + randFloat(rng) * 0.18, 0.02, 0.40),
+        couplingGain: clamp(-0.2 + randFloat(rng) * 1.2, -1.0, 1.5),
+        chemotaxis: clamp(0.2 + randFloat(rng) * 0.9, -0.5, 1.5),
+        socialForce: clamp(-0.4 + randFloat(rng) * 1.0, -1.0, 1.0),
+        nichePref: clamp(-0.9 + randFloat(rng) * 1.8, -1.0, 1.0),
+        metabolicEff: clamp(0.45 + randFloat(rng) * 0.45, 0.3, 1.0),
+        hueSeed: wrapCoord(baseHue + (randFloat(rng) - 0.5) * 20, 360)
+      };
+    }
+
+    function initSimulation(seedStr, customParams) {
+      const rng = createRng(seedStr || 'hearth-04');
+      const params = customParams ? Object.assign(defaultParams(), customParams) : defaultParams();
+      const grid = createInitialGrid(rng, params.resourceAbundance);
+      const organisms = [];
+      const initialCount = 42;
+      let nextId = 1;
+
+      for (let i = 0; i < initialCount; i++) {
+        const lid = i % 6 + 1;
+        const g = randomGenome(rng, lid);
+        const org = createOrganism(
+          rng,
+          nextId,
+          lid,
+          null,
+          randFloat(rng) * WORLD_W,
+          randFloat(rng) * WORLD_H,
+          g,
+          null,
+          0.75 + randFloat(rng) * 0.45,
+          'origin',
+          null
+        );
+        organisms.push(org);
+        nextId++;
+      }
+
+      // Initialize CA grid for Mode 1
+      const caGrid = new Uint8Array(CA_W * CA_H);
+      for (let i = 0; i < caGrid.length; i++) {
+        caGrid[i] = randFloat(rng) < 0.24 ? 1 : 0;
+      }
+
+      sim = {
+        tick: 0,
+        nextId: nextId,
+        nextLineageId: 7,
+        rng: rng,
+        params: params,
+        grid: grid,
+        organisms: organisms,
+        reconPairs: [], // { origId, reconId, label, divergenceHistory: [] }
+        simWindow: [],  // parent-offspring similarity samples
+        attractorObs: {
+          trail: [],      // { s0, s1, s2, s3, shocked }
+          preCenter: null,
+          shockedAtTick: null,
+          minPostDist: null,
+          returned: false
+        },
+        ca: {
+          grid: caGrid,
+          age: new Uint16Array(CA_W * CA_H),
+          birth: [3],
+          survive: [2, 3],
+          lastFlips: 0
+        },
+        metrics: {
+          pop: [],
+          div: [],
+          eng: [],
+          disp: [],
+          sync: [],
+          sim: [],
+          recon: []
+        },
+        lastTelemetry: {
+          pop: initialCount,
+          div: 1.79,
+          eng: 0.95,
+          disp: 0.70,
+          sync: 0.0,
+          sim: 1.0,
+          recon: null
+        }
+      };
+
+      computeAndRecordTelemetry();
+      return sim;
+    }
+
+    // Spatial hash bucket lookup
+    function buildBuckets(organisms) {
+      const cols = 10;
+      const rows = 7;
+      const buckets = new Array(cols * rows);
+      for (let i = 0; i < buckets.length; i++) buckets[i] = [];
+      for (let i = 0; i < organisms.length; i++) {
+        const o = organisms[i];
+        const bx = Math.min(cols - 1, Math.floor((o.x / WORLD_W) * cols));
+        const by = Math.min(rows - 1, Math.floor((o.y / WORLD_H) * rows));
+        buckets[by * cols + bx].push(i);
+      }
+      return { buckets, cols, rows };
+    }
+
+    function genomeSimilarity(g1, g2) {
+      const keys = ['omega', 'damping', 'couplingGain', 'chemotaxis', 'socialForce', 'nichePref', 'metabolicEff'];
+      const scales = [0.33, 0.38, 2.5, 2.0, 2.0, 2.0, 0.7];
+      let sq = 0;
+      for (let i = 0; i < keys.length; i++) {
+        const diff = (g1[keys[i]] - g2[keys[i]]) / scales[i];
+        sq += diff * diff;
+      }
+      const rms = Math.sqrt(sq / keys.length);
+      return clamp(1 - rms * 2.2, 0, 1);
+    }
+
+    function stepCellularAutomaton() {
+      const ca = sim.ca;
+      const next = new Uint8Array(CA_W * CA_H);
+      let flips = 0;
+      let alive = 0;
+      const bSet = new Set(ca.birth);
+      const sSet = new Set(ca.survive);
+
+      for (let y = 0; y < CA_H; y++) {
+        const ym = (y - 1 + CA_H) % CA_H;
+        const yp = (y + 1) % CA_H;
+        for (let x = 0; x < CA_W; x++) {
+          const xm = (x - 1 + CA_W) % CA_W;
+          const xp = (x + 1) % CA_W;
+          const n =
+            ca.grid[ym * CA_W + xm] + ca.grid[ym * CA_W + x] + ca.grid[ym * CA_W + xp] +
+            ca.grid[y * CA_W + xm] + ca.grid[y * CA_W + xp] +
+            ca.grid[yp * CA_W + xm] + ca.grid[yp * CA_W + x] + ca.grid[yp * CA_W + xp];
+
+          const idx = y * CA_W + x;
+          const cur = ca.grid[idx];
+          const nxt = cur ? (sSet.has(n) ? 1 : 0) : (bSet.has(n) ? 1 : 0);
+          next[idx] = nxt;
+          if (nxt !== cur) flips++;
+          if (nxt) {
+            alive++;
+            ca.age[idx] = Math.min(600, ca.age[idx] + 1);
+          } else {
+            ca.age[idx] = 0;
+          }
+        }
+      }
+      ca.grid = next;
+      ca.lastFlips = flips;
+      sim.tick++;
+
+      // Record CA metrics cleanly in same telemetry slots
+      const density = alive / (CA_W * CA_H);
+      const flux = flips / (CA_W * CA_H);
+      const shannon = density > 0 && density < 1
+        ? -(density * Math.log2(density) + (1 - density) * Math.log2(1 - density))
+        : 0;
+
+      sim.lastTelemetry = {
+        pop: alive,
+        div: shannon,
+        eng: density,
+        disp: flux,
+        sync: 1 - flux,
+        sim: 1.0,
+        recon: null
+      };
+      pushMetricHistory(sim.lastTelemetry);
+    }
+
+    function stepVivarium() {
+      if (uiState.mode === 'genesis') {
+        stepCellularAutomaton();
+        return;
+      }
+
+      const p = sim.params;
+      const rng = sim.rng;
+      const orgs = sim.organisms;
+      const res = sim.grid.resource;
+      const affGrid = sim.grid.affinity;
+
+      // 1. Regenerate toroidal resource field & subtle niche drift
+      const kCap = 1.6 * p.resourceAbundance;
+      const influx = 0.008 * p.resourceAbundance;
+      for (let i = 0; i < res.length; i++) {
+        const r = res[i];
+        res[i] = clamp(r + 0.032 * r * (1 - r / kCap) + influx, 0.01, 2.8);
+      }
+
+      // 2. Spatial buckets for O(N) neighbor interaction
+      const { buckets, cols, rows } = buildBuckets(orgs);
+      const newBirths = [];
+      const dt = 0.16;
+      const syncSamples = [];
+
+      for (let i = 0; i < orgs.length; i++) {
+        const o = orgs[i];
+        const g = o.g;
+        const bx = Math.min(cols - 1, Math.floor((o.x / WORLD_W) * cols));
+        const by = Math.min(rows - 1, Math.floor((o.y / WORLD_H) * rows));
+
+        let fx = 0;
+        let fy = 0;
+        let couple = [0, 0, 0, 0];
+        let nbrCount = 0;
+        const normI = Math.hypot(o.s[0], o.s[1], o.s[2], o.s[3]) + 1e-6;
+
+        for (let dyb = -1; dyb <= 1; dyb++) {
+          const nby = (by + dyb + rows) % rows;
+          for (let dxb = -1; dxb <= 1; dxb++) {
+            const nbx = (bx + dxb + cols) % cols;
+            const cellList = buckets[nby * cols + nbx];
+            for (let k = 0; k < cellList.length; k++) {
+              const j = cellList[k];
+              if (j === i) continue;
+              const nbr = orgs[j];
+              const dx = torusDelta(o.x, nbr.x, WORLD_W);
+              const dy = torusDelta(o.y, nbr.y, WORLD_H);
+              const d2 = dx * dx + dy * dy;
+              if (d2 > INTERACT_R * INTERACT_R || d2 < 1e-8) continue;
+
+              const d = Math.sqrt(d2);
+              const ux = dx / d;
+              const uy = dy / d;
+              const w = 1 - d / INTERACT_R;
+
+              // Soft-core repulsion + social attraction/repulsion
+              if (d < 2.4) {
+                const rep = (2.4 - d) * 0.45;
+                fx -= ux * rep;
+                fy -= uy * rep;
+              } else {
+                fx += ux * g.socialForce * w * 0.14;
+                fy += uy * g.socialForce * w * 0.14;
+              }
+
+              // Coupled state interaction
+              for (let c = 0; c < 4; c++) {
+                couple[c] += (nbr.s[c] - o.s[c]) * w;
+              }
+
+              // Cosine alignment for synchronization metric
+              const normJ = Math.hypot(nbr.s[0], nbr.s[1], nbr.s[2], nbr.s[3]) + 1e-6;
+              let dot = 0;
+              for (let c = 0; c < 4; c++) dot += o.s[c] * nbr.s[c];
+              const cosSim = dot / (normI * normJ);
+              syncSamples.push(cosSim);
+
+              // Optional energy exchange in coupled pairs
+              if (p.energyExchange && cosSim > 0.65 && nbr.energy > o.energy + 0.12) {
+                const transfer = 0.012 * (nbr.energy - o.energy);
+                o.energy += transfer;
+                nbr.energy -= transfer;
+              }
+
+              nbrCount++;
+            }
+          }
+        }
+
+        // Local cell index and resource chemotaxis gradient
+        const gx = Math.min(GW - 1, Math.floor((o.x / WORLD_W) * GW));
+        const gy = Math.min(GH - 1, Math.floor((o.y / WORLD_H) * GH));
+        const cIdx = gy * GW + gx;
+        const rRight = res[gy * GW + ((gx + 1) % GW)];
+        const rLeft = res[gy * GW + ((gx - 1 + GW) % GW)];
+        const rDown = res[((gy + 1) % GH) * GW + gx];
+        const rUp = res[((gy - 1 + GH) % GH) * GW + gx];
+
+        fx += (rRight - rLeft) * g.chemotaxis * 0.55 + randGauss(rng) * p.envNoise * 0.65;
+        fy += (rDown - rUp) * g.chemotaxis * 0.55 + randGauss(rng) * p.envNoise * 0.65;
+
+        o.vx = clamp(o.vx * 0.86 + fx * dt, -1.8, 1.8);
+        o.vy = clamp(o.vy * 0.86 + fy * dt, -1.8, 1.8);
+        o.x = wrapCoord(o.x + o.vx, WORLD_W);
+        o.y = wrapCoord(o.y + o.vy, WORLD_H);
+
+        // Update bounded memory centroid
+        let mMean = [0, 0, 0, 0];
+        if (o.memory.length > 0) {
+          for (let m = 0; m < o.memory.length; m++) {
+            for (let c = 0; c < 4; c++) mMean[c] += o.memory[m][c];
+          }
+          for (let c = 0; c < 4; c++) mMean[c] /= o.memory.length;
+        } else {
+          mMean = o.s.slice();
+        }
+
+        const cScale = nbrCount > 0 ? (p.coupling * g.couplingGain) / nbrCount : 0;
+        const envAffVal = affGrid[cIdx];
+        const nicheMatch = 1 - Math.abs(g.nichePref - envAffVal); // [-1, 1]
+        o.lastAffinity = nicheMatch;
+
+        // 4D nonlinear oscillator + memory retention + coupling + noise
+        const s0 = o.s[0], s1 = o.s[1], s2 = o.s[2], s3 = o.s[3];
+        const r2 = s0 * s0 + s1 * s1;
+        const eNorm = clamp(o.energy / 1.6, 0, 1);
+        const rho = p.stateRetention;
+
+        const ds0 = (1 - r2) * s0 - g.omega * 3.5 * s1 + 0.25 * s2 + cScale * couple[0] + rho * (mMean[0] - s0);
+        const ds1 = (1 - r2) * s1 + g.omega * 3.5 * s0 - 0.25 * s3 + cScale * couple[1] + rho * (mMean[1] - s1);
+        const ds2 = -g.damping * 2.0 * (s2 - nicheMatch) + 0.3 * (s0 * s1 - s2) + cScale * couple[2] + rho * (mMean[2] - s2);
+        const ds3 = -g.damping * 2.0 * (s3 - (eNorm - 0.5)) - 0.3 * s2 + cScale * couple[3] + rho * (mMean[3] - s3);
+
+        o.s[0] = clamp(s0 + ds0 * dt + randGauss(rng) * p.envNoise, -2.5, 2.5);
+        o.s[1] = clamp(s1 + ds1 * dt + randGauss(rng) * p.envNoise, -2.5, 2.5);
+        o.s[2] = clamp(s2 + ds2 * dt + randGauss(rng) * p.envNoise, -2.5, 2.5);
+        o.s[3] = clamp(s3 + ds3 * dt + randGauss(rng) * p.envNoise, -2.5, 2.5);
+
+        // Record bounded memory buffer
+        o.memory.push([o.s[0], o.s[1], o.s[2], o.s[3], o.energy]);
+        while (o.memory.length > p.memoryDepth) o.memory.shift();
+
+        // Spatial trail
+        o.trail.push([o.x, o.y]);
+        if (o.trail.length > 14) o.trail.shift();
+
+        // Harvest resource & pay metabolic cost
+        const harvest = Math.min(res[cIdx], 0.042 * (0.55 + 0.45 * nicheMatch));
+        res[cIdx] -= harvest;
+        const speed2 = o.vx * o.vx + o.vy * o.vy;
+        const cost = 0.011 * (1.28 - 0.48 * g.metabolicEff) + 0.008 * speed2 + 0.002 * Math.abs(p.coupling * g.couplingGain);
+        o.energy += harvest - cost;
+        o.age++;
+
+        // Reproduction check
+        if (o.energy > 1.45 && (orgs.length + newBirths.length) < p.popLimit) {
+          const mut = p.mutationRate;
+          const childG = {
+            omega: clamp(g.omega + randGauss(rng) * mut * 0.15, 0.02, 0.35),
+            damping: clamp(g.damping + randGauss(rng) * mut * 0.18, 0.02, 0.40),
+            couplingGain: clamp(g.couplingGain + randGauss(rng) * mut * 1.1, -1.0, 1.5),
+            chemotaxis: clamp(g.chemotaxis + randGauss(rng) * mut * 0.9, -0.5, 1.5),
+            socialForce: clamp(g.socialForce + randGauss(rng) * mut * 0.8, -1.0, 1.0),
+            nichePref: clamp(g.nichePref + randGauss(rng) * mut * 0.9, -1.0, 1.0),
+            metabolicEff: clamp(g.metabolicEff + randGauss(rng) * mut * 0.35, 0.3, 1.0),
+            hueSeed: wrapCoord(g.hueSeed + randGauss(rng) * mut * 60, 360)
+          };
+          const childState = [
+            clamp(o.s[0] * rho + randGauss(rng) * (1 - rho) * 0.4, -2.2, 2.2),
+            clamp(o.s[1] * rho + randGauss(rng) * (1 - rho) * 0.4, -2.2, 2.2),
+            clamp(o.s[2] * rho + randGauss(rng) * (1 - rho) * 0.3, -2.2, 2.2),
+            clamp(o.s[3] * rho + randGauss(rng) * (1 - rho) * 0.3, -2.2, 2.2)
+          ];
+          const childE = o.energy * 0.42;
+          o.energy *= 0.54;
+
+          const child = createOrganism(
+            rng,
+            sim.nextId++,
+            o.lineageId,
+            o.id,
+            o.x + (randFloat(rng) - 0.5) * 3.0,
+            o.y + (randFloat(rng) - 0.5) * 3.0,
+            childG,
+            childState,
+            childE,
+            'offspring',
+            null
+          );
+          newBirths.push(child);
+
+          sim.simWindow.push(genomeSimilarity(g, childG));
+          if (sim.simWindow.length > 60) sim.simWindow.shift();
+        }
+      }
+
+      // 3. Cull dead organisms & return small detritus to substrate
+      const survivors = [];
+      for (let i = 0; i < orgs.length; i++) {
+        const o = orgs[i];
+        if (o.energy > 0) {
+          survivors.push(o);
+        } else {
+          const gx = Math.min(GW - 1, Math.floor((o.x / WORLD_W) * GW));
+          const gy = Math.min(GH - 1, Math.floor((o.y / WORLD_H) * GH));
+          res[gy * GW + gx] = clamp(res[gy * GW + gx] + 0.16, 0.01, 2.8);
+          if (uiState.selectedId === o.id) uiState.selectedId = null;
+        }
+      }
+      for (let i = 0; i < newBirths.length; i++) survivors.push(newBirths[i]);
+
+      // Emergency seed rescue only if user wants? No—never fake survival! If pop hits 0, report extinction honestly.
+      sim.organisms = survivors;
+      sim.tick++;
+
+      // 4. Update Attractor Observatory trace
+      updateAttractorObservatory();
+
+      // 5. Compute & record telemetry
+      computeAndRecordTelemetry(syncSamples);
+    }
+
+    function getAttractorTargetVector() {
+      const orgs = sim.organisms;
+      if (uiState.selectedId !== null) {
+        const found = orgs.find(o => o.id === uiState.selectedId);
+        if (found) return { label: `Organism O-${String(found.id).padStart(4, '0')}`, s: found.s.slice() };
+      }
+      if (orgs.length === 0) return { label: 'Empty Field', s: [0, 0, 0, 0] };
+      const avg = [0, 0, 0, 0];
+      for (let i = 0; i < orgs.length; i++) {
+        for (let c = 0; c < 4; c++) avg[c] += orgs[i].s[c];
+      }
+      for (let c = 0; c < 4; c++) avg[c] /= orgs.length;
+      return { label: 'Population Centroid', s: avg };
+    }
+
+    function updateAttractorObservatory() {
+      const obs = sim.attractorObs;
+      const target = getAttractorTargetVector();
+      obs.trail.push({
+        s0: target.s[0],
+        s1: target.s[1],
+        s2: target.s[2],
+        s3: target.s[3],
+        shocked: obs.shockedAtTick !== null && sim.tick >= obs.shockedAtTick
+      });
+      if (obs.trail.length > 140) obs.trail.shift();
+
+      if (obs.preCenter && obs.shockedAtTick !== null && sim.tick > obs.shockedAtTick) {
+        const d = Math.hypot(
+          target.s[0] - obs.preCenter[0],
+          target.s[1] - obs.preCenter[1],
+          target.s[2] - obs.preCenter[2],
+          target.s[3] - obs.preCenter[3]
+        );
+        if (obs.minPostDist === null || d < obs.minPostDist) obs.minPostDist = d;
+        if (d < 0.35) obs.returned = true;
+      }
+    }
+
+    function pushMetricHistory(t) {
+      const m = sim.metrics;
+      m.pop.push(t.pop);
+      m.div.push(t.div);
+      m.eng.push(t.eng);
+      m.disp.push(t.disp);
+      m.sync.push(t.sync);
+      m.sim.push(t.sim);
+      m.recon.push(t.recon === null ? NaN : t.recon);
+      const keys = Object.keys(m);
+      for (let i = 0; i < keys.length; i++) {
+        if (m[keys[i]].length > MAX_HISTORY) m[keys[i]].shift();
+      }
+    }
+
+    function computeAndRecordTelemetry(syncSamples) {
+      const orgs = sim.organisms;
+      const n = orgs.length;
+      let sumE = 0;
+      const linCounts = new Map();
+      const meanS = [0, 0, 0, 0];
+
+      for (let i = 0; i < n; i++) {
+        const o = orgs[i];
+        sumE += o.energy;
+        linCounts.set(o.lineageId, (linCounts.get(o.lineageId) || 0) + 1);
+        for (let c = 0; c < 4; c++) meanS[c] += o.s[c];
+      }
+      if (n > 0) {
+        for (let c = 0; c < 4; c++) meanS[c] /= n;
+      }
+
+      // Shannon diversity
+      let shannon = 0;
+      if (n > 0) {
+        linCounts.forEach(cnt => {
+          const p = cnt / n;
+          shannon -= p * Math.log(p);
+        });
+      }
+
+      // State-vector dispersion (RMS distance from population mean)
+      let sqDisp = 0;
+      if (n > 0) {
+        for (let i = 0; i < n; i++) {
+          const s = orgs[i].s;
+          let d2 = 0;
+          for (let c = 0; c < 4; c++) d2 += (s[c] - meanS[c]) * (s[c] - meanS[c]);
+          sqDisp += d2;
+        }
+      }
+      const disp = n > 0 ? Math.sqrt(sqDisp / n) : 0;
+
+      // Neighbor synchronization
+      let sync = 0;
+      if (syncSamples && syncSamples.length > 0) {
+        let sSum = 0;
+        for (let i = 0; i < syncSamples.length; i++) sSum += syncSamples[i];
+        sync = clamp((sSum / syncSamples.length + 1) * 0.5, 0, 1);
+      }
+
+      // Parent-offspring similarity
+      let simMean = 1.0;
+      if (sim.simWindow.length > 0) {
+        let sSum = 0;
+        for (let i = 0; i < sim.simWindow.length; i++) sSum += sim.simWindow[i];
+        simMean = sSum / sim.simWindow.length;
+      }
+
+      // Reconstruction error across active original-reconstructed pairs
+      let reconSum = 0;
+      let reconCount = 0;
+      for (let i = 0; i < sim.reconPairs.length; i++) {
+        const pair = sim.reconPairs[i];
+        const orig = orgs.find(o => o.id === pair.origId);
+        const rec = orgs.find(o => o.id === pair.reconId);
+        if (orig && rec) {
+          const err = Math.hypot(
+            orig.s[0] - rec.s[0],
+            orig.s[1] - rec.s[1],
+            orig.s[2] - rec.s[2],
+            orig.s[3] - rec.s[3]
+          );
+          reconSum += err;
+          reconCount++;
+        }
+      }
+      const reconErr = reconCount > 0 ? reconSum / reconCount : null;
+
+      sim.lastTelemetry = {
+        pop: n,
+        div: shannon,
+        eng: n > 0 ? sumE / n : 0,
+        disp: disp,
+        sync: sync,
+        sim: simMean,
+        recon: reconErr
+      };
+      pushMetricHistory(sim.lastTelemetry);
+    }
+
+    /* =========================================================================
+       CANVAS RENDERING (VIVARIUM + ATTRACTOR + 7 TELEMETRY CHARTS)
+       ========================================================================= */
+
+    function renderVivarium() {
+      const canvas = document.getElementById('vivarium-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Clear to black glass
+      ctx.fillStyle = PALETTE.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle CRT calibration grid
+      ctx.strokeStyle = 'rgba(29, 40, 59, 0.35)';
+      ctx.lineWidth = 1;
+      for (let x = 80; x < W; x += 80) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+      for (let y = 80; y < H; y += 80) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+
+      if (uiState.mode === 'genesis') {
+        renderCellularGenesis(ctx, W, H);
+        return;
+      }
+
+      // Substrate resource field
+      if (uiState.showField) {
+        const cw = W / GW;
+        const ch = H / GH;
+        const res = sim.grid.resource;
+        const aff = sim.grid.affinity;
+        for (let gy = 0; gy < GH; gy++) {
+          for (let gx = 0; gx < GW; gx++) {
+            const idx = gy * GW + gx;
+            const r = res[idx];
+            const a = aff[idx];
+            const alpha = clamp(r * 0.11, 0.01, 0.28);
+            ctx.fillStyle = a >= 0
+              ? `rgba(79, 209, 158, ${alpha.toFixed(3)})`
+              : `rgba(169, 138, 240, ${alpha.toFixed(3)})`;
+            ctx.fillRect(gx * cw, gy * ch, cw + 0.5, ch + 0.5);
+          }
+        }
+      }
+
+      const orgs = sim.organisms;
+      const sx = W / WORLD_W;
+      const sy = H / WORLD_H;
+
+      // Coupling Arcs (Mode 3 or toggle)
+      if (uiState.showLinks || uiState.mode === 'relational') {
+        const { buckets, cols, rows } = buildBuckets(orgs);
+        ctx.lineWidth = 1;
+        for (let i = 0; i < orgs.length; i++) {
+          const o = orgs[i];
+          const bx = Math.min(cols - 1, Math.floor((o.x / WORLD_W) * cols));
+          const by = Math.min(rows - 1, Math.floor((o.y / WORLD_H) * rows));
+          const normI = Math.hypot(o.s[0], o.s[1], o.s[2], o.s[3]) + 1e-6;
+
+          for (let dyb = -1; dyb <= 1; dyb++) {
+            const nby = (by + dyb + rows) % rows;
+            for (let dxb = -1; dxb <= 1; dxb++) {
+              const nbx = (bx + dxb + cols) % cols;
+              const list = buckets[nby * cols + nbx];
+              for (let k = 0; k < list.length; k++) {
+                const j = list[k];
+                if (j <= i) continue;
+                const nbr = orgs[j];
+                const dx = torusDelta(o.x, nbr.x, WORLD_W);
+                const dy = torusDelta(o.y, nbr.y, WORLD_H);
+                const d2 = dx * dx + dy * dy;
+                if (d2 > INTERACT_R * INTERACT_R) continue;
+
+                const normJ = Math.hypot(nbr.s[0], nbr.s[1], nbr.s[2], nbr.s[3]) + 1e-6;
+                let dot = 0;
+                for (let c = 0; c < 4; c++) dot += o.s[c] * nbr.s[c];
+                const cosSim = dot / (normI * normJ);
+
+                const x1 = o.x * sx;
+                const y1 = o.y * sy;
+                const x2 = x1 + dx * sx;
+                const y2 = y1 + dy * sy;
+
+                ctx.strokeStyle = cosSim > 0.35
+                  ? `rgba(79, 209, 158, ${clamp(cosSim * 0.35, 0.06, 0.35).toFixed(3)})`
+                  : `rgba(217, 122, 84, 0.20)`;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+              }
+            }
+          }
+        }
+      }
+
+      // Trails
+      if (uiState.showTrails) {
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < orgs.length; i++) {
+          const o = orgs[i];
+          if (o.trail.length < 2) continue;
+          const dim = uiState.followedLineageId !== null && o.lineageId !== uiState.followedLineageId;
+          const hue = o.g.hueSeed;
+          ctx.strokeStyle = hueToRgbString(hue, 75, 62, dim ? 0.08 : 0.32);
+          ctx.beginPath();
+          for (let t = 0; t < o.trail.length; t++) {
+            const pt = o.trail[t];
+            if (t === 0) {
+              ctx.moveTo(pt[0] * sx, pt[1] * sy);
+            } else {
+              const prev = o.trail[t - 1];
+              if (Math.abs(pt[0] - prev[0]) < 15 && Math.abs(pt[1] - prev[1]) < 15) {
+                ctx.lineTo(pt[0] * sx, pt[1] * sy);
+              } else {
+                ctx.moveTo(pt[0] * sx, pt[1] * sy);
+              }
+            }
+          }
+          ctx.stroke();
+        }
+      }
+
+      // Organisms
+      for (let i = 0; i < orgs.length; i++) {
+        const o = orgs[i];
+        const px = o.x * sx;
+        const py = o.y * sy;
+        const isSelected = uiState.selectedId === o.id;
+        const isFollowed = uiState.followedLineageId === o.lineageId;
+        const dimmed = uiState.followedLineageId !== null && !isFollowed;
+
+        const rad = clamp(3.2 + o.energy * 3.1, 3.0, 9.5);
+        const hue = wrapCoord(o.g.hueSeed + o.s[0] * 12, 360);
+        const alpha = dimmed ? 0.25 : 0.92;
+
+        // Soft outer luminous halo
+        const glow = ctx.createRadialGradient(px, py, 0, px, py, rad * 2.6);
+        glow.addColorStop(0, hueToRgbString(hue, 82, 65, dimmed ? 0.12 : 0.42));
+        glow.addColorStop(1, hueToRgbString(hue, 82, 65, 0));
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(px, py, rad * 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Core body
+        ctx.fillStyle = hueToRgbString(hue, 85, 68, alpha);
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+
+        // State phase vector needle
+        ctx.strokeStyle = PALETTE.text;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + o.s[0] * rad * 0.8, py + o.s[1] * rad * 0.8);
+        ctx.stroke();
+
+        // Reconstructed marker ring
+        if (o.branchTag === 'reconstructed') {
+          ctx.strokeStyle = PALETTE.sky;
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([3, 2]);
+          ctx.beginPath();
+          ctx.arc(px, py, rad + 4, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Selected crosshair reticle
+        if (isSelected) {
+          ctx.strokeStyle = PALETTE.marigold;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(px, py, rad + 7, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Pair tether lines in Mode 4 (Breathprint Reconstruction)
+      if (uiState.mode === 'reconstruct') {
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(124, 196, 232, 0.5)';
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < sim.reconPairs.length; i++) {
+          const p = sim.reconPairs[i];
+          const orig = orgs.find(o => o.id === p.origId);
+          const rec = orgs.find(o => o.id === p.reconId);
+          if (orig && rec) {
+            ctx.beginPath();
+            ctx.moveTo(orig.x * sx, orig.y * sy);
+            ctx.lineTo(rec.x * sx, rec.y * sy);
+            ctx.stroke();
+          }
+        }
+        ctx.setLineDash([]);
+      }
+    }
+
+    function renderCellularGenesis(ctx, W, H) {
+      const cw = W / CA_W;
+      const ch = H / CA_H;
+      const grid = sim.ca.grid;
+      const ages = sim.ca.age;
+      for (let y = 0; y < CA_H; y++) {
+        for (let x = 0; x < CA_W; x++) {
+          const idx = y * CA_W + x;
+          if (grid[idx]) {
+            const age = ages[idx];
+            if (age < 3) ctx.fillStyle = PALETTE.marigold;
+            else if (age < 15) ctx.fillStyle = PALETTE.emerald;
+            else ctx.fillStyle = PALETTE.violet;
+            ctx.fillRect(x * cw + 1, y * ch + 1, cw - 1.5, ch - 1.5);
+          }
+        }
+      }
+    }
+
+    function renderAttractorCanvas() {
+      const canvas = document.getElementById('attractor-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.fillStyle = PALETTE.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Axes
+      ctx.strokeStyle = PALETTE.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H);
+      ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2);
+      ctx.stroke();
+
+      const obs = sim.attractorObs;
+      const plane = uiState.attractorPlane;
+      const scale = Math.min(W, H) * 0.21;
+
+      if (obs.preCenter) {
+        const px = plane === 's0s1' ? obs.preCenter[0] : obs.preCenter[2];
+        const py = plane === 's0s1' ? obs.preCenter[1] : obs.preCenter[3];
+        const cx = W / 2 + px * scale;
+        const cy = H / 2 - py * scale;
+        ctx.strokeStyle = 'rgba(79, 209, 158, 0.55)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, 0.35 * scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      const tr = obs.trail;
+      if (tr.length > 1) {
+        for (let i = 1; i < tr.length; i++) {
+          const a = tr[i - 1];
+          const b = tr[i];
+          const ax = plane === 's0s1' ? a.s0 : a.s2;
+          const ay = plane === 's0s1' ? a.s1 : a.s3;
+          const bx = plane === 's0s1' ? b.s0 : b.s2;
+          const by = plane === 's0s1' ? b.s1 : b.s3;
+
+          ctx.strokeStyle = b.shocked ? PALETTE.copper : PALETTE.marigold;
+          ctx.globalAlpha = clamp(0.15 + (i / tr.length) * 0.85, 0.15, 1);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(W / 2 + ax * scale, H / 2 - ay * scale);
+          ctx.lineTo(W / 2 + bx * scale, H / 2 - by * scale);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        const last = tr[tr.length - 1];
+        const lx = W / 2 + (plane === 's0s1' ? last.s0 : last.s2) * scale;
+        const ly = H / 2 - (plane === 's0s1' ? last.s1 : last.s3) * scale;
+        ctx.fillStyle = PALETTE.sky;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawSparkChart(canvasId, series, color, minFloor) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const targetW = Math.max(200, Math.floor(rect.width * dpr));
+      const targetH = Math.max(100, Math.floor(112 * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.fillStyle = PALETTE.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(29, 40, 59, 0.65)';
+      ctx.lineWidth = 1;
+      for (let k = 1; k <= 3; k++) {
+        const y = (H / 4) * k;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+
+      const valid = series.filter(v => !Number.isNaN(v));
+      if (valid.length < 2) return;
+
+      let lo = minFloor !== undefined ? minFloor : Math.min(...valid);
+      let hi = Math.max(...valid);
+      if (hi - lo < 1e-4) {
+        hi += 0.5;
+        lo = Math.max(0, lo - 0.5);
+      }
+
+      const padY = 10 * dpr;
+      const plotH = H - padY * 2;
+      const stepX = W / (MAX_HISTORY - 1);
+      const offset = MAX_HISTORY - series.length;
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.8 * dpr;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < series.length; i++) {
+        const v = series[i];
+        if (Number.isNaN(v)) {
+          started = false;
+          continue;
+        }
+        const x = (offset + i) * stepX;
+        const y = padY + plotH * (1 - (v - lo) / (hi - lo));
+        if (!started) {
+          ctx.moveTo(x, y);
+          started = true;
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.stroke();
+    }
+
+    function renderAllCharts() {
+      const m = sim.metrics;
+      drawSparkChart('chart-pop', m.pop, PALETTE.marigold, 0);
+      drawSparkChart('chart-div', m.div, PALETTE.violet, 0);
+      drawSparkChart('chart-eng', m.eng, PALETTE.emerald, 0);
+      drawSparkChart('chart-disp', m.disp, PALETTE.copper, 0);
+      drawSparkChart('chart-sync', m.sync, PALETTE.sky, 0);
+      drawSparkChart('chart-sim', m.sim, PALETTE.emerald, 0);
+      drawSparkChart('chart-recon', m.recon, PALETTE.violet, 0);
+
+      const t = sim.lastTelemetry;
+      setText('val-pop', String(t.pop));
+      setText('val-div', t.div.toFixed(2));
+      setText('val-eng', t.eng.toFixed(2));
+      setText('val-disp', t.disp.toFixed(2));
+      setText('val-sync', t.sync.toFixed(2));
+      setText('val-sim', t.sim.toFixed(2));
+      setText('val-recon', t.recon === null ? '—' : t.recon.toFixed(3));
+    }
+
+    /* =========================================================================
+       UI SYNCHRONIZATION & INTERACTIVE CONTROLS
+       ========================================================================= */
+
+    function setText(id, txt) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    }
+
+    function setStatus(msg, tone) {
+      const banner = document.getElementById('status-banner');
+      const txt = document.getElementById('status-text');
+      if (!banner || !txt) return;
+      banner.classList.remove('is-warning', 'is-success');
+      if (tone === 'warning') banner.classList.add('is-warning');
+      if (tone === 'success') banner.classList.add('is-success');
+      txt.textContent = msg;
+    }
+
+    function updateHeaderAndInspector() {
+      const orgs = sim.organisms;
+      const lineages = new Set(orgs.map(o => o.lineageId));
+      setText('hdr-tick', String(sim.tick));
+      setText('hdr-pop', uiState.mode === 'genesis' ? String(sim.lastTelemetry.pop) : String(orgs.length));
+      setText('hdr-lin', uiState.mode === 'genesis' ? 'CA' : String(lineages.size));
+      setText('hdr-seed', sim.rng.seedStr);
+
+      // Update Inspector
+      const emptyEl = document.getElementById('inspector-empty');
+      const activeEl = document.getElementById('inspector-active');
+      const followBtn = document.getElementById('btn-follow-lineage');
+      const org = uiState.selectedId !== null ? orgs.find(o => o.id === uiState.selectedId) : null;
+
+      if (!org || uiState.mode === 'genesis') {
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        if (activeEl) activeEl.classList.add('hidden');
+        if (followBtn) followBtn.disabled = true;
+      } else {
+        if (emptyEl) emptyEl.classList.add('hidden');
+        if (activeEl) activeEl.classList.remove('hidden');
+        if (followBtn) {
+          followBtn.disabled = false;
+          followBtn.textContent = uiState.followedLineageId === org.lineageId ? 'Unfollow Lineage' : `Follow L-${org.lineageId}`;
+        }
+
+        setText('insp-id', `O-${String(org.id).padStart(4, '0')} · L-${org.lineageId}`);
+        setText('insp-ea', `${org.energy.toFixed(2)} / ${org.age}t`);
+        setText('insp-aff', org.lastAffinity.toFixed(3));
+        setText('insp-mem', `${org.memory.length} / ${sim.params.memoryDepth}`);
+
+        const barsEl = document.getElementById('insp-state-bars');
+        if (barsEl) {
+          const labels = ['s₀ (phase x)', 's₁ (phase y)', 's₂ (niche)', 's₃ (energy)'];
+          barsEl.innerHTML = org.s.map((v, idx) => {
+            const pct = clamp(((v + 2.5) / 5.0) * 100, 2, 98);
+            return `<div class="bar-row">
+              <span>${labels[idx].split(' ')[0]}</span>
+              <div class="bar-track"><div class="bar-fill" style="left:0; width:${pct.toFixed(1)}%;"></div></div>
+              <span class="tabular" style="text-align:right;">${v.toFixed(2)}</span>
+            </div>`;
+          }).join('');
+        }
+
+        const genBody = document.getElementById('insp-genome-body');
+        if (genBody) {
+          const g = org.g;
+          const rows = [
+            ['Frequency', 'ω', g.omega.toFixed(3)],
+            ['Damping', 'γ', g.damping.toFixed(3)],
+            ['Coupling Gain', 'κ', g.couplingGain.toFixed(3)],
+            ['Chemotaxis', 'χ', g.chemotaxis.toFixed(3)],
+            ['Social Force', 'σ', g.socialForce.toFixed(3)],
+            ['Niche Pref', 'ν', g.nichePref.toFixed(3)],
+            ['Metabolic Eff', 'η', g.metabolicEff.toFixed(3)],
+            ['Hue Seed', 'h°', Math.round(g.hueSeed) + '°']
+          ];
+          genBody.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+        }
+        renderMemorySparkline(org);
+      }
+
+      // Mode-specific live panels
+      if (uiState.mode === 'ecology') updateLineageTable();
+      if (uiState.mode === 'relational') setText('rel-rsync', sim.lastTelemetry.sync.toFixed(3));
+      if (uiState.mode === 'reconstruct') updateReconTable();
+      if (uiState.mode === 'attractor') updateAttractorReadouts();
+    }
+
+    function renderMemorySparkline(org) {
+      const canvas = document.getElementById('insp-memory-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const targetW = Math.max(180, Math.floor(rect.width * dpr));
+      const targetH = Math.max(64, Math.floor(64 * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.fillStyle = PALETTE.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = PALETTE.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.5);
+      ctx.lineTo(W, H * 0.5);
+      ctx.stroke();
+
+      const mem = org.memory;
+      if (!mem || mem.length < 2) return;
+      const stepX = W / Math.max(1, mem.length - 1);
+
+      const drawDim = (dimIdx, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.beginPath();
+        for (let i = 0; i < mem.length; i++) {
+          const x = i * stepX;
+          const y = H * 0.5 - (clamp(mem[i][dimIdx], -2.4, 2.4) / 2.6) * (H * 0.42);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      };
+      drawDim(0, PALETTE.marigold);
+      drawDim(1, PALETTE.emerald);
+    }
+
+    function updateLineageTable() {
+      const tbody = document.getElementById('lineage-table-body');
+      if (!tbody) return;
+      const groups = new Map();
+      for (let i = 0; i < sim.organisms.length; i++) {
+        const o = sim.organisms[i];
+        if (!groups.has(o.lineageId)) {
+          groups.set(o.lineageId, { id: o.lineageId, count: 0, e: 0, w: 0, k: 0, hue: o.g.hueSeed });
+        }
+        const g = groups.get(o.lineageId);
+        g.count++;
+        g.e += o.energy;
+        g.w += o.g.omega;
+        g.k += o.g.couplingGain;
+      }
+      const sorted = Array.from(groups.values()).sort((a, b) => b.count - a.count).slice(0, 7);
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--on-surface-variant);">All lineages extinct in current run. Use Introduce Variant or Reset.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = sorted.map(l => {
+        const active = uiState.followedLineageId === l.id;
+        return `<tr>
+          <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${hueToRgbString(l.hue,85,62,1)};margin-right:6px;"></span>L-${l.id}</td>
+          <td>${l.count}</td>
+          <td>${(l.e / l.count).toFixed(2)}</td>
+          <td>${(l.w / l.count).toFixed(3)}</td>
+          <td>${(l.k / l.count).toFixed(3)}</td>
+          <td><button type="button" class="btn btn-sm ${active ? 'btn-primary' : ''}" onclick="toggleFollowSpecificLineage(${l.id})">${active ? 'Focused' : 'Focus'}</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function updateReconTable() {
+      const tbody = document.getElementById('recon-table-body');
+      if (!tbody) return;
+      if (sim.reconPairs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--on-surface-variant);">No reconstructed branches yet. Encode an organism and spawn a branch.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = sim.reconPairs.slice(-6).reverse().map(p => {
+        const orig = sim.organisms.find(o => o.id === p.origId);
+        const rec = sim.organisms.find(o => o.id === p.reconId);
+        if (!orig || !rec) {
+          return `<tr><td>O-${p.origId} / R-${p.reconId}</td><td>—</td><td>—</td><td>${!orig && !rec ? 'Both Ended' : (!orig ? 'Orig Ended' : 'Branch Ended')}</td></tr>`;
+        }
+        const sDiv = Math.hypot(orig.s[0] - rec.s[0], orig.s[1] - rec.s[1], orig.s[2] - rec.s[2], orig.s[3] - rec.s[3]);
+        const spDist = Math.hypot(torusDelta(orig.x, rec.x, WORLD_W), torusDelta(orig.y, rec.y, WORLD_H));
+        return `<tr>
+          <td>O-${p.origId} ↔ R-${p.reconId}</td>
+          <td>${sDiv.toFixed(3)}</td>
+          <td>${spDist.toFixed(1)}u</td>
+          <td style="color:var(--tertiary);">Active</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function updateAttractorReadouts() {
+      const obs = sim.attractorObs;
+      const target = getAttractorTargetVector();
+      setText('att-target', target.label);
+      if (obs.preCenter) {
+        const d = Math.hypot(
+          target.s[0] - obs.preCenter[0],
+          target.s[1] - obs.preCenter[1],
+          target.s[2] - obs.preCenter[2],
+          target.s[3] - obs.preCenter[3]
+        );
+        setText('att-dist', d.toFixed(3));
+        setText('att-return', obs.returned ? `Returned (min ${obs.minPostDist.toFixed(3)})` : `Diverged (${d.toFixed(3)})`);
+      } else {
+        setText('att-dist', '0.000');
+        setText('att-return', 'Awaiting perturbation');
+      }
+      renderAttractorCanvas();
+    }
+
+    /* =========================================================================
+       MODE HANDLERS & WORKBENCH ACTIONS
+       ========================================================================= */
+
+    function setMode(mode, skipPersist) {
+      uiState.mode = mode;
+      const tabs = document.querySelectorAll('.mode-tab');
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+
+      const wbs = ['genesis', 'ecology', 'relational', 'reconstruct', 'attractor'];
+      wbs.forEach(k => {
+        const el = document.getElementById('wb-' + k);
+        if (el) el.classList.toggle('hidden', k !== mode);
+      });
+
+      const names = {
+        genesis: 'MODE 01 · CELLULAR GENESIS',
+        ecology: 'MODE 02 · DRIFTLIGHT ECOLOGY',
+        relational: 'MODE 03 · RELATIONAL FIELD',
+        reconstruct: 'MODE 04 · BREATHPRINT RECONSTRUCTION',
+        attractor: 'MODE 05 · ATTRACTOR OBSERVATORY'
+      };
+      setText('specimen-pill', names[mode] || mode);
+      setText('canvas-hud-tl', mode === 'genesis' ? 'CONWAY TOROIDAL CA · 80×54' : 'DRIFTLIGHT FIELD · TOROIDAL');
+      if (mode === 'genesis') {
+        buildCaRuleButtons();
+        setStatus('Cellular Genesis baseline active. Click or drag on the grid to toggle cells, or edit B/S rules.', 'normal');
+      } else if (mode === 'relational') {
+        setStatus('Relational Field active. Adjust Coupling (K) to inspect synchronization, differentiation, or over-coupling.', 'normal');
+      } else if (mode === 'reconstruct') {
+        setStatus('Breathprint Reconstruction active. Encode a living organism and spawn a separate reconstructed branch.', 'normal');
+      } else if (mode === 'attractor') {
+        setStatus('Attractor Observatory active. Perturb the trajectory and observe whether it returns toward its prior regime.', 'normal');
+      } else {
+        setStatus('Driftlight Ecology active. Organisms evolve through heritable parameter drift and substrate competition.', 'normal');
+      }
+      renderVivarium();
+      updateHeaderAndInspector();
+      if (!skipPersist) persistAppState();
+    }
+
+    function setCanvasTool(tool) {
+      uiState.canvasTool = tool;
+      document.querySelectorAll('#vivarium-tools .tool-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tool === tool);
+      });
+      setText('canvas-hud-br', `TOOL: ${tool.toUpperCase()}`);
+    }
+
+    function toggleOverlay(which) {
+      if (which === 'trails') {
+        uiState.showTrails = !uiState.showTrails;
+        setText('btn-trails', `Trails: ${uiState.showTrails ? 'On' : 'Off'}`);
+        document.getElementById('btn-trails').classList.toggle('active', uiState.showTrails);
+      } else if (which === 'field') {
+        uiState.showField = !uiState.showField;
+        setText('btn-field', `Substrate: ${uiState.showField ? 'On' : 'Off'}`);
+        document.getElementById('btn-field').classList.toggle('active', uiState.showField);
+      } else if (which === 'links') {
+        uiState.showLinks = !uiState.showLinks;
+        setText('btn-links', `Coupling Arcs: ${uiState.showLinks ? 'On' : 'Off'}`);
+        document.getElementById('btn-links').classList.toggle('active', uiState.showLinks);
+      }
+      renderVivarium();
+    }
+
+    function togglePlayPause() {
+      uiState.running = !uiState.running;
+      setText('btn-play-pause', uiState.running ? 'Pause' : 'Resume');
+      persistAppState();
+    }
+
+    function stepOnce() {
+      uiState.running = false;
+      setText('btn-play-pause', 'Resume');
+      stepVivarium();
+      renderVivarium();
+      renderAllCharts();
+      updateHeaderAndInspector();
+      persistAppState();
+    }
+
+    function reseedRandom() {
+      const randomTag = 'mall-' + Math.floor(Math.random() * 9000 + 1000);
+      const seedIn = document.getElementById('input-seed');
+      if (seedIn) seedIn.value = randomTag;
+      initSimulation(randomTag, sim.params);
+      renderVivarium();
+      renderAllCharts();
+      updateHeaderAndInspector();
+      setStatus(`Reseeded simulation with deterministic seed "${randomTag}".`, 'success');
+      persistAppState();
+    }
+
+    function applyCustomSeed() {
+      const seedIn = document.getElementById('input-seed');
+      const val = seedIn && seedIn.value.trim() ? seedIn.value.trim() : 'hearth-04';
+      initSimulation(val, sim.params);
+      renderVivarium();
+      renderAllCharts();
+      updateHeaderAndInspector();
+      setStatus(`Applied deterministic seed "${val}". Replay is bit-identical from this seed.`, 'success');
+      persistAppState();
+    }
+
+    function handleReset(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Confirm Reset';
+        setTimeout(() => {
+          btn.dataset.armed = 'false';
+          btn.textContent = 'Reset';
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'Reset';
+      uiState.selectedId = null;
+      uiState.followedLineageId = null;
+      initSimulation(sim.rng.seedStr, defaultParams());
+      syncAllControlsFromParams();
+      renderVivarium();
+      renderAllCharts();
+      updateHeaderAndInspector();
+      setStatus('Simulation reset to default parameters with active seed.', 'normal');
+      persistAppState();
+    }
+
+    // Dual-handler slider / number synchronization
+    function syncSlider(paramKey, val, numId) {
+      const v = parseFloat(val);
+      if (Number.isNaN(v)) return;
+      sim.params[paramKey] = v;
+      const numEl = document.getElementById(numId);
+      if (numEl) numEl.value = v;
+      updateForkComparator();
+      persistAppState();
+    }
+
+    function syncNumber(paramKey, val, sliderId) {
+      const v = parseFloat(val);
+      if (Number.isNaN(v)) return;
+      sim.params[paramKey] = v;
+      const slEl = document.getElementById(sliderId);
+      if (slEl) slEl.value = v;
+      updateForkComparator();
+      persistAppState();
+    }
+
+    function syncAllControlsFromParams() {
+      const map = [
+        ['mutationRate', 'sl-mutation', 'num-mutation'],
+        ['memoryDepth', 'sl-memdepth', 'num-memdepth'],
+        ['envNoise', 'sl-noise', 'num-noise'],
+        ['resourceAbundance', 'sl-resource', 'num-resource'],
+        ['coupling', 'sl-coupling', 'num-coupling'],
+        ['stateRetention', 'sl-retention', 'num-retention'],
+        ['reconFidelity', 'sl-fidelity', 'num-fidelity'],
+        ['popLimit', 'sl-poplimit', 'num-poplimit'],
+        ['simSpeed', 'sl-speed', 'num-speed']
+      ];
+      for (let i = 0; i < map.length; i++) {
+        const [key, sid, nid] = map[i];
+        const sEl = document.getElementById(sid);
+        const nEl = document.getElementById(nid);
+        if (sEl) sEl.value = sim.params[key];
+        if (nEl) nEl.value = sim.params[key];
+      }
+      const seedEl = document.getElementById('input-seed');
+      if (seedEl) seedEl.value = sim.rng.seedStr;
+    }
+
+    // Cellular Genesis helpers
+    function buildCaRuleButtons() {
+      const bRow = document.getElementById('ca-birth-row');
+      const sRow = document.getElementById('ca-survive-row');
+      if (!bRow || !sRow) return;
+      bRow.innerHTML = '';
+      sRow.innerHTML = '';
+      for (let n = 0; n <= 8; n++) {
+        const bBtn = document.createElement('button');
+        bBtn.type = 'button';
+        bBtn.className = 'bs-toggle' + (sim.ca.birth.includes(n) ? ' active' : '');
+        bBtn.textContent = String(n);
+        bBtn.onclick = () => toggleCaRule('birth', n);
+        bRow.appendChild(bBtn);
+
+        const sBtn = document.createElement('button');
+        sBtn.type = 'button';
+        sBtn.className = 'bs-toggle' + (sim.ca.survive.includes(n) ? ' active' : '');
+        sBtn.textContent = String(n);
+        sBtn.onclick = () => toggleCaRule('survive', n);
+        sRow.appendChild(sBtn);
+      }
+    }
+
+    function toggleCaRule(kind, n) {
+      const arr = sim.ca[kind];
+      const idx = arr.indexOf(n);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(n);
+      arr.sort((a, b) => a - b);
+      buildCaRuleButtons();
+      persistAppState();
+    }
+
+    function applyCaPreset(name) {
+      const presets = {
+        life: { b: [3], s: [2, 3], label: 'Conway B3/S23' },
+        highlife: { b: [3, 6], s: [2, 3], label: 'HighLife B36/S23' },
+        seeds: { b: [2], s: [], label: 'Seeds B2/S' },
+        daynight: { b: [3, 6, 7, 8], s: [3, 4, 6, 7, 8], label: 'Day&Night B3678/S34678' }
+      };
+      const pr = presets[name];
+      if (!pr) return;
+      sim.ca.birth = pr.b.slice();
+      sim.ca.survive = pr.s.slice();
+      buildCaRuleButtons();
+      setStatus(`Loaded Cellular Genesis ruleset ${pr.label}.`, 'success');
+    }
+
+    function seedCaPattern(pattern) {
+      const g = sim.ca.grid;
+      const cx = Math.floor(CA_W / 2);
+      const cy = Math.floor(CA_H / 2);
+      if (pattern === 'clear') {
+        g.fill(0);
+        sim.ca.age.fill(0);
+      } else if (pattern === 'soup') {
+        for (let i = 0; i < g.length; i++) g[i] = randFloat(sim.rng) < 0.30 ? 1 : 0;
+      } else if (pattern === 'glider') {
+        const pts = [[1,0],[2,1],[0,2],[1,2],[2,2]];
+        pts.forEach(p => { g[((cy + p[1]) % CA_H) * CA_W + ((cx + p[0]) % CA_W)] = 1; });
+      } else if (pattern === 'rpentomino') {
+        const pts = [[1,0],[2,0],[0,1],[1,1],[1,2]];
+        pts.forEach(p => { g[((cy + p[1]) % CA_H) * CA_W + ((cx + p[0]) % CA_W)] = 1; });
+      } else if (pattern === 'pulsar') {
+        const q = [[2,1],[3,1],[4,1],[1,2],[1,3],[1,4],[6,2],[6,3],[6,4],[2,6],[3,6],[4,6]];
+        const signs = [[1,1],[-1,1],[1,-1],[-1,-1]];
+        signs.forEach(sg => {
+          q.forEach(p => {
+            const px = (cx + sg[0] * p[0] + CA_W) % CA_W;
+            const py = (cy + sg[1] * p[1] + CA_H) % CA_H;
+            g[py * CA_W + px] = 1;
+          });
+        });
+      }
+      renderVivarium();
+    }
+
+    // Ecology & Relational Field controls
+    function toggleFollowLineage() {
+      if (uiState.selectedId === null) return;
+      const org = sim.organisms.find(o => o.id === uiState.selectedId);
+      if (!org) return;
+      uiState.followedLineageId = uiState.followedLineageId === org.lineageId ? null : org.lineageId;
+      renderVivarium();
+      updateHeaderAndInspector();
+    }
+
+    function toggleFollowSpecificLineage(lid) {
+      uiState.followedLineageId = uiState.followedLineageId === lid ? null : lid;
+      renderVivarium();
+      updateHeaderAndInspector();
+    }
+
+    function injectGlobalShock() {
+      for (let i = 0; i < sim.organisms.length; i++) {
+        const o = sim.organisms[i];
+        for (let c = 0; c < 4; c++) {
+          o.s[c] = clamp(o.s[c] + randGauss(sim.rng) * 0.85, -2.5, 2.5);
+        }
+        o.vx += randGauss(sim.rng) * 0.5;
+        o.vy += randGauss(sim.rng) * 0.5;
+      }
+      setStatus('Applied global state & velocity disturbance across all living organisms.', 'warning');
+      renderVivarium();
+    }
+
+    function spawnRandomOrganism() {
+      if (sim.organisms.length >= sim.params.popLimit) {
+        setStatus('Population cap reached; raise Population Cap to introduce a new variant.', 'warning');
+        return;
+      }
+      const lid = sim.nextLineageId++;
+      const g = randomGenome(sim.rng, lid);
+      const o = createOrganism(
+        sim.rng,
+        sim.nextId++,
+        lid,
+        null,
+        randFloat(sim.rng) * WORLD_W,
+        randFloat(sim.rng) * WORLD_H,
+        g,
+        null,
+        1.05,
+        'variant',
+        null
+      );
+      sim.organisms.push(o);
+      uiState.selectedId = o.id;
+      setStatus(`Introduced variant O-${String(o.id).padStart(4, '0')} in new lineage L-${lid}.`, 'success');
+      renderVivarium();
+      updateHeaderAndInspector();
+    }
+
+    function setCouplingRegime(k, exch) {
+      sim.params.coupling = k;
+      sim.params.energyExchange = exch;
+      syncAllControlsFromParams();
+      setText('btn-energy-exchange', `Exchange: ${exch ? 'On' : 'Off'}`);
+      setStatus(`Set Relational Coupling K=${k.toFixed(2)} with Energy Exchange ${exch ? 'enabled' : 'disabled'}.`, 'success');
+    }
+
+    function toggleEnergyExchange() {
+      sim.params.energyExchange = !sim.params.energyExchange;
+      setText('btn-energy-exchange', `Exchange: ${sim.params.energyExchange ? 'On' : 'Off'}`);
+    }
+
+    // Mode 4: Breathprint Reconstruction
+    function onIncludeHistoryChange(checked) {
+      uiState.includeHistoryInEncode = checked;
+    }
+
+    function encodeAndJump() {
+      setMode('reconstruct');
+      encodeSelectedBreathprint();
+    }
+
+    function encodeSelectedBreathprint() {
+      const box = document.getElementById('breathprint-box');
+      if (!box) return;
+      const org = sim.organisms.find(o => o.id === uiState.selectedId) || sim.organisms[0];
+      if (!org) {
+        setStatus('No living organisms available to encode.', 'warning');
+        return;
+      }
+      uiState.selectedId = org.id;
+      const g = org.g;
+      const fid = sim.params.reconFidelity;
+      const parts = [
+        `BP1`,
+        `src:${org.id}`,
+        `lin:${org.lineageId}`,
+        `fid:${fid.toFixed(2)}`,
+        `w:${g.omega.toFixed(4)}`,
+        `d:${g.damping.toFixed(4)}`,
+        `k:${g.couplingGain.toFixed(4)}`,
+        `c:${g.chemotaxis.toFixed(4)}`,
+        `sf:${g.socialForce.toFixed(4)}`,
+        `np:${g.nichePref.toFixed(4)}`,
+        `me:${g.metabolicEff.toFixed(4)}`,
+        `h:${g.hueSeed.toFixed(1)}`
+      ];
+
+      if (uiState.includeHistoryInEncode && org.memory.length > 0) {
+        const m = [0, 0, 0, 0];
+        for (let i = 0; i < org.memory.length; i++) {
+          for (let q = 0; q < 4; q++) m[q] += org.memory[i][q];
+        }
+        for (let q = 0; q < 4; q++) m[q] /= org.memory.length;
+        parts.push(`hist:${m.map(v => v.toFixed(3)).join(',')}`);
+      }
+
+      box.value = parts.join('|');
+      setStatus(`Encoded breathprint for O-${String(org.id).padStart(4, '0')} (fidelity ${fid.toFixed(2)}).`, 'success');
+    }
+
+    function reconstructFromEncoded() {
+      const box = document.getElementById('breathprint-box');
+      if (!box || !box.value.trim()) {
+        setStatus('Breathprint text is empty. Select an organism and click Encode Selected first.', 'warning');
+        return;
+      }
+      const tokens = box.value.trim().split('|');
+      const map = {};
+      for (let i = 0; i < tokens.length; i++) {
+        const idx = tokens[i].indexOf(':');
+        if (idx > 0) map[tokens[i].slice(0, idx)] = tokens[i].slice(idx + 1);
+      }
+
+      const fid = sim.params.reconFidelity;
+      const errScale = 1 - fid;
+      const rng = sim.rng;
+      const g = {
+        omega: clamp((parseFloat(map.w) || 0.14) + randGauss(rng) * errScale * 0.08, 0.02, 0.35),
+        damping: clamp((parseFloat(map.d) || 0.15) + randGauss(rng) * errScale * 0.08, 0.02, 0.40),
+        couplingGain: clamp((parseFloat(map.k) || 0.5) + randGauss(rng) * errScale * 0.4, -1.0, 1.5),
+        chemotaxis: clamp((parseFloat(map.c) || 0.6) + randGauss(rng) * errScale * 0.35, -0.5, 1.5),
+        socialForce: clamp((parseFloat(map.sf) || 0.2) + randGauss(rng) * errScale * 0.35, -1.0, 1.0),
+        nichePref: clamp((parseFloat(map.np) || 0.0) + randGauss(rng) * errScale * 0.4, -1.0, 1.0),
+        metabolicEff: clamp((parseFloat(map.me) || 0.65) + randGauss(rng) * errScale * 0.2, 0.3, 1.0),
+        hueSeed: wrapCoord((parseFloat(map.h) || 210) + randGauss(rng) * errScale * 25, 360)
+      };
+
+      let initS = null;
+      if (map.hist) {
+        const arr = map.hist.split(',').map(parseFloat);
+        if (arr.length === 4 && arr.every(v => !Number.isNaN(v))) {
+          initS = arr.map(v => clamp(v + randGauss(rng) * errScale * 0.6, -2.2, 2.2));
+        }
+      }
+
+      const srcId = parseInt(map.src, 10);
+      const orig = !Number.isNaN(srcId) ? sim.organisms.find(o => o.id === srcId) : null;
+      const spawnX = orig ? orig.x + 7 : randFloat(rng) * WORLD_W;
+      const spawnY = orig ? orig.y + 5 : randFloat(rng) * WORLD_H;
+      const lid = orig ? orig.lineageId : sim.nextLineageId++;
+
+      const rec = createOrganism(
+        rng,
+        sim.nextId++,
+        lid,
+        orig ? orig.id : null,
+        spawnX,
+        spawnY,
+        g,
+        initS,
+        orig ? orig.energy : 0.95,
+        'reconstructed',
+        orig ? orig.id : null
+      );
+      sim.organisms.push(rec);
+      if (orig) {
+        sim.reconPairs.push({ origId: orig.id, reconId: rec.id });
+      }
+      uiState.selectedId = rec.id;
+      setStatus(`Reconstructed branch R-${rec.id} from breathprint. Tracking live divergence against O-${orig ? orig.id : '?'}.`, 'success');
+      renderVivarium();
+      updateHeaderAndInspector();
+    }
+
+    // Mode 5: Attractor Observatory
+    function setAttractorPlane(plane) {
+      uiState.attractorPlane = plane;
+      renderAttractorCanvas();
+    }
+
+    function perturbTrackedAttractor() {
+      const obs = sim.attractorObs;
+      const target = getAttractorTargetVector();
+      obs.preCenter = target.s.slice();
+      obs.shockedAtTick = sim.tick;
+      obs.minPostDist = null;
+      obs.returned = false;
+
+      if (uiState.selectedId !== null) {
+        const org = sim.organisms.find(o => o.id === uiState.selectedId);
+        if (org) {
+          for (let c = 0; c < 4; c++) org.s[c] = clamp(org.s[c] + randGauss(sim.rng) * 1.15, -2.4, 2.4);
+        }
+      } else {
+        for (let i = 0; i < sim.organisms.length; i++) {
+          for (let c = 0; c < 4; c++) {
+            sim.organisms[i].s[c] = clamp(sim.organisms[i].s[c] + randGauss(sim.rng) * 0.9, -2.4, 2.4);
+          }
+        }
+      }
+      setStatus('Applied Δs trajectory perturbation. Observing return toward pre-shock regime.', 'warning');
+      updateAttractorReadouts();
+    }
+
+    // Inspector quick actions
+    function armTransplant() {
+      setCanvasTool('transplant');
+      setStatus('Transplant armed: click anywhere in the vivarium canvas to transplant a duplicate of the selected specimen.', 'normal');
+    }
+
+    function nudgeSelected() {
+      const org = sim.organisms.find(o => o.id === uiState.selectedId);
+      if (!org) return;
+      for (let c = 0; c < 4; c++) org.s[c] = clamp(org.s[c] + randGauss(sim.rng) * 0.95, -2.4, 2.4);
+      setStatus(`Perturbed specimen O-${String(org.id).padStart(4, '0')} state vector.`, 'warning');
+      renderVivarium();
+      updateHeaderAndInspector();
+    }
+
+    /* =========================================================================
+       CANVAS POINTER INTERACTIONS (INSPECT / PULSE / NUTRIENT / TRANSPLANT / CA)
+       ========================================================================= */
+
+    let isPointerDown = false;
+
+    function getCanvasCoords(ev) {
+      const canvas = document.getElementById('vivarium-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const nx = clamp((ev.clientX - rect.left) / rect.width, 0, 1);
+      const ny = clamp((ev.clientY - rect.top) / rect.height, 0, 1);
+      return { wx: nx * WORLD_W, wy: ny * WORLD_H, nx, ny };
+    }
+
+    function handleCanvasAction(ev, isDrag) {
+      const { wx, wy, nx, ny } = getCanvasCoords(ev);
+
+      if (uiState.mode === 'genesis') {
+        const cx = Math.min(CA_W - 1, Math.floor(nx * CA_W));
+        const cy = Math.min(CA_H - 1, Math.floor(ny * CA_H));
+        const idx = cy * CA_W + cx;
+        sim.ca.grid[idx] = isDrag ? 1 : (sim.ca.grid[idx] ? 0 : 1);
+        let alive = 0;
+        for (let i = 0; i < sim.ca.grid.length; i++) if (sim.ca.grid[i]) alive++;
+        sim.lastTelemetry.pop = alive;
+        setText('hdr-pop', String(alive));
+        renderVivarium();
+        return;
+      }
+
+      const tool = uiState.canvasTool;
+      if (tool === 'inspect' && !isDrag) {
+        let best = null;
+        let bestD = 5.5;
+        for (let i = 0; i < sim.organisms.length; i++) {
+          const o = sim.organisms[i];
+          const d = Math.hypot(torusDelta(wx, o.x, WORLD_W), torusDelta(wy, o.y, WORLD_H));
+          if (d < bestD) {
+            bestD = d;
+            best = o;
+          }
+        }
+        uiState.selectedId = best ? best.id : null;
+        sim.attractorObs.trail = [];
+        sim.attractorObs.preCenter = null;
+        renderVivarium();
+        updateHeaderAndInspector();
+      } else if (tool === 'pulse') {
+        for (let i = 0; i < sim.organisms.length; i++) {
+          const o = sim.organisms[i];
+          const dx = torusDelta(wx, o.x, WORLD_W);
+          const dy = torusDelta(wy, o.y, WORLD_H);
+          const d = Math.hypot(dx, dy);
+          if (d < 14) {
+            const force = (14 - d) / 14;
+            o.vx += (dx / (d + 0.5)) * force * 1.1;
+            o.vy += (dy / (d + 0.5)) * force * 1.1;
+            for (let c = 0; c < 4; c++) o.s[c] = clamp(o.s[c] + randGauss(sim.rng) * force * 0.9, -2.5, 2.5);
+          }
+        }
+        if (!isDrag) setStatus(`Injected localized perturbation pulse at (${wx.toFixed(1)}, ${wy.toFixed(1)}).`, 'warning');
+      } else if (tool === 'nutrient') {
+        const gx = Math.min(GW - 1, Math.floor(nx * GW));
+        const gy = Math.min(GH - 1, Math.floor(ny * GH));
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const idx = ((gy + dy + GH) % GH) * GW + ((gx + dx + GW) % GW);
+            sim.grid.resource[idx] = clamp(sim.grid.resource[idx] + 0.45, 0.05, 2.8);
+          }
+        }
+        renderVivarium();
+      } else if (tool === 'transplant' && !isDrag) {
+        const src = sim.organisms.find(o => o.id === uiState.selectedId);
+        if (!src) {
+          setStatus('Select an organism first before transplanting.', 'warning');
+          return;
+        }
+        const clone = createOrganism(
+          sim.rng,
+          sim.nextId++,
+          src.lineageId,
+          src.id,
+          wx,
+          wy,
+          Object.assign({}, src.g),
+          src.s.slice(),
+          src.energy,
+          'transplant',
+          null
+        );
+        sim.organisms.push(clone);
+        uiState.selectedId = clone.id;
+        setStatus(`Transplanted clone O-${String(clone.id).padStart(4, '0')} to (${wx.toFixed(1)}, ${wy.toFixed(1)}).`, 'success');
+        renderVivarium();
+        updateHeaderAndInspector();
+      }
+    }
+
+    /* =========================================================================
+       FORK & SNAPSHOT SERIALIZATION (COMPLETE RNG + STATE)
+       ========================================================================= */
+
+    function cloneSimData(src) {
+      return JSON.parse(JSON.stringify({
+        version: 'driftlight-v1',
+        tick: src.tick,
+        nextId: src.nextId,
+        nextLineageId: src.nextLineageId,
+        rng: src.rng,
+        params: src.params,
+        grid: src.grid,
+        organisms: src.organisms,
+        reconPairs: src.reconPairs,
+        simWindow: src.simWindow,
+        metrics: src.metrics,
+        lastTelemetry: src.lastTelemetry,
+        ca: {
+          grid: Array.from(src.ca.grid),
+          age: Array.from(src.ca.age),
+          birth: src.ca.birth,
+          survive: src.ca.survive,
+          lastFlips: src.ca.lastFlips
+        }
+      }));
+    }
+
+    function restoreSimFromSnapshotObj(obj) {
+      if (!obj || !obj.rng || !obj.params || !Array.isArray(obj.organisms)) {
+        throw new Error('Invalid Driftlight snapshot structure.');
+      }
+      sim = {
+        tick: obj.tick || 0,
+        nextId: obj.nextId || 1,
+        nextLineageId: obj.nextLineageId || 7,
+        rng: createRng(obj.rng.seedStr, obj.rng.state, obj.rng),
+        params: Object.assign(defaultParams(), obj.params),
+        grid: obj.grid,
+        organisms: obj.organisms,
+        reconPairs: obj.reconPairs || [],
+        simWindow: obj.simWindow || [],
+        attractorObs: { trail: [], preCenter: null, shockedAtTick: null, minPostDist: null, returned: false },
+        ca: {
+          grid: new Uint8Array(obj.ca && obj.ca.grid ? obj.ca.grid : new Array(CA_W * CA_H).fill(0)),
+          age: new Uint16Array(obj.ca && obj.ca.age ? obj.ca.age : new Array(CA_W * CA_H).fill(0)),
+          birth: (obj.ca && obj.ca.birth) || [3],
+          survive: (obj.ca && obj.ca.survive) || [2, 3],
+          lastFlips: (obj.ca && obj.ca.lastFlips) || 0
+        },
+        metrics: obj.metrics || { pop: [], div: [], eng: [], disp: [], sync: [], sim: [], recon: [] },
+        lastTelemetry: obj.lastTelemetry || { pop: obj.organisms.length, div: 0, eng: 0, disp: 0, sync: 0, sim: 1, recon: null }
+      };
+      syncAllControlsFromParams();
+      buildCaRuleButtons();
+      renderVivarium();
+      renderAllCharts();
+      updateHeaderAndInspector();
+    }
+
+    function forkCurrentRun() {
+      const snap = cloneSimData(sim);
+      uiState.pinnedFork = {
+        forkTick: sim.tick,
+        telemetry: Object.assign({}, sim.lastTelemetry),
+        params: Object.assign({}, sim.params),
+        snapshot: snap
+      };
+      setText('fork-badge', `FORKED @ T-${sim.tick}`);
+      updateForkComparator();
+      setStatus(`Forked simulation baseline at Tick ${sim.tick}. Alter parameters to compare emergent divergence.`, 'success');
+      persistAppState();
+    }
+
+    function updateForkComparator() {
+      const box = document.getElementById('fork-box');
+      const sumEl = document.getElementById('fork-compare-summary');
+      const f = uiState.pinnedFork;
+      if (!f || !box) return;
+
+      const cur = sim.lastTelemetry;
+      const base = f.telemetry;
+      const dPop = cur.pop - base.pop;
+      const dDiv = cur.div - base.div;
+      const dSync = cur.sync - base.sync;
+
+      if (sumEl) {
+        sumEl.textContent = `Fork Baseline @ T-${f.forkTick} · ΔPop ${dPop >= 0 ? '+' : ''}${dPop} · ΔH' ${dDiv >= 0 ? '+' : ''}${dDiv.toFixed(2)}`;
+      }
+      box.innerHTML = `
+        <div class="mono-label" style="color:var(--violet); margin-bottom:6px;">Pinned Fork Baseline · Tick ${f.forkTick} (Seed: ${f.snapshot.rng.seedStr})</div>
+        <table class="data-table">
+          <thead><tr><th>Metric</th><th>Fork Base</th><th>Current</th><th>Delta</th></tr></thead>
+          <tbody>
+            <tr><td>Population</td><td>${base.pop}</td><td>${cur.pop}</td><td>${dPop >= 0 ? '+' : ''}${dPop}</td></tr>
+            <tr><td>Diversity H'</td><td>${base.div.toFixed(2)}</td><td>${cur.div.toFixed(2)}</td><td>${dDiv >= 0 ? '+' : ''}${dDiv.toFixed(2)}</td></tr>
+            <tr><td>Neighbor Sync</td><td>${base.sync.toFixed(2)}</td><td>${cur.sync.toFixed(2)}</td><td>${dSync >= 0 ? '+' : ''}${dSync.toFixed(2)}</td></tr>
+            <tr><td>Coupling K</td><td>${f.params.coupling.toFixed(2)}</td><td>${sim.params.coupling.toFixed(2)}</td><td>${(sim.params.coupling - f.params.coupling).toFixed(2)}</td></tr>
+          </tbody>
+        </table>`;
+    }
+
+    function restorePinnedFork() {
+      if (!uiState.pinnedFork || !uiState.pinnedFork.snapshot) {
+        setStatus('No pinned fork exists yet. Click Fork Run first.', 'warning');
+        return;
+      }
+      restoreSimFromSnapshotObj(uiState.pinnedFork.snapshot);
+      setStatus(`Restored simulation to pinned fork at Tick ${uiState.pinnedFork.forkTick}.`, 'success');
+      persistAppState();
+    }
+
+    function exportSnapshotJson() {
+      const snap = cloneSimData(sim);
+      const jsonStr = JSON.stringify(snap, null, 2);
+      const box = document.getElementById('snapshot-json-box');
+      if (box) box.value = jsonStr;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: jsonStr,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: `driftlight-${sim.rng.seedStr}-t${sim.tick}.json`
+        });
+      }
+      setStatus(`Exported complete JSON snapshot (Tick ${sim.tick}, ${sim.organisms.length} organisms, PRNG state included).`, 'success');
+    }
+
+    function loadPastedSnapshot() {
+      const box = document.getElementById('snapshot-json-box');
+      if (!box || !box.value.trim()) {
+        setStatus('Paste a valid Driftlight JSON snapshot into the field first.', 'warning');
+        return;
+      }
+      try {
+        const obj = JSON.parse(box.value);
+        restoreSimFromSnapshotObj(obj);
+        setStatus(`Loaded snapshot from JSON at Tick ${sim.tick} (seed "${sim.rng.seedStr}").`, 'success');
+        persistAppState();
+      } catch (err) {
+        setStatus(`Snapshot parse error: ${err.message}. Check JSON syntax and try again.`, 'warning');
+      }
+    }
+
+    function importSnapshotFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = String(e.target && e.target.result || '');
+        const box = document.getElementById('snapshot-json-box');
+        if (box) box.value = text;
+        loadPastedSnapshot();
+      };
+      reader.readAsText(file);
+      input.value = '';
+    }
+
+    /* =========================================================================
+       STATE PERSISTENCE VIA NOTEBOOK SHIM API
+       ========================================================================= */
+
+    let saveDebounce = null;
+
+    async function persistAppState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      clearTimeout(saveDebounce);
+      saveDebounce = setTimeout(async () => {
+        try {
+          // Compact structural state under 256KiB (no images/binaries)
+          const compactOrgs = sim.organisms.slice(0, 260).map(o => ({
+            id: o.id, lid: o.lineageId, pid: o.parentId, bt: o.branchTag, pr: o.pairId,
+            x: +o.x.toFixed(2), y: +o.y.toFixed(2), vx: +o.vx.toFixed(3), vy: +o.vy.toFixed(3),
+            s: o.s.map(v => +v.toFixed(3)),
+            g: o.g,
+            e: +o.energy.toFixed(3),
+            a: o.age
+          }));
+          await window.notebookAppApi.setAppState({
+            mode: uiState.mode,
+            running: uiState.running,
+            tick: sim.tick,
+            nextId: sim.nextId,
+            nextLineageId: sim.nextLineageId,
+            rng: sim.rng,
+            params: sim.params,
+            organisms: compactOrgs,
+            reconPairs: sim.reconPairs.slice(-20)
+          });
+        } catch (err) {
+          // Safe silent fail if shim rejects
+        }
+      }, 400);
+    }
+
+    /* =========================================================================
+       MAIN LOOP & INITIALIZATION
+       ========================================================================= */
+
+    let animFrameId = null;
+    let tickAccumulator = 0;
+    let lastTimestamp = 0;
+    let frameCounter = 0;
+
+    function mainLoop(ts) {
+      if (!lastTimestamp) lastTimestamp = ts;
+      const elapsed = Math.min(80, ts - lastTimestamp);
+      lastTimestamp = ts;
+
+      if (uiState.running) {
+        tickAccumulator += (elapsed / 1000) * 14 * sim.params.simSpeed;
+        let steps = 0;
+        while (tickAccumulator >= 1 && steps < 4) {
+          stepVivarium();
+          tickAccumulator -= 1;
+          steps++;
+        }
+        if (steps > 0) {
+          renderVivarium();
+          frameCounter++;
+          if (frameCounter % 3 === 0) {
+            renderAllCharts();
+            updateHeaderAndInspector();
+          }
+          if (frameCounter % 90 === 0) {
+            persistAppState();
+          }
+        }
+      }
+
+      animFrameId = requestAnimationFrame(mainLoop);
+    }
+
+    async function boot() {
+      initSimulation('hearth-04');
+      buildCaRuleButtons();
+
+      // Restore saved state if present via notebookAppApi
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.rng && saved.params && Array.isArray(saved.organisms)) {
+            sim.tick = saved.tick || 0;
+            sim.nextId = saved.nextId || 1;
+            sim.nextLineageId = saved.nextLineageId || 7;
+            sim.rng = createRng(saved.rng.seedStr, saved.rng.state, saved.rng);
+            sim.params = Object.assign(defaultParams(), saved.params);
+            sim.organisms = saved.organisms.map(co => {
+              const o = createOrganism(
+                sim.rng, co.id, co.lid, co.pid, co.x, co.y, co.g, co.s, co.e, co.bt, co.pr
+              );
+              if (typeof co.vx === 'number') o.vx = co.vx;
+              if (typeof co.vy === 'number') o.vy = co.vy;
+              if (typeof co.a === 'number') o.age = co.a;
+              return o;
+            });
+            sim.reconPairs = saved.reconPairs || [];
+            if (typeof saved.running === 'boolean') uiState.running = saved.running;
+            if (saved.mode) setMode(saved.mode, true);
+            syncAllControlsFromParams();
+          }
+        } catch (err) {
+          // Proceed with fresh simulation
+        }
+      }
+
+      const canvas = document.getElementById('vivarium-canvas');
+      if (canvas) {
+        canvas.addEventListener('pointerdown', (ev) => {
+          isPointerDown = true;
+          handleCanvasAction(ev, false);
+        });
+        canvas.addEventListener('pointermove', (ev) => {
+          if (isPointerDown) handleCanvasAction(ev, true);
+        });
+        window.addEventListener('pointerup', () => { isPointerDown = false; });
+      }
+
+      setText('btn-play-pause', uiState.running ? 'Pause' : 'Resume');
+      renderVivarium();
+      renderAllCharts();
+      updateHeaderAndInspector();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(mainLoop);
+    }
+
+    boot();
+  </script>
+</body>
+</html>

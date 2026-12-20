@@ -1,0 +1,4000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>The Unreasonable Ecology of Cryptids — VESTIGIA DOQS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Semantic */
+      --positive: #52d19c;
+      --warning: #e8b954;
+      --focus: var(--primary);
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-5: #b892e8;
+      --data-context: #4a5d80;
+
+      /* Ecological biome & heat tokens */
+      --fen-deep: #0b1b29;
+      --meadow-dark: #102027;
+      --ridge-dark: #1b2234;
+      --flora-glow: #42b883;
+      --nutrient-glow: #c79a4b;
+      --fire-glow: #e86b48;
+      --disease-glow: #b46ae6;
+      --barrier-stone: #4c5b7a;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 48%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--positive) 13%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 15%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 15%, transparent);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3 {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .app-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-2xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Hero / Masthead */
+    .masthead {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    .masthead-title-block h1 {
+      font-size: var(--display-size);
+      line-height: 1.06;
+    }
+    .masthead-title-block h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+    .masthead-sub {
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+      max-width: 65ch;
+      margin: var(--space-xs) 0 0;
+    }
+
+    /* Transport & Global Telemetry Bar */
+    .transport-bar {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .transport-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .tele-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-right: var(--space-md);
+      border-right: var(--hairline);
+    }
+    .tele-pill:last-child { border-right: none; padding-right: 0; }
+    .tele-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .tele-val {
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .tele-val.accent { color: var(--primary); }
+    .tele-val.sky { color: var(--tertiary); }
+    .tele-val.mint { color: var(--positive); }
+
+    /* Buttons & Inputs */
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 36px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+    .btn-active {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-sky {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+    }
+    .btn-danger {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+    }
+    .btn-sm {
+      min-height: 30px;
+      padding: 0 var(--space-sm);
+      font-size: 0.7rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .input-ctrl, .select-ctrl {
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: 0.42rem 0.65rem;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      min-height: 36px;
+    }
+    .select-ctrl {
+      padding-right: 1.8rem;
+    }
+
+    /* Main Workbench Grid */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      line-height: 1.15;
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    /* Viewport Canvas Area */
+    .stage-column {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .tool-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .canvas-well {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      min-height: 460px;
+    }
+    #eco-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .canvas-hud-overlay {
+      position: absolute;
+      left: var(--space-sm);
+      bottom: var(--space-sm);
+      pointer-events: none;
+      background: color-mix(in srgb, var(--background) 86%, transparent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 4px 10px;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+
+    .active-disturbance-banner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .disturbance-chip {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border: 1px solid color-mix(in srgb, var(--data-4) 40%, transparent);
+      border-radius: var(--rounded);
+      padding: 3px 8px;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .tool-context-strip {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    /* Specimen Inspector */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .specimen-portrait-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+      justify-items: center;
+      text-align: center;
+    }
+    #specimen-canvas {
+      width: 140px;
+      height: 140px;
+      display: block;
+    }
+    .trait-bars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 6px var(--space-md);
+    }
+    .trait-row {
+      display: grid;
+      gap: 2px;
+    }
+    .trait-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+    .trait-row-head strong {
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+    .trait-bar-track {
+      height: 6px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      position: relative;
+      overflow: hidden;
+    }
+    .trait-bar-fill {
+      height: 100%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+    }
+    .trait-bar-mean {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--primary);
+    }
+
+    .energy-budget-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+    .budget-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    /* Right Observatory Rail */
+    .rail-tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .rail-tab-body {
+      display: grid;
+      gap: var(--space-md);
+      max-height: 820px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .hidden-pane { display: none !important; }
+
+    .slider-control {
+      display: grid;
+      gap: 4px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+    .slider-head output {
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .disturbance-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .branch-list {
+      display: grid;
+      gap: 6px;
+    }
+    .branch-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .branch-card.active-branch {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+
+    /* Field Guide & Ledger Items */
+    .guide-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: grid;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .guide-card:hover { border-color: var(--tertiary); }
+    .guide-card.selected-lineage { border-color: var(--primary); background: var(--primary-container); }
+    .guide-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .badge {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 2px 6px;
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+    .badge-extinct {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 35%, transparent);
+    }
+
+    .ledger-list {
+      display: grid;
+      gap: 6px;
+    }
+    .ledger-entry {
+      background: var(--background);
+      border-left: 2px solid var(--outline);
+      padding: 6px 10px;
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      font-size: 0.8125rem;
+      display: grid;
+      gap: 2px;
+    }
+    .ledger-entry.type-speciation { border-left-color: var(--positive); }
+    .ledger-entry.type-extinction { border-left-color: var(--error); }
+    .ledger-entry.type-disturbance { border-left-color: var(--data-4); }
+    .ledger-entry.type-intervention { border-left-color: var(--primary); }
+    .ledger-meta {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Lower Observatory Analytical Deck */
+    .observatory-deck {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .chart-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      min-height: 290px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .chart-canvas {
+      width: 100%;
+      height: 265px;
+      display: block;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Extinction & Biodiversity Table */
+    .data-table-wrap {
+      overflow-x: auto;
+      max-height: 265px;
+      overflow-y: auto;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+    }
+    .data-table th {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: var(--hairline-strong);
+      position: sticky;
+      top: 0;
+      background: var(--background);
+    }
+    .data-table td {
+      padding: 6px 8px;
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+    .num-cell {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Research Notebook */
+    .notebook-section {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .notebook-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .notebook-block {
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .notebook-block h3 {
+      font-size: var(--subhead-size);
+      color: var(--primary);
+    }
+    .notebook-block p, .notebook-block li {
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      max-width: 65ch;
+      margin: 0;
+    }
+    .notebook-block ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: grid;
+      gap: 6px;
+    }
+    .formula-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--tertiary);
+      overflow-x: auto;
+    }
+
+    .inline-status {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--positive);
+      min-height: 1.1em;
+    }
+
+    @media (max-width: 1080px) {
+      .workbench-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .observatory-deck {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+      }
+      .inspector-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .disturbance-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="masthead-title-block">
+          <h1>The <em>Unreasonable</em> Ecology of Cryptids</h1>
+          <div class="deck-brass">VESTIGIA · Department of Questionable Sciences (DOQS) · Living Instrument IV</div>
+          <p class="masthead-sub">
+            An autonomous two-dimensional evolutionary terrarium. Organisms perceive locally, metabolize tradeoffs, disperse across shifting microclimates, and diverge into recognizable bioluminescent lineages without predetermined winners.
+          </p>
+        </div>
+        <div class="transport-controls">
+          <button type="button" class="btn btn-sm" id="btn-whimsy" onclick="toggleWhimsy()">Names: Whimsical</button>
+          <button type="button" class="btn btn-sm" id="btn-save-state" onclick="saveNotebookState()">Save State</button>
+          <button type="button" class="btn btn-sm" id="btn-export-snap" onclick="exportSnapshot()">Export JSON</button>
+          <button type="button" class="btn btn-sm" onclick="triggerImportDialog()">Import JSON</button>
+          <input type="file" id="import-file-input" accept=".json" class="hidden-pane" onchange="handleImportFile(event)">
+        </div>
+      </div>
+
+      <div class="transport-bar">
+        <div class="transport-controls">
+          <button type="button" class="btn btn-primary" id="btn-play-pause" onclick="togglePlayPause()">Pause</button>
+          <button type="button" class="btn" onclick="stepSimulation(1)">Step +1</button>
+          <button type="button" class="btn" onclick="stepSimulation(10)">Step +10</button>
+          <div class="field-group">
+            <label class="field-label" for="select-speed">Time Scale</label>
+            <select class="select-ctrl" id="select-speed" onchange="setSimSpeed(this.value)">
+              <option value="0.5">0.5× Drift</option>
+              <option value="1" selected>1× Real-Time</option>
+              <option value="2">2× Accelerated</option>
+              <option value="4">4× Evolutionary</option>
+              <option value="8">8× Deep Time</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-seed">World Seed</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="number" class="input-ctrl" id="input-seed" value="4208" style="width:92px;">
+              <button type="button" class="btn" id="btn-reseed" onclick="reseedWorld(this)">Init Seed</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="telemetry-strip">
+          <div class="tele-pill">
+            <span class="tele-label">Epoch / Season</span>
+            <span class="tele-val accent" id="tele-epoch">Yr 1 · Thaw · T 0</span>
+          </div>
+          <div class="tele-pill">
+            <span class="tele-label">Climate</span>
+            <span class="tele-val sky" id="tele-climate">14.2°C · 62% RH</span>
+          </div>
+          <div class="tele-pill">
+            <span class="tele-label">Living Cryptids</span>
+            <span class="tele-val mint" id="tele-pop">0</span>
+          </div>
+          <div class="tele-pill">
+            <span class="tele-label">Total Biomass</span>
+            <span class="tele-val" id="tele-biomass">0</span>
+          </div>
+          <div class="tele-pill">
+            <span class="tele-label">Active Lineages</span>
+            <span class="tele-val" id="tele-lineages">0 (0 extinct)</span>
+          </div>
+        </div>
+      </div>
+      <div class="inline-status" id="global-status-msg" role="status" aria-live="polite"></div>
+    </header>
+
+    <!-- MAIN WORKBENCH -->
+    <main class="workbench-grid">
+      <!-- LEFT/CENTER: ECOSYSTEM CANVAS & SPECIMEN INSPECTOR -->
+      <div class="stage-column">
+        <section class="panel" aria-label="Ecosystem Viewport">
+          <div class="canvas-toolbar">
+            <div class="field-group">
+              <span class="field-label">Observer Tool</span>
+              <div class="tool-pills">
+                <button type="button" class="btn btn-sm btn-active" data-tool="inspect" onclick="setActiveTool('inspect', this)">Inspect</button>
+                <button type="button" class="btn btn-sm" data-tool="spawn" onclick="setActiveTool('spawn', this)">Introduce</button>
+                <button type="button" class="btn btn-sm" data-tool="barrier" onclick="setActiveTool('barrier', this)">Barrier</button>
+                <button type="button" class="btn btn-sm" data-tool="erase-barrier" onclick="setActiveTool('erase-barrier', this)">Erase Barrier</button>
+                <button type="button" class="btn btn-sm" data-tool="isolate" onclick="setActiveTool('isolate', this)">Isolate Pen</button>
+                <button type="button" class="btn btn-sm" data-tool="pulse" onclick="setActiveTool('pulse', this)">Local Pulse</button>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); align-items:flex-end;">
+              <div class="field-group">
+                <label class="field-label" for="select-layer">Spatial Layer</label>
+                <select class="select-ctrl" id="select-layer" onchange="setMapLayer(this.value)">
+                  <option value="composite" selected>Ecosystem (Composite)</option>
+                  <option value="flora">Flora Biomass Heatmap</option>
+                  <option value="moisture">Moisture &amp; Water Heatmap</option>
+                  <option value="nutrients">Soil Nutrients Heatmap</option>
+                  <option value="temp">Microclimate Temp (°C)</option>
+                  <option value="density">Population Density Heatmap</option>
+                  <option value="trophic">Predation &amp; Carcass Map</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-sm btn-sky" id="btn-vectors" onclick="toggleVectors()">Vectors: Off</button>
+            </div>
+          </div>
+
+          <!-- Context sub-controls for selected tool -->
+          <div class="tool-context-strip" id="tool-context-bar">
+            <span class="coord-label" id="tool-hint-text">Click any cryptid to inspect genome, energy budget, and lineage; click terrain to sample microclimate.</span>
+            <div class="field-group hidden-pane" id="spawn-controls">
+              <label class="field-label" for="select-archetype">Founding Archetype to Introduce</label>
+              <select class="select-ctrl" id="select-archetype">
+                <option value="grazer">Moss-Nibble Grazer (Herbivore)</option>
+                <option value="stalker">Lantern-Stalker (Predator)</option>
+                <option value="cairn">Cairn-Shell (Armored Grazer)</option>
+                <option value="moth">Detritus-Moth (Scavenger)</option>
+                <option value="opportunist">Wandering Opportunist (Generalist)</option>
+                <option value="clone">Clone Selected Specimen (with Mutation)</option>
+              </select>
+            </div>
+            <div class="field-group hidden-pane" id="pulse-controls">
+              <label class="field-label" for="select-pulse-type">Localized Pulse Type</label>
+              <select class="select-ctrl" id="select-pulse-type">
+                <option value="bloom">Nutrient &amp; Spore Bloom</option>
+                <option value="fire">Localized Ember Ignition</option>
+                <option value="blight">Spore Blight Inoculation</option>
+                <option value="oasis">Freshwater Spring Burst</option>
+              </select>
+            </div>
+            <div class="field-group hidden-pane" id="barrier-controls">
+              <button type="button" class="btn btn-sm btn-danger" onclick="clearAllBarriers()">Clear All Barriers</button>
+            </div>
+          </div>
+
+          <div class="active-disturbance-banner" id="active-disturbances"></div>
+
+          <div class="canvas-well">
+            <canvas id="eco-canvas" width="960" height="600" aria-label="2D Artificial Life Ecosystem Simulation Canvas"></canvas>
+            <div class="canvas-hud-overlay" id="canvas-hud">
+              <span>Hover terrain to sample cell…</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SPECIMEN INSPECTOR -->
+        <section class="panel" aria-label="Specimen Inspector">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" id="spec-title">Specimen Inspector</h2>
+              <div class="coord-label" id="spec-subtitle">Select a living organism on the canvas to trace its anatomy &amp; energy ledger</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="spec-actions">
+              <button type="button" class="btn btn-sm" id="btn-follow-spec" onclick="toggleFollowSpecimen()" disabled>Follow</button>
+              <button type="button" class="btn btn-sm" id="btn-clone-spec" onclick="cloneSelectedSpecimen()" disabled>Spawn Mutant</button>
+              <button type="button" class="btn btn-sm" id="btn-clear-lineage-hl" onclick="clearLineageHighlight()">Clear Highlight</button>
+            </div>
+          </div>
+
+          <div class="inspector-grid" id="inspector-body">
+            <div class="specimen-portrait-box">
+              <canvas id="specimen-canvas" width="140" height="140" aria-hidden="true"></canvas>
+              <span class="badge badge-brass" id="spec-state-badge">No Specimen</span>
+              <span class="coord-label" id="spec-lineage-id">—</span>
+            </div>
+
+            <div style="display:grid; gap:var(--space-sm);">
+              <div class="energy-budget-row" id="spec-energy-budget">
+                <div class="budget-cell"><span class="tele-label">Energy Reserve</span><span class="tele-val" id="eb-energy">—</span></div>
+                <div class="budget-cell"><span class="tele-label">Net ΔE / Tick</span><span class="tele-val" id="eb-net">—</span></div>
+                <div class="budget-cell"><span class="tele-label">Intake</span><span class="tele-val mint" id="eb-intake">—</span></div>
+                <div class="budget-cell"><span class="tele-label">Basal + Maint</span><span class="tele-val" id="eb-basal">—</span></div>
+                <div class="budget-cell"><span class="tele-label">Move + Sensory</span><span class="tele-val" id="eb-active">—</span></div>
+                <div class="budget-cell"><span class="tele-label">Age / Offspring</span><span class="tele-val" id="eb-life">—</span></div>
+              </div>
+              <div class="trait-bars-grid" id="spec-trait-bars"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT RAIL: CONTROLS, FIELD GUIDE, INTERVENTION LEDGER -->
+      <aside class="panel" aria-label="Laboratory Controls and Field Guide">
+        <div class="rail-tabs" role="tablist">
+          <button type="button" class="btn btn-sm btn-active" role="tab" aria-selected="true" id="tab-btn-controls" onclick="switchRailTab('controls', this)">Controls</button>
+          <button type="button" class="btn btn-sm" role="tab" aria-selected="false" id="tab-btn-guide" onclick="switchRailTab('guide', this)">Field Guide</button>
+          <button type="button" class="btn btn-sm" role="tab" aria-selected="false" id="tab-btn-ledger" onclick="switchRailTab('ledger', this)">Ledger</button>
+        </div>
+
+        <!-- TAB 1: EXPERIMENTAL CONTROLS -->
+        <div class="rail-tab-body" id="rail-controls">
+          <div>
+            <div class="coord-label" style="margin-bottom:6px;">Trigger Environmental Disturbance</div>
+            <div class="disturbance-grid">
+              <button type="button" class="btn btn-sm" onclick="triggerDisturbance('drought')">Drought</button>
+              <button type="button" class="btn btn-sm" onclick="triggerDisturbance('flood')">Flash Flood</button>
+              <button type="button" class="btn btn-sm" onclick="triggerDisturbance('coldsnap')">Cold Snap</button>
+              <button type="button" class="btn btn-sm" onclick="triggerDisturbance('fire')">Ember Wildfire</button>
+              <button type="button" class="btn btn-sm" onclick="triggerDisturbance('disease')">Spore Blight</button>
+              <button type="button" class="btn btn-sm btn-sky" onclick="triggerDisturbance('bloom')">Resource Bloom</button>
+            </div>
+          </div>
+
+          <div style="display:grid; gap:10px;">
+            <div class="coord-label">World &amp; Evolutionary Parameters</div>
+
+            <div class="slider-control">
+              <div class="slider-head">
+                <label for="param-k">Carrying Capacity Scale</label>
+                <output id="val-k">1.00×</output>
+              </div>
+              <input type="range" id="param-k" min="0.4" max="2.0" step="0.05" value="1.0" oninput="updateParam('carryingScale', this.value, 'val-k', '×')">
+            </div>
+
+            <div class="slider-control">
+              <div class="slider-head">
+                <label for="param-regrowth">Flora Regrowth Rate</label>
+                <output id="val-regrowth">1.00×</output>
+              </div>
+              <input type="range" id="param-regrowth" min="0.3" max="2.2" step="0.05" value="1.0" oninput="updateParam('regrowthScale', this.value, 'val-regrowth', '×')">
+            </div>
+
+            <div class="slider-control">
+              <div class="slider-head">
+                <label for="param-mut-rate">Mutation Probability</label>
+                <output id="val-mut-rate">0.22</output>
+              </div>
+              <input type="range" id="param-mut-rate" min="0.02" max="0.80" step="0.02" value="0.22" oninput="updateParam('mutationRate', this.value, 'val-mut-rate', '')">
+            </div>
+
+            <div class="slider-control">
+              <div class="slider-head">
+                <label for="param-mut-amp">Mutation Step Size (σ)</label>
+                <output id="val-mut-amp">0.08</output>
+              </div>
+              <input type="range" id="param-mut-amp" min="0.01" max="0.25" step="0.01" value="0.08" oninput="updateParam('mutationAmp', this.value, 'val-mut-amp', '')">
+            </div>
+
+            <div class="slider-control">
+              <div class="slider-head">
+                <label for="param-season">Seasonal Temperature Swing</label>
+                <output id="val-season">12°C</output>
+              </div>
+              <input type="range" id="param-season" min="0" max="24" step="1" value="12" oninput="updateParam('seasonAmp', this.value, 'val-season', '°C')">
+            </div>
+
+            <div class="slider-control">
+              <div class="slider-head">
+                <label for="param-temp-off">Base Climate Offset</label>
+                <output id="val-temp-off">0°C</output>
+              </div>
+              <input type="range" id="param-temp-off" min="-14" max="14" step="1" value="0" oninput="updateParam('tempOffset', this.value, 'val-temp-off', '°C')">
+            </div>
+
+            <div class="slider-control">
+              <div class="slider-head">
+                <label for="param-spec-thresh">Lineage Divergence Threshold (Δ)</label>
+                <output id="val-spec-thresh">0.28</output>
+              </div>
+              <input type="range" id="param-spec-thresh" min="0.16" max="0.48" step="0.02" value="0.28" oninput="updateParam('speciationThresh', this.value, 'val-spec-thresh', '')">
+            </div>
+          </div>
+
+          <div style="display:grid; gap:8px; border-top:var(--hairline); padding-top:var(--space-sm);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="coord-label">Experimental Branches</span>
+              <button type="button" class="btn btn-sm btn-sky" onclick="forkExperimentalBranch()">+ Fork Current</button>
+            </div>
+            <div class="branch-list" id="branch-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: FIELD GUIDE -->
+        <div class="rail-tab-body hidden-pane" id="rail-guide">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="coord-label">Evolving Taxa</span>
+            <select class="select-ctrl" id="guide-filter" onchange="renderFieldGuide()" style="min-height:30px; padding:2px 24px 2px 8px; font-size:0.75rem;">
+              <option value="living">Living Only</option>
+              <option value="all">All Lineages</option>
+              <option value="extinct">Extinct Fossils</option>
+            </select>
+          </div>
+          <div id="field-guide-list" style="display:grid; gap:8px;"></div>
+        </div>
+
+        <!-- TAB 3: INTERVENTION LEDGER -->
+        <div class="rail-tab-body hidden-pane" id="rail-ledger">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="coord-label">Chronicle &amp; Interventions</span>
+            <span class="tele-label" id="ledger-count">0 entries</span>
+          </div>
+          <div class="ledger-list" id="ledger-list"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- LOWER ANALYTICAL OBSERVATORY DECK -->
+    <section class="observatory-deck" aria-label="Ecological and Evolutionary Instruments">
+      <!-- 1. POPULATION, BIOMASS & TROPHIC DYNAMICS -->
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Population, Biomass &amp; Trophic Web</h2>
+            <div class="coord-label">Guild trajectories &amp; real-time energy transfer</div>
+          </div>
+          <select class="select-ctrl" id="pop-chart-mode" onchange="renderPopChart()" style="min-height:30px; font-size:0.75rem;">
+            <option value="timeseries">Time Series (Guilds &amp; Flora)</option>
+            <option value="trophic">Trophic Energy Pyramid &amp; Flux</option>
+          </select>
+        </div>
+        <div class="legend-row" id="pop-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--data-3)"></span>Herbivores</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--data-2)"></span>Omnivores</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--data-4)"></span>Predators</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--data-5)"></span>Scavengers</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--data-1)"></span>Flora / 10</span>
+        </div>
+        <div class="chart-well">
+          <canvas class="chart-canvas" id="chart-pop" width="600" height="265"></canvas>
+        </div>
+      </article>
+
+      <!-- 2. INTERACTIVE PHYLOGENETIC TREE -->
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Phylogenetic Cladogram</h2>
+            <div class="coord-label">Click any lineage node to inspect &amp; highlight on map</div>
+          </div>
+          <span class="badge" id="phylo-badge">0 divergences</span>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--positive)"></span>Living Tip</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--error)"></span>Extinct Branch</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--primary)"></span>Selected Lineage</span>
+        </div>
+        <div class="chart-well">
+          <canvas class="chart-canvas" id="chart-phylo" width="600" height="265"></canvas>
+        </div>
+      </article>
+
+      <!-- 3. TRAIT DISTRIBUTIONS & EVOLUTIONARY TRAJECTORIES -->
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Trait Distributions &amp; Selection Trajectories</h2>
+            <div class="coord-label">Standing variance &amp; mean trait drift over generations</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <select class="select-ctrl" id="trait-select" onchange="renderTraitChart()" style="min-height:30px; font-size:0.75rem;">
+              <option value="diet">Diet (Grazer → Carnivore)</option>
+              <option value="size">Body Size</option>
+              <option value="speed">Locomotion Speed</option>
+              <option value="defense">Carapace / Spines</option>
+              <option value="camouflage">Camouflage</option>
+              <option value="sensory">Sensory Range</option>
+              <option value="scavenge">Scavenging Affinity</option>
+              <option value="sociality">Sociality (Solitary → Herd)</option>
+              <option value="tempOpt">Thermal Optimum</option>
+            </select>
+            <select class="select-ctrl" id="trait-view-mode" onchange="renderTraitChart()" style="min-height:30px; font-size:0.75rem;">
+              <option value="hist">Histogram</option>
+              <option value="trajectory">Mean ± SD Over Time</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-well">
+          <canvas class="chart-canvas" id="chart-traits" width="600" height="265"></canvas>
+        </div>
+      </article>
+
+      <!-- 4. BIODIVERSITY, LINEAGE TURNOVER & EXTINCTION HISTORY -->
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Biodiversity, Turnover &amp; Extinction Ledger</h2>
+            <div class="coord-label" id="biodiv-metrics">Shannon H': 0.00 · Turnover: 0</div>
+          </div>
+        </div>
+        <div class="chart-well" style="padding:0;">
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Lineage</th>
+                  <th>Status</th>
+                  <th class="num-cell">Span (Ticks)</th>
+                  <th class="num-cell">Peak Pop</th>
+                  <th>Notes / Extinction Cause</th>
+                </tr>
+              </thead>
+              <tbody id="extinction-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- DOQS RESEARCH NOTEBOOK -->
+    <section class="notebook-section" aria-label="DOQS Research Notebook">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">DOQS Research Notebook: Simulation Rules, Approximations &amp; Limitations</h2>
+          <div class="coord-label">Transparent documentation of the underlying artificial-life engine</div>
+        </div>
+        <span class="badge badge-brass">Popperian Falsification Standard</span>
+      </div>
+
+      <div class="notebook-grid">
+        <div class="notebook-block">
+          <h3>1. Energetics &amp; Hardwired Tradeoffs</h3>
+          <p>
+            No survival strategy is crowned in advance. Every advantage imposes a continuous per-tick metabolic tax or physical penalty, creating multi-peaked fitness landscapes that shift with season and population density:
+          </p>
+          <div class="formula-box">
+            E_basal = 0.042 · size^0.75 · metabolism<br>
+            E_maint = 0.018 · log(lifespan / 400) + 0.0014 · tempBreadth<br>
+            E_active = size · v^2 · (0.036 + 0.016 · defense) + 0.00016 · sensory^1.35<br>
+            Eff_diet = digestEff · (1 − 0.28 · 4 · diet · (1 − diet))
+          </div>
+          <ul>
+            <li><strong>Generalist Tax:</strong> Omnivores (<code>diet ≈ 0.5</code>) suffer up to a 28% peak digestive efficiency penalty compared to specialized grazers or carnivores, yet survive when one trophic layer collapses.</li>
+            <li><strong>Thermal Window:</strong> Organisms outside <code>tempOpt ± tempBreadth</code> pay quadratic thermoregulatory drag; wide-breadth generalists pay higher baseline buffering cost.</li>
+            <li><strong>Lack Clutch Tradeoff:</strong> Reproductive energy is split across <code>offspringCount</code>, yielding smaller, more vulnerable neonates when brood size is large.</li>
+          </ul>
+        </div>
+
+        <div class="notebook-block">
+          <h3>2. Local Perception &amp; Emergent Behavior</h3>
+          <p>
+            Organisms have no global map knowledge. Every tick, each cryptid queries a <code>40×40</code> spatial hash grid within its own <code>sensoryRange</code> (attenuated by target <code>camouflage</code> and cell <code>shelter</code>):
+          </p>
+          <ul>
+            <li><strong>Predation &amp; Fleeing:</strong> Carnivores evaluate strike odds using size ratio, hunting skill, and prey armor; prey flee at thresholds scaled by <code>1 − riskTolerance</code> or curl inside shelter cells when camouflaged.</li>
+            <li><strong>Scavenging &amp; Nutrient Cycling:</strong> Dead cryptids leave decaying carcasses that feed scavengers directly and mineralize into cell <code>soilNutrients</code>, fueling logistic vegetation regrowth.</li>
+            <li><strong>Aggregation vs. Contagion:</strong> Positive <code>sociality</code> pulls kin together for predator dilution, while negative sociality drives territorial spacing—reducing local overgrazing and slowing proximity-transmitted Spore Blight.</li>
+            <li><strong>Migration:</strong> High <code>curiosity</code> induces exploratory dispersal vectors whenever local flora drops or shelter is scarce.</li>
+          </ul>
+        </div>
+
+        <div class="notebook-block">
+          <h3>3. Speciation Criteria &amp; Lineage Tracking</h3>
+          <p>
+            Lineages are not fixed species labels—they emerge dynamically from continuous phenotypic-genetic divergence using an explicit weighted Euclidean metric over normalized traits:
+          </p>
+          <div class="formula-box">
+            Δ(G, C) = sqrt( Σ w_i · (G_i − C_i)^2 / Σ w_i ) ≥ Δ_spec (default 0.28)
+          </div>
+          <ul>
+            <li>Weights emphasize ecological niche axes: <code>diet (2.2)</code>, <code>size (1.6)</code>, <code>habitatPref (1.5)</code>, <code>defense (1.3)</code>, <code>hunting (1.3)</code>, <code>tempOpt (1.2)</code>, and <code>sociality (1.1)</code>.</li>
+            <li>A speciation branch is registered when an offspring exceeds <code>Δ_spec</code> from its parent founder centroid AND exceeds <code>0.85 · Δ_spec</code> from all currently active lineage centroids.</li>
+          </ul>
+        </div>
+
+        <div class="notebook-block">
+          <h3>4. Explicit Approximations &amp; Limitations</h3>
+          <ul>
+            <li><strong>Population Ceiling:</strong> Living organisms are capped at <code>N = 450</code> to preserve smooth browser frame rates during intense nutrient blooms; above 90% capacity, juvenile survival faces soft crowding friction.</li>
+            <li><strong>Bounded Telemetry:</strong> Time-series history retains up to <code>360</code> downsampled checkpoints and the ledger retains the latest <code>180</code> major events to prevent memory bloat in long deep-time runs.</li>
+            <li><strong>Reproduction Simplification:</strong> Sexual recombination occurs with nearby compatible mates; solitary survivors with surplus energy may bud parthenogenetically with slightly elevated mutation variance so isolated barrier islands can still evolve.</li>
+            <li><strong>2D Hydrology:</strong> Floods surge moisture in low-elevation basins rather than solving full Navier–Stokes shallow-water equations.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       THE UNREASONABLE ECOLOGY OF CRYPTIDS — VESTIGIA DOQS ENGINE
+       All inline event handlers use hoisted function declarations.
+       Zero external network calls, zero localStorage, bounded telemetry.
+       ========================================================================= */
+
+    const WORLD_W = 960;
+    const WORLD_H = 600;
+    const CELL_SIZE = 24;
+    const COLS = Math.floor(WORLD_W / CELL_SIZE); // 40
+    const ROWS = Math.floor(WORLD_H / CELL_SIZE); // 25
+    const MAX_ORGANISMS = 450;
+    const YEAR_TICKS = 1600;
+    const MAX_HISTORY = 320;
+    const MAX_LEDGER = 160;
+    const MAX_LINEAGES = 140;
+
+    // Palette cache read from CSS :root tokens at init
+    const PAL = {
+      bg: '#0a101d',
+      surface: '#111b2e',
+      onSurface: '#f2ece1',
+      onVariant: '#9ba8bf',
+      outline: '#384d73',
+      outlineVar: '#21304d',
+      primary: '#dfaa5b',
+      tertiary: '#7cc4e8',
+      positive: '#52d19c',
+      coral: '#e07a5f',
+      purple: '#b892e8',
+      error: '#f27474',
+      context: '#4a5d80',
+      fenDeep: '#0b1b29',
+      meadowDark: '#102027',
+      ridgeDark: '#1b2234',
+      floraGlow: '#42b883',
+      nutrientGlow: '#c79a4b',
+      fireGlow: '#e86b48',
+      diseaseGlow: '#b46ae6',
+      barrierStone: '#4c5b7a'
+    };
+
+    function syncPaletteFromRoot() {
+      const cs = getComputedStyle(document.documentElement);
+      const getT = (name, fb) => (cs.getPropertyValue(name).trim() || fb);
+      PAL.bg = getT('--background', PAL.bg);
+      PAL.surface = getT('--surface-container', PAL.surface);
+      PAL.onSurface = getT('--on-surface', PAL.onSurface);
+      PAL.onVariant = getT('--on-surface-variant', PAL.onVariant);
+      PAL.outline = getT('--outline', PAL.outline);
+      PAL.outlineVar = getT('--outline-variant', PAL.outlineVar);
+      PAL.primary = getT('--primary', PAL.primary);
+      PAL.tertiary = getT('--tertiary', PAL.tertiary);
+      PAL.positive = getT('--positive', PAL.positive);
+      PAL.coral = getT('--data-4', PAL.coral);
+      PAL.purple = getT('--data-5', PAL.purple);
+      PAL.error = getT('--error', PAL.error);
+      PAL.context = getT('--data-context', PAL.context);
+      PAL.fenDeep = getT('--fen-deep', PAL.fenDeep);
+      PAL.meadowDark = getT('--meadow-dark', PAL.meadowDark);
+      PAL.ridgeDark = getT('--ridge-dark', PAL.ridgeDark);
+      PAL.floraGlow = getT('--flora-glow', PAL.floraGlow);
+      PAL.nutrientGlow = getT('--nutrient-glow', PAL.nutrientGlow);
+      PAL.fireGlow = getT('--fire-glow', PAL.fireGlow);
+      PAL.diseaseGlow = getT('--disease-glow', PAL.diseaseGlow);
+      PAL.barrierStone = getT('--barrier-stone', PAL.barrierStone);
+    }
+
+    // Seeded PRNG (Mulberry32)
+    function createRng(seed) {
+      let a = (seed >>> 0) || 1;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function clamp(v, lo, hi) {
+      return v < lo ? lo : (v > hi ? hi : v);
+    }
+
+    function gaussian(rng) {
+      let u = 0, v = 0;
+      while (u === 0) u = rng();
+      while (v === 0) v = rng();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    // Trait metadata & speciation weights
+    const TRAIT_DEFS = [
+      { key: 'size', label: 'Body Size', min: 0.35, max: 2.2, weight: 1.6 },
+      { key: 'metabolism', label: 'Metabolism', min: 0.4, max: 1.8, weight: 0.9 },
+      { key: 'lifespan', label: 'Lifespan', min: 650, max: 3400, weight: 0.6 },
+      { key: 'speed', label: 'Speed', min: 0.5, max: 2.7, weight: 1.0 },
+      { key: 'sensory', label: 'Sensory Range', min: 38, max: 165, weight: 0.9 },
+      { key: 'diet', label: 'Diet (Herb→Carn)', min: 0, max: 1, weight: 2.3 },
+      { key: 'digestEff', label: 'Digestive Eff.', min: 0.4, max: 0.95, weight: 0.5 },
+      { key: 'scavenge', label: 'Scavenging', min: 0, max: 1, weight: 1.1 },
+      { key: 'hunting', label: 'Hunting Skill', min: 0, max: 1, weight: 1.3 },
+      { key: 'defense', label: 'Armor / Spines', min: 0, max: 1, weight: 1.3 },
+      { key: 'reproInvest', label: 'Repro Invest', min: 0.28, max: 0.72, weight: 0.5 },
+      { key: 'offspringCount', label: 'Clutch Size', min: 1, max: 5, weight: 0.7 },
+      { key: 'maturation', label: 'Maturation Time', min: 110, max: 580, weight: 0.6 },
+      { key: 'camouflage', label: 'Camouflage', min: 0, max: 1, weight: 1.0 },
+      { key: 'curiosity', label: 'Curiosity', min: 0, max: 1, weight: 0.8 },
+      { key: 'aggression', label: 'Aggression', min: 0, max: 1, weight: 0.9 },
+      { key: 'sociality', label: 'Sociality', min: -1, max: 1, weight: 1.1 },
+      { key: 'riskTolerance', label: 'Risk Tolerance', min: 0, max: 1, weight: 0.6 },
+      { key: 'tempOpt', label: 'Temp Optimum', min: -4, max: 36, weight: 1.2 },
+      { key: 'tempBreadth', label: 'Thermal Breadth', min: 5, max: 24, weight: 0.7 },
+      { key: 'habitatPref', label: 'Habitat Niche', min: 0, max: 1, weight: 1.5 }
+    ];
+
+    const TOTAL_WEIGHT = TRAIT_DEFS.reduce((acc, t) => acc + t.weight, 0);
+
+    function genomeDistance(gA, gB) {
+      let sum = 0;
+      for (let i = 0; i < TRAIT_DEFS.length; i++) {
+        const td = TRAIT_DEFS[i];
+        const aNorm = (gA[td.key] - td.min) / (td.max - td.min);
+        const bNorm = (gB[td.key] - td.min) / (td.max - td.min);
+        const d = aNorm - bNorm;
+        sum += td.weight * d * d;
+      }
+      return Math.sqrt(sum / TOTAL_WEIGHT);
+    }
+
+    // Whimsical & Taxonomic Lineage Name Generator grounded in actual traits
+    const ADJ_DIET_HERB = ['Moss-Browsing', 'Dew-Sipping', 'Fern-Nuzzling', 'Glowberry', 'Lichen-Crowned'];
+    const ADJ_DIET_OMNI = ['Mirthful', 'Booth-Wandering', 'Opportunist', 'Twilight', 'Curio-Foraging'];
+    const ADJ_DIET_CARN = ['Lantern-Stalking', 'Ember-Fanged', 'Shadow-Prowling', 'Hook-Clawed', 'Velvet-Striking'];
+    const ADJ_SCAV = ['Cairn-Sifting', 'Ashen', 'Detritus-Loving', 'Husk-Tending', 'Spore-Combing'];
+    const NOUN_MORPH_ARMOR = ['Armadillo', 'Carapace-Drifter', 'Shellback', 'Cairn-Beast'];
+    const NOUN_MORPH_SWIFT = ['Mothkin', 'Skimmer', 'Gutter-Dart', 'Wisp-Runner'];
+    const NOUN_MORPH_TINY = ['Pebble-Frog', 'Sproutling', 'Nibble-Mite', 'Puddle-Sprite'];
+    const NOUN_MORPH_BIG = ['Leviathan', 'Bellow-Elk', 'Hearth-Walker', 'Bramble-Hulk'];
+    const NOUN_DEFAULT = ['Cryptid', 'Lurker', 'Strider', 'Nocturnid'];
+    const EPITHETS = ['umbraphilus', 'vespertilio', 'cryptica', 'spiralis', 'lucens', 'palustris', 'obsidianus', 'noctivaga', 'erratica', 'mirabilis'];
+
+    function generateLineageNames(genome, idx, rng) {
+      let adjList = ADJ_DIET_OMNI;
+      if (genome.diet < 0.34) adjList = ADJ_DIET_HERB;
+      else if (genome.diet > 0.66) adjList = ADJ_DIET_CARN;
+      else if (genome.scavenge > 0.62) adjList = ADJ_SCAV;
+
+      let nounList = NOUN_DEFAULT;
+      if (genome.defense > 0.55) nounList = NOUN_MORPH_ARMOR;
+      else if (genome.speed > 1.75) nounList = NOUN_MORPH_SWIFT;
+      else if (genome.size < 0.72) nounList = NOUN_MORPH_TINY;
+      else if (genome.size > 1.38) nounList = NOUN_MORPH_BIG;
+
+      const adj = adjList[Math.floor(rng() * adjList.length)];
+      const noun = nounList[Math.floor(rng() * nounList.length)];
+      const ep = EPITHETS[(idx + Math.floor(rng() * EPITHETS.length)) % EPITHETS.length];
+
+      const guild = genome.diet < 0.35 ? 'Herbivora' : (genome.diet > 0.65 ? 'Carnivora' : (genome.scavenge > 0.58 ? 'Necrophaga' : 'Omnivora'));
+      const code = `DOQS-${String(idx).padStart(2, '0')} (${guild})`;
+      const whimsical = `${adj} ${noun}`;
+      const latin = `Cryptida ${ep}`;
+      return { whimsical, code, latin };
+    }
+
+    function lineageHueFromGenome(g) {
+      if (g.diet > 0.65) return 14 + (1 - g.hunting) * 24; // ember coral -> brass
+      if (g.diet < 0.35) return 150 + g.habitatPref * 48; // emerald -> cyan
+      if (g.scavenge > 0.58) return 268 + g.curiosity * 35; // violet-plum
+      return 38 + g.sociality * 15; // warm brass/amber
+    }
+
+    function buildFieldNote(g, lineage) {
+      const notes = [];
+      if (g.defense > 0.55) notes.push('plated carapace deflects predation strikes');
+      if (g.camouflage > 0.58) notes.push('cryptic mantle blends into undergrowth');
+      if (g.scavenge > 0.6) notes.push('relishes mineral-rich carcasses');
+      if (g.curiosity > 0.65) notes.push('compulsively investigates distant blooms');
+      if (g.sociality > 0.45) notes.push('forms loose defensive herds');
+      else if (g.sociality < -0.4) notes.push('fiercely territorial solitary wanderer');
+      if (g.tempOpt < 8) notes.push('thrives in frost and highland mist');
+      else if (g.tempOpt > 23) notes.push('heat-adapted ember-basker');
+      if (notes.length === 0) notes.push('quietly balanced generalist morphology');
+      return `Observed pattern: ${notes.slice(0, 3).join('; ')}.`;
+    }
+
+    // Archetype Presets
+    const ARCHETYPES = {
+      grazer: {
+        size: 0.85, metabolism: 0.95, lifespan: 1700, speed: 1.35, sensory: 88,
+        diet: 0.12, digestEff: 0.78, scavenge: 0.12, hunting: 0.1, defense: 0.25,
+        reproInvest: 0.48, offspringCount: 2, maturation: 230, camouflage: 0.42,
+        curiosity: 0.42, aggression: 0.15, sociality: 0.55, riskTolerance: 0.3,
+        tempOpt: 15, tempBreadth: 12, habitatPref: 0.42
+      },
+      stalker: {
+        size: 1.35, metabolism: 1.15, lifespan: 2000, speed: 1.95, sensory: 125,
+        diet: 0.88, digestEff: 0.8, scavenge: 0.25, hunting: 0.82, defense: 0.22,
+        reproInvest: 0.5, offspringCount: 1.6, maturation: 310, camouflage: 0.48,
+        curiosity: 0.5, aggression: 0.72, sociality: -0.55, riskTolerance: 0.68,
+        tempOpt: 16, tempBreadth: 13, habitatPref: 0.52
+      },
+      cairn: {
+        size: 1.55, metabolism: 0.72, lifespan: 2500, speed: 0.88, sensory: 74,
+        diet: 0.22, digestEff: 0.74, scavenge: 0.32, hunting: 0.18, defense: 0.78,
+        reproInvest: 0.44, offspringCount: 1.5, maturation: 360, camouflage: 0.35,
+        curiosity: 0.25, aggression: 0.4, sociality: 0.1, riskTolerance: 0.55,
+        tempOpt: 10, tempBreadth: 14, habitatPref: 0.78
+      },
+      moth: {
+        size: 0.62, metabolism: 1.05, lifespan: 1350, speed: 1.7, sensory: 112,
+        diet: 0.42, digestEff: 0.72, scavenge: 0.85, hunting: 0.2, defense: 0.15,
+        reproInvest: 0.55, offspringCount: 3, maturation: 175, camouflage: 0.52,
+        curiosity: 0.8, aggression: 0.12, sociality: 0.22, riskTolerance: 0.42,
+        tempOpt: 17, tempBreadth: 14, habitatPref: 0.32
+      },
+      opportunist: {
+        size: 1.02, metabolism: 0.98, lifespan: 1850, speed: 1.42, sensory: 95,
+        diet: 0.48, digestEff: 0.7, scavenge: 0.52, hunting: 0.42, defense: 0.34,
+        reproInvest: 0.48, offspringCount: 2, maturation: 255, camouflage: 0.38,
+        curiosity: 0.62, aggression: 0.38, sociality: 0.08, riskTolerance: 0.5,
+        tempOpt: 15, tempBreadth: 18, habitatPref: 0.5
+      }
+    };
+
+    // Global Simulation State Object
+    let sim = null;
+    let branches = [];
+    let activeBranchIndex = 0;
+
+    // UI State
+    let ui = {
+      playing: true,
+      speed: 1,
+      whimsicalNames: true,
+      activeTool: 'inspect',
+      mapLayer: 'composite',
+      showVectors: false,
+      selectedOrgId: null,
+      highlightLineageId: null,
+      followSelected: false,
+      hoverCell: null,
+      isDrawing: false,
+      lastDrawCell: -1
+    };
+
+    let accumStep = 0;
+    let animFrameId = null;
+    let lastFrameTime = performance.now();
+    let uiRenderTick = 0;
+    let lastChartRenderTick = 0;
+
+    function createInitialState(seedVal) {
+      const seed = parseInt(seedVal, 10) || 4208;
+      const rng = createRng(seed);
+
+      // Build 2D Perlin-like value noise grid for elevation & moisture
+      const coarseW = 10, coarseH = 7;
+      const noiseGrid1 = [];
+      const noiseGrid2 = [];
+      for (let i = 0; i < (coarseW + 2) * (coarseH + 2); i++) {
+        noiseGrid1.push(rng());
+        noiseGrid2.push(rng());
+      }
+      function sampleNoise(grid, nx, ny, scale) {
+        const fx = nx * scale;
+        const fy = ny * scale;
+        const ix = Math.floor(fx);
+        const iy = Math.floor(fy);
+        const tx = fx - ix;
+        const ty = fy - iy;
+        const sx = tx * tx * (3 - 2 * tx);
+        const sy = ty * ty * (3 - 2 * ty);
+        const idx = (x, y) => ((y % coarseH + coarseH) % coarseH) * coarseW + ((x % coarseW + coarseW) % coarseW);
+        const v00 = grid[idx(ix, iy)];
+        const v10 = grid[idx(ix + 1, iy)];
+        const v01 = grid[idx(ix, iy + 1)];
+        const v11 = grid[idx(ix + 1, iy + 1)];
+        const a = v00 + sx * (v10 - v00);
+        const b = v01 + sx * (v11 - v01);
+        return a + sy * (b - a);
+      }
+
+      const cells = new Array(COLS * ROWS);
+      for (let gy = 0; gy < ROWS; gy++) {
+        for (let gx = 0; gx < COLS; gx++) {
+          const nx = gx / COLS;
+          const ny = gy / ROWS;
+          const n1 = sampleNoise(noiseGrid1, nx, ny, 4.2);
+          const n2 = sampleNoise(noiseGrid2, nx, ny, 8.5);
+          // Carve a gentle diagonal river valley + basin
+          const riverDist = Math.abs((ny - 0.5) - 0.22 * Math.sin(nx * Math.PI * 2.1));
+          const riverCarve = Math.max(0, 0.28 - riverDist) * 1.1;
+          const elev = clamp(n1 * 0.68 + n2 * 0.32 - riverCarve + 0.08, 0.02, 0.98);
+          const isWater = elev < 0.21;
+          const baseMoisture = isWater ? 1.0 : clamp(0.82 - elev * 0.72 + (rng() - 0.5) * 0.1, 0.12, 0.95);
+          const shelter = isWater ? 0.05 : clamp((elev > 0.65 ? 0.58 : 0.28) + rng() * 0.45 - 0.18, 0.05, 0.92);
+          const nutrients = isWater ? 0.45 : clamp(0.55 + (1 - elev) * 0.45 + (rng() - 0.5) * 0.2, 0.2, 1.35);
+          const flora = isWater ? 0.12 : clamp((1 - Math.abs(elev - 0.44)) * 0.85 * baseMoisture, 0.08, 1.15);
+
+          cells[gy * COLS + gx] = {
+            gx, gy,
+            elev,
+            isWater,
+            moisture: baseMoisture,
+            shelter,
+            nutrients,
+            flora,
+            fireTimer: 0,
+            floodLevel: 0,
+            barrier: false,
+            predationHeat: 0,
+            tempLocal: 14
+          };
+        }
+      }
+
+      const state = {
+        seed,
+        rngState: Math.floor(rng() * 1e9),
+        tick: 0,
+        nextOrgId: 1,
+        nextLineageId: 1,
+        params: {
+          carryingScale: 1.0,
+          regrowthScale: 1.0,
+          mutationRate: 0.22,
+          mutationAmp: 0.08,
+          seasonAmp: 12,
+          tempOffset: 0,
+          speciationThresh: 0.28
+        },
+        climate: {
+          ambientTemp: 14,
+          rainfall: 0.55,
+          seasonName: 'Thaw',
+          year: 1
+        },
+        disturbances: {
+          drought: 0,
+          flood: 0,
+          coldsnap: 0,
+          bloom: 0
+        },
+        cells,
+        organisms: [],
+        carcasses: [],
+        lineages: {},
+        lineageOrder: [],
+        history: [],
+        ledger: [],
+        trophicStats: {
+          floraGrown: 0,
+          floraEaten: 0,
+          preyEaten: 0,
+          scavenged: 0,
+          decomposed: 0
+        }
+      };
+
+      // Seed 5 initial lineages & organisms
+      const archKeys = ['grazer', 'stalker', 'cairn', 'moth', 'opportunist'];
+      const archCounts = [18, 9, 10, 12, 11];
+
+      for (let a = 0; a < archKeys.length; a++) {
+        const key = archKeys[a];
+        const baseG = { ...ARCHETYPES[key] };
+        const lid = registerLineage(state, baseG, null, rng);
+        const count = archCounts[a];
+        for (let k = 0; k < count; k++) {
+          const g = mutateGenome(baseG, 0.35, 0.05, rng);
+          // Pick suitable habitat cell
+          let px = rng() * WORLD_W;
+          let py = rng() * WORLD_H;
+          for (let tries = 0; tries < 8; tries++) {
+            const tx = 40 + rng() * (WORLD_W - 80);
+            const ty = 40 + rng() * (WORLD_H - 80);
+            const cell = getCellAt(state, tx, ty);
+            if (cell && !cell.isWater && !cell.barrier) {
+              px = tx;
+              py = ty;
+              break;
+            }
+          }
+          spawnOrganism(state, g, lid, null, 1, px, py, null, rng);
+        }
+      }
+
+      addLedgerEntry(state, 'intervention', `World initialized with Seed #${seed} (5 founding DOQS archetypes, ${state.organisms.length} specimens).`);
+      recordHistorySnapshot(state);
+      return state;
+    }
+
+    function registerLineage(state, genome, parentId, rng) {
+      const id = `L${state.nextLineageId++}`;
+      const names = generateLineageNames(genome, state.nextLineageId - 1, rng);
+      const hue = lineageHueFromGenome(genome);
+      const lin = {
+        id,
+        parentId,
+        founderGenome: { ...genome },
+        meanGenome: { ...genome },
+        whimsicalName: names.whimsical,
+        codeName: names.code,
+        latinName: names.latin,
+        hue,
+        birthTick: state.tick,
+        extinctTick: null,
+        extinctCause: '',
+        livingCount: 0,
+        peakPop: 0,
+        totalBirths: 0,
+        fieldNote: buildFieldNote(genome)
+      };
+      state.lineages[id] = lin;
+      state.lineageOrder.push(id);
+
+      // Prune oldest tiny extinct lineages if exceeding cap
+      if (state.lineageOrder.length > MAX_LINEAGES) {
+        const idxToDrop = state.lineageOrder.findIndex(lid => {
+          const l = state.lineages[lid];
+          return l && l.extinctTick !== null && l.peakPop < 4;
+        });
+        if (idxToDrop !== -1) {
+          const dropId = state.lineageOrder[idxToDrop];
+          state.lineageOrder.splice(idxToDrop, 1);
+          delete state.lineages[dropId];
+        }
+      }
+      return id;
+    }
+
+    function mutateGenome(parentG, rate, amp, rng) {
+      const g = { ...parentG };
+      for (let i = 0; i < TRAIT_DEFS.length; i++) {
+        const td = TRAIT_DEFS[i];
+        if (rng() < rate) {
+          const span = td.max - td.min;
+          g[td.key] = clamp(g[td.key] + gaussian(rng) * amp * span, td.min, td.max);
+        }
+      }
+      return g;
+    }
+
+    function recombineGenomes(g1, g2, rate, amp, rng) {
+      const g = {};
+      for (let i = 0; i < TRAIT_DEFS.length; i++) {
+        const td = TRAIT_DEFS[i];
+        const alpha = rng();
+        let val = g1[td.key] * alpha + g2[td.key] * (1 - alpha);
+        if (rng() < rate) {
+          val += gaussian(rng) * amp * (td.max - td.min);
+        }
+        g[td.key] = clamp(val, td.min, td.max);
+      }
+      return g;
+    }
+
+    function calcMaxEnergy(g) {
+      return 70 * Math.pow(g.size, 1.28);
+    }
+
+    function spawnOrganism(state, genome, lineageId, parentId, gen, x, y, initialEnergy, rng) {
+      if (state.organisms.length >= MAX_ORGANISMS) return null;
+      const maxE = calcMaxEnergy(genome);
+      const e = initialEnergy !== null ? clamp(initialEnergy, 12, maxE) : maxE * 0.62;
+      const angle = rng() * Math.PI * 2;
+      const org = {
+        id: state.nextOrgId++,
+        lineageId,
+        parentId,
+        generation: gen,
+        birthTick: state.tick,
+        age: initialEnergy !== null ? 0 : Math.floor(rng() * genome.maturation * 0.9),
+        x: clamp(x, 6, WORLD_W - 6),
+        y: clamp(y, 6, WORLD_H - 6),
+        vx: Math.cos(angle) * 0.4,
+        vy: Math.sin(angle) * 0.4,
+        heading: angle,
+        genome,
+        energy: e,
+        maxEnergy: maxE,
+        offspringCount: 0,
+        state: 'foraging',
+        targetX: null,
+        targetY: null,
+        diseaseTimer: 0,
+        immuneTimer: 0,
+        reproCooldown: 60,
+        lastIntake: 0,
+        lastBasal: 0,
+        lastActive: 0,
+        lastNet: 0,
+        exploreAngle: angle,
+        pulsePhase: rng() * Math.PI * 2
+      };
+      state.organisms.push(org);
+      const lin = state.lineages[lineageId];
+      if (lin) {
+        lin.livingCount++;
+        lin.totalBirths++;
+        if (lin.livingCount > lin.peakPop) lin.peakPop = lin.livingCount;
+      }
+      return org;
+    }
+
+    function getCellAt(state, x, y) {
+      const gx = Math.floor(x / CELL_SIZE);
+      const gy = Math.floor(y / CELL_SIZE);
+      if (gx < 0 || gx >= COLS || gy < 0 || gy >= ROWS) return null;
+      return state.cells[gy * COLS + gx];
+    }
+
+    function addLedgerEntry(state, type, text) {
+      state.ledger.unshift({
+        tick: state.tick,
+        year: state.climate.year,
+        season: state.climate.seasonName,
+        type,
+        text
+      });
+      if (state.ledger.length > MAX_LEDGER) {
+        state.ledger.length = MAX_LEDGER;
+      }
+    }
+
+    // Spatial Hash Grid rebuilt each tick for O(1) neighbor queries
+    let spatialBuckets = new Array(COLS * ROWS);
+    function rebuildSpatialBuckets(state) {
+      for (let i = 0; i < spatialBuckets.length; i++) spatialBuckets[i] = [];
+      for (let i = 0; i < state.organisms.length; i++) {
+        const o = state.organisms[i];
+        const gx = clamp(Math.floor(o.x / CELL_SIZE), 0, COLS - 1);
+        const gy = clamp(Math.floor(o.y / CELL_SIZE), 0, ROWS - 1);
+        spatialBuckets[gy * COLS + gx].push(o);
+      }
+    }
+
+    function queryNearbyOrganisms(x, y, radius) {
+      const minGx = clamp(Math.floor((x - radius) / CELL_SIZE), 0, COLS - 1);
+      const maxGx = clamp(Math.floor((x + radius) / CELL_SIZE), 0, COLS - 1);
+      const minGy = clamp(Math.floor((y - radius) / CELL_SIZE), 0, ROWS - 1);
+      const maxGy = clamp(Math.floor((y + radius) / CELL_SIZE), 0, ROWS - 1);
+      const r2 = radius * radius;
+      const out = [];
+      for (let gy = minGy; gy <= maxGy; gy++) {
+        for (let gx = minGx; gx <= maxGx; gx++) {
+          const b = spatialBuckets[gy * COLS + gx];
+          for (let i = 0; i < b.length; i++) {
+            const o = b[i];
+            const dx = o.x - x;
+            const dy = o.y - y;
+            if (dx * dx + dy * dy <= r2) out.push(o);
+          }
+        }
+      }
+      return out;
+    }
+
+    // Core Ecological Simulation Step
+    function stepEcosystem(state) {
+      const rng = createRng(state.rngState);
+      state.tick++;
+      const P = state.params;
+
+      // 1. Seasonal Clock & Climate
+      const yearPos = (state.tick % YEAR_TICKS) / YEAR_TICKS;
+      state.climate.year = Math.floor(state.tick / YEAR_TICKS) + 1;
+      if (yearPos < 0.25) state.climate.seasonName = 'Thaw';
+      else if (yearPos < 0.50) state.climate.seasonName = 'Bloom';
+      else if (yearPos < 0.75) state.climate.seasonName = 'Emberfall';
+      else state.climate.seasonName = 'Frost';
+
+      const seasonWave = Math.sin((yearPos - 0.12) * Math.PI * 2);
+      const rainWave = Math.sin((yearPos + 0.08) * Math.PI * 2);
+
+      let coldPenalty = 0;
+      if (state.disturbances.coldsnap > 0) {
+        state.disturbances.coldsnap--;
+        coldPenalty = -17;
+      }
+      if (state.disturbances.drought > 0) state.disturbances.drought--;
+      if (state.disturbances.flood > 0) state.disturbances.flood--;
+      if (state.disturbances.bloom > 0) state.disturbances.bloom--;
+
+      // Rare natural stochastic disturbances (if none active)
+      if (state.tick > 180 && state.tick % 240 === 0) {
+        const roll = rng();
+        if (roll < 0.08 && state.disturbances.drought === 0 && state.climate.seasonName === 'Emberfall') {
+          state.disturbances.drought = 160;
+          addLedgerEntry(state, 'disturbance', 'Natural autumn drought dried shallow fen pools.');
+        } else if (roll > 0.93 && state.disturbances.coldsnap === 0 && state.climate.seasonName === 'Frost') {
+          state.disturbances.coldsnap = 130;
+          addLedgerEntry(state, 'disturbance', 'Unseasonal polar cold snap gripped the highlands.');
+        } else if (roll > 0.48 && roll < 0.53 && state.disturbances.bloom === 0 && state.climate.seasonName === 'Bloom') {
+          state.disturbances.bloom = 140;
+          addLedgerEntry(state, 'disturbance', 'Spontaneous bioluminescent spore bloom enriched the soil.');
+        }
+      }
+
+      state.climate.ambientTemp = 15 + P.tempOffset + P.seasonAmp * seasonWave + coldPenalty;
+      const baseRain = clamp(0.54 + 0.25 * rainWave + (state.disturbances.flood > 0 ? 0.45 : 0) - (state.disturbances.drought > 0 ? 0.42 : 0), 0.05, 1.0);
+      state.climate.rainfall = baseRain;
+
+      // 2. Update Grid Cells: Moisture, Fire, Flora, Nutrients
+      const capK = 1.15 * P.carryingScale;
+      const floraMult = P.regrowthScale * (state.disturbances.bloom > 0 ? 1.85 : 1.0);
+      const fireIgnitions = [];
+
+      for (let i = 0; i < state.cells.length; i++) {
+        const c = state.cells[i];
+        c.predationHeat *= 0.975;
+        c.tempLocal = state.climate.ambientTemp - c.elev * 11 + (c.fireTimer > 0 ? 22 : 0);
+
+        // Moisture & Flood dynamics
+        if (c.isWater) {
+          c.moisture = 1.0;
+          c.floodLevel = state.disturbances.flood > 0 ? 0.9 : 0.0;
+        } else {
+          const targetMoist = clamp(baseRain * (1.12 - c.elev * 0.65) + (state.disturbances.flood > 0 && c.elev < 0.38 ? 0.45 : 0), 0.04, 1.0);
+          c.moisture += (targetMoist - c.moisture) * 0.04;
+          c.floodLevel = (state.disturbances.flood > 0 && c.elev < 0.34) ? clamp(c.floodLevel + 0.08, 0, 1) : Math.max(0, c.floodLevel - 0.04);
+        }
+
+        // Nutrient bloom bonus
+        if (state.disturbances.bloom > 0 && !c.isWater && !c.barrier) {
+          c.nutrients = Math.min(1.8, c.nutrients + 0.004);
+        }
+
+        // Fire spread & scorch
+        if (c.fireTimer > 0) {
+          c.fireTimer--;
+          const burnLoss = Math.min(c.flora, 0.09);
+          c.flora -= burnLoss;
+          c.nutrients = Math.min(1.9, c.nutrients + burnLoss * 0.65);
+          c.shelter = Math.max(0.05, c.shelter - 0.015);
+          if (c.fireTimer > 5 && c.flora > 0.15 && rng() < 0.16) {
+            fireIgnitions.push(i);
+          }
+        } else if (!c.isWater && !c.barrier) {
+          // Natural shelter regrowth slowly over time
+          c.shelter = Math.min(0.85, c.shelter + 0.00025 * c.moisture);
+          // Logistic vegetation growth limited by nutrients, moisture & temp
+          const tempSuit = clamp(1 - Math.abs(c.tempLocal - 16) / 28, 0.12, 1.0);
+          const localK = capK * (0.35 + 0.65 * c.moisture) * (0.45 + 0.55 * Math.min(1.2, c.nutrients));
+          if (c.flora < localK && c.nutrients > 0.03) {
+            const growth = 0.0085 * floraMult * tempSuit * c.flora * (1 - c.flora / Math.max(0.1, localK)) + 0.0012 * floraMult * c.moisture;
+            const actualGrowth = Math.min(growth, c.nutrients * 0.35);
+            c.flora = clamp(c.flora + actualGrowth, 0.02, 1.75 * P.carryingScale);
+            c.nutrients = Math.max(0.02, c.nutrients - actualGrowth * 0.42);
+            state.trophicStats.floraGrown += actualGrowth;
+          }
+        }
+      }
+
+      // Apply fire spread
+      for (let f = 0; f < fireIgnitions.length; f++) {
+        const idx = fireIgnitions[f];
+        const gx = idx % COLS;
+        const gy = Math.floor(idx / COLS);
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        const d = dirs[Math.floor(rng() * 4)];
+        const nx = gx + d[0], ny = gy + d[1];
+        if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) {
+          const nc = state.cells[ny * COLS + nx];
+          if (!nc.isWater && !nc.barrier && nc.fireTimer === 0 && nc.flora > 0.45 && nc.moisture < 0.58) {
+            nc.fireTimer = 28 + Math.floor(rng() * 20);
+          }
+        }
+      }
+
+      // 3. Decompose Carcasses into Soil Nutrients
+      for (let i = state.carcasses.length - 1; i >= 0; i--) {
+        const car = state.carcasses[i];
+        const cell = getCellAt(state, car.x, car.y);
+        const decompRate = cell ? 0.06 * (0.4 + 0.6 * cell.moisture) : 0.04;
+        const dec = Math.min(car.biomass, decompRate);
+        car.biomass -= dec;
+        if (cell) {
+          cell.nutrients = Math.min(2.0, cell.nutrients + dec * 0.018);
+        }
+        state.trophicStats.decomposed += dec;
+        if (car.biomass <= 0.3) {
+          state.carcasses.splice(i, 1);
+        }
+      }
+
+      // 4. Build Spatial Grid & Step Organisms
+      rebuildSpatialBuckets(state);
+
+      const newBabies = [];
+      const deadIndices = [];
+
+      for (let i = 0; i < state.organisms.length; i++) {
+        const org = state.organisms[i];
+        if (org.energy <= 0) {
+          deadIndices.push({ idx: i, cause: 'starvation' });
+          continue;
+        }
+        const g = org.genome;
+        org.age++;
+        org.pulsePhase += 0.14;
+        if (org.reproCooldown > 0) org.reproCooldown--;
+        if (org.immuneTimer > 0) org.immuneTimer--;
+
+        const myCell = getCellAt(state, org.x, org.y) || state.cells[0];
+        const matureRatio = clamp(org.age / g.maturation, 0.35, 1.0);
+        const effSize = g.size * (0.45 + 0.55 * matureRatio);
+
+        // Local sensory queries
+        const senseR = g.sensory * (1 - 0.15 * (1 - myCell.moisture));
+        const neighbors = queryNearbyOrganisms(org.x, org.y, senseR);
+
+        let nearestPred = null, nearestPredDist = Infinity;
+        let nearestPrey = null, nearestPreyDist = Infinity;
+        let nearestMate = null, nearestMateDist = Infinity;
+        let herdX = 0, herdY = 0, herdCount = 0;
+        let rivalX = 0, rivalY = 0, rivalCount = 0;
+
+        for (let j = 0; j < neighbors.length; j++) {
+          const other = neighbors[j];
+          if (other.id === org.id || other.energy <= 0) continue;
+          const dx = other.x - org.x;
+          const dy = other.y - org.y;
+          const d = Math.hypot(dx, dy);
+
+          // Disease transmission
+          if (org.diseaseTimer > 0 && other.diseaseTimer === 0 && other.immuneTimer === 0 && d < 26 && rng() < 0.045) {
+            other.diseaseTimer = 140;
+          }
+
+          // Effective visibility of other based on camouflage + shelter
+          const oCell = getCellAt(state, other.x, other.y);
+          const oCamo = other.genome.camouflage * (oCell ? (0.55 + 0.45 * oCell.shelter) : 0.6);
+          const visibleDist = senseR * (1 - 0.58 * oCamo);
+          if (d > visibleDist && other.lineageId !== org.lineageId) continue;
+
+          // Predator check
+          const otherThreat = other.genome.diet * other.genome.hunting * other.genome.size;
+          if (otherThreat > 0.25 && other.genome.size * 1.15 > effSize * (0.75 + 0.4 * g.defense)) {
+            if (d < nearestPredDist) {
+              nearestPredDist = d;
+              nearestPred = other;
+            }
+          }
+
+          // Prey check (for omnivores & carnivores)
+          if (g.diet > 0.36 && other.lineageId !== org.lineageId) {
+            const sizeRatio = effSize / Math.max(0.3, other.genome.size);
+            if (sizeRatio > 0.68 && sizeRatio < 3.2 && d < nearestPreyDist) {
+              nearestPreyDist = d;
+              nearestPrey = other;
+            }
+          }
+
+          // Sociality & Mating
+          const genDist = org.lineageId === other.lineageId ? 0 : genomeDistance(g, other.genome);
+          if (genDist < 0.24) {
+            herdX += other.x;
+            herdY += other.y;
+            herdCount++;
+            if (other.age >= other.genome.maturation && other.reproCooldown === 0 && org.age >= g.maturation && org.reproCooldown === 0 && d < nearestMateDist) {
+              nearestMateDist = d;
+              nearestMate = other;
+            }
+          } else if (g.aggression > 0.45 && d < 42) {
+            rivalX += other.x;
+            rivalY += other.y;
+            rivalCount++;
+          }
+        }
+
+        // Nearest carcass (for scavengers / omnivores)
+        let nearestCarcass = null, nearestCarDist = Infinity;
+        if (g.scavenge > 0.2 || g.diet > 0.38) {
+          for (let c = 0; c < state.carcasses.length; c++) {
+            const car = state.carcasses[c];
+            const d = Math.hypot(car.x - org.x, car.y - org.y);
+            if (d < senseR * 1.15 && d < nearestCarDist) {
+              nearestCarDist = d;
+              nearestCarcass = car;
+            }
+          }
+        }
+
+        // Sample best local flora cell within 2 cells
+        let bestFloraCell = myCell;
+        let bestFloraScore = myCell.flora;
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            const cx = clamp(myCell.gx + dx, 0, COLS - 1);
+            const cy = clamp(myCell.gy + dy, 0, ROWS - 1);
+            const tc = state.cells[cy * COLS + cx];
+            if (tc.barrier || tc.fireTimer > 0) continue;
+            const score = tc.flora * (1 - 0.35 * Math.abs(tc.elev - g.habitatPref)) - (tc.isWater ? 0.35 : 0);
+            if (score > bestFloraScore) {
+              bestFloraScore = score;
+              bestFloraCell = tc;
+            }
+          }
+        }
+
+        // Behavioral Decision Vector
+        let desiredVx = 0, desiredVy = 0;
+        let speedMult = 1.0;
+        const energyRatio = org.energy / org.maxEnergy;
+
+        // 1) Flee or Hide in Shelter
+        if (nearestPred && (energyRatio > (1 - g.riskTolerance) * 0.45 || nearestPredDist < 48)) {
+          if (myCell.shelter > 0.52 && g.camouflage > 0.48 && nearestPredDist > 34) {
+            org.state = 'hiding';
+            speedMult = 0.12;
+          } else {
+            org.state = 'fleeing';
+            const ang = Math.atan2(org.y - nearestPred.y, org.x - nearestPred.x);
+            desiredVx = Math.cos(ang);
+            desiredVy = Math.sin(ang);
+            speedMult = 1.25;
+          }
+        }
+        // 2) Hunt Prey
+        else if (nearestPrey && energyRatio < 0.88 && (g.diet > 0.52 || energyRatio < 0.55)) {
+          org.state = 'hunting';
+          const ang = Math.atan2(nearestPrey.y - org.y, nearestPrey.x - org.x);
+          desiredVx = Math.cos(ang);
+          desiredVy = Math.sin(ang);
+          speedMult = 1.15;
+
+          if (nearestPreyDist < (effSize + nearestPrey.genome.size) * 8.5 + 8) {
+            // Strike resolution
+            const attackPower = (0.45 + 0.75 * g.hunting) * effSize * g.metabolism;
+            const defenseBlock = 1 - 0.62 * nearestPrey.genome.defense;
+            const damage = Math.max(4, attackPower * 18 * defenseBlock);
+            nearestPrey.energy -= damage;
+            myCell.predationHeat = Math.min(1, myCell.predationHeat + 0.35);
+
+            // Thorny defense recoil on attacker
+            if (nearestPrey.genome.defense > 0.4) {
+              org.energy -= damage * 0.22 * nearestPrey.genome.defense;
+            }
+
+            if (nearestPrey.energy <= 0) {
+              const meatYield = Math.max(12, nearestPrey.maxEnergy * 0.65);
+              const meatEff = g.digestEff * Math.pow(g.diet, 0.85) * (1 - 0.28 * 4 * g.diet * (1 - g.diet));
+              const gained = meatYield * clamp(meatEff, 0.18, 0.92);
+              org.energy = Math.min(org.maxEnergy, org.energy + gained);
+              org.lastIntake += gained;
+              state.trophicStats.preyEaten += gained;
+              // Leave leftovers as carcass
+              state.carcasses.push({
+                x: nearestPrey.x,
+                y: nearestPrey.y,
+                biomass: meatYield * 0.45,
+                hue: state.lineages[nearestPrey.lineageId]?.hue || 160
+              });
+            }
+          }
+        }
+        // 3) Scavenge Carcass
+        else if (nearestCarcass && g.scavenge > 0.22 && energyRatio < 0.9) {
+          org.state = 'scavenging';
+          const ang = Math.atan2(nearestCarcass.y - org.y, nearestCarcass.x - org.x);
+          desiredVx = Math.cos(ang);
+          desiredVy = Math.sin(ang);
+          speedMult = 0.95;
+          if (nearestCarDist < 16) {
+            const bite = Math.min(nearestCarcass.biomass, 3.2 * effSize);
+            nearestCarcass.biomass -= bite;
+            const scavEff = g.digestEff * (0.45 + 0.55 * g.scavenge);
+            const gained = bite * 3.4 * scavEff;
+            org.energy = Math.min(org.maxEnergy, org.energy + gained);
+            org.lastIntake += gained;
+            state.trophicStats.scavenged += gained;
+            speedMult = 0.25;
+          }
+        }
+        // 4) Graze Flora
+        else if (g.diet < 0.72 && myCell.flora > 0.12 && energyRatio < 0.92) {
+          org.state = 'grazing';
+          const bite = Math.min(myCell.flora - 0.04, 0.032 * effSize * g.metabolism);
+          if (bite > 0) {
+            myCell.flora -= bite;
+            const herbEff = g.digestEff * Math.pow(1 - g.diet, 0.8) * (1 - 0.28 * 4 * g.diet * (1 - g.diet));
+            const gained = bite * 68 * clamp(herbEff, 0.15, 0.95);
+            org.energy = Math.min(org.maxEnergy, org.energy + gained);
+            org.lastIntake += gained;
+            state.trophicStats.floraEaten += bite;
+          }
+          // Drift gently toward richer flora
+          const tx = (bestFloraCell.gx + 0.5) * CELL_SIZE;
+          const ty = (bestFloraCell.gy + 0.5) * CELL_SIZE;
+          const ang = Math.atan2(ty - org.y, tx - org.x);
+          desiredVx = Math.cos(ang) * 0.45;
+          desiredVy = Math.sin(ang) * 0.45;
+          speedMult = 0.42;
+        }
+        // 5) Seek Mate
+        else if (nearestMate && energyRatio > 0.65) {
+          org.state = 'mating';
+          const ang = Math.atan2(nearestMate.y - org.y, nearestMate.x - org.x);
+          desiredVx = Math.cos(ang);
+          desiredVy = Math.sin(ang);
+          speedMult = 0.9;
+        }
+        // 6) Explore / Migrate / Herd
+        else {
+          org.state = (g.curiosity > 0.62 || myCell.flora < 0.15) ? 'migrating' : 'foraging';
+          if (rng() < 0.08 + g.curiosity * 0.08) {
+            org.exploreAngle += (rng() - 0.5) * (1.2 + g.curiosity * 1.4);
+          }
+          desiredVx = Math.cos(org.exploreAngle);
+          desiredVy = Math.sin(org.exploreAngle);
+          speedMult = org.state === 'migrating' ? 0.95 : 0.65;
+        }
+
+        // Sociality & Territoriality forces
+        if (herdCount > 0 && org.state !== 'fleeing' && org.state !== 'hiding') {
+          const hx = herdX / herdCount - org.x;
+          const hy = herdY / herdCount - org.y;
+          const hd = Math.hypot(hx, hy) || 1;
+          desiredVx += (hx / hd) * g.sociality * 0.42;
+          desiredVy += (hy / hd) * g.sociality * 0.42;
+        }
+        if (rivalCount > 0 && g.aggression > 0.45) {
+          const rx = org.x - rivalX / rivalCount;
+          const ry = org.y - rivalY / rivalCount;
+          const rd = Math.hypot(rx, ry) || 1;
+          desiredVx += (rx / rd) * g.aggression * 0.35;
+          desiredVy += (ry / rd) * g.aggression * 0.35;
+        }
+
+        // Avoid fire & deep water if non-fen specialist
+        if (myCell.fireTimer > 0) {
+          desiredVx += (rng() - 0.5) * 2.5;
+          desiredVy += (rng() - 0.5) * 2.5;
+          speedMult = 1.35;
+          org.energy -= 1.4;
+        }
+
+        // Habitat specialization speed/cost modifier
+        const habMismatch = Math.abs(myCell.elev - g.habitatPref);
+        const habBonus = habMismatch < 0.2 ? 1.15 : (1 - habMismatch * 0.35);
+        const waterDrag = myCell.isWater ? (0.48 + 0.42 * (1 - g.habitatPref)) : (1 - myCell.floodLevel * 0.38);
+
+        const dMag = Math.hypot(desiredVx, desiredVy) || 1;
+        const targetSpeed = g.speed * speedMult * habBonus * waterDrag;
+        const moveVx = (desiredVx / dMag) * targetSpeed;
+        const moveVy = (desiredVy / dMag) * targetSpeed;
+
+        org.vx = org.vx * 0.55 + moveVx * 0.45;
+        org.vy = org.vy * 0.55 + moveVy * 0.45;
+        if (Math.hypot(org.vx, org.vy) > 0.05) {
+          org.heading = Math.atan2(org.vy, org.vx);
+        }
+
+        // Move with Barrier & World Bound Collision
+        const nextX = clamp(org.x + org.vx, 6, WORLD_W - 6);
+        const nextY = clamp(org.y + org.vy, 6, WORLD_H - 6);
+        const nextCell = getCellAt(state, nextX, nextY);
+        if (nextCell && !nextCell.barrier) {
+          org.x = nextX;
+          org.y = nextY;
+        } else {
+          org.vx *= -0.7;
+          org.vy *= -0.7;
+          org.exploreAngle += Math.PI * 0.75;
+        }
+
+        // Energetic Costs & Tradeoffs
+        const actualV = Math.hypot(org.vx, org.vy);
+        const eBasal = 0.042 * Math.pow(effSize, 0.75) * g.metabolism;
+        const eMaint = 0.018 * Math.log(g.lifespan / 400) + 0.0014 * g.tempBreadth;
+        const tempDelta = Math.max(0, Math.abs(myCell.tempLocal - g.tempOpt) - g.tempBreadth);
+        const eThermal = 0.0028 * tempDelta * tempDelta * (1 - myCell.shelter * 0.35);
+        const eActive = effSize * actualV * actualV * (0.036 + 0.016 * g.defense) + 0.00016 * Math.pow(g.sensory, 1.35);
+        const eWeapon = 0.012 * (g.hunting + g.defense + g.digestEff * 0.4);
+        const eDisease = org.diseaseTimer > 0 ? 0.14 * effSize : 0;
+
+        if (org.diseaseTimer > 0) {
+          org.diseaseTimer--;
+          if (org.diseaseTimer === 0) org.immuneTimer = 320;
+        }
+
+        const totalBurn = eBasal + eMaint + eThermal + eActive + eWeapon + eDisease;
+        org.energy -= totalBurn;
+        org.lastBasal = eBasal + eMaint + eThermal;
+        org.lastActive = eActive + eWeapon + eDisease;
+        org.lastNet = org.lastIntake - totalBurn;
+        org.lastIntake = 0;
+
+        // Reproduction Check (Sexual if mate nearby, else facultative parthenogenesis at high surplus)
+        const reproThreshold = org.maxEnergy * (0.58 + 0.32 * g.reproInvest);
+        if (org.age >= g.maturation && org.reproCooldown === 0 && org.energy > reproThreshold && state.organisms.length + newBabies.length < MAX_ORGANISMS) {
+          const canMate = nearestMate && nearestMateDist < 26;
+          const soloSurplus = org.energy > org.maxEnergy * 0.84;
+          if (canMate || soloSurplus) {
+            const clutch = Math.max(1, Math.round(g.offspringCount));
+            const totalGift = org.energy * g.reproInvest;
+            const perBabyE = totalGift / clutch;
+            if (perBabyE >= 12) {
+              org.energy -= totalGift;
+              org.reproCooldown = Math.round(90 + g.maturation * 0.25);
+              if (canMate) {
+                nearestMate.reproCooldown = Math.round(70 + nearestMate.genome.maturation * 0.2);
+              }
+              for (let c = 0; c < clutch; c++) {
+                if (state.organisms.length + newBabies.length >= MAX_ORGANISMS) break;
+                const mutRate = canMate ? P.mutationRate : P.mutationRate * 1.25;
+                const childG = canMate
+                  ? recombineGenomes(g, nearestMate.genome, mutRate, P.mutationAmp, rng)
+                  : mutateGenome(g, mutRate, P.mutationAmp, rng);
+
+                // Speciation check against parent founder centroid & all active lineages
+                let childLineage = org.lineageId;
+                const parentLin = state.lineages[org.lineageId];
+                if (parentLin) {
+                  const divFromParent = genomeDistance(childG, parentLin.founderGenome);
+                  if (divFromParent >= P.speciationThresh) {
+                    let matchesOther = false;
+                    for (let li = 0; li < state.lineageOrder.length; li++) {
+                      const cand = state.lineages[state.lineageOrder[li]];
+                      if (cand && cand.livingCount > 0 && genomeDistance(childG, cand.meanGenome) < P.speciationThresh * 0.85) {
+                        matchesOther = true;
+                        break;
+                      }
+                    }
+                    if (!matchesOther) {
+                      childLineage = registerLineage(state, childG, org.lineageId, rng);
+                      const newLin = state.lineages[childLineage];
+                      addLedgerEntry(state, 'speciation', `Speciation: ${ui.whimsicalNames ? newLin.whimsicalName : newLin.codeName} branched from ${ui.whimsicalNames ? parentLin.whimsicalName : parentLin.codeName} (Δ=${divFromParent.toFixed(2)}).`);
+                    }
+                  }
+                }
+                newBabies.push({
+                  g: childG,
+                  lid: childLineage,
+                  pid: org.id,
+                  gen: org.generation + 1,
+                  x: org.x + (rng() - 0.5) * 18,
+                  y: org.y + (rng() - 0.5) * 18,
+                  e: perBabyE
+                });
+                org.offspringCount++;
+              }
+            }
+          }
+        }
+
+        // Death Checks
+        if (org.energy <= 0) {
+          deadIndices.push({ idx: i, cause: org.diseaseTimer > 0 ? 'spore blight' : (eThermal > eBasal ? 'thermal stress' : 'starvation') });
+        } else if (org.age >= g.lifespan) {
+          deadIndices.push({ idx: i, cause: 'senescence' });
+        }
+      }
+
+      // Remove dead organisms in reverse index order
+      for (let d = deadIndices.length - 1; d >= 0; d--) {
+        const entry = deadIndices[d];
+        const dead = state.organisms[entry.idx];
+        const lin = state.lineages[dead.lineageId];
+        if (lin) {
+          lin.livingCount = Math.max(0, lin.livingCount - 1);
+          if (lin.livingCount === 0 && lin.extinctTick === null) {
+            lin.extinctTick = state.tick;
+            lin.extinctCause = entry.cause;
+            addLedgerEntry(state, 'extinction', `Extinction: ${ui.whimsicalNames ? lin.whimsicalName : lin.codeName} vanished (${entry.cause}) after ${state.tick - lin.birthTick} ticks.`);
+          }
+        }
+        state.carcasses.push({
+          x: dead.x,
+          y: dead.y,
+          biomass: Math.max(8, dead.maxEnergy * 0.38),
+          hue: lin ? lin.hue : 120
+        });
+        if (ui.selectedOrgId === dead.id) {
+          ui.selectedOrgId = null;
+          ui.followSelected = false;
+        }
+        state.organisms.splice(entry.idx, 1);
+      }
+
+      // Spawn new babies
+      for (let b = 0; b < newBabies.length; b++) {
+        const bb = newBabies[b];
+        spawnOrganism(state, bb.g, bb.lid, bb.pid, bb.gen, bb.x, bb.y, bb.e, rng);
+      }
+
+      // Update lineage mean genomes & telemetry snapshots every 15 ticks
+      if (state.tick % 15 === 0) {
+        updateLineageMeans(state);
+        recordHistorySnapshot(state);
+      }
+
+      state.rngState = Math.floor(rng() * 1e9);
+    }
+
+    function updateLineageMeans(state) {
+      const sums = {};
+      const counts = {};
+      for (let i = 0; i < state.organisms.length; i++) {
+        const o = state.organisms[i];
+        if (!sums[o.lineageId]) {
+          sums[o.lineageId] = {};
+          counts[o.lineageId] = 0;
+          for (let k = 0; k < TRAIT_DEFS.length; k++) sums[o.lineageId][TRAIT_DEFS[k].key] = 0;
+        }
+        counts[o.lineageId]++;
+        for (let k = 0; k < TRAIT_DEFS.length; k++) {
+          const key = TRAIT_DEFS[k].key;
+          sums[o.lineageId][key] += o.genome[key];
+        }
+      }
+      for (const lid in sums) {
+        const lin = state.lineages[lid];
+        const c = counts[lid];
+        if (lin && c > 0) {
+          lin.livingCount = c;
+          for (let k = 0; k < TRAIT_DEFS.length; k++) {
+            const key = TRAIT_DEFS[k].key;
+            lin.meanGenome[key] = sums[lid][key] / c;
+          }
+          lin.fieldNote = buildFieldNote(lin.meanGenome, lin);
+        }
+      }
+    }
+
+    function recordHistorySnapshot(state) {
+      let herb = 0, omni = 0, carn = 0, scav = 0;
+      let totalBio = 0;
+      const sums = { diet: 0, size: 0, speed: 0, defense: 0, camouflage: 0, sensory: 0, scavenge: 0, sociality: 0, tempOpt: 0 };
+      const sqs = { diet: 0, size: 0, speed: 0, defense: 0, camouflage: 0, sensory: 0, scavenge: 0, sociality: 0, tempOpt: 0 };
+
+      const n = state.organisms.length;
+      for (let i = 0; i < n; i++) {
+        const o = state.organisms[i];
+        const g = o.genome;
+        totalBio += o.energy;
+        if (g.diet < 0.35) herb++;
+        else if (g.diet > 0.65) carn++;
+        else if (g.scavenge > 0.58) scav++;
+        else omni++;
+
+        for (const k in sums) {
+          sums[k] += g[k];
+          sqs[k] += g[k] * g[k];
+        }
+      }
+
+      let floraSum = 0;
+      for (let i = 0; i < state.cells.length; i++) floraSum += state.cells[i].flora;
+
+      const means = {};
+      const sds = {};
+      for (const k in sums) {
+        const m = n > 0 ? sums[k] / n : 0;
+        means[k] = m;
+        sds[k] = n > 1 ? Math.sqrt(Math.max(0, sqs[k] / n - m * m)) : 0;
+      }
+
+      state.history.push({
+        tick: state.tick,
+        pop: n,
+        herb, omni, carn, scav,
+        flora: floraSum,
+        biomass: totalBio,
+        means,
+        sds
+      });
+
+      if (state.history.length > MAX_HISTORY) {
+        // Thin alternating older entries to preserve long evolutionary span
+        const thinned = [];
+        for (let i = 0; i < state.history.length; i++) {
+          if (i < 160 && i % 2 === 1) continue;
+          thinned.push(state.history[i]);
+        }
+        state.history = thinned.slice(-MAX_HISTORY);
+      }
+    }
+
+    /* =========================================================================
+       CANVAS RENDERING — DARK BOTANICAL BIOLUMINESCENT LABORATORY
+       ========================================================================= */
+
+    function drawEcosystemCanvas() {
+      const canvas = document.getElementById('eco-canvas');
+      if (!canvas || !sim) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, WORLD_W, WORLD_H);
+
+      const layer = ui.mapLayer;
+
+      // 1. Render Terrain & Spatial Heatmap Grid
+      for (let i = 0; i < sim.cells.length; i++) {
+        const c = sim.cells[i];
+        const x = c.gx * CELL_SIZE;
+        const y = c.gy * CELL_SIZE;
+
+        if (c.barrier) {
+          ctx.fillStyle = PAL.barrierStone;
+          ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+          ctx.strokeStyle = PAL.bg;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 1, y + 1, CELL_SIZE - 2, CELL_SIZE - 2);
+          continue;
+        }
+
+        if (layer === 'composite') {
+          if (c.isWater || c.floodLevel > 0.45) {
+            ctx.fillStyle = `hsla(204, 58%, ${14 + c.floodLevel * 12}%, 1)`;
+          } else if (c.elev > 0.64) {
+            ctx.fillStyle = `hsl(222, 32%, ${13 + (c.elev - 0.6) * 14}%)`;
+          } else {
+            const gHue = 165 + c.moisture * 18;
+            const gLit = 9 + c.flora * 10;
+            ctx.fillStyle = `hsl(${gHue}, 36%, ${gLit}%)`;
+          }
+          ctx.fillRect(x, y, CELL_SIZE + 0.5, CELL_SIZE + 0.5);
+
+          // Bioluminescent moss/flora dots
+          if (!c.isWater && c.flora > 0.16) {
+            const alpha = clamp(c.flora * 0.42, 0.08, 0.65);
+            ctx.fillStyle = `rgba(82, 209, 156, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(x + CELL_SIZE * 0.35, y + CELL_SIZE * 0.4, 1.5 + c.flora * 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            if (c.flora > 0.65) {
+              ctx.fillStyle = `rgba(124, 196, 232, ${alpha * 0.7})`;
+              ctx.beginPath();
+              ctx.arc(x + CELL_SIZE * 0.72, y + CELL_SIZE * 0.68, 1.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Shelter glyphs (subtle mossy hollow rings)
+          if (c.shelter > 0.52 && !c.isWater) {
+            ctx.strokeStyle = 'rgba(223, 170, 91, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(x + CELL_SIZE * 0.5, y + CELL_SIZE * 0.5, 5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        } else if (layer === 'flora') {
+          const v = clamp(c.flora / 1.4, 0, 1);
+          ctx.fillStyle = `hsl(152, ${20 + v * 58}%, ${8 + v * 38}%)`;
+          ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+        } else if (layer === 'moisture') {
+          const v = clamp(c.moisture, 0, 1);
+          ctx.fillStyle = `hsl(200, ${25 + v * 65}%, ${8 + v * 40}%)`;
+          ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+        } else if (layer === 'nutrients') {
+          const v = clamp(c.nutrients / 1.6, 0, 1);
+          ctx.fillStyle = `hsl(38, ${22 + v * 68}%, ${8 + v * 40}%)`;
+          ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+        } else if (layer === 'temp') {
+          const norm = clamp((c.tempLocal + 10) / 48, 0, 1);
+          const hue = 215 - norm * 195;
+          ctx.fillStyle = `hsl(${hue}, 62%, ${14 + Math.abs(norm - 0.5) * 28}%)`;
+          ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+        } else if (layer === 'density') {
+          const cnt = spatialBuckets[i] ? spatialBuckets[i].length : 0;
+          const v = clamp(cnt / 4, 0, 1);
+          ctx.fillStyle = `hsl(${210 - v * 170}, 65%, ${9 + v * 36}%)`;
+          ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+        } else if (layer === 'trophic') {
+          const v = clamp(c.predationHeat, 0, 1);
+          ctx.fillStyle = `hsl(12, ${20 + v * 72}%, ${9 + v * 38}%)`;
+          ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+        }
+
+        // Active Wildfire glow
+        if (c.fireTimer > 0) {
+          ctx.fillStyle = `rgba(232, 107, 72, ${0.4 + 0.35 * Math.sin(sim.tick * 0.4 + i)})`;
+          ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+        }
+      }
+
+      // Subtle coordinate gridlines
+      ctx.strokeStyle = 'rgba(33, 48, 77, 0.25)';
+      ctx.lineWidth = 0.5;
+      for (let gx = 0; gx <= COLS; gx += 4) {
+        ctx.beginPath();
+        ctx.moveTo(gx * CELL_SIZE, 0);
+        ctx.lineTo(gx * CELL_SIZE, WORLD_H);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy <= ROWS; gy += 4) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy * CELL_SIZE);
+        ctx.lineTo(WORLD_W, gy * CELL_SIZE);
+        ctx.stroke();
+      }
+
+      // 2. Render Carcasses
+      for (let i = 0; i < sim.carcasses.length; i++) {
+        const car = sim.carcasses[i];
+        const r = clamp(Math.sqrt(car.biomass) * 0.9, 2.5, 7);
+        ctx.fillStyle = 'rgba(223, 170, 91, 0.45)';
+        ctx.beginPath();
+        ctx.arc(car.x, car.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(224, 122, 95, 0.6)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // 3. Render Cryptid Organisms
+      for (let i = 0; i < sim.organisms.length; i++) {
+        const o = sim.organisms[i];
+        drawCryptidEntity(ctx, o, false);
+      }
+
+      // 4. Hover highlight cell
+      if (ui.hoverCell) {
+        ctx.strokeStyle = PAL.tertiary;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(ui.hoverCell.gx * CELL_SIZE, ui.hoverCell.gy * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+      }
+    }
+
+    function drawCryptidEntity(ctx, o, isPortrait) {
+      const g = o.genome;
+      const lin = sim ? sim.lineages[o.lineageId] : null;
+      const hue = lin ? lin.hue : lineageHueFromGenome(g);
+      const isSelected = !isPortrait && ui.selectedOrgId === o.id;
+      const isLineageHL = !isPortrait && ui.highlightLineageId && ui.highlightLineageId === o.lineageId;
+      const dimOthers = !isPortrait && ui.highlightLineageId && !isLineageHL;
+
+      const matureRatio = clamp(o.age / g.maturation, 0.45, 1.0);
+      const baseR = isPortrait ? 30 : (4.2 + g.size * 5.2) * (0.65 + 0.35 * matureRatio);
+
+      ctx.save();
+      ctx.translate(isPortrait ? 70 : o.x, isPortrait ? 70 : o.y);
+
+      if (!isPortrait && (ui.showVectors || isSelected)) {
+        // Sensory range ring
+        ctx.strokeStyle = isSelected ? 'rgba(223, 170, 91, 0.35)' : 'rgba(124, 196, 232, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.arc(0, 0, g.sensory, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Heading vector
+        ctx.strokeStyle = 'rgba(242, 236, 225, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(o.heading) * (baseR + 10), Math.sin(o.heading) * (baseR + 10));
+        ctx.stroke();
+      }
+
+      if (isSelected || isLineageHL) {
+        ctx.strokeStyle = isSelected ? PAL.primary : PAL.tertiary;
+        ctx.lineWidth = isSelected ? 2 : 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR + 5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (isSelected && ui.followSelected) {
+          const rOut = baseR + 14;
+          const rIn = baseR + 8;
+          ctx.strokeStyle = PAL.primary;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(-rOut, 0); ctx.lineTo(-rIn, 0);
+          ctx.moveTo(rIn, 0); ctx.lineTo(rOut, 0);
+          ctx.moveTo(0, -rOut); ctx.lineTo(0, -rIn);
+          ctx.moveTo(0, rIn); ctx.lineTo(0, rOut);
+          ctx.stroke();
+        }
+      }
+
+      ctx.rotate(isPortrait ? -Math.PI / 5 : o.heading);
+
+      const alpha = dimOthers ? 0.25 : clamp(1.0 - g.camouflage * 0.42 + (o.state === 'hunting' ? 0.25 : 0), 0.38, 0.96);
+      const energyGlow = clamp(o.energy / o.maxEnergy, 0.2, 1.0);
+
+      // Soft bioluminescent aura
+      const auraGrad = ctx.createRadialGradient(0, 0, baseR * 0.2, 0, 0, baseR * 1.9);
+      auraGrad.addColorStop(0, `hsla(${hue}, 82%, 62%, ${alpha * 0.32 * energyGlow})`);
+      auraGrad.addColorStop(1, `hsla(${hue}, 82%, 50%, 0)`);
+      ctx.fillStyle = auraGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR * 1.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tail / undulating cilia scaled by speed
+      const wag = Math.sin(o.pulsePhase * 1.6) * (0.25 + g.speed * 0.18);
+      ctx.strokeStyle = `hsla(${hue}, 78%, 68%, ${alpha * 0.85})`;
+      ctx.lineWidth = isPortrait ? 3 : 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-baseR * 0.7, 0);
+      ctx.quadraticCurveTo(-baseR * 1.4, Math.sin(wag) * baseR * 0.6, -baseR * (1.5 + g.speed * 0.35), Math.sin(wag * 1.4) * baseR * 0.45);
+      ctx.stroke();
+
+      // Body silhouette (elongated for fast predators, broad for armored/grazers)
+      const stretch = 1.0 + clamp((g.speed - 1.0) * 0.25, -0.15, 0.45);
+      ctx.fillStyle = `hsla(${hue}, 72%, ${38 + energyGlow * 22}%, ${alpha})`;
+      ctx.strokeStyle = `hsla(${hue}, 88%, 74%, ${alpha})`;
+      ctx.lineWidth = isPortrait ? 2 : 1;
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, baseR * stretch, baseR * (1.05 - (stretch - 1) * 0.3), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Defensive chitinous spines / plates
+      if (g.defense > 0.35) {
+        const spines = Math.floor(4 + g.defense * 6);
+        ctx.strokeStyle = `hsla(${hue + 25}, 65%, 78%, ${alpha * 0.9})`;
+        ctx.lineWidth = isPortrait ? 2.2 : 1.1;
+        for (let s = 0; s < spines; s++) {
+          const sa = (s / spines) * Math.PI * 2;
+          const sx = Math.cos(sa) * baseR * stretch * 0.9;
+          const sy = Math.sin(sa) * baseR * 0.9;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx * (1.2 + g.defense * 0.35), sy * (1.2 + g.defense * 0.35));
+          ctx.stroke();
+        }
+      }
+
+      // Hunting mandibles / predator tusks
+      if (g.hunting > 0.42 || g.diet > 0.62) {
+        ctx.strokeStyle = `hsla(18, 90%, 72%, ${alpha})`;
+        ctx.lineWidth = isPortrait ? 2.4 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(baseR * stretch * 0.85, -baseR * 0.3);
+        ctx.lineTo(baseR * stretch * 1.38, -baseR * 0.12);
+        ctx.moveTo(baseR * stretch * 0.85, baseR * 0.3);
+        ctx.lineTo(baseR * stretch * 1.38, baseR * 0.12);
+        ctx.stroke();
+      }
+
+      // Sensory antennae & luminous eyes
+      const antLen = baseR * (0.65 + (g.sensory / 165) * 0.9);
+      ctx.strokeStyle = `hsla(195, 85%, 78%, ${alpha * 0.75})`;
+      ctx.lineWidth = isPortrait ? 1.8 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(baseR * stretch * 0.6, -baseR * 0.35);
+      ctx.quadraticCurveTo(baseR * stretch * 1.1, -baseR * 0.8, baseR * stretch * 0.9 + antLen * 0.4, -baseR * 0.65 - antLen * 0.25);
+      ctx.moveTo(baseR * stretch * 0.6, baseR * 0.35);
+      ctx.quadraticCurveTo(baseR * stretch * 1.1, baseR * 0.8, baseR * stretch * 0.9 + antLen * 0.4, baseR * 0.65 + antLen * 0.25);
+      ctx.stroke();
+
+      // Eyes
+      const eyeR = clamp(baseR * 0.18 + (g.sensory / 165) * (isPortrait ? 3.5 : 1.2), 1.2, 6);
+      ctx.fillStyle = PAL.onSurface;
+      ctx.beginPath();
+      ctx.arc(baseR * stretch * 0.55, -baseR * 0.3, eyeR, 0, Math.PI * 2);
+      ctx.arc(baseR * stretch * 0.55, baseR * 0.3, eyeR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Disease indicator ring
+      if (o.diseaseTimer > 0) {
+        ctx.strokeStyle = PAL.diseaseGlow;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR + 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       ANALYTICAL CHARTS & SPECIMEN INSPECTOR RENDERERS
+       ========================================================================= */
+
+    function renderTelemetryUI() {
+      if (!sim) return;
+      const elEpoch = document.getElementById('tele-epoch');
+      const elClimate = document.getElementById('tele-climate');
+      const elPop = document.getElementById('tele-pop');
+      const elBio = document.getElementById('tele-biomass');
+      const elLin = document.getElementById('tele-lineages');
+
+      if (elEpoch) elEpoch.textContent = `Yr ${sim.climate.year} · ${sim.climate.seasonName} · T ${sim.tick}`;
+      if (elClimate) elClimate.textContent = `${sim.climate.ambientTemp.toFixed(1)}°C · ${Math.round(sim.climate.rainfall * 100)}% RH`;
+      if (elPop) elPop.textContent = String(sim.organisms.length);
+
+      let totalBio = 0;
+      for (let i = 0; i < sim.organisms.length; i++) totalBio += sim.organisms[i].energy;
+      if (elBio) elBio.textContent = Math.round(totalBio).toLocaleString();
+
+      let livingL = 0, extinctL = 0;
+      for (let i = 0; i < sim.lineageOrder.length; i++) {
+        const l = sim.lineages[sim.lineageOrder[i]];
+        if (!l) continue;
+        if (l.livingCount > 0) livingL++;
+        else extinctL++;
+      }
+      if (elLin) elLin.textContent = `${livingL} (${extinctL} extinct)`;
+
+      // Active disturbances chips
+      const distBox = document.getElementById('active-disturbances');
+      if (distBox) {
+        const chips = [];
+        if (sim.disturbances.drought > 0) chips.push(`<span class="disturbance-chip">Drought (${sim.disturbances.drought}t)</span>`);
+        if (sim.disturbances.flood > 0) chips.push(`<span class="disturbance-chip">Flood Surge (${sim.disturbances.flood}t)</span>`);
+        if (sim.disturbances.coldsnap > 0) chips.push(`<span class="disturbance-chip">Cold Snap (${sim.disturbances.coldsnap}t)</span>`);
+        if (sim.disturbances.bloom > 0) chips.push(`<span class="disturbance-chip" style="color:var(--positive);border-color:var(--positive);">Spore Bloom (${sim.disturbances.bloom}t)</span>`);
+        let burning = 0;
+        for (let i = 0; i < sim.cells.length; i++) if (sim.cells[i].fireTimer > 0) burning++;
+        if (burning > 0) chips.push(`<span class="disturbance-chip">Active Wildfire (${burning} cells)</span>`);
+        distBox.innerHTML = chips.join('');
+      }
+    }
+
+    function renderSpecimenInspector() {
+      const org = sim ? sim.organisms.find(o => o.id === ui.selectedOrgId) : null;
+      const specCanvas = document.getElementById('specimen-canvas');
+      const sCtx = specCanvas ? specCanvas.getContext('2d') : null;
+      const btnFollow = document.getElementById('btn-follow-spec');
+      const btnClone = document.getElementById('btn-clone-spec');
+
+      if (!org) {
+        if (sCtx) sCtx.clearRect(0, 0, 140, 140);
+        const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+        setT('spec-title', 'Specimen Inspector');
+        setT('spec-subtitle', 'Click any living cryptid on the canvas to inspect its anatomy, genome, and energy budget');
+        setT('spec-state-badge', 'No Specimen');
+        setT('spec-lineage-id', '—');
+        setT('eb-energy', '—');
+        setT('eb-net', '—');
+        setT('eb-intake', '—');
+        setT('eb-basal', '—');
+        setT('eb-active', '—');
+        setT('eb-life', '—');
+        const tb = document.getElementById('spec-trait-bars');
+        if (tb) tb.innerHTML = '';
+        if (btnFollow) btnFollow.disabled = true;
+        if (btnClone) btnClone.disabled = true;
+        return;
+      }
+
+      if (btnFollow) btnFollow.disabled = false;
+      if (btnClone) btnClone.disabled = false;
+
+      const lin = sim.lineages[org.lineageId];
+      const linName = lin ? (ui.whimsicalNames ? lin.whimsicalName : lin.codeName) : org.lineageId;
+      const titleEl = document.getElementById('spec-title');
+      const subEl = document.getElementById('spec-subtitle');
+      const badgeEl = document.getElementById('spec-state-badge');
+      const lidEl = document.getElementById('spec-lineage-id');
+
+      if (titleEl) titleEl.textContent = `Specimen #${org.id} · ${linName}`;
+      if (subEl) subEl.textContent = `Gen ${org.generation} · Parent #${org.parentId || 'Founder'} · ${lin ? lin.latinName : ''}`;
+      if (badgeEl) badgeEl.textContent = org.diseaseTimer > 0 ? `${org.state} (infected)` : org.state;
+      if (lidEl) lidEl.textContent = `${org.lineageId} · Δ=${lin ? genomeDistance(org.genome, lin.founderGenome).toFixed(2) : '0.00'}`;
+
+      if (sCtx) {
+        sCtx.clearRect(0, 0, 140, 140);
+        drawCryptidEntity(sCtx, org, true);
+      }
+
+      const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      setT('eb-energy', `${org.energy.toFixed(1)} / ${org.maxEnergy.toFixed(0)}`);
+      setT('eb-net', `${org.lastNet >= 0 ? '+' : ''}${org.lastNet.toFixed(2)}`);
+      setT('eb-intake', `+${(org.lastNet + org.lastBasal + org.lastActive).toFixed(2)}`);
+      setT('eb-basal', `-${org.lastBasal.toFixed(2)}`);
+      setT('eb-active', `-${org.lastActive.toFixed(2)}`);
+      setT('eb-life', `${org.age}/${Math.round(org.genome.lifespan)} · ${org.offspringCount} young`);
+
+      const barsEl = document.getElementById('spec-trait-bars');
+      if (barsEl) {
+        const displayKeys = ['size', 'metabolism', 'speed', 'sensory', 'diet', 'scavenge', 'hunting', 'defense', 'camouflage', 'curiosity', 'aggression', 'sociality', 'tempOpt', 'habitatPref'];
+        let html = '';
+        for (let i = 0; i < displayKeys.length; i++) {
+          const td = TRAIT_DEFS.find(t => t.key === displayKeys[i]);
+          if (!td) continue;
+          const val = org.genome[td.key];
+          const pct = clamp(((val - td.min) / (td.max - td.min)) * 100, 0, 100);
+          const meanVal = lin ? lin.meanGenome[td.key] : val;
+          const meanPct = clamp(((meanVal - td.min) / (td.max - td.min)) * 100, 0, 100);
+          const valStr = td.max > 20 ? val.toFixed(0) : val.toFixed(2);
+          html += `<div class="trait-row">
+            <div class="trait-row-head"><span>${td.label}</span><strong>${valStr}</strong></div>
+            <div class="trait-bar-track">
+              <div class="trait-bar-fill" style="width:${pct.toFixed(1)}%"></div>
+              <div class="trait-bar-mean" style="left:${meanPct.toFixed(1)}%" title="Lineage Mean"></div>
+            </div>
+          </div>`;
+        }
+        barsEl.innerHTML = html;
+      }
+    }
+
+    function renderFieldGuide() {
+      const listEl = document.getElementById('field-guide-list');
+      const filterEl = document.getElementById('guide-filter');
+      if (!listEl || !sim) return;
+      const mode = filterEl ? filterEl.value : 'living';
+
+      const lineages = sim.lineageOrder
+        .map(id => sim.lineages[id])
+        .filter(l => {
+          if (!l) return false;
+          if (mode === 'living') return l.livingCount > 0;
+          if (mode === 'extinct') return l.livingCount === 0;
+          return true;
+        })
+        .sort((a, b) => (b.livingCount - a.livingCount) || (b.peakPop - a.peakPop));
+
+      if (lineages.length === 0) {
+        listEl.innerHTML = `<div class="ledger-entry"><span class="ledger-meta">No lineages match this filter yet.</span></div>`;
+        return;
+      }
+
+      let html = '';
+      for (let i = 0; i < lineages.length; i++) {
+        const l = lineages[i];
+        const isLiving = l.livingCount > 0;
+        const selClass = ui.highlightLineageId === l.id ? ' selected-lineage' : '';
+        const name = ui.whimsicalNames ? l.whimsicalName : l.codeName;
+        const sub = ui.whimsicalNames ? `${l.codeName} · ${l.latinName}` : `${l.whimsicalName} · ${l.latinName}`;
+        const badge = isLiving
+          ? `<span class="badge badge-mint">${l.livingCount} alive</span>`
+          : `<span class="badge badge-extinct">Extinct T${l.extinctTick}</span>`;
+
+        html += `<div class="guide-card${selClass}" onclick="selectLineageFilter('${l.id}')">
+          <div class="guide-card-head">
+            <div>
+              <div style="font-family:var(--font-headline); font-size:1.05rem; color:var(--on-surface);">${name}</div>
+              <div class="ledger-meta">${sub}</div>
+            </div>
+            ${badge}
+          </div>
+          <div style="font-size:0.8rem; color:var(--on-surface-variant);">${l.fieldNote}</div>
+          <div class="ledger-meta">Born T${l.birthTick} · Peak Pop ${l.peakPop} · Births ${l.totalBirths}</div>
+        </div>`;
+      }
+      listEl.innerHTML = html;
+    }
+
+    function renderLedger() {
+      const el = document.getElementById('ledger-list');
+      const cnt = document.getElementById('ledger-count');
+      if (!el || !sim) return;
+      if (cnt) cnt.textContent = `${sim.ledger.length} entries`;
+
+      if (sim.ledger.length === 0) {
+        el.innerHTML = `<div class="ledger-entry"><span class="ledger-meta">Awaiting evolutionary or observer events.</span></div>`;
+        return;
+      }
+
+      let html = '';
+      for (let i = 0; i < sim.ledger.length; i++) {
+        const e = sim.ledger[i];
+        html += `<div class="ledger-entry type-${e.type}">
+          <span class="ledger-meta">Yr ${e.year} · ${e.season} · T${e.tick} · ${e.type.toUpperCase()}</span>
+          <span style="color:var(--on-surface);">${e.text}</span>
+        </div>`;
+      }
+      el.innerHTML = html;
+    }
+
+    function renderPopChart() {
+      const canvas = document.getElementById('chart-pop');
+      const modeEl = document.getElementById('pop-chart-mode');
+      if (!canvas || !sim) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const mode = modeEl ? modeEl.value : 'timeseries';
+
+      if (mode === 'trophic') {
+        // Trophic Pyramid & Energy Flow Diagram
+        const ts = sim.trophicStats;
+        let floraBio = 0;
+        for (let i = 0; i < sim.cells.length; i++) floraBio += sim.cells[i].flora * 20;
+        let herbE = 0, omniE = 0, carnE = 0, scavE = 0;
+        for (let i = 0; i < sim.organisms.length; i++) {
+          const o = sim.organisms[i];
+          if (o.genome.diet < 0.35) herbE += o.energy;
+          else if (o.genome.diet > 0.65) carnE += o.energy;
+          else if (o.genome.scavenge > 0.58) scavE += o.energy;
+          else omniE += o.energy;
+        }
+        let carE = 0;
+        for (let i = 0; i < sim.carcasses.length; i++) carE += sim.carcasses[i].biomass * 4;
+
+        const tiers = [
+          { label: 'Predators', val: carnE, color: PAL.coral },
+          { label: 'Omnivores', val: omniE, color: PAL.tertiary },
+          { label: 'Herbivores', val: herbE, color: PAL.positive },
+          { label: 'Scavengers + Detritus', val: scavE + carE, color: PAL.purple },
+          { label: 'Primary Flora Biomass', val: floraBio, color: PAL.primary }
+        ];
+        const maxVal = Math.max(100, ...tiers.map(t => t.val));
+        const rowH = 38;
+        ctx.font = '500 11px "JetBrains Mono", monospace';
+        for (let i = 0; i < tiers.length; i++) {
+          const t = tiers[i];
+          const barW = Math.max(8, (t.val / maxVal) * (W - 220));
+          const y = 26 + i * (rowH + 8);
+          const x = (W - barW) / 2;
+          ctx.fillStyle = t.color;
+          ctx.globalAlpha = 0.82;
+          ctx.fillRect(x, y, barW, rowH - 6);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = PAL.outlineVar;
+          ctx.strokeRect(x, y, barW, rowH - 6);
+          ctx.fillStyle = PAL.onSurface;
+          ctx.textAlign = 'center';
+          ctx.fillText(`${t.label}: ${Math.round(t.val)} E`, W / 2, y + 20);
+        }
+        ctx.fillStyle = PAL.onVariant;
+        ctx.textAlign = 'left';
+        ctx.fillText(`Cumulative Flux — Grazed: ${ts.floraEaten.toFixed(0)} · Predated: ${ts.preyEaten.toFixed(0)} · Scavenged: ${ts.scavenged.toFixed(0)} · Recycled: ${ts.decomposed.toFixed(0)}`, 14, H - 10);
+        return;
+      }
+
+      // Time-Series Chart
+      const hist = sim.history;
+      if (hist.length < 2) return;
+      const padL = 42, padR = 16, padT = 16, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      let maxY = 40;
+      for (let i = 0; i < hist.length; i++) {
+        maxY = Math.max(maxY, hist[i].herb, hist[i].omni, hist[i].carn, hist[i].scav, hist[i].flora / 10);
+      }
+      maxY = Math.ceil(maxY * 1.12);
+
+      // Gridlines
+      ctx.strokeStyle = PAL.outlineVar;
+      ctx.lineWidth = 1;
+      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = PAL.onVariant;
+      ctx.textAlign = 'right';
+      for (let g = 0; g <= 4; g++) {
+        const yVal = Math.round((maxY * g) / 4);
+        const y = padT + plotH - (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(String(yVal), padL - 6, y + 3);
+      }
+
+      function drawSeries(getter, color, dash) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash(dash || []);
+        ctx.beginPath();
+        for (let i = 0; i < hist.length; i++) {
+          const x = padL + (i / (hist.length - 1)) * plotW;
+          const y = padT + plotH - clamp(getter(hist[i]) / maxY, 0, 1) * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      drawSeries(h => h.flora / 10, PAL.primary, [4, 3]);
+      drawSeries(h => h.herb, PAL.positive);
+      drawSeries(h => h.omni, PAL.tertiary);
+      drawSeries(h => h.carn, PAL.coral);
+      drawSeries(h => h.scav, PAL.purple);
+
+      // X-axis labels
+      ctx.fillStyle = PAL.onVariant;
+      ctx.textAlign = 'left';
+      ctx.fillText(`T${hist[0].tick}`, padL, H - 8);
+      ctx.textAlign = 'right';
+      ctx.fillText(`T${hist[hist.length - 1].tick}`, W - padR, H - 8);
+    }
+
+    // Interactive Phylogenetic Tree (tracks node coordinates for clicking!)
+    let phyloHitNodes = [];
+    function renderPhyloTree() {
+      const canvas = document.getElementById('chart-phylo');
+      const badge = document.getElementById('phylo-badge');
+      if (!canvas || !sim) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      phyloHitNodes = [];
+
+      const allLineages = sim.lineageOrder.map(id => sim.lineages[id]).filter(Boolean);
+      if (badge) badge.textContent = `${Math.max(0, allLineages.length - 5)} divergences`;
+      if (allLineages.length === 0) return;
+
+      // Build tree children map
+      const childrenMap = {};
+      const roots = [];
+      for (let i = 0; i < allLineages.length; i++) {
+        const l = allLineages[i];
+        childrenMap[l.id] = [];
+      }
+      for (let i = 0; i < allLineages.length; i++) {
+        const l = allLineages[i];
+        if (l.parentId && childrenMap[l.parentId]) {
+          childrenMap[l.parentId].push(l);
+        } else {
+          roots.push(l);
+        }
+      }
+
+      // Flatten DFS order to assign Y slots to every node
+      const ordered = [];
+      function dfs(node) {
+        const kids = childrenMap[node.id] || [];
+        if (kids.length === 0) {
+          ordered.push(node);
+          node._ySlot = ordered.length - 1;
+        } else {
+          for (let i = 0; i < kids.length; i++) dfs(kids[i]);
+          const firstY = kids[0]._ySlot;
+          const lastY = kids[kids.length - 1]._ySlot;
+          node._ySlot = (firstY + lastY) * 0.5;
+        }
+      }
+      for (let i = 0; i < roots.length; i++) dfs(roots[i]);
+
+      const maxSlot = Math.max(1, ordered.length - 1);
+      const maxTick = Math.max(100, sim.tick);
+      const padL = 24, padR = 148, padT = 18, padB = 20;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      function getXY(lin, isTip) {
+        const t = isTip ? (lin.extinctTick !== null ? lin.extinctTick : sim.tick) : lin.birthTick;
+        const x = padL + (t / maxTick) * plotW;
+        const y = padT + (lin._ySlot / maxSlot) * plotH;
+        return { x, y };
+      }
+
+      // Draw edges
+      for (let i = 0; i < allLineages.length; i++) {
+        const l = allLineages[i];
+        const birthPos = getXY(l, false);
+        const tipPos = getXY(l, true);
+        const isAlive = l.livingCount > 0;
+        const isSel = ui.highlightLineageId === l.id;
+
+        if (l.parentId && sim.lineages[l.parentId]) {
+          const pLin = sim.lineages[l.parentId];
+          const pY = padT + (pLin._ySlot / maxSlot) * plotH;
+          ctx.strokeStyle = isSel ? PAL.primary : PAL.outline;
+          ctx.lineWidth = isSel ? 2 : 1.2;
+          ctx.beginPath();
+          ctx.moveTo(birthPos.x, pY);
+          ctx.lineTo(birthPos.x, birthPos.y);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = isSel ? PAL.primary : (isAlive ? `hsl(${l.hue}, 70%, 62%)` : PAL.context);
+        ctx.lineWidth = isSel ? 2.4 : (isAlive ? 1.8 : 1.1);
+        ctx.beginPath();
+        ctx.moveTo(birthPos.x, birthPos.y);
+        ctx.lineTo(tipPos.x, tipPos.y);
+        ctx.stroke();
+
+        // Tip Marker
+        ctx.fillStyle = isSel ? PAL.primary : (isAlive ? PAL.positive : PAL.error);
+        ctx.beginPath();
+        ctx.arc(tipPos.x, tipPos.y, isSel ? 5 : 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        phyloHitNodes.push({ id: l.id, x: tipPos.x, y: tipPos.y });
+
+        // Label living or selected lineages (limit overlap if dense)
+        if (allLineages.length <= 22 || isAlive || isSel) {
+          ctx.font = '500 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = isSel ? PAL.primary : (isAlive ? PAL.onSurface : PAL.onVariant);
+          ctx.textAlign = 'left';
+          const shortName = ui.whimsicalNames ? l.whimsicalName.slice(0, 19) : l.id;
+          ctx.fillText(shortName, tipPos.x + 7, tipPos.y + 3);
+        }
+      }
+    }
+
+    function renderTraitChart() {
+      const canvas = document.getElementById('chart-traits');
+      const selTrait = document.getElementById('trait-select');
+      const selMode = document.getElementById('trait-view-mode');
+      if (!canvas || !sim) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const tKey = selTrait ? selTrait.value : 'diet';
+      const mode = selMode ? selMode.value : 'hist';
+      const td = TRAIT_DEFS.find(t => t.key === tKey) || TRAIT_DEFS[5];
+
+      const padL = 42, padR = 16, padT = 20, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      if (mode === 'trajectory') {
+        const hist = sim.history;
+        if (hist.length < 2) return;
+
+        // Grid
+        ctx.strokeStyle = PAL.outlineVar;
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = PAL.onVariant;
+        ctx.textAlign = 'right';
+        for (let g = 0; g <= 4; g++) {
+          const val = td.min + ((td.max - td.min) * g) / 4;
+          const y = padT + plotH - (g / 4) * plotH;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(W - padR, y);
+          ctx.stroke();
+          ctx.fillText(td.max > 20 ? val.toFixed(0) : val.toFixed(2), padL - 6, y + 3);
+        }
+
+        // SD Shaded Band
+        ctx.fillStyle = 'rgba(124, 196, 232, 0.16)';
+        ctx.beginPath();
+        for (let i = 0; i < hist.length; i++) {
+          const x = padL + (i / (hist.length - 1)) * plotW;
+          const hi = clamp((hist[i].means[tKey] + hist[i].sds[tKey] - td.min) / (td.max - td.min), 0, 1);
+          const y = padT + plotH - hi * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let i = hist.length - 1; i >= 0; i--) {
+          const x = padL + (i / (hist.length - 1)) * plotW;
+          const lo = clamp((hist[i].means[tKey] - hist[i].sds[tKey] - td.min) / (td.max - td.min), 0, 1);
+          const y = padT + plotH - lo * plotH;
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Mean Line
+        ctx.strokeStyle = PAL.primary;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < hist.length; i++) {
+          const x = padL + (i / (hist.length - 1)) * plotW;
+          const norm = clamp((hist[i].means[tKey] - td.min) / (td.max - td.min), 0, 1);
+          const y = padT + plotH - norm * plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = PAL.onVariant;
+        ctx.textAlign = 'left';
+        ctx.fillText(`${td.label}: Mean (brass) ± 1 SD (sky band)`, padL, H - 8);
+        return;
+      }
+
+      // Histogram Mode
+      const bins = 14;
+      const counts = new Array(bins).fill(0);
+      for (let i = 0; i < sim.organisms.length; i++) {
+        const val = sim.organisms[i].genome[tKey];
+        const norm = clamp((val - td.min) / (td.max - td.min), 0, 0.9999);
+        const bi = Math.floor(norm * bins);
+        counts[bi]++;
+      }
+      const maxC = Math.max(5, ...counts);
+      const barW = plotW / bins - 4;
+
+      ctx.strokeStyle = PAL.outlineVar;
+      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = PAL.onVariant;
+      ctx.textAlign = 'right';
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + plotH - (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(String(Math.round((maxC * g) / 4)), padL - 6, y + 3);
+      }
+
+      for (let b = 0; b < bins; b++) {
+        const h = (counts[b] / maxC) * plotH;
+        const x = padL + b * (plotW / bins) + 2;
+        const y = padT + plotH - h;
+        ctx.fillStyle = tKey === 'diet'
+          ? `hsl(${155 - (b / bins) * 140}, 68%, 55%)`
+          : PAL.tertiary;
+        ctx.fillRect(x, y, barW, h);
+      }
+
+      ctx.fillStyle = PAL.onVariant;
+      ctx.textAlign = 'left';
+      ctx.fillText(td.max > 20 ? td.min.toFixed(0) : td.min.toFixed(2), padL, H - 8);
+      ctx.textAlign = 'right';
+      ctx.fillText(td.max > 20 ? td.max.toFixed(0) : td.max.toFixed(2), W - padR, H - 8);
+    }
+
+    function renderBiodivAndExtinctions() {
+      const metricsEl = document.getElementById('biodiv-metrics');
+      const tbody = document.getElementById('extinction-table-body');
+      if (!sim) return;
+
+      // Shannon Diversity H'
+      let total = sim.organisms.length;
+      let shannon = 0;
+      let extinctCount = 0;
+      if (total > 0) {
+        for (let i = 0; i < sim.lineageOrder.length; i++) {
+          const l = sim.lineages[sim.lineageOrder[i]];
+          if (!l) continue;
+          if (l.livingCount > 0) {
+            const p = l.livingCount / total;
+            shannon -= p * Math.log(p);
+          } else {
+            extinctCount++;
+          }
+        }
+      } else {
+        extinctCount = sim.lineageOrder.length;
+      }
+
+      if (metricsEl) {
+        metricsEl.textContent = `Shannon H': ${shannon.toFixed(2)} · Total Divergences: ${Math.max(0, sim.lineageOrder.length - 5)} · Extinctions: ${extinctCount}`;
+      }
+
+      if (tbody) {
+        const rows = sim.lineageOrder
+          .map(id => sim.lineages[id])
+          .filter(Boolean)
+          .sort((a, b) => ((b.extinctTick || 999999) - (a.extinctTick || 999999)) || (b.peakPop - a.peakPop));
+
+        let html = '';
+        for (let i = 0; i < rows.length; i++) {
+          const l = rows[i];
+          const isLiving = l.livingCount > 0;
+          const span = (isLiving ? sim.tick : l.extinctTick) - l.birthTick;
+          const name = ui.whimsicalNames ? l.whimsicalName : l.codeName;
+          const status = isLiving
+            ? `<span class="badge badge-mint">${l.livingCount} living</span>`
+            : `<span class="badge badge-extinct">Extinct T${l.extinctTick}</span>`;
+          const note = isLiving ? l.fieldNote : `Cause: ${l.extinctCause || 'collapse'}`;
+          html += `<tr onclick="selectLineageFilter('${l.id}')" style="cursor:pointer;">
+            <td><strong>${name}</strong><br><span class="ledger-meta">${l.id} · ${l.latinName}</span></td>
+            <td>${status}</td>
+            <td class="num-cell">${span}</td>
+            <td class="num-cell">${l.peakPop}</td>
+            <td style="color:var(--on-surface-variant);">${note}</td>
+          </tr>`;
+        }
+        tbody.innerHTML = html;
+      }
+    }
+
+    function renderBranchesList() {
+      const el = document.getElementById('branch-list');
+      if (!el) return;
+      let html = '';
+      for (let i = 0; i < branches.length; i++) {
+        const b = branches[i];
+        const isActive = i === activeBranchIndex;
+        html += `<div class="branch-card${isActive ? ' active-branch' : ''}">
+          <div>
+            <div style="font-family:var(--font-label); font-size:0.78rem; color:var(--on-surface);">${b.name}</div>
+            <div class="ledger-meta">Seed #${b.state.seed} · T${b.state.tick} · ${b.state.organisms.length} cryptids</div>
+          </div>
+          <div style="display:flex; gap:4px;">
+            ${isActive ? `<span class="badge badge-brass">Active</span>` : `<button type="button" class="btn btn-sm" onclick="switchBranch(${i})">Load</button>`}
+            ${branches.length > 1 && !isActive ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteBranch(${i})">×</button>` : ''}
+          </div>
+        </div>`;
+      }
+      el.innerHTML = html;
+    }
+
+    function renderAllObservatory() {
+      renderTelemetryUI();
+      renderSpecimenInspector();
+      renderFieldGuide();
+      renderLedger();
+      renderPopChart();
+      renderPhyloTree();
+      renderTraitChart();
+      renderBiodivAndExtinctions();
+      renderBranchesList();
+    }
+
+    /* =========================================================================
+       CANVAS INTERACTION HANDLERS
+       ========================================================================= */
+
+    function getCanvasWorldCoords(ev) {
+      const canvas = document.getElementById('eco-canvas');
+      if (!canvas) return { x: 0, y: 0 };
+      const rect = canvas.getBoundingClientRect();
+      const x = ((ev.clientX - rect.left) / rect.width) * WORLD_W;
+      const y = ((ev.clientY - rect.top) / rect.height) * WORLD_H;
+      return { x: clamp(x, 0, WORLD_W - 1), y: clamp(y, 0, WORLD_H - 1) };
+    }
+
+    function applyToolAt(x, y, isDrag) {
+      if (!sim) return;
+      const cell = getCellAt(sim, x, y);
+      if (!cell) return;
+      const cellIdx = cell.gy * COLS + cell.gx;
+
+      if (ui.activeTool === 'inspect') {
+        if (isDrag) return;
+        let best = null, bestD = 22;
+        for (let i = 0; i < sim.organisms.length; i++) {
+          const o = sim.organisms[i];
+          const d = Math.hypot(o.x - x, o.y - y);
+          if (d < bestD) { bestD = d; best = o; }
+        }
+        if (best) {
+          ui.selectedOrgId = best.id;
+          renderSpecimenInspector();
+        } else {
+          ui.selectedOrgId = null;
+          renderSpecimenInspector();
+        }
+      } else if (ui.activeTool === 'barrier' || ui.activeTool === 'erase-barrier') {
+        if (ui.lastDrawCell === cellIdx) return;
+        ui.lastDrawCell = cellIdx;
+        cell.barrier = (ui.activeTool === 'barrier');
+        if (cell.barrier) {
+          cell.flora = 0;
+          cell.fireTimer = 0;
+        }
+        if (!isDrag) {
+          addLedgerEntry(sim, 'intervention', `${ui.activeTool === 'barrier' ? 'Erected' : 'Cleared'} obsidian geographic barrier at (${cell.gx}, ${cell.gy}).`);
+        }
+      } else if (ui.activeTool === 'isolate') {
+        if (isDrag) return;
+        // Stamp a 5x5 enclosed ring around the clicked cell with one center sanctuary
+        const r = 2;
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            if (Math.abs(dx) === r || Math.abs(dy) === r) {
+              const cx = clamp(cell.gx + dx, 0, COLS - 1);
+              const cy = clamp(cell.gy + dy, 0, ROWS - 1);
+              const c = sim.cells[cy * COLS + cx];
+              c.barrier = true;
+              c.flora = 0;
+            }
+          }
+        }
+        addLedgerEntry(sim, 'intervention', `Constructed obsidian Isolation Pen centered at (${cell.gx}, ${cell.gy}).`);
+        renderLedger();
+      } else if (ui.activeTool === 'spawn') {
+        if (isDrag) return;
+        const archSel = document.getElementById('select-archetype');
+        const archKey = archSel ? archSel.value : 'grazer';
+        const rng = createRng(sim.rngState + sim.tick);
+
+        if (archKey === 'clone' && ui.selectedOrgId) {
+          const orig = sim.organisms.find(o => o.id === ui.selectedOrgId);
+          if (orig) {
+            const cg = mutateGenome(orig.genome, sim.params.mutationRate, sim.params.mutationAmp, rng);
+            const spawned = spawnOrganism(sim, cg, orig.lineageId, orig.id, orig.generation + 1, x, y, null, rng);
+            if (spawned) {
+              addLedgerEntry(sim, 'intervention', `Cloned specimen #${orig.id} into #${spawned.id} at (${Math.round(x)}, ${Math.round(y)}).`);
+            }
+          }
+        } else {
+          const baseG = { ...(ARCHETYPES[archKey] || ARCHETYPES.grazer) };
+          const lid = registerLineage(sim, baseG, null, rng);
+          for (let k = 0; k < 3; k++) {
+            const g = mutateGenome(baseG, 0.3, 0.04, rng);
+            spawnOrganism(sim, g, lid, null, 1, x + (rng() - 0.5) * 16, y + (rng() - 0.5) * 16, null, rng);
+          }
+          const lin = sim.lineages[lid];
+          addLedgerEntry(sim, 'intervention', `Introduced 3 ${ui.whimsicalNames ? lin.whimsicalName : lin.codeName} founders at (${Math.round(x)}, ${Math.round(y)}).`);
+        }
+        renderAllObservatory();
+      } else if (ui.activeTool === 'pulse') {
+        if (isDrag) return;
+        const pSel = document.getElementById('select-pulse-type');
+        const pType = pSel ? pSel.value : 'bloom';
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            const cx = clamp(cell.gx + dx, 0, COLS - 1);
+            const cy = clamp(cell.gy + dy, 0, ROWS - 1);
+            const tc = sim.cells[cy * COLS + cx];
+            if (tc.barrier) continue;
+            if (pType === 'bloom') {
+              tc.nutrients = Math.min(2.0, tc.nutrients + 0.85);
+              tc.flora = Math.min(1.7, tc.flora + 0.65);
+            } else if (pType === 'fire' && !tc.isWater) {
+              tc.fireTimer = 42;
+            } else if (pType === 'oasis') {
+              tc.moisture = 1.0;
+              if (dx === 0 && dy === 0) tc.isWater = true;
+            }
+          }
+        }
+        if (pType === 'blight') {
+          const near = queryNearbyOrganisms(x, y, 56);
+          for (let i = 0; i < near.length; i++) near[i].diseaseTimer = 150;
+        }
+        addLedgerEntry(sim, 'disturbance', `Applied localized ${pType} pulse at (${cell.gx}, ${cell.gy}).`);
+        renderLedger();
+      }
+      drawEcosystemCanvas();
+    }
+
+    function setupCanvasEvents() {
+      const eco = document.getElementById('eco-canvas');
+      if (eco) {
+        eco.addEventListener('pointerdown', function (ev) {
+          ui.isDrawing = true;
+          ui.lastDrawCell = -1;
+          const pt = getCanvasWorldCoords(ev);
+          applyToolAt(pt.x, pt.y, false);
+        });
+        eco.addEventListener('pointermove', function (ev) {
+          const pt = getCanvasWorldCoords(ev);
+          const cell = sim ? getCellAt(sim, pt.x, pt.y) : null;
+          ui.hoverCell = cell;
+          if (ui.isDrawing) applyToolAt(pt.x, pt.y, true);
+          const hud = document.getElementById('canvas-hud');
+          if (hud && cell) {
+            const biome = cell.barrier ? 'Obsidian Barrier' : (cell.isWater ? 'Basin Pool' : (cell.elev > 0.64 ? 'Highland Ridge' : (cell.elev < 0.34 ? 'Mossy Fen' : 'Temperate Meadow')));
+            hud.innerHTML = `<span>(${cell.gx}, ${cell.gy}) · ${biome}</span><span>Flora: ${cell.flora.toFixed(2)}</span><span>Moist: ${(cell.moisture * 100).toFixed(0)}%</span><span>Nutrients: ${cell.nutrients.toFixed(2)}</span><span>Temp: ${cell.tempLocal.toFixed(1)}°C</span>`;
+          }
+        });
+        window.addEventListener('pointerup', function () {
+          ui.isDrawing = false;
+          ui.lastDrawCell = -1;
+        });
+        eco.addEventListener('pointerleave', function () {
+          ui.hoverCell = null;
+        });
+      }
+
+      const phylo = document.getElementById('chart-phylo');
+      if (phylo) {
+        phylo.addEventListener('click', function (ev) {
+          const rect = phylo.getBoundingClientRect();
+          const x = ((ev.clientX - rect.left) / rect.width) * phylo.width;
+          const y = ((ev.clientY - rect.top) / rect.height) * phylo.height;
+          let hit = null, bestD = 20;
+          for (let i = 0; i < phyloHitNodes.length; i++) {
+            const n = phyloHitNodes[i];
+            const d = Math.hypot(n.x - x, n.y - y);
+            if (d < bestD) { bestD = d; hit = n; }
+          }
+          if (hit) {
+            selectLineageFilter(hit.id);
+          }
+        });
+      }
+    }
+
+    /* =========================================================================
+       HOISTED UI EVENT HANDLERS (CALLED BY INLINE HTML ATTRIBUTES)
+       ========================================================================= */
+
+    function togglePlayPause() {
+      ui.playing = !ui.playing;
+      const btn = document.getElementById('btn-play-pause');
+      if (btn) {
+        btn.textContent = ui.playing ? 'Pause' : 'Resume';
+        btn.classList.toggle('btn-primary', ui.playing);
+      }
+    }
+
+    function stepSimulation(n) {
+      if (!sim) return;
+      ui.playing = false;
+      const btn = document.getElementById('btn-play-pause');
+      if (btn) {
+        btn.textContent = 'Resume';
+        btn.classList.remove('btn-primary');
+      }
+      for (let i = 0; i < n; i++) stepEcosystem(sim);
+      drawEcosystemCanvas();
+      renderAllObservatory();
+    }
+
+    function setSimSpeed(val) {
+      ui.speed = parseFloat(val) || 1;
+    }
+
+    function reseedWorld(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Confirm Init';
+        setTimeout(function () {
+          if (btn && btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = 'Init Seed';
+          }
+        }, 3200);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = 'Init Seed';
+      }
+      const inp = document.getElementById('input-seed');
+      const seedVal = inp ? parseInt(inp.value, 10) : 4208;
+      sim = createInitialState(seedVal);
+      branches[activeBranchIndex] = { name: branches[activeBranchIndex]?.name || 'Branch α (Baseline)', state: sim };
+      ui.selectedOrgId = null;
+      ui.highlightLineageId = null;
+      drawEcosystemCanvas();
+      renderAllObservatory();
+      setStatusMessage(`Initialized new world with Seed #${sim.seed}.`);
+    }
+
+    function toggleWhimsy() {
+      ui.whimsicalNames = !ui.whimsicalNames;
+      const btn = document.getElementById('btn-whimsy');
+      if (btn) btn.textContent = ui.whimsicalNames ? 'Names: Whimsical' : 'Names: Taxonomic';
+      renderSpecimenInspector();
+      renderFieldGuide();
+      renderPhyloTree();
+      renderBiodivAndExtinctions();
+    }
+
+    function setActiveTool(tool, btn) {
+      ui.activeTool = tool;
+      const btns = document.querySelectorAll('[data-tool]');
+      btns.forEach(b => b.classList.toggle('btn-active', b === btn));
+
+      const spawnBox = document.getElementById('spawn-controls');
+      const pulseBox = document.getElementById('pulse-controls');
+      const barrierBox = document.getElementById('barrier-controls');
+      const hint = document.getElementById('tool-hint-text');
+
+      if (spawnBox) spawnBox.classList.toggle('hidden-pane', tool !== 'spawn');
+      if (pulseBox) pulseBox.classList.toggle('hidden-pane', tool !== 'pulse');
+      if (barrierBox) barrierBox.classList.toggle('hidden-pane', tool !== 'barrier' && tool !== 'erase-barrier' && tool !== 'isolate');
+
+      if (hint) {
+        const hints = {
+          inspect: 'Click any cryptid to inspect genome, energy budget, and lineage; hover terrain to sample microclimate.',
+          spawn: 'Select an archetype or clone a selected specimen, then click anywhere on the map to introduce it.',
+          barrier: 'Click and drag across cells to build impermeable obsidian ridges for allopatric isolation.',
+          'erase-barrier': 'Click and drag to remove obsidian barriers and reconnect separated populations.',
+          isolate: 'Click any cell to stamp a 5×5 enclosed isolation pen around a subpopulation.',
+          pulse: 'Choose an ecological pulse and click the map to inject nutrients, wildfire, spore blight, or water.'
+        };
+        hint.textContent = hints[tool] || '';
+      }
+    }
+
+    function setMapLayer(val) {
+      ui.mapLayer = val;
+      drawEcosystemCanvas();
+    }
+
+    function toggleVectors() {
+      ui.showVectors = !ui.showVectors;
+      const btn = document.getElementById('btn-vectors');
+      if (btn) btn.textContent = ui.showVectors ? 'Vectors: On' : 'Vectors: Off';
+      drawEcosystemCanvas();
+    }
+
+    function clearAllBarriers() {
+      if (!sim) return;
+      for (let i = 0; i < sim.cells.length; i++) sim.cells[i].barrier = false;
+      addLedgerEntry(sim, 'intervention', 'Cleared all obsidian geographic barriers.');
+      drawEcosystemCanvas();
+      renderLedger();
+    }
+
+    function switchRailTab(tabName, btn) {
+      const tabs = ['controls', 'guide', 'ledger'];
+      tabs.forEach(t => {
+        const pane = document.getElementById(`rail-${t}`);
+        const tBtn = document.getElementById(`tab-btn-${t}`);
+        if (pane) pane.classList.toggle('hidden-pane', t !== tabName);
+        if (tBtn) {
+          tBtn.classList.toggle('btn-active', t === tabName);
+          tBtn.setAttribute('aria-selected', t === tabName ? 'true' : 'false');
+        }
+      });
+    }
+
+    function updateParam(key, val, outId, suffix) {
+      if (!sim) return;
+      const num = parseFloat(val);
+      sim.params[key] = num;
+      const out = document.getElementById(outId);
+      if (out) {
+        out.textContent = `${suffix === '°C' ? num.toFixed(0) : num.toFixed(2)}${suffix}`;
+      }
+    }
+
+    function syncParameterInputsFromSim() {
+      if (!sim) return;
+      const map = [
+        ['param-k', 'carryingScale', 'val-k', '×'],
+        ['param-regrowth', 'regrowthScale', 'val-regrowth', '×'],
+        ['param-mut-rate', 'mutationRate', 'val-mut-rate', ''],
+        ['param-mut-amp', 'mutationAmp', 'val-mut-amp', ''],
+        ['param-season', 'seasonAmp', 'val-season', '°C'],
+        ['param-temp-off', 'tempOffset', 'val-temp-off', '°C'],
+        ['param-spec-thresh', 'speciationThresh', 'val-spec-thresh', '']
+      ];
+      map.forEach(([id, key, outId, suffix]) => {
+        const el = document.getElementById(id);
+        const out = document.getElementById(outId);
+        const v = sim.params[key];
+        if (el) el.value = String(v);
+        if (out) out.textContent = `${suffix === '°C' ? Number(v).toFixed(0) : Number(v).toFixed(2)}${suffix}`;
+      });
+      const seedInp = document.getElementById('input-seed');
+      if (seedInp) seedInp.value = String(sim.seed);
+    }
+
+    function triggerDisturbance(kind) {
+      if (!sim) return;
+      const rng = createRng(sim.rngState + sim.tick);
+      if (kind === 'drought') {
+        sim.disturbances.drought = 180;
+        addLedgerEntry(sim, 'disturbance', 'Observer triggered global Drought (180 ticks).');
+      } else if (kind === 'flood') {
+        sim.disturbances.flood = 150;
+        addLedgerEntry(sim, 'disturbance', 'Observer triggered Flash Flood in lowland basins (150 ticks).');
+      } else if (kind === 'coldsnap') {
+        sim.disturbances.coldsnap = 160;
+        addLedgerEntry(sim, 'disturbance', 'Observer triggered sudden Cold Snap (-17°C for 160 ticks).');
+      } else if (kind === 'bloom') {
+        sim.disturbances.bloom = 160;
+        addLedgerEntry(sim, 'disturbance', 'Observer initiated Bioluminescent Nutrient Bloom (160 ticks).');
+      } else if (kind === 'fire') {
+        let ignited = 0;
+        for (let t = 0; t < 25 && ignited < 4; t++) {
+          const c = sim.cells[Math.floor(rng() * sim.cells.length)];
+          if (!c.isWater && !c.barrier && c.flora > 0.35) {
+            c.fireTimer = 45;
+            ignited++;
+          }
+        }
+        addLedgerEntry(sim, 'disturbance', `Observer ignited Ember Wildfire across ${ignited} meadow foci.`);
+      } else if (kind === 'disease') {
+        let infected = 0;
+        for (let i = 0; i < sim.organisms.length; i++) {
+          if (rng() < 0.22) {
+            sim.organisms[i].diseaseTimer = 150;
+            infected++;
+          }
+        }
+        addLedgerEntry(sim, 'disturbance', `Observer released Spore Blight (${infected} initial carriers).`);
+      }
+      drawEcosystemCanvas();
+      renderAllObservatory();
+    }
+
+    function toggleFollowSpecimen() {
+      ui.followSelected = !ui.followSelected;
+      const btn = document.getElementById('btn-follow-spec');
+      if (btn) btn.classList.toggle('btn-active', ui.followSelected);
+    }
+
+    function cloneSelectedSpecimen() {
+      if (!sim || !ui.selectedOrgId) return;
+      const orig = sim.organisms.find(o => o.id === ui.selectedOrgId);
+      if (!orig) return;
+      const rng = createRng(sim.rngState + sim.tick);
+      const cg = mutateGenome(orig.genome, sim.params.mutationRate, sim.params.mutationAmp, rng);
+      const spawned = spawnOrganism(sim, cg, orig.lineageId, orig.id, orig.generation + 1, orig.x + 14, orig.y + 14, null, rng);
+      if (spawned) {
+        addLedgerEntry(sim, 'intervention', `Mutant clone #${spawned.id} spawned from #${orig.id}.`);
+        renderAllObservatory();
+      }
+    }
+
+    function selectLineageFilter(lid) {
+      ui.highlightLineageId = ui.highlightLineageId === lid ? null : lid;
+      drawEcosystemCanvas();
+      renderFieldGuide();
+      renderPhyloTree();
+    }
+
+    function clearLineageHighlight() {
+      ui.highlightLineageId = null;
+      drawEcosystemCanvas();
+      renderFieldGuide();
+      renderPhyloTree();
+    }
+
+    function forkExperimentalBranch() {
+      if (!sim) return;
+      if (branches.length >= 4) {
+        setStatusMessage('Maximum of 4 experimental branches active. Delete an unused branch first.');
+        return;
+      }
+      const cloned = JSON.parse(JSON.stringify(sim));
+      const names = ['Branch α', 'Branch β', 'Branch γ', 'Branch δ'];
+      const label = `${names[branches.length]} (Fork T${sim.tick})`;
+      branches.push({ name: label, state: cloned });
+      activeBranchIndex = branches.length - 1;
+      sim = branches[activeBranchIndex].state;
+      addLedgerEntry(sim, 'intervention', `Forked independent experimental branch: ${label}.`);
+      renderBranchesList();
+      renderLedger();
+      setStatusMessage(`Switched to ${label}.`);
+    }
+
+    function switchBranch(idx) {
+      if (idx < 0 || idx >= branches.length) return;
+      branches[activeBranchIndex].state = sim;
+      activeBranchIndex = idx;
+      sim = branches[idx].state;
+      ui.selectedOrgId = null;
+      ui.highlightLineageId = null;
+      syncParameterInputsFromSim();
+      drawEcosystemCanvas();
+      renderAllObservatory();
+      setStatusMessage(`Loaded ${branches[idx].name}.`);
+    }
+
+    function deleteBranch(idx) {
+      if (branches.length <= 1 || idx === activeBranchIndex) return;
+      branches.splice(idx, 1);
+      if (activeBranchIndex > idx) activeBranchIndex--;
+      renderBranchesList();
+    }
+
+    function setStatusMessage(msg) {
+      const el = document.getElementById('global-status-msg');
+      if (el) el.textContent = msg;
+    }
+
+    function exportSnapshot() {
+      if (!sim) return;
+      const payload = JSON.stringify({
+        format: 'VESTIGIA-DOQS-CRYPTID-ECOLOGY-V1',
+        exportedAt: new Date().toISOString(),
+        activeBranchIndex,
+        branches
+      });
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: payload,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: `doqs-cryptids-seed${sim.seed}-T${sim.tick}.json`
+        });
+        setStatusMessage(`Snapshot exported (T${sim.tick}).`);
+      } else {
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `doqs-cryptids-seed${sim.seed}-T${sim.tick}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatusMessage(`Snapshot downloaded (T${sim.tick}).`);
+      }
+    }
+
+    function triggerImportDialog() {
+      const inp = document.getElementById('import-file-input');
+      if (inp) inp.click();
+    }
+
+    function handleImportFile(ev) {
+      const file = ev.target && ev.target.files ? ev.target.files[0] : null;
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (parsed && Array.isArray(parsed.branches) && parsed.branches.length > 0) {
+            branches = parsed.branches;
+            activeBranchIndex = clamp(parsed.activeBranchIndex || 0, 0, branches.length - 1);
+            sim = branches[activeBranchIndex].state;
+            syncParameterInputsFromSim();
+            rebuildSpatialBuckets(sim);
+            drawEcosystemCanvas();
+            renderAllObservatory();
+            setStatusMessage(`Imported snapshot (${branches.length} branches, T${sim.tick}).`);
+          } else {
+            setStatusMessage('Invalid DOQS snapshot structure.');
+          }
+        } catch (err) {
+          setStatusMessage('Could not parse snapshot JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function saveNotebookState() {
+      if (!sim || !window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') {
+        setStatusMessage('Notebook persistence shim unavailable in standalone preview.');
+        return;
+      }
+      try {
+        branches[activeBranchIndex].state = sim;
+        // Trim history slightly if needed to keep state compact (< 256 KiB)
+        const compactBranches = branches.map(b => ({
+          name: b.name,
+          state: {
+            ...b.state,
+            history: b.state.history.slice(-140),
+            ledger: b.state.ledger.slice(0, 80)
+          }
+        }));
+        await window.notebookAppApi.setAppState({
+          version: 1,
+          whimsicalNames: ui.whimsicalNames,
+          activeBranchIndex,
+          branches: compactBranches
+        });
+        setStatusMessage(`Saved ecological state (T${sim.tick}, ${sim.organisms.length} cryptids) to Notebook.`);
+      } catch (err) {
+        setStatusMessage('State save skipped (payload limit or sandbox restriction).');
+      }
+    }
+
+    /* =========================================================================
+       MAIN LOOP & INITIALIZATION
+       ========================================================================= */
+
+    function mainLoop(now) {
+      const dt = Math.min(80, now - lastFrameTime);
+      lastFrameTime = now;
+
+      if (ui.playing && sim) {
+        const ticksPerSec = 10 * ui.speed;
+        accumStep += (dt / 1000) * ticksPerSec;
+        const maxStepsThisFrame = Math.min(8, Math.floor(accumStep));
+        for (let s = 0; s < maxStepsThisFrame; s++) {
+          stepEcosystem(sim);
+        }
+        accumStep -= maxStepsThisFrame;
+
+        drawEcosystemCanvas();
+        uiRenderTick += maxStepsThisFrame;
+        if (uiRenderTick >= 6) {
+          uiRenderTick = 0;
+          renderTelemetryUI();
+          if (ui.selectedOrgId) renderSpecimenInspector();
+          if (sim.tick - lastChartRenderTick >= 25 || sim.tick < lastChartRenderTick) {
+            lastChartRenderTick = sim.tick;
+            renderFieldGuide();
+            renderLedger();
+            renderPopChart();
+            renderPhyloTree();
+            renderTraitChart();
+            renderBiodivAndExtinctions();
+            renderBranchesList();
+          }
+        }
+      }
+
+      animFrameId = requestAnimationFrame(mainLoop);
+    }
+
+    async function initApp() {
+      syncPaletteFromRoot();
+      setupCanvasEvents();
+
+      let restored = false;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.branches) && saved.branches.length > 0 && saved.branches[0].state) {
+            branches = saved.branches;
+            activeBranchIndex = clamp(saved.activeBranchIndex || 0, 0, branches.length - 1);
+            sim = branches[activeBranchIndex].state;
+            if (typeof saved.whimsicalNames === 'boolean') ui.whimsicalNames = saved.whimsicalNames;
+            restored = true;
+          }
+        } catch (err) {
+          restored = false;
+        }
+      }
+
+      if (!restored) {
+        sim = createInitialState(4208);
+        branches = [{ name: 'Branch α (Baseline)', state: sim }];
+        activeBranchIndex = 0;
+      }
+
+      const btnW = document.getElementById('btn-whimsy');
+      if (btnW) btnW.textContent = ui.whimsicalNames ? 'Names: Whimsical' : 'Names: Taxonomic';
+
+      syncParameterInputsFromSim();
+      rebuildSpatialBuckets(sim);
+      drawEcosystemCanvas();
+      renderAllObservatory();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      lastFrameTime = performance.now();
+      animFrameId = requestAnimationFrame(mainLoop);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
