@@ -1,0 +1,3523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="neon_noir">
+  <title>The Semantic Slime Mold — VESTIGIA DOQS Division of Applied Goo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Neon Noir base adapted for VESTIGIA DOQS black glass + emerald/violet/copper/hot-pink */
+      --background: #06060b;
+      --surface-container-low: #0c0c15;
+      --surface-container: #121220;
+      --surface-container-high: #1b1b2e;
+
+      --on-surface: #e8e0f0;
+      --on-surface-variant: #a49bb8;
+
+      --outline: #5d5270;
+      --outline-variant: #2c253d;
+
+      /* Accents: Hot Pink, Emerald, Copper, Violet */
+      --primary: #ff2d78;
+      --on-primary: #1a0010;
+      --primary-container: #a80048;
+      --on-primary-container: #ffe0ec;
+      --secondary: #10e89b;
+      --tertiary: #d98245;
+      --violet: #a855f7;
+      --error: #ff4d4d;
+      --on-error: #1a0000;
+
+      /* Data series */
+      --data-1: #ff2d78;
+      --data-2: #10e89b;
+      --data-3: #a855f7;
+      --data-4: #d98245;
+      --data-context: #6e6680;
+
+      /* Fonts */
+      --font-headline: 'Sora', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      /* Radii */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --glow-text: 0 0 8px currentColor;
+      --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+      --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+      --glow-tertiary: 0 0 14px color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+      --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 32%, transparent);
+      --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+      --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 8%, transparent);
+      --glow-line: drop-shadow(0 0 4px currentColor);
+      --scanlines: repeating-linear-gradient(
+        to bottom,
+        transparent 0 3px,
+        color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px
+      );
+
+      /* Shared tokens */
+      --positive: #10e89b;
+      --warning: #d98245;
+      --focus: #10e89b;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      background-image: var(--scanlines);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Accessibility focus ring */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Main container */
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1440px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .motto {
+      font-family: var(--font-body);
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    .motto em {
+      color: var(--primary);
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    /* Header / Masthead */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .specimen-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .specimen-chip {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 82px;
+    }
+
+    .specimen-chip .chip-val {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .specimen-chip.is-live .chip-val {
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+    }
+
+    /* Panels */
+    .neon-panel {
+      background: var(--surface-container);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .neon-panel.is-emerald {
+      border: var(--cyan-border);
+      box-shadow: var(--cyan-inset);
+    }
+
+    .neon-panel.is-neutral {
+      border: 1px solid var(--outline-variant);
+      box-shadow: none;
+    }
+
+    /* Workbench Asymmetric Grid */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .main-stage {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .inspector-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Buttons */
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .btn-neon {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 44px;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-neon:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+
+    .btn-neon:active:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-neon:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-neon.is-primary {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-neon.is-primary.is-active,
+    .btn-neon.is-active {
+      background: color-mix(in srgb, var(--primary) 18%, var(--surface-container));
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      box-shadow: var(--glow-primary);
+    }
+
+    .btn-neon.is-emerald {
+      border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+      color: var(--secondary);
+    }
+
+    .btn-neon.is-emerald:hover:not(:disabled) {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+
+    .btn-neon.is-emerald.is-active {
+      background: color-mix(in srgb, var(--secondary) 16%, var(--surface-container));
+      border-color: var(--secondary);
+      color: var(--on-surface);
+      box-shadow: var(--glow-secondary);
+    }
+
+    .btn-neon.is-copper {
+      border-color: color-mix(in srgb, var(--tertiary) 60%, transparent);
+      color: var(--tertiary);
+    }
+
+    .btn-neon.is-copper:hover:not(:disabled) {
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+      box-shadow: var(--glow-tertiary);
+    }
+
+    .btn-compact {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Preset Selector Strip */
+    .preset-strip {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .preset-pill {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 38px;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .preset-pill:hover {
+      border-color: var(--secondary);
+      color: var(--on-surface);
+    }
+
+    .preset-pill.is-active {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      background: color-mix(in srgb, var(--secondary) 12%, var(--surface-container));
+      box-shadow: var(--glow-secondary);
+    }
+
+    .preset-brief {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      border-left: 2px solid var(--secondary);
+      padding-left: var(--space-sm);
+      margin: 0;
+    }
+
+    .preset-brief strong {
+      color: var(--on-surface);
+    }
+
+    /* Transport Bar */
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+    }
+
+    .transport-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Canvas Viewport */
+    .viewport-shell {
+      position: relative;
+      background: var(--background);
+      border: var(--cyan-border);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewport-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .view-mode-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 400px;
+      background: var(--background);
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: auto;
+    }
+
+    .graph-warning-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      background: color-mix(in srgb, var(--tertiary) 14%, var(--surface-container));
+      border-top: 1px solid color-mix(in srgb, var(--tertiary) 45%, transparent);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--tertiary);
+    }
+
+    .graph-warning-bar.is-visible {
+      display: flex;
+    }
+
+    .viewport-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border-top: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch-emerald { background: var(--secondary); box-shadow: 0 0 6px var(--secondary); }
+    .swatch-violet { background: var(--violet); box-shadow: 0 0 6px var(--violet); }
+    .swatch-pink { background: var(--primary); box-shadow: 0 0 6px var(--primary); }
+    .swatch-copper { background: var(--tertiary); box-shadow: 0 0 6px var(--tertiary); }
+    .swatch-wall { background: var(--outline); }
+
+    /* Toggle checkboxes styled cleanly */
+    .toggle-check {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      min-height: 36px;
+      padding: 0 var(--space-xs);
+    }
+
+    .toggle-check input {
+      accent-color: var(--secondary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* Paint & Intervention Bar */
+    .paint-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .tool-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: flex-end;
+    }
+
+    .field-control {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-control label {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    select, input[type="number"], input[type="text"] {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 38px;
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+    }
+
+    select {
+      padding-right: var(--space-lg);
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 24px;
+    }
+
+    /* Telemetry KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .kpi-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-card.is-focal {
+      border-color: color-mix(in srgb, var(--secondary) 40%, transparent);
+    }
+
+    .kpi-val {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+
+    .kpi-card.is-focal .kpi-val {
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+    }
+
+    .kpi-sub {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Sparkline container */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 165px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+
+    #telemetryCanvas {
+      display: block;
+      width: 100%;
+      height: 145px;
+    }
+
+    /* Branch comparison */
+    .branch-box {
+      background: var(--surface-container-low);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .branch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Inspector Parameter Controls */
+    .pop-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .pop-tab {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+      min-height: 40px;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .pop-tab.is-active[data-pop="0"] {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      background: color-mix(in srgb, var(--secondary) 12%, var(--surface-container));
+    }
+
+    .pop-tab.is-active[data-pop="1"] {
+      border-color: var(--violet);
+      color: var(--violet);
+      background: color-mix(in srgb, var(--violet) 14%, var(--surface-container));
+    }
+
+    .pop-tab.is-active[data-pop="2"] {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, var(--surface-container));
+    }
+
+    .param-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .param-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .param-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .param-row-top label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+
+    .param-inputs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .param-inputs input[type="number"] {
+      min-height: 32px;
+      padding: 2px var(--space-xs);
+      text-align: right;
+    }
+
+    /* Interaction Matrix */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 58px repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      align-items: center;
+    }
+
+    .matrix-cell-input {
+      width: 100%;
+      min-height: 32px;
+      padding: 2px 4px;
+      text-align: center;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+    }
+
+    /* Ledger Table */
+    .ledger-wrap {
+      max-height: 230px;
+      overflow-y: auto;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: 1px solid var(--outline);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    td {
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+
+    tr:hover td {
+      background: var(--surface-container);
+    }
+
+    .status-banner {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--secondary);
+      min-height: 1.4em;
+      margin: 0;
+    }
+
+    /* Reference & Marginalia Lower Band */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .formula-block {
+      background: var(--surface-container-low);
+      border-left: 2px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--on-surface);
+      overflow-x: auto;
+      margin: var(--space-sm) 0;
+      line-height: 1.6;
+    }
+
+    .marginalia-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .marginalia-note {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: 2px solid var(--tertiary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .marginalia-note.is-emerald { border-top-color: var(--secondary); }
+    .marginalia-note.is-violet { border-top-color: var(--violet); }
+    .marginalia-note.is-pink { border-top-color: var(--primary); }
+
+    .marginalia-note p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .sr-only-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .workbench-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .canvas-stage {
+        min-height: 280px;
+      }
+      .branch-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div>
+        <p class="kicker">VESTIGIA // Department of Questionable Sciences (DOQS) · Division of Applied Goo</p>
+        <h1>The Semantic Slime Mold</h1>
+        <p class="motto"><em>Let the goo discover the food court.</em> Local-gradient Physarum filament simulator, multi-population ecology, and matched-seed telemetry workbench.</p>
+      </div>
+
+      <div class="specimen-strip" aria-label="Specimen live telemetry readout">
+        <div class="specimen-chip">
+          <span class="mono-label">Specimen</span>
+          <span class="chip-val" id="hdrSpecimen">DOQS-FC01</span>
+        </div>
+        <div class="specimen-chip">
+          <span class="mono-label">Seed</span>
+          <span class="chip-val" id="hdrSeed">133742</span>
+        </div>
+        <div class="specimen-chip">
+          <span class="mono-label">Tick</span>
+          <span class="chip-val" id="hdrTick">0</span>
+        </div>
+        <div class="specimen-chip is-live">
+          <span class="mono-label">FPS / Cost</span>
+          <span class="chip-val" id="hdrPerf">60 / 0.0ms</span>
+        </div>
+        <div class="specimen-chip">
+          <span class="mono-label">Agents</span>
+          <span class="chip-val" id="hdrAgents">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- WORKBENCH -->
+    <section class="workbench-grid" aria-label="Slime mold simulation workbench">
+      <!-- LEFT / PRIMARY STAGE -->
+      <div class="main-stage">
+        <!-- Experimental Presets -->
+        <div class="neon-panel is-emerald preset-strip">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <span class="mono-label">Experimental Presets · DOQS Protocols</span>
+            <span class="mono-label" id="presetTag" style="color:var(--secondary);">ACTIVE: THE FOOD COURT</span>
+          </div>
+          <div class="preset-buttons" id="presetButtons">
+            <button type="button" class="preset-pill is-active" data-preset="food_court" onclick="loadPreset('food_court')">1. The Food Court</button>
+            <button type="button" class="preset-pill" data-preset="maurice_pond" onclick="loadPreset('maurice_pond')">2. Maurice’s Pond</button>
+            <button type="button" class="preset-pill" data-preset="great_mall_migration" onclick="loadPreset('great_mall_migration')">3. Great Mall Migration</button>
+            <button type="button" class="preset-pill" data-preset="emerald_twins" onclick="loadPreset('emerald_twins')">4. The Emerald Twins</button>
+            <button type="button" class="preset-pill" data-preset="ghost_network" onclick="loadPreset('ghost_network')">5. The Ghost Network</button>
+            <button type="button" class="preset-pill" data-preset="forbidden_juice_box" onclick="loadPreset('forbidden_juice_box')">6. Forbidden Juice Box</button>
+            <button type="button" class="preset-pill" data-preset="gutterstar_incident" onclick="loadPreset('gutterstar_incident')">7. Gutterstar Incident</button>
+          </div>
+          <p class="preset-brief" id="presetBrief"><strong>The Food Court:</strong> Five juice-box hubs scattered across the VESTIGIA Mall concourse. Local chemical trail reinforcement discovers efficient transport corridors around the Fountain and kiosks without global pathfinding.</p>
+        </div>
+
+        <!-- Transport Controls -->
+        <div class="transport-bar" role="toolbar" aria-label="Simulation transport controls">
+          <div class="transport-group">
+            <button type="button" class="btn-neon is-emerald is-active" id="btnPlayPause" onclick="togglePlay()">Pause</button>
+            <button type="button" class="btn-neon btn-compact" onclick="stepOnce()">Step +1</button>
+            <button type="button" class="btn-neon btn-compact is-copper" id="btnReset" onclick="handleReset(this)">Reset</button>
+            <button type="button" class="btn-neon btn-compact" onclick="reseedAndRestart()">New Seed</button>
+          </div>
+          <div class="transport-group">
+            <div class="field-control">
+              <label for="simSpeed">Speed</label>
+              <select id="simSpeed" onchange="setSimSpeed(this.value)">
+                <option value="0.5">0.5× (Slow)</option>
+                <option value="1" selected>1× (1 step/f)</option>
+                <option value="2">2× (2 steps/f)</option>
+                <option value="4">4× (Fast)</option>
+              </select>
+            </div>
+            <div class="field-control">
+              <label for="seedInput">Seed</label>
+              <input type="number" id="seedInput" value="133742" style="width:104px;" onchange="applyCustomSeed(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Canvas Viewport -->
+        <div class="viewport-shell">
+          <div class="viewport-topbar">
+            <div class="view-mode-group" role="group" aria-label="Visualization mode">
+              <button type="button" class="btn-neon btn-compact is-emerald is-active" data-viz="field" onclick="setVizMode('field')">Chemical Field</button>
+              <button type="button" class="btn-neon btn-compact" data-viz="agents" onclick="setVizMode('agents')">Agents</button>
+              <button type="button" class="btn-neon btn-compact" data-viz="network" onclick="setVizMode('network')">Filaments</button>
+              <button type="button" class="btn-neon btn-compact" data-viz="overlap" onclick="setVizMode('overlap')">Pop Overlap</button>
+            </div>
+            <div class="view-mode-group">
+              <label class="toggle-check">
+                <input type="checkbox" id="chkMallOverlay" checked onchange="toggleMallOverlay(this.checked)">
+                Mall Architecture
+              </label>
+              <label class="toggle-check">
+                <input type="checkbox" id="chkGraphOverlay" onchange="toggleGraphOverlay(this.checked)">
+                Extracted Graph (Analysis)
+              </label>
+            </div>
+          </div>
+
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="simCanvas" width="720" height="540" aria-label="Artificial slime mold simulation canvas"></canvas>
+          </div>
+
+          <div class="graph-warning-bar" id="graphWarningBar">
+            <span>ANALYTICAL GRAPH OVERLAY ACTIVE — Extracted post-hoc from trail density for measurement only. Agents possess zero global map or graph knowledge.</span>
+            <span id="graphStatsInline">V: 0 · E: 0 · C: 0</span>
+          </div>
+
+          <div class="viewport-footer">
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch swatch-emerald"></span> Pop A (Emerald)</span>
+              <span class="legend-item"><span class="swatch swatch-violet"></span> Pop B (Violet)</span>
+              <span class="legend-item"><span class="swatch swatch-pink"></span> Pop C (Hot Pink)</span>
+              <span class="legend-item"><span class="swatch swatch-copper"></span> Nutrients</span>
+              <span class="legend-item"><span class="swatch swatch-wall"></span> Obstacles</span>
+            </div>
+            <span id="hoverProbe">Hover canvas to inspect local scalar field</span>
+          </div>
+        </div>
+
+        <!-- Painting & Controlled Interventions -->
+        <div class="neon-panel paint-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <h2>Environment Brush &amp; Controlled Interventions</h2>
+            <p class="status-banner" id="statusMessage" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="tool-row">
+            <button type="button" class="btn-neon btn-compact is-active" data-tool="nutrient" onclick="setPaintTool('nutrient')">Paint Nutrient</button>
+            <button type="button" class="btn-neon btn-compact" data-tool="obstacle" onclick="setPaintTool('obstacle')">Paint Wall</button>
+            <button type="button" class="btn-neon btn-compact" data-tool="repellent" onclick="setPaintTool('repellent')">Paint Repellent</button>
+            <button type="button" class="btn-neon btn-compact" data-tool="trail" onclick="setPaintTool('trail')">Paint Trail</button>
+            <button type="button" class="btn-neon btn-compact" data-tool="agents" onclick="setPaintTool('agents')">Spawn Agents</button>
+            <button type="button" class="btn-neon btn-compact" data-tool="erase" onclick="setPaintTool('erase')">Eraser</button>
+          </div>
+
+          <div class="tool-row" style="gap:var(--space-md);">
+            <div class="field-control">
+              <label for="brushTargetPop">Brush Population</label>
+              <select id="brushTargetPop" onchange="setBrushPop(this.value)">
+                <option value="0">Pop A — Emerald</option>
+                <option value="1">Pop B — Violet</option>
+                <option value="2">Pop C — Hot Pink</option>
+              </select>
+            </div>
+            <div class="field-control" style="min-width:140px; flex:1;">
+              <label for="brushRadius">Brush Radius (<span id="lblBrushRadius">8</span> cells)</label>
+              <input type="range" id="brushRadius" min="2" max="26" value="8" oninput="setBrushRadius(this.value)">
+            </div>
+            <div class="field-control" style="min-width:140px; flex:1;">
+              <label for="brushStrength">Intensity (<span id="lblBrushStrength">1.0</span>)</label>
+              <input type="range" id="brushStrength" min="0.2" max="2.5" step="0.1" value="1.0" oninput="setBrushStrength(this.value)">
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--outline-variant); padding-top:var(--space-sm); display:flex; flex-direction:column; gap:var(--space-xs);">
+            <span class="mono-label">DOQS Controlled Interventions &amp; Matched-Seed Branching</span>
+            <div class="tool-row">
+              <button type="button" class="btn-neon btn-compact is-emerald" onclick="interveneGhostPurge()">Ghost Purge (Keep Trails)</button>
+              <button type="button" class="btn-neon btn-compact" onclick="interveneIntroducePop()">Introduce New Population</button>
+              <button type="button" class="btn-neon btn-compact is-copper" onclick="interveneDepleteWest()">Deplete West Food</button>
+              <button type="button" class="btn-neon btn-compact" onclick="interveneDropJuiceBox()">Drop Random Juice Box</button>
+              <button type="button" class="btn-neon btn-compact is-emerald" onclick="saveBranchBaseline()">Save Snapshot Baseline</button>
+              <button type="button" class="btn-neon btn-compact is-copper" id="btnForkBranch" onclick="forkMatchedBranch()" disabled>Fork Matched-Seed Branch</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Telemetry & Instrumentation -->
+        <div class="neon-panel is-emerald" style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <h2>Instrumentation Telemetry</h2>
+            <span class="mono-label" id="telemetrySampleNote">Analytical readout · Sampled every 6 ticks</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card is-focal">
+              <span class="mono-label">Connectivity</span>
+              <span class="kpi-val" id="kpiConn">0%</span>
+              <span class="kpi-sub" id="kpiConnSub">0 / 0 food clusters linked</span>
+            </div>
+            <div class="kpi-card">
+              <span class="mono-label">Trail Density</span>
+              <span class="kpi-val" id="kpiDensity">0.0%</span>
+              <span class="kpi-sub">Active navigable area</span>
+            </div>
+            <div class="kpi-card">
+              <span class="mono-label">Network Length</span>
+              <span class="kpi-val" id="kpiLength">0</span>
+              <span class="kpi-sub">Ridge skeleton units</span>
+            </div>
+            <div class="kpi-card">
+              <span class="mono-label">Redundancy</span>
+              <span class="kpi-val" id="kpiRedundancy">0.00</span>
+              <span class="kpi-sub">Cycles per active node</span>
+            </div>
+            <div class="kpi-card">
+              <span class="mono-label">Nutrient Coverage</span>
+              <span class="kpi-val" id="kpiCoverage">0%</span>
+              <span class="kpi-sub">Food cells grazed</span>
+            </div>
+            <div class="kpi-card">
+              <span class="mono-label">Adaptation / Recovery</span>
+              <span class="kpi-val" id="kpiAdapt">—</span>
+              <span class="kpi-sub" id="kpiRecovery">Baseline nominal</span>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <span class="mono-label">Telemetry Time-Series (Pink: Connectivity · Emerald: Density · Copper: Interventions)</span>
+              <span class="mono-label" id="chartTickSpan">0–0 ticks</span>
+            </div>
+            <canvas id="telemetryCanvas" width="680" height="145" aria-label="Telemetry chart of connectivity and trail density over time"></canvas>
+          </div>
+
+          <div class="branch-box" id="branchPanel">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-xs);">
+              <span class="mono-label" style="color:var(--tertiary);">Matched-Seed Branch Comparison</span>
+              <span class="mono-label" id="branchStatus">No baseline saved yet — click “Save Snapshot Baseline”</span>
+            </div>
+            <div class="branch-grid" id="branchGrid" style="display:none;">
+              <div>
+                <span class="mono-label">Baseline Conn</span>
+                <div class="chip-val" id="brBaseConn">—</div>
+              </div>
+              <div>
+                <span class="mono-label">Current Conn (Δ)</span>
+                <div class="chip-val" id="brCurrConn">—</div>
+              </div>
+              <div>
+                <span class="mono-label">Baseline Length</span>
+                <div class="chip-val" id="brBaseLen">—</div>
+              </div>
+              <div>
+                <span class="mono-label">Current Length (Δ)</span>
+                <div class="chip-val" id="brCurrLen">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT / INSPECTOR COLUMN -->
+      <aside class="inspector-col" aria-label="Population parameters and DOQS ledger">
+        <!-- Population Parameters -->
+        <div class="neon-panel" style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>Agent &amp; Field Parameters</h2>
+            <span class="mono-label" id="activePopBadge" style="color:var(--secondary);">POP A · EMERALD</span>
+          </div>
+
+          <div class="pop-tabs" role="tablist" aria-label="Select population to configure">
+            <button type="button" class="pop-tab is-active" data-pop="0" onclick="selectEditPop(0)">Pop A</button>
+            <button type="button" class="pop-tab" data-pop="1" onclick="selectEditPop(1)">Pop B</button>
+            <button type="button" class="pop-tab" data-pop="2" onclick="selectEditPop(2)">Pop C</button>
+          </div>
+
+          <div class="param-list">
+            <div class="param-row">
+              <div class="param-row-top">
+                <label for="slPopCount">Population Size (0–6000)</label>
+              </div>
+              <div class="param-inputs">
+                <input type="range" id="slPopCount" min="0" max="6000" step="100" value="3600" oninput="onPopSlider('count', this.value)">
+                <input type="number" id="numPopCount" min="0" max="6000" step="100" value="3600" oninput="onPopNumber('count', this.value)">
+              </div>
+            </div>
+
+            <div class="param-row">
+              <div class="param-row-top">
+                <label for="slSensorAngle">Sensor Angle (°)</label>
+              </div>
+              <div class="param-inputs">
+                <input type="range" id="slSensorAngle" min="5" max="90" step="1" value="30" oninput="onPopSlider('sensorAngle', this.value)">
+                <input type="number" id="numSensorAngle" min="5" max="90" step="1" value="30" oninput="onPopNumber('sensorAngle', this.value)">
+              </div>
+            </div>
+
+            <div class="param-row">
+              <div class="param-row-top">
+                <label for="slSensorDist">Sensor Distance (cells)</label>
+              </div>
+              <div class="param-inputs">
+                <input type="range" id="slSensorDist" min="2" max="32" step="1" value="11" oninput="onPopSlider('sensorDist', this.value)">
+                <input type="number" id="numSensorDist" min="2" max="32" step="1" value="11" oninput="onPopNumber('sensorDist', this.value)">
+              </div>
+            </div>
+
+            <div class="param-row">
+              <div class="param-row-top">
+                <label for="slTurnAngle">Turning Rate (°)</label>
+              </div>
+              <div class="param-inputs">
+                <input type="range" id="slTurnAngle" min="5" max="95" step="1" value="35" oninput="onPopSlider('turnAngle', this.value)">
+                <input type="number" id="numTurnAngle" min="5" max="95" step="1" value="35" oninput="onPopNumber('turnAngle', this.value)">
+              </div>
+            </div>
+
+            <div class="param-row">
+              <div class="param-row-top">
+                <label for="slMoveSpeed">Move Speed (cells/tick)</label>
+              </div>
+              <div class="param-inputs">
+                <input type="range" id="slMoveSpeed" min="0.4" max="3.5" step="0.05" value="1.35" oninput="onPopSlider('moveSpeed', this.value)">
+                <input type="number" id="numMoveSpeed" min="0.4" max="3.5" step="0.05" value="1.35" oninput="onPopNumber('moveSpeed', this.value)">
+              </div>
+            </div>
+
+            <div class="param-row">
+              <div class="param-row-top">
+                <label for="slDeposition">Deposition Rate</label>
+              </div>
+              <div class="param-inputs">
+                <input type="range" id="slDeposition" min="0.1" max="3.5" step="0.1" value="1.1" oninput="onPopSlider('deposition', this.value)">
+                <input type="number" id="numDeposition" min="0.1" max="3.5" step="0.1" value="1.1" oninput="onPopNumber('deposition', this.value)">
+              </div>
+            </div>
+
+            <div class="param-row">
+              <div class="param-row-top">
+                <label for="slNoise">Heading Noise (rad)</label>
+              </div>
+              <div class="param-inputs">
+                <input type="range" id="slNoise" min="0" max="0.8" step="0.02" value="0.08" oninput="onPopSlider('noise', this.value)">
+                <input type="number" id="numNoise" min="0" max="0.8" step="0.02" value="0.08" oninput="onPopNumber('noise', this.value)">
+              </div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--outline-variant); padding-top:var(--space-sm); display:flex; flex-direction:column; gap:var(--space-sm);">
+            <span class="mono-label">Substrate Field Physics</span>
+            <div class="param-row">
+              <div class="param-row-top"><label for="slDiffusion">Diffusion Rate</label></div>
+              <div class="param-inputs">
+                <input type="range" id="slDiffusion" min="0.05" max="1.0" step="0.05" value="0.45" oninput="onFieldSlider('diffusion', this.value)">
+                <input type="number" id="numDiffusion" min="0.05" max="1.0" step="0.05" value="0.45" oninput="onFieldNumber('diffusion', this.value)">
+              </div>
+            </div>
+            <div class="param-row">
+              <div class="param-row-top"><label for="slDecay">Decay Retention (per tick)</label></div>
+              <div class="param-inputs">
+                <input type="range" id="slDecay" min="0.80" max="0.995" step="0.005" value="0.960" oninput="onFieldSlider('decay', this.value)">
+                <input type="number" id="numDecay" min="0.80" max="0.995" step="0.005" value="0.960" oninput="onFieldNumber('decay', this.value)">
+              </div>
+            </div>
+            <div class="field-control">
+              <label for="gridResSelect">Grid Resolution (Rebuilds Field)</label>
+              <select id="gridResSelect" onchange="changeGridResolution(this.value)">
+                <option value="160x120">160 × 120 (Ultra Fast · 19.2k cells)</option>
+                <option value="240x180" selected>240 × 180 (Standard · 43.2k cells)</option>
+                <option value="320x240">320 × 240 (High Detail · 76.8k cells)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Population Interaction Matrix -->
+        <div class="neon-panel is-neutral" style="display:flex; flex-direction:column; gap:var(--space-sm);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-xs);">
+            <h3>Population Interaction Matrix</h3>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="btn-neon btn-compact" onclick="applyMatrixPreset('cooperate')">Coop</button>
+              <button type="button" class="btn-neon btn-compact" onclick="applyMatrixPreset('compete')">Compete</button>
+              <button type="button" class="btn-neon btn-compact" onclick="applyMatrixPreset('neutral')">Ignore</button>
+            </div>
+          </div>
+          <p class="mono-label" style="margin:0; font-size:0.68rem;">Row senses Column (+2 attract · 0 ignore · −2 repel)</p>
+          <div class="matrix-grid" id="matrixGrid">
+            <span class="mono-label">Sense→</span>
+            <span class="mono-label" style="color:var(--secondary); text-align:center;">Pop A</span>
+            <span class="mono-label" style="color:var(--violet); text-align:center;">Pop B</span>
+            <span class="mono-label" style="color:var(--primary); text-align:center;">Pop C</span>
+
+            <span class="mono-label" style="color:var(--secondary);">Pop A</span>
+            <input type="number" class="matrix-cell-input" id="mat_0_0" step="0.1" min="-2" max="2" value="1.0" onchange="updateMatrix(0,0,this.value)" aria-label="Pop A attraction to Pop A">
+            <input type="number" class="matrix-cell-input" id="mat_0_1" step="0.1" min="-2" max="2" value="0.4" onchange="updateMatrix(0,1,this.value)" aria-label="Pop A attraction to Pop B">
+            <input type="number" class="matrix-cell-input" id="mat_0_2" step="0.1" min="-2" max="2" value="-0.3" onchange="updateMatrix(0,2,this.value)" aria-label="Pop A attraction to Pop C">
+
+            <span class="mono-label" style="color:var(--violet);">Pop B</span>
+            <input type="number" class="matrix-cell-input" id="mat_1_0" step="0.1" min="-2" max="2" value="0.4" onchange="updateMatrix(1,0,this.value)" aria-label="Pop B attraction to Pop A">
+            <input type="number" class="matrix-cell-input" id="mat_1_1" step="0.1" min="-2" max="2" value="1.0" onchange="updateMatrix(1,1,this.value)" aria-label="Pop B attraction to Pop B">
+            <input type="number" class="matrix-cell-input" id="mat_1_2" step="0.1" min="-2" max="2" value="0.0" onchange="updateMatrix(1,2,this.value)" aria-label="Pop B attraction to Pop C">
+
+            <span class="mono-label" style="color:var(--primary);">Pop C</span>
+            <input type="number" class="matrix-cell-input" id="mat_2_0" step="0.1" min="-2" max="2" value="-0.4" onchange="updateMatrix(2,0,this.value)" aria-label="Pop C attraction to Pop A">
+            <input type="number" class="matrix-cell-input" id="mat_2_1" step="0.1" min="-2" max="2" value="-0.2" onchange="updateMatrix(2,1,this.value)" aria-label="Pop C attraction to Pop B">
+            <input type="number" class="matrix-cell-input" id="mat_2_2" step="0.1" min="-2" max="2" value="1.0" onchange="updateMatrix(2,2,this.value)" aria-label="Pop C attraction to Pop C">
+          </div>
+        </div>
+
+        <!-- DOQS Ledger & Snapshots -->
+        <div class="neon-panel" style="display:flex; flex-direction:column; gap:var(--space-sm);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>DOQS Intervention Ledger</h2>
+            <span class="mono-label" id="ledgerCount">0 entries</span>
+          </div>
+
+          <div class="ledger-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tick</th>
+                  <th>Event / Intervention</th>
+                  <th>Conn%</th>
+                  <th>Dens%</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-xs); padding-top:var(--space-xs);">
+            <button type="button" class="btn-neon btn-compact is-emerald" onclick="exportSnapshotJSON()">Export JSON Snapshot</button>
+            <button type="button" class="btn-neon btn-compact" onclick="triggerImportJSON()">Import JSON Snapshot</button>
+            <button type="button" class="btn-neon btn-compact is-copper" onclick="exportTelemetryCSV()">Export Telemetry CSV</button>
+            <button type="button" class="btn-neon btn-compact" onclick="exportLedgerCSV()">Export Ledger CSV</button>
+          </div>
+          <input type="file" id="jsonImportInput" class="sr-only-input" accept=".json,application/json" onchange="handleImportJSON(this)">
+        </div>
+      </aside>
+    </section>
+
+    <!-- DOCUMENTATION, LIMITATIONS & MARGINALIA -->
+    <section class="docs-grid" aria-label="Mathematical specification, limitations, and laboratory marginalia">
+      <article class="neon-panel is-neutral">
+        <p class="kicker">DOQS Technical Note · Local Update Rules</p>
+        <h2>How the Goo Decides (No Global Pathfinding)</h2>
+        <p style="color:var(--on-surface-variant);">Every agent executes strictly local 3-point scalar sampling at each tick on typed <code>Float32Array</code> grids. No A*, Dijkstra, or graph routing ever touches agent motion.</p>
+        <div class="formula-block">
+          F_eff(x, y, p) = 2.6·Nutrient[x,y] − 3.2·Repellent[x,y] + Σ_q M[p,q]·Trail_q[x,y]<br>
+          Sample F (0°), FL (+α), FR (−α) at radius SO.<br>
+          Turn θ ← θ ± β toward max gradient (or random ±β if F &lt; FL, FR) + U(−η, +η).<br>
+          Step (x′, y′) = (x + cos θ · SS, y + sin θ · SS); bounce on obstacles.<br>
+          Deposit Trail_p += dep_p · (1 + 1.4·Nutrient[x′,y′]); Diffuse (3×3) &amp; Decay (×γ).
+        </div>
+        <p style="color:var(--on-surface-variant); margin:0;"><strong>PRNG Determinism:</strong> All heading jitters, spawn placements, and tie-breaks consume a 32-bit <code>mulberry32</code> generator whose exact integer state is saved in JSON snapshots for matched-seed branching.</p>
+      </article>
+
+      <article class="neon-panel is-neutral">
+        <p class="kicker">Measurements, Approximations &amp; Epistemic Limits</p>
+        <h2>Analysis vs. Mechanism</h2>
+        <ul style="color:var(--on-surface-variant); padding-left:1.2rem; margin:var(--space-sm) 0; display:flex; flex-direction:column; gap:var(--space-xs);">
+          <li><strong>Observer Graph vs. Agent Sensing:</strong> Resource Connectivity, Network Length, Redundancy, and the optional Extracted Graph overlay are computed post-hoc on a 4×4 pooled grid using BFS and local ridge maxima. Agents cannot read this graph.</li>
+          <li><strong>Approximations:</strong> Diffusion uses a single-pass 3×3 neighborhood blend per tick; Network Length counts ridge-pooled cells rather than sub-pixel Euclidean splines.</li>
+          <li><strong>Biological Physarum vs. Artificial Goo:</strong> Real <em>Physarum polycephalum</em> is a multinucleate syncytium driven by actin-myosin peristalsis and hydrostatic shuttle streaming—not discrete point agents on an Eulerian grid.</li>
+          <li><strong>Semantic Interpretation:</strong> Labels like “Juice Box” or “Gutterstar” belong to VESTIGIA Mall narrative framing; the simulation matrix only evaluates scalar floats.</li>
+        </ul>
+      </article>
+
+      <article class="neon-panel is-neutral" style="grid-column: 1 / -1;">
+        <p class="kicker">Division of Applied Goo · Field Marginalia</p>
+        <h2>VESTIGIA Mall Laboratory Notes</h2>
+        <div class="marginalia-grid" style="margin-top:var(--space-sm);">
+          <div class="marginalia-note is-emerald">
+            <span class="mono-label" style="color:var(--secondary);">🐸 Bubbles · Stickerwitch of the Pond</span>
+            <p>“If the glowing green noodles touch both the Frog Pond juice boxes and Cinnamon Spiral without bumping into the fountain, that counts as official infrastructure. Put a Debug Frog sticker on Node 04.”</p>
+          </div>
+          <div class="marginalia-note is-violet">
+            <span class="mono-label" style="color:var(--violet);">🪞 Palim · Provenance Margin Note</span>
+            <p>“A chemical trail is not a thought, and an extracted connectivity percentage is not causality. Record the seed, log the intervention, and never confuse the observer’s graph with what the agent actually smelled.”</p>
+          </div>
+          <div class="marginalia-note is-pink">
+            <span class="mono-label" style="color:var(--primary);">🎀 Liora · The Gutterstar Incident</span>
+            <p>“Look, if Pop A builds a polite little transit grid and Pop C tears across it at 68° sensor angle leaving hot-pink noise arcs everywhere, maybe the mall just wanted a better bassline.”</p>
+          </div>
+          <div class="marginalia-note">
+            <span class="mono-label" style="color:var(--tertiary);">📼 Viv · STATIC//CHOIR Receipt #071</span>
+            <p>“In the Ghost Network run, all the agents vanished at tick zero—just empty corridors holding yesterday’s glow. Drop three hundred fresh sparks by the crooked vending machine and watch how fast they remember the way.”</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // VESTIGIA DOQS — THE SEMANTIC SLIME MOLD ENGINE
+    // Pure local Physarum dynamics on Typed Arrays + deterministic Mulberry32 PRNG
+    // =========================================================================
+
+    const MAX_AGENTS_TOTAL = 15000;
+    const MAX_POP_AGENTS = 6000;
+    const ANALYSIS_BLOCK = 4;
+
+    // Color tokens read from CSS :root so canvas stays synchronized with Neon Noir palette
+    let PALETTE = {
+      bg: [6, 6, 11],
+      emerald: [16, 232, 155],
+      violet: [168, 85, 247],
+      pink: [255, 45, 120],
+      copper: [217, 130, 69],
+      wall: [72, 64, 92],
+      repel: [255, 77, 77],
+      text: '#e8e0f0',
+      muted: '#a49bb8',
+      cyanLine: '#10e89b',
+      violetLine: '#a855f7',
+      pinkLine: '#ff2d78',
+      copperLine: '#d98245'
+    };
+
+    function parseHexRgb(hex) {
+      const clean = (hex || '').trim().replace('#', '');
+      if (clean.length !== 6) return [255, 255, 255];
+      return [
+        parseInt(clean.slice(0, 2), 16),
+        parseInt(clean.slice(2, 4), 16),
+        parseInt(clean.slice(4, 6), 16)
+      ];
+    }
+
+    function syncPaletteFromCSS() {
+      const st = getComputedStyle(document.documentElement);
+      const bg = st.getPropertyValue('--background').trim();
+      const sec = st.getPropertyValue('--secondary').trim();
+      const vio = st.getPropertyValue('--violet').trim();
+      const pri = st.getPropertyValue('--primary').trim();
+      const ter = st.getPropertyValue('--tertiary').trim();
+      const out = st.getPropertyValue('--outline').trim();
+      const err = st.getPropertyValue('--error').trim();
+      const txt = st.getPropertyValue('--on-surface').trim();
+      const mut = st.getPropertyValue('--on-surface-variant').trim();
+      if (bg) PALETTE.bg = parseHexRgb(bg);
+      if (sec) { PALETTE.emerald = parseHexRgb(sec); PALETTE.cyanLine = sec; }
+      if (vio) { PALETTE.violet = parseHexRgb(vio); PALETTE.violetLine = vio; }
+      if (pri) { PALETTE.pink = parseHexRgb(pri); PALETTE.pinkLine = pri; }
+      if (ter) { PALETTE.copper = parseHexRgb(ter); PALETTE.copperLine = ter; }
+      if (out) PALETTE.wall = parseHexRgb(out);
+      if (err) PALETTE.repel = parseHexRgb(err);
+      if (txt) PALETTE.text = txt;
+      if (mut) PALETTE.muted = mut;
+    }
+
+    // Deterministic 32-bit PRNG (Mulberry32) with inspectable/serializable integer state
+    let prngState = 133742 >>> 0;
+    let initialSeed = 133742;
+
+    function nextRand() {
+      prngState = (prngState + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(prngState ^ (prngState >>> 15), 1 | prngState);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    // Simulation state
+    let gridW = 240;
+    let gridH = 180;
+    let gridLen = gridW * gridH;
+
+    let trail0 = new Float32Array(gridLen);
+    let trail1 = new Float32Array(gridLen);
+    let trail2 = new Float32Array(gridLen);
+    let trailTmp = new Float32Array(gridLen);
+    let nutrientField = new Float32Array(gridLen);
+    let repellentField = new Float32Array(gridLen);
+    let obstacleField = new Uint8Array(gridLen);
+
+    // Agent typed arrays (max 15,000)
+    let agentCount = 0;
+    const agentX = new Float32Array(MAX_AGENTS_TOTAL);
+    const agentY = new Float32Array(MAX_AGENTS_TOTAL);
+    const agentA = new Float32Array(MAX_AGENTS_TOTAL);
+    const agentPop = new Uint8Array(MAX_AGENTS_TOTAL);
+
+    // Population configurations (0: Emerald, 1: Violet, 2: Hot Pink)
+    const defaultPops = () => [
+      { name: `Pop A · Emerald`, count: 3600, sensorAngle: 30, sensorDist: 11, turnAngle: 35, moveSpeed: 1.35, deposition: 1.1, noise: 0.08 },
+      { name: `Pop B · Violet`, count: 1200, sensorAngle: 22, sensorDist: 8, turnAngle: 44, moveSpeed: 1.45, deposition: 1.0, noise: 0.10 },
+      { name: `Pop C · Hot Pink`, count: 0, sensorAngle: 64, sensorDist: 18, turnAngle: 68, moveSpeed: 1.95, deposition: 1.8, noise: 0.36 }
+    ];
+    let popConfigs = defaultPops();
+
+    // 3x3 Interaction Matrix M[sensorPop][targetTrailPop]
+    let interactionMatrix = [
+      [1.0, 0.45, -0.30],
+      [0.45, 1.0, 0.0],
+      [-0.35, -0.15, 1.0]
+    ];
+
+    let fieldParams = {
+      diffusion: 0.45,
+      decay: 0.960
+    };
+
+    // UI & Execution State
+    let currentPreset = `food_court`;
+    let isRunning = true;
+    let simSpeed = 1;
+    let tickCount = 0;
+    let editPopIdx = 0;
+    let vizMode = `field`;
+    let showMallOverlay = true;
+    let showGraphOverlay = false;
+    let paintTool = `nutrient`;
+    let brushPop = 0;
+    let brushRadius = 8;
+    let brushStrength = 1.0;
+
+    // Telemetry & Interventions
+    let telemetryHistory = []; // { tick, conn, density, length, redundancy, coverage }
+    let ledgerEntries = [];    // { tick, type, details, conn, density, seed }
+    let mallLabels = [];       // { xNorm, yNorm, label }
+    let lastInterventionTick = 0;
+    let baselineConnectivity = 0;
+    let adaptationSettledTick = null;
+    let currentMetrics = {
+      connectivity: 0,
+      linkedClusters: 0,
+      totalClusters: 0,
+      density: 0,
+      length: 0,
+      redundancy: 0,
+      coverage: 0,
+      graphV: 0,
+      graphE: 0,
+      graphC: 0
+    };
+    let extractedGraph = { nodes: [], edges: [] };
+
+    // Matched-seed Branching Snapshot
+    let branchBaseline = null;
+
+    // Canvas & Rendering Buffers
+    let offscreenCanvas = document.createElement('canvas');
+    let offscreenCtx = offscreenCanvas.getContext('2d');
+    let imgData = null;
+    let animFrameId = null;
+    let lastFpsTime = performance.now();
+    let frameCounter = 0;
+    let measuredFps = 60;
+    let lastStepMs = 0;
+    let stepAccumulator = 0;
+
+    // Preset definitions
+    const PRESETS = {
+      food_court: {
+        id: `DOQS-FC01`,
+        title: `The Food Court`,
+        desc: `<strong>The Food Court:</strong> Five juice-box hubs scattered across the VESTIGIA Mall concourse. Local chemical trail reinforcement discovers efficient transport corridors around the Fountain and kiosks without global pathfinding.`,
+        matrix: [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        diffusion: 0.45,
+        decay: 0.960,
+        pops: [
+          { name: `Pop A · Emerald`, count: 3600, sensorAngle: 30, sensorDist: 11, turnAngle: 35, moveSpeed: 1.35, deposition: 1.15, noise: 0.08 },
+          { name: `Pop B · Violet`, count: 1200, sensorAngle: 24, sensorDist: 9, turnAngle: 40, moveSpeed: 1.4, deposition: 1.0, noise: 0.10 },
+          { name: `Pop C · Hot Pink`, count: 0, sensorAngle: 64, sensorDist: 18, turnAngle: 68, moveSpeed: 1.95, deposition: 1.8, noise: 0.36 }
+        ]
+      },
+      maurice_pond: {
+        id: `DOQS-MP02`,
+        title: `Maurice’s Pond`,
+        desc: `<strong>Maurice’s Pond:</strong> Lilypad nutrient blooms shift across stepping-stone islands every 140 ticks. Tests continuous local re-anchoring across a changing resource landscape.`,
+        matrix: [[1.0, 0.6, 0.0], [0.6, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        diffusion: 0.55,
+        decay: 0.950,
+        pops: [
+          { name: `Pop A · Emerald`, count: 4000, sensorAngle: 38, sensorDist: 14, turnAngle: 32, moveSpeed: 1.45, deposition: 1.2, noise: 0.12 },
+          { name: `Pop B · Violet`, count: 600, sensorAngle: 28, sensorDist: 10, turnAngle: 38, moveSpeed: 1.3, deposition: 0.9, noise: 0.10 },
+          { name: `Pop C · Hot Pink`, count: 0, sensorAngle: 60, sensorDist: 16, turnAngle: 60, moveSpeed: 1.8, deposition: 1.4, noise: 0.30 }
+        ]
+      },
+      great_mall_migration: {
+        id: `DOQS-MM03`,
+        title: `The Great Mall Migration`,
+        desc: `<strong>The Great Mall Migration:</strong> Western food court hubs nourish an early dense web. At tick 150 (or via “Deplete West Food”), western resources vanish and eastern kiosks bloom—forcing collective migration.`,
+        matrix: [[1.0, 0.4, 0.0], [0.4, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        diffusion: 0.50,
+        decay: 0.945,
+        pops: [
+          { name: `Pop A · Emerald`, count: 4200, sensorAngle: 34, sensorDist: 12, turnAngle: 36, moveSpeed: 1.5, deposition: 1.2, noise: 0.10 },
+          { name: `Pop B · Violet`, count: 0, sensorAngle: 24, sensorDist: 9, turnAngle: 40, moveSpeed: 1.4, deposition: 1.0, noise: 0.10 },
+          { name: `Pop C · Hot Pink`, count: 0, sensorAngle: 60, sensorDist: 16, turnAngle: 60, moveSpeed: 1.8, deposition: 1.5, noise: 0.30 }
+        ]
+      },
+      emerald_twins: {
+        id: `DOQS-ET04`,
+        title: `The Emerald Twins`,
+        desc: `<strong>The Emerald Twins:</strong> Pop A (Chloe, wide 48° sensors &amp; long 16-cell reach) coexists with Pop B (Aurora Sordida, tight 16° sensors, sharp 52° turns, mild cross-repulsion) across the Photo-Matic threshold.`,
+        matrix: [[1.0, -0.25, 0.0], [-0.25, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        diffusion: 0.40,
+        decay: 0.965,
+        pops: [
+          { name: `Pop A · Chloe (Emerald)`, count: 2800, sensorAngle: 48, sensorDist: 16, turnAngle: 24, moveSpeed: 1.35, deposition: 1.1, noise: 0.08 },
+          { name: `Pop B · Sordida (Violet)`, count: 2800, sensorAngle: 16, sensorDist: 7, turnAngle: 52, moveSpeed: 1.65, deposition: 1.25, noise: 0.04 },
+          { name: `Pop C · Hot Pink`, count: 0, sensorAngle: 64, sensorDist: 18, turnAngle: 68, moveSpeed: 1.95, deposition: 1.8, noise: 0.36 }
+        ]
+      },
+      ghost_network: {
+        id: `DOQS-GN05`,
+        title: `The Ghost Network`,
+        desc: `<strong>The Ghost Network:</strong> Pre-baked filament memory from an abandoned mall cycle—all original agents purged (0 live agents). Click “Introduce New Population” or paint agents to watch newcomers inherit the ghost trails.`,
+        matrix: [[1.0, 0.85, 0.85], [0.85, 1.0, 0.5], [0.85, 0.5, 1.0]],
+        diffusion: 0.25,
+        decay: 0.992,
+        pops: [
+          { name: `Pop A · Emerald`, count: 0, sensorAngle: 30, sensorDist: 11, turnAngle: 35, moveSpeed: 1.35, deposition: 1.1, noise: 0.08 },
+          { name: `Pop B · Violet`, count: 0, sensorAngle: 26, sensorDist: 10, turnAngle: 36, moveSpeed: 1.4, deposition: 1.1, noise: 0.08 },
+          { name: `Pop C · Hot Pink`, count: 0, sensorAngle: 42, sensorDist: 12, turnAngle: 40, moveSpeed: 1.45, deposition: 1.2, noise: 0.12 }
+        ]
+      },
+      forbidden_juice_box: {
+        id: `DOQS-FJ06`,
+        title: `The Forbidden Juice Box`,
+        desc: `<strong>The Forbidden Juice Box:</strong> A high-potency nutrient core sealed behind concentric security gates and crooked vending-machine corridors. Local trail decay prunes dead-end loops until filaments discover the open route.`,
+        matrix: [[1.0, 0.3, 0.3], [0.3, 1.0, 0.2], [0.3, 0.2, 1.0]],
+        diffusion: 0.42,
+        decay: 0.958,
+        pops: [
+          { name: `Pop A · Emerald`, count: 4200, sensorAngle: 32, sensorDist: 10, turnAngle: 42, moveSpeed: 1.35, deposition: 1.15, noise: 0.10 },
+          { name: `Pop B · Violet`, count: 0, sensorAngle: 24, sensorDist: 9, turnAngle: 40, moveSpeed: 1.4, deposition: 1.0, noise: 0.10 },
+          { name: `Pop C · Hot Pink`, count: 1400, sensorAngle: 45, sensorDist: 14, turnAngle: 48, moveSpeed: 1.55, deposition: 1.2, noise: 0.16 }
+        ]
+      },
+      gutterstar_incident: {
+        id: `DOQS-GI07`,
+        title: `The Gutterstar Incident`,
+        desc: `<strong>The Gutterstar Incident:</strong> Pop C (Liora Gutterstar—hot pink, 68° wide sensors, 2.1 speed, 0.42 noise, mutual repulsion −0.45) collides with Pop A’s disciplined emerald grid, inducing turbulent network remixing.`,
+        matrix: [[1.0, 0.2, -0.35], [0.2, 1.0, -0.2], [-0.45, -0.2, 1.0]],
+        diffusion: 0.48,
+        decay: 0.955,
+        pops: [
+          { name: `Pop A · Archive (Emerald)`, count: 2800, sensorAngle: 22, sensorDist: 9, turnAngle: 28, moveSpeed: 1.2, deposition: 1.0, noise: 0.05 },
+          { name: `Pop B · Violet`, count: 0, sensorAngle: 24, sensorDist: 9, turnAngle: 40, moveSpeed: 1.4, deposition: 1.0, noise: 0.10 },
+          { name: `Pop C · Gutterstar (Pink)`, count: 2400, sensorAngle: 68, sensorDist: 20, turnAngle: 72, moveSpeed: 2.1, deposition: 1.85, noise: 0.42 }
+        ]
+      }
+    };
+
+    // Helper: Paint geometric shapes onto typed grid arrays
+    function paintCircleFloat(arr, cx, cy, rad, val, additive) {
+      const r2 = rad * rad;
+      const x0 = Math.max(1, Math.floor(cx - rad));
+      const x1 = Math.min(gridW - 2, Math.ceil(cx + rad));
+      const y0 = Math.max(1, Math.floor(cy - rad));
+      const y1 = Math.min(gridH - 2, Math.ceil(cy + rad));
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const dx = x - cx;
+          const dy = y - cy;
+          const d2 = dx * dx + dy * dy;
+          if (d2 <= r2) {
+            const idx = y * gridW + x;
+            if (obstacleField[idx] > 0) continue;
+            const falloff = 1 - Math.sqrt(d2) / Math.max(1, rad);
+            if (additive) {
+              arr[idx] = Math.min(5.0, arr[idx] + val * (0.4 + 0.6 * falloff));
+            } else {
+              arr[idx] = Math.max(arr[idx], val * (0.5 + 0.5 * falloff));
+            }
+          }
+        }
+      }
+    }
+
+    function paintObstacleRect(x0, y0, w, h) {
+      const ix0 = Math.max(0, Math.floor(x0));
+      const iy0 = Math.max(0, Math.floor(y0));
+      const ix1 = Math.min(gridW - 1, Math.floor(x0 + w));
+      const iy1 = Math.min(gridH - 1, Math.floor(y0 + h));
+      for (let y = iy0; y <= iy1; y++) {
+        for (let x = ix0; x <= ix1; x++) {
+          const idx = y * gridW + x;
+          obstacleField[idx] = 1;
+          nutrientField[idx] = 0;
+          trail0[idx] = 0;
+          trail1[idx] = 0;
+          trail2[idx] = 0;
+        }
+      }
+    }
+
+    function paintObstacleCircle(cx, cy, rad) {
+      const r2 = rad * rad;
+      const x0 = Math.max(0, Math.floor(cx - rad));
+      const x1 = Math.min(gridW - 1, Math.ceil(cx + rad));
+      const y0 = Math.max(0, Math.floor(cy - rad));
+      const y1 = Math.min(gridH - 1, Math.ceil(cy + rad));
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r2) {
+            const idx = y * gridW + x;
+            obstacleField[idx] = 1;
+            nutrientField[idx] = 0;
+            trail0[idx] = 0;
+            trail1[idx] = 0;
+            trail2[idx] = 0;
+          }
+        }
+      }
+    }
+
+    function allocateGridBuffers(w, h) {
+      gridW = w;
+      gridH = h;
+      gridLen = w * h;
+      trail0 = new Float32Array(gridLen);
+      trail1 = new Float32Array(gridLen);
+      trail2 = new Float32Array(gridLen);
+      trailTmp = new Float32Array(gridLen);
+      nutrientField = new Float32Array(gridLen);
+      repellentField = new Float32Array(gridLen);
+      obstacleField = new Uint8Array(gridLen);
+      offscreenCanvas.width = gridW;
+      offscreenCanvas.height = gridH;
+      imgData = offscreenCtx.createImageData(gridW, gridH);
+    }
+
+    function clearFieldAndAgents() {
+      trail0.fill(0);
+      trail1.fill(0);
+      trail2.fill(0);
+      nutrientField.fill(0);
+      repellentField.fill(0);
+      obstacleField.fill(0);
+      agentCount = 0;
+      tickCount = 0;
+      telemetryHistory = [];
+      ledgerEntries = [];
+      mallLabels = [];
+      lastInterventionTick = 0;
+      baselineConnectivity = 0;
+      adaptationSettledTick = null;
+      stepAccumulator = 0;
+    }
+
+    function spawnAgentsAround(popIdx, count, cx, cy, minR, maxR) {
+      let spawned = 0;
+      let attempts = 0;
+      while (spawned < count && agentCount < MAX_AGENTS_TOTAL && attempts < count * 8) {
+        attempts++;
+        const ang = nextRand() * Math.PI * 2;
+        const r = minR + nextRand() * (maxR - minR);
+        const x = cx + Math.cos(ang) * r;
+        const y = cy + Math.sin(ang) * r;
+        const ix = x | 0;
+        const iy = y | 0;
+        if (ix >= 2 && ix < gridW - 2 && iy >= 2 && iy < gridH - 2) {
+          if (obstacleField[iy * gridW + ix] === 0) {
+            agentX[agentCount] = x;
+            agentY[agentCount] = y;
+            agentA[agentCount] = nextRand() * Math.PI * 2;
+            agentPop[agentCount] = popIdx;
+            agentCount++;
+            spawned++;
+          }
+        }
+      }
+    }
+
+    function spawnAgentsUniform(popIdx, count) {
+      let spawned = 0;
+      let attempts = 0;
+      while (spawned < count && agentCount < MAX_AGENTS_TOTAL && attempts < count * 6) {
+        attempts++;
+        const x = 3 + nextRand() * (gridW - 6);
+        const y = 3 + nextRand() * (gridH - 6);
+        if (obstacleField[(y | 0) * gridW + (x | 0)] === 0) {
+          agentX[agentCount] = x;
+          agentY[agentCount] = y;
+          agentA[agentCount] = nextRand() * Math.PI * 2;
+          agentPop[agentCount] = popIdx;
+          agentCount++;
+          spawned++;
+        }
+      }
+    }
+
+    // Rebalance live agent count when user adjusts population slider
+    function reconcilePopulationCount(popIdx, targetCount) {
+      targetCount = Math.max(0, Math.min(MAX_POP_AGENTS, targetCount | 0));
+      popConfigs[popIdx].count = targetCount;
+
+      // Count current
+      let current = 0;
+      for (let i = 0; i < agentCount; i++) {
+        if (agentPop[i] === popIdx) current++;
+      }
+
+      if (current > targetCount) {
+        let toRemove = current - targetCount;
+        let writeIdx = 0;
+        for (let i = 0; i < agentCount; i++) {
+          if (agentPop[i] === popIdx && toRemove > 0) {
+            toRemove--;
+            continue;
+          }
+          agentX[writeIdx] = agentX[i];
+          agentY[writeIdx] = agentY[i];
+          agentA[writeIdx] = agentA[i];
+          agentPop[writeIdx] = agentPop[i];
+          writeIdx++;
+        }
+        agentCount = writeIdx;
+      } else if (current < targetCount) {
+        const needed = Math.min(targetCount - current, MAX_AGENTS_TOTAL - agentCount);
+        spawnAgentsUniform(popIdx, needed);
+      }
+      updateHeaderReadout();
+    }
+
+    // Build preset geometry and initial population
+    function buildPresetWorld(key) {
+      const p = PRESETS[key] || PRESETS.food_court;
+      currentPreset = key;
+      clearFieldAndAgents();
+
+      // Copy parameters
+      popConfigs = p.pops.map(cfg => ({ ...cfg }));
+      interactionMatrix = p.matrix.map(row => row.slice());
+      fieldParams.diffusion = p.diffusion;
+      fieldParams.decay = p.decay;
+
+      // Reset PRNG from initialSeed
+      prngState = initialSeed >>> 0;
+
+      // Outer border wall (2 cells thick)
+      paintObstacleRect(0, 0, gridW, 2);
+      paintObstacleRect(0, gridH - 2, gridW, 2);
+      paintObstacleRect(0, 0, 2, gridH);
+      paintObstacleRect(gridW - 2, 0, 2, gridH);
+
+      const W = gridW;
+      const H = gridH;
+      const R = Math.max(4, Math.round(W * 0.032));
+
+      if (key === `food_court`) {
+        // Central Fountain & 4 Mall Kiosks
+        paintObstacleCircle(W * 0.5, H * 0.5, W * 0.075);
+        paintObstacleRect(W * 0.27, H * 0.30, W * 0.09, H * 0.06);
+        paintObstacleRect(W * 0.64, H * 0.30, W * 0.09, H * 0.06);
+        paintObstacleRect(W * 0.27, H * 0.64, W * 0.09, H * 0.06);
+        paintObstacleRect(W * 0.64, H * 0.64, W * 0.09, H * 0.06);
+
+        // 5 Juice Box / Food Court Hubs
+        paintCircleFloat(nutrientField, W * 0.16, H * 0.22, R * 1.2, 1.8, false);
+        paintCircleFloat(nutrientField, W * 0.84, H * 0.22, R * 1.2, 1.8, false);
+        paintCircleFloat(nutrientField, W * 0.15, H * 0.78, R * 1.2, 1.8, false);
+        paintCircleFloat(nutrientField, W * 0.85, H * 0.78, R * 1.2, 1.8, false);
+        paintCircleFloat(nutrientField, W * 0.50, H * 0.14, R * 1.1, 1.7, false);
+
+        mallLabels = [
+          { x: 0.16, y: 0.15, text: `GLOWBERRY SMOOTHIES` },
+          { x: 0.84, y: 0.15, text: `FROG POND SNACKS` },
+          { x: 0.15, y: 0.86, text: `CINNAMON SPIRAL` },
+          { x: 0.85, y: 0.86, text: `MALLRAT NOODLES` },
+          { x: 0.50, y: 0.08, text: `HEARTH PIZZA` },
+          { x: 0.50, y: 0.50, text: `FOUNTAIN` }
+        ];
+
+        spawnAgentsAround(0, popConfigs[0].count, W * 0.5, H * 0.5, W * 0.09, W * 0.36);
+        spawnAgentsAround(1, popConfigs[1].count, W * 0.5, H * 0.5, W * 0.09, W * 0.36);
+      } else if (key === `maurice_pond`) {
+        // Pond island obstacles
+        paintObstacleCircle(W * 0.33, H * 0.42, W * 0.065);
+        paintObstacleCircle(W * 0.66, H * 0.58, W * 0.065);
+        paintObstacleCircle(W * 0.50, H * 0.28, W * 0.045);
+
+        // Initial lilypad blooms
+        paintCircleFloat(nutrientField, W * 0.18, H * 0.26, R * 1.3, 1.9, false);
+        paintCircleFloat(nutrientField, W * 0.50, H * 0.74, R * 1.3, 1.9, false);
+        paintCircleFloat(nutrientField, W * 0.82, H * 0.30, R * 1.3, 1.9, false);
+
+        mallLabels = [
+          { x: 0.18, y: 0.19, text: `LILYPAD A` },
+          { x: 0.50, y: 0.82, text: `MAURICE BENCH` },
+          { x: 0.82, y: 0.23, text: `REED BANK` },
+          { x: 0.50, y: 0.50, text: `POND BASIN` }
+        ];
+
+        spawnAgentsAround(0, popConfigs[0].count, W * 0.5, H * 0.5, 4, W * 0.38);
+        spawnAgentsAround(1, popConfigs[1].count, W * 0.5, H * 0.5, 4, W * 0.38);
+      } else if (key === `great_mall_migration`) {
+        // Concourse divider with two hallways
+        paintObstacleRect(W * 0.48, H * 0.04, W * 0.04, H * 0.26);
+        paintObstacleRect(W * 0.48, H * 0.40, W * 0.04, H * 0.22);
+        paintObstacleRect(W * 0.48, H * 0.72, W * 0.04, H * 0.24);
+
+        // Heavy West food court, sparse East pilot
+        paintCircleFloat(nutrientField, W * 0.18, H * 0.25, R * 1.4, 2.1, false);
+        paintCircleFloat(nutrientField, W * 0.18, H * 0.75, R * 1.4, 2.1, false);
+        paintCircleFloat(nutrientField, W * 0.32, H * 0.50, R * 1.2, 1.9, false);
+        paintCircleFloat(nutrientField, W * 0.82, H * 0.50, R * 1.0, 1.1, false);
+
+        mallLabels = [
+          { x: 0.20, y: 0.16, text: `WEST FOOD WING` },
+          { x: 0.82, y: 0.42, text: `EAST ATRIUM` },
+          { x: 0.50, y: 0.35, text: `NORTH PASS` },
+          { x: 0.50, y: 0.67, text: `SOUTH PASS` }
+        ];
+
+        spawnAgentsAround(0, popConfigs[0].count, W * 0.24, H * 0.5, 4, W * 0.20);
+      } else if (key === `emerald_twins`) {
+        // Twin gallery divider with central Photo-Matic Curtain doorway
+        paintObstacleRect(W * 0.49, H * 0.03, W * 0.02, H * 0.38);
+        paintObstacleRect(W * 0.49, H * 0.59, W * 0.02, H * 0.38);
+        paintObstacleCircle(W * 0.25, H * 0.50, W * 0.045);
+        paintObstacleCircle(W * 0.75, H * 0.50, W * 0.045);
+
+        // Shared and twin juice boxes
+        paintCircleFloat(nutrientField, W * 0.14, H * 0.22, R * 1.2, 1.9, false);
+        paintCircleFloat(nutrientField, W * 0.14, H * 0.78, R * 1.2, 1.9, false);
+        paintCircleFloat(nutrientField, W * 0.86, H * 0.22, R * 1.2, 1.9, false);
+        paintCircleFloat(nutrientField, W * 0.86, H * 0.78, R * 1.2, 1.9, false);
+        paintCircleFloat(nutrientField, W * 0.50, H * 0.50, R * 1.1, 2.0, false);
+
+        mallLabels = [
+          { x: 0.25, y: 0.12, text: `OBSERVATORY PORCH (CHLOE)` },
+          { x: 0.75, y: 0.12, text: `OBSIDIAN SANCTUARY (SORDIDA)` },
+          { x: 0.50, y: 0.43, text: `PHOTO-MATIC CURTAIN` }
+        ];
+
+        spawnAgentsAround(0, popConfigs[0].count, W * 0.26, H * 0.5, 4, W * 0.22);
+        spawnAgentsAround(1, popConfigs[1].count, W * 0.74, H * 0.5, 4, W * 0.22);
+      } else if (key === `ghost_network`) {
+        // Abandoned mall kiosk layout + pre-baked Ghost Network with 0 live agents
+        paintObstacleCircle(W * 0.50, H * 0.50, W * 0.07);
+        paintObstacleRect(W * 0.28, H * 0.34, W * 0.07, H * 0.07);
+        paintObstacleRect(W * 0.65, H * 0.59, W * 0.07, H * 0.07);
+
+        paintCircleFloat(nutrientField, W * 0.16, H * 0.22, R * 1.2, 1.8, false);
+        paintCircleFloat(nutrientField, W * 0.84, H * 0.24, R * 1.2, 1.8, false);
+        paintCircleFloat(nutrientField, W * 0.18, H * 0.78, R * 1.2, 1.8, false);
+        paintCircleFloat(nutrientField, W * 0.82, H * 0.76, R * 1.2, 1.8, false);
+
+        // Temporarily spawn 3800 agents, run 125 silent ticks to bake authentic Physarum trails, then purge all agents!
+        const bakeCount = 3800;
+        spawnAgentsAround(0, bakeCount, W * 0.5, H * 0.5, W * 0.09, W * 0.36);
+        const savedDecay = fieldParams.decay;
+        fieldParams.decay = 0.962;
+        for (let t = 0; t < 125; t++) {
+          simulateStep(true);
+        }
+        fieldParams.decay = savedDecay;
+        agentCount = 0; // Purge all agents, keeping only chemical trails!
+        tickCount = 0;
+
+        mallLabels = [
+          { x: 0.50, y: 0.10, text: `FURNITURE GHOST ARCHIVE · 0 LIVE AGENTS` },
+          { x: 0.20, y: 0.87, text: `CROOKED VENDING HALL` },
+          { x: 0.80, y: 0.87, text: `STATIC//CHOIR DOOR` }
+        ];
+      } else if (key === `forbidden_juice_box`) {
+        // Labyrinthine security shutters guarding inner vault
+        const cx = W * 0.52;
+        const cy = H * 0.50;
+        // Outer baffle (gap on left)
+        paintObstacleRect(cx - W * 0.22, cy - H * 0.30, W * 0.44, H * 0.03);
+        paintObstacleRect(cx - W * 0.22, cy + H * 0.27, W * 0.44, H * 0.03);
+        paintObstacleRect(cx + W * 0.20, cy - H * 0.30, W * 0.025, H * 0.60);
+        paintObstacleRect(cx - W * 0.22, cy - H * 0.30, W * 0.025, H * 0.22);
+        paintObstacleRect(cx - W * 0.22, cy + H * 0.08, W * 0.025, H * 0.22);
+
+        // Inner baffle (gap on right)
+        paintObstacleRect(cx - W * 0.12, cy - H * 0.17, W * 0.24, H * 0.025);
+        paintObstacleRect(cx - W * 0.12, cy + H * 0.145, W * 0.24, H * 0.025);
+        paintObstacleRect(cx - W * 0.12, cy - H * 0.17, W * 0.022, H * 0.34);
+        paintObstacleRect(cx + W * 0.10, cy - H * 0.17, W * 0.022, H * 0.11);
+        paintObstacleRect(cx + W * 0.10, cy + H * 0.06, W * 0.022, H * 0.11);
+
+        // Inner Forbidden Juice Box + outer decoys
+        paintCircleFloat(nutrientField, cx, cy, R * 1.25, 2.8, false);
+        paintCircleFloat(nutrientField, W * 0.13, H * 0.20, R * 0.9, 1.3, false);
+        paintCircleFloat(nutrientField, W * 0.13, H * 0.80, R * 0.9, 1.3, false);
+
+        mallLabels = [
+          { x: 0.52, y: 0.50, text: `FORBIDDEN JUICE BOX` },
+          { x: 0.28, y: 0.50, text: `OUTER SHUTTER` },
+          { x: 0.64, y: 0.50, text: `VENDING GAP` }
+        ];
+
+        spawnAgentsAround(0, popConfigs[0].count, W * 0.14, H * 0.5, 4, W * 0.12);
+        spawnAgentsAround(2, popConfigs[2].count, W * 0.14, H * 0.5, 4, W * 0.12);
+      } else if (key === `gutterstar_incident`) {
+        // Structured grid pillars disrupted by Gutterstar Pop C
+        paintObstacleRect(W * 0.34, H * 0.34, W * 0.05, H * 0.05);
+        paintObstacleRect(W * 0.61, H * 0.34, W * 0.05, H * 0.05);
+        paintObstacleRect(W * 0.34, H * 0.61, W * 0.05, H * 0.05);
+        paintObstacleRect(W * 0.61, H * 0.61, W * 0.05, H * 0.05);
+
+        paintCircleFloat(nutrientField, W * 0.20, H * 0.22, R * 1.2, 1.9, false);
+        paintCircleFloat(nutrientField, W * 0.80, H * 0.22, R * 1.2, 1.9, false);
+        paintCircleFloat(nutrientField, W * 0.20, H * 0.78, R * 1.2, 1.9, false);
+        paintCircleFloat(nutrientField, W * 0.80, H * 0.78, R * 1.2, 1.9, false);
+
+        mallLabels = [
+          { x: 0.50, y: 0.10, text: `GUTTERSTAR INCIDENT // POP A VS POP C` },
+          { x: 0.50, y: 0.88, text: `BITE ME ACCESSORIES · NEON CORRIDOR` }
+        ];
+
+        spawnAgentsAround(0, popConfigs[0].count, W * 0.5, H * 0.5, 3, W * 0.28);
+        spawnAgentsAround(2, popConfigs[2].count, W * 0.5, H * 0.5, 2, W * 0.15);
+      }
+
+      computeTelemetry();
+      recordTelemetryPoint();
+      logLedger(`INIT`, `Loaded preset: ${p.title}`);
+      syncAllUI();
+      renderCanvas();
+      renderTelemetryChart();
+    }
+
+    // Core Local Physarum Simulation Step
+    function simulateStep(silentMode) {
+      const t0 = performance.now();
+      const W = gridW;
+      const H = gridH;
+      const trails = [trail0, trail1, trail2];
+
+      // Precompute radians & interaction shortcuts per pop
+      const saRad = [
+        (popConfigs[0].sensorAngle * Math.PI) / 180,
+        (popConfigs[1].sensorAngle * Math.PI) / 180,
+        (popConfigs[2].sensorAngle * Math.PI) / 180
+      ];
+      const taRad = [
+        (popConfigs[0].turnAngle * Math.PI) / 180,
+        (popConfigs[1].turnAngle * Math.PI) / 180,
+        (popConfigs[2].turnAngle * Math.PI) / 180
+      ];
+      const sDist = [popConfigs[0].sensorDist, popConfigs[1].sensorDist, popConfigs[2].sensorDist];
+      const mSpeed = [popConfigs[0].moveSpeed, popConfigs[1].moveSpeed, popConfigs[2].moveSpeed];
+      const depRate = [popConfigs[0].deposition, popConfigs[1].deposition, popConfigs[2].deposition];
+      const noiseAmp = [popConfigs[0].noise, popConfigs[1].noise, popConfigs[2].noise];
+
+      const m00 = interactionMatrix[0][0], m01 = interactionMatrix[0][1], m02 = interactionMatrix[0][2];
+      const m10 = interactionMatrix[1][0], m11 = interactionMatrix[1][1], m12 = interactionMatrix[1][2];
+      const m20 = interactionMatrix[2][0], m21 = interactionMatrix[2][1], m22 = interactionMatrix[2][2];
+
+      function sampleEffective(sx, sy, pop) {
+        const ix = sx | 0;
+        const iy = sy | 0;
+        if (ix < 1 || ix >= W - 1 || iy < 1 || iy >= H - 1) return -1e6;
+        const idx = iy * W + ix;
+        if (obstacleField[idx] > 0) return -1e6;
+        let chem = 0;
+        if (pop === 0) {
+          chem = m00 * trail0[idx] + m01 * trail1[idx] + m02 * trail2[idx];
+        } else if (pop === 1) {
+          chem = m10 * trail0[idx] + m11 * trail1[idx] + m12 * trail2[idx];
+        } else {
+          chem = m20 * trail0[idx] + m21 * trail1[idx] + m22 * trail2[idx];
+        }
+        return chem + nutrientField[idx] * 2.6 - repellentField[idx] * 3.2;
+      }
+
+      // 1. Sense, Turn, Move, Deposit (purely local)
+      for (let i = 0; i < agentCount; i++) {
+        const p = agentPop[i];
+        let x = agentX[i];
+        let y = agentY[i];
+        let a = agentA[i];
+
+        const sa = saRad[p];
+        const sd = sDist[p];
+        const ta = taRad[p];
+        const sp = mSpeed[p];
+
+        const fVal = sampleEffective(x + Math.cos(a) * sd, y + Math.sin(a) * sd, p);
+        const lVal = sampleEffective(x + Math.cos(a + sa) * sd, y + Math.sin(a + sa) * sd, p);
+        const rVal = sampleEffective(x + Math.cos(a - sa) * sd, y + Math.sin(a - sa) * sd, p);
+
+        if (fVal > lVal && fVal > rVal) {
+          // Maintain course
+        } else if (fVal < lVal && fVal < rVal) {
+          a += (nextRand() < 0.5 ? 1 : -1) * ta;
+        } else if (lVal < rVal) {
+          a -= ta;
+        } else if (rVal < lVal) {
+          a += ta;
+        }
+
+        const nAmp = noiseAmp[p];
+        if (nAmp > 0) {
+          a += (nextRand() - 0.5) * 2.0 * nAmp;
+        }
+
+        const nx = x + Math.cos(a) * sp;
+        const ny = y + Math.sin(a) * sp;
+        const nix = nx | 0;
+        const niy = ny | 0;
+
+        if (nix >= 1 && nix < W - 1 && niy >= 1 && niy < H - 1 && obstacleField[niy * W + nix] === 0) {
+          x = nx;
+          y = ny;
+          const nIdx = niy * W + nix;
+          const nutBoost = 1.0 + nutrientField[nIdx] * 1.4;
+          trails[p][nIdx] = Math.min(5.0, trails[p][nIdx] + depRate[p] * 0.16 * nutBoost);
+        } else {
+          // Bounce / pick unobstructed heading
+          a = a + Math.PI * (0.5 + nextRand());
+        }
+
+        agentX[i] = x;
+        agentY[i] = y;
+        agentA[i] = a;
+      }
+
+      // 2. Field Diffusion (3x3 box blur blended by diffusion rate) & Decay
+      const diff = fieldParams.diffusion;
+      const keep = 1.0 - diff;
+      const dec = fieldParams.decay;
+
+      for (let p = 0; p < 3; p++) {
+        const src = trails[p];
+        // Skip empty population trail arrays for speed if completely zero
+        for (let y = 1; y < H - 1; y++) {
+          const row = y * W;
+          const rowUp = row - W;
+          const rowDn = row + W;
+          for (let x = 1; x < W - 1; x++) {
+            const idx = row + x;
+            if (obstacleField[idx] > 0) {
+              trailTmp[idx] = 0;
+              continue;
+            }
+            const avg = (
+              src[rowUp + x - 1] + src[rowUp + x] + src[rowUp + x + 1] +
+              src[idx - 1] + src[idx] + src[idx + 1] +
+              src[rowDn + x - 1] + src[rowDn + x] + src[rowDn + x + 1]
+            ) * 0.11111111;
+            let nextVal = (src[idx] * keep + avg * diff) * dec;
+            if (nextVal < 0.0005) nextVal = 0;
+            trailTmp[idx] = nextVal;
+          }
+        }
+        src.set(trailTmp);
+      }
+
+      tickCount++;
+
+      // Preset-specific scheduled ecological events (only during live run)
+      if (!silentMode) {
+        if (currentPreset === `great_mall_migration` && tickCount === 150) {
+          interveneDepleteWest(true);
+        }
+        if (currentPreset === `maurice_pond` && tickCount % 140 === 0 && tickCount > 0) {
+          shiftMauricePondNutrients();
+        }
+        if (tickCount % 6 === 0) {
+          computeTelemetry();
+          recordTelemetryPoint();
+          checkAdaptationStatus();
+          updateTelemetryUI();
+          renderTelemetryChart();
+        }
+      }
+
+      lastStepMs = performance.now() - t0;
+    }
+
+    function shiftMauricePondNutrients() {
+      const phase = Math.floor(tickCount / 140) % 3;
+      nutrientField.fill(0);
+      const W = gridW, H = gridH;
+      const R = Math.max(5, Math.round(W * 0.036));
+      if (phase === 1) {
+        paintCircleFloat(nutrientField, W * 0.22, H * 0.72, R, 2.0, false);
+        paintCircleFloat(nutrientField, W * 0.50, H * 0.16, R, 2.0, false);
+        paintCircleFloat(nutrientField, W * 0.80, H * 0.72, R, 2.0, false);
+      } else if (phase === 2) {
+        paintCircleFloat(nutrientField, W * 0.16, H * 0.50, R, 2.0, false);
+        paintCircleFloat(nutrientField, W * 0.52, H * 0.50, R, 2.0, false);
+        paintCircleFloat(nutrientField, W * 0.84, H * 0.50, R, 2.0, false);
+      } else {
+        paintCircleFloat(nutrientField, W * 0.18, H * 0.26, R, 2.0, false);
+        paintCircleFloat(nutrientField, W * 0.50, H * 0.74, R, 2.0, false);
+        paintCircleFloat(nutrientField, W * 0.82, H * 0.30, R, 2.0, false);
+      }
+      markIntervention(`ENV_SHIFT`, `Maurice’s Pond lilypad bloom rotated (Phase ${phase})`);
+    }
+
+    // =========================================================================
+    // INSTRUMENTATION TELEMETRY & ANALYTICAL GRAPH EXTRACTION
+    // Strictly observer-side analysis — agents never access these structures.
+    // =========================================================================
+
+    function computeTelemetry() {
+      const W = gridW;
+      const H = gridH;
+      const blk = ANALYSIS_BLOCK;
+      const aw = Math.floor(W / blk);
+      const ah = Math.floor(H / blk);
+      const aLen = aw * ah;
+
+      const coarseTrail = new Float32Array(aLen);
+      const coarseNut = new Uint8Array(aLen);
+      const coarseActive = new Uint8Array(aLen);
+
+      let navigableFine = 0;
+      let activeFine = 0;
+      let nutFine = 0;
+      let nutCoveredFine = 0;
+
+      for (let y = 0; y < H; y++) {
+        const gy = Math.min(ah - 1, Math.floor(y / blk));
+        for (let x = 0; x < W; x++) {
+          const idx = y * W + x;
+          if (obstacleField[idx] > 0) continue;
+          navigableFine++;
+          const sumTrail = trail0[idx] + trail1[idx] + trail2[idx];
+          if (sumTrail > 0.16) activeFine++;
+
+          const nVal = nutrientField[idx];
+          if (nVal > 0.15) {
+            nutFine++;
+            if (sumTrail > 0.16) nutCoveredFine++;
+          }
+
+          const gx = Math.min(aw - 1, Math.floor(x / blk));
+          const gIdx = gy * aw + gx;
+          if (sumTrail > coarseTrail[gIdx]) coarseTrail[gIdx] = sumTrail;
+          if (nVal > 0.20) coarseNut[gIdx] = 1;
+        }
+      }
+
+      const TRAIL_THRESH = 0.22;
+      for (let i = 0; i < aLen; i++) {
+        if (coarseTrail[i] >= TRAIL_THRESH || coarseNut[i] === 1) {
+          coarseActive[i] = coarseTrail[i] >= TRAIL_THRESH ? 1 : 0;
+        }
+      }
+
+      // 1. Identify distinct nutrient clusters via flood-fill
+      const clusterId = new Int16Array(aLen);
+      clusterId.fill(-1);
+      let numClusters = 0;
+      const queue = [];
+
+      for (let i = 0; i < aLen; i++) {
+        if (coarseNut[i] === 1 && clusterId[i] === -1) {
+          const cid = numClusters++;
+          clusterId[i] = cid;
+          queue.length = 0;
+          queue.push(i);
+          while (queue.length > 0) {
+            const cur = queue.pop();
+            const cx = cur % aw;
+            const cy = Math.floor(cur / aw);
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                const nx = cx + dx, ny = cy + dy;
+                if (nx >= 0 && nx < aw && ny >= 0 && ny < ah) {
+                  const ni = ny * aw + nx;
+                  if (coarseNut[ni] === 1 && clusterId[ni] === -1) {
+                    clusterId[ni] = cid;
+                    queue.push(ni);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // 2. Measure Resource Connectivity across active trail components
+      const compId = new Int16Array(aLen);
+      compId.fill(-1);
+      let numComps = 0;
+      let activeCoarseCount = 0;
+      let edgeCount = 0;
+
+      // Track which clusters appear in each trail component
+      const compClusters = [];
+
+      for (let i = 0; i < aLen; i++) {
+        const isTraversable = coarseActive[i] === 1 || (coarseNut[i] === 1 && coarseTrail[i] > 0.08);
+        if (coarseActive[i] === 1) activeCoarseCount++;
+
+        if (isTraversable && compId[i] === -1) {
+          const cid = numComps++;
+          const foundClusters = new Set();
+          compId[i] = cid;
+          queue.length = 0;
+          queue.push(i);
+
+          while (queue.length > 0) {
+            const cur = queue.pop();
+            if (clusterId[cur] !== -1) foundClusters.add(clusterId[cur]);
+            const cx = cur % aw;
+            const cy = Math.floor(cur / aw);
+
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                const nx = cx + dx, ny = cy + dy;
+                if (nx >= 0 && nx < aw && ny >= 0 && ny < ah) {
+                  const ni = ny * aw + nx;
+                  if (ni > cur && coarseActive[cur] === 1 && coarseActive[ni] === 1) {
+                    edgeCount++;
+                  }
+                  const nTrav = coarseActive[ni] === 1 || (coarseNut[ni] === 1 && coarseTrail[ni] > 0.08);
+                  if (nTrav && compId[ni] === -1) {
+                    compId[ni] = cid;
+                    queue.push(ni);
+                  }
+                }
+              }
+            }
+          }
+          compClusters.push(foundClusters);
+        }
+      }
+
+      // Compute pairwise connected clusters
+      let connectedPairs = 0;
+      let linkedMax = 0;
+      const totalPairs = numClusters >= 2 ? (numClusters * (numClusters - 1)) / 2 : 0;
+      for (let c = 0; c < compClusters.length; c++) {
+        const sz = compClusters[c].size;
+        if (sz > linkedMax) linkedMax = sz;
+        if (sz >= 2) connectedPairs += (sz * (sz - 1)) / 2;
+      }
+
+      let connectivityPct = 0;
+      if (numClusters >= 2) {
+        connectivityPct = Math.min(100, Math.round((connectedPairs / totalPairs) * 100));
+      } else if (numClusters === 1) {
+        connectivityPct = linkedMax === 1 ? 100 : 0;
+      }
+
+      // 3. Ridge skeleton length & analytical extracted graph nodes
+      let ridgeCells = 0;
+      const nodes = [];
+      const nodeGridIdx = new Int16Array(aLen);
+      nodeGridIdx.fill(-1);
+
+      for (let gy = 1; gy < ah - 1; gy++) {
+        for (let gx = 1; gx < aw - 1; gx++) {
+          const idx = gy * aw + gx;
+          const v = coarseTrail[idx];
+          if (v < TRAIL_THRESH) continue;
+
+          // Local ridge test (greater than >= 5 of 8 neighbors, or nutrient hub)
+          let higher = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              if (coarseTrail[(gy + dy) * aw + (gx + dx)] > v) higher++;
+            }
+          }
+          if (higher <= 2) ridgeCells++;
+
+          // Graph node extraction (local peak spaced by >= 3 coarse cells)
+          if (coarseNut[idx] === 1 || (higher === 0 && v > 0.35)) {
+            let tooClose = false;
+            for (let k = 0; k < nodes.length; k++) {
+              const dx = nodes[k].gx - gx;
+              const dy = nodes[k].gy - gy;
+              if (dx * dx + dy * dy < 9) {
+                tooClose = true;
+                break;
+              }
+            }
+            if (!tooClose) {
+              nodeGridIdx[idx] = nodes.length;
+              nodes.push({
+                gx,
+                gy,
+                x: (gx + 0.5) * blk,
+                y: (gy + 0.5) * blk,
+                isFood: coarseNut[idx] === 1,
+                strength: v
+              });
+            }
+          }
+        }
+      }
+
+      // Connect extracted graph nodes if same active trail component and within local path distance
+      const edges = [];
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j];
+          const compA = compId[a.gy * aw + a.gx];
+          const compB = compId[b.gy * aw + b.gx];
+          if (compA !== -1 && compA === compB) {
+            const dist2 = (a.gx - b.gx) * (a.gx - b.gx) + (a.gy - b.gy) * (a.gy - b.gy);
+            if (dist2 <= 196) {
+              // Sample midpoint along straight corridor to ensure trail presence
+              const mx = Math.round((a.gx + b.gx) * 0.5);
+              const my = Math.round((a.gy + b.gy) * 0.5);
+              if (coarseTrail[my * aw + mx] >= TRAIL_THRESH * 0.7 || dist2 <= 36) {
+                edges.push([i, j]);
+              }
+            }
+          }
+        }
+      }
+
+      extractedGraph = { nodes, edges };
+
+      const cyclomatic = Math.max(0, edgeCount - activeCoarseCount + numComps);
+      const redundancy = activeCoarseCount > 0 ? cyclomatic / activeCoarseCount : 0;
+
+      currentMetrics = {
+        connectivity: connectivityPct,
+        linkedClusters: linkedMax,
+        totalClusters: numClusters,
+        density: navigableFine > 0 ? (activeFine / navigableFine) * 100 : 0,
+        length: ridgeCells * blk,
+        redundancy,
+        coverage: nutFine > 0 ? (nutCoveredFine / nutFine) * 100 : 0,
+        graphV: nodes.length,
+        graphE: edges.length,
+        graphC: numComps
+      };
+    }
+
+    function recordTelemetryPoint() {
+      telemetryHistory.push({
+        tick: tickCount,
+        conn: currentMetrics.connectivity,
+        density: currentMetrics.density,
+        length: currentMetrics.length,
+        redundancy: currentMetrics.redundancy,
+        coverage: currentMetrics.coverage
+      });
+      if (telemetryHistory.length > 240) {
+        telemetryHistory.shift();
+      }
+    }
+
+    function checkAdaptationStatus() {
+      if (adaptationSettledTick === null && tickCount > lastInterventionTick + 18) {
+        const len = telemetryHistory.length;
+        if (len >= 4) {
+          const a = telemetryHistory[len - 1];
+          const b = telemetryHistory[len - 4];
+          const deltaConn = Math.abs(a.conn - b.conn);
+          const deltaDens = Math.abs(a.density - b.density);
+          const targetRec = baselineConnectivity > 0 ? baselineConnectivity * 0.85 : 60;
+          if ((a.conn >= targetRec || deltaConn <= 2) && deltaDens < 0.8) {
+            adaptationSettledTick = tickCount - lastInterventionTick;
+          }
+        }
+      }
+    }
+
+    function markIntervention(type, details) {
+      if (currentMetrics.connectivity > baselineConnectivity) {
+        baselineConnectivity = currentMetrics.connectivity;
+      }
+      lastInterventionTick = tickCount;
+      adaptationSettledTick = null;
+      logLedger(type, details);
+      updateTelemetryUI();
+    }
+
+    function logLedger(type, details) {
+      ledgerEntries.unshift({
+        tick: tickCount,
+        type,
+        details,
+        conn: currentMetrics.connectivity,
+        density: Number(currentMetrics.density.toFixed(1)),
+        seed: initialSeed
+      });
+      if (ledgerEntries.length > 150) ledgerEntries.pop();
+      renderLedger();
+    }
+
+    // =========================================================================
+    // CANVAS RENDERING
+    // =========================================================================
+
+    function renderCanvas() {
+      const canvas = document.getElementById('simCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = gridW;
+      const H = gridH;
+
+      if (!imgData || imgData.width !== W || imgData.height !== H) {
+        offscreenCanvas.width = W;
+        offscreenCanvas.height = H;
+        imgData = offscreenCtx.createImageData(W, H);
+      }
+
+      const data = imgData.data;
+      const bgR = PALETTE.bg[0], bgG = PALETTE.bg[1], bgB = PALETTE.bg[2];
+      const emR = PALETTE.emerald[0], emG = PALETTE.emerald[1], emB = PALETTE.emerald[2];
+      const viR = PALETTE.violet[0], viG = PALETTE.violet[1], viB = PALETTE.violet[2];
+      const pkR = PALETTE.pink[0], pkG = PALETTE.pink[1], pkB = PALETTE.pink[2];
+      const cpR = PALETTE.copper[0], cpG = PALETTE.copper[1], cpB = PALETTE.copper[2];
+      const wlR = PALETTE.wall[0], wlG = PALETTE.wall[1], wlB = PALETTE.wall[2];
+      const rpR = PALETTE.repel[0], rpG = PALETTE.repel[1], rpB = PALETTE.repel[2];
+
+      const dimFactor = vizMode === `agents` ? 0.32 : 1.0;
+
+      for (let i = 0; i < gridLen; i++) {
+        const p4 = i * 4;
+        if (obstacleField[i] > 0) {
+          data[p4] = wlR * 0.48;
+          data[p4 + 1] = wlG * 0.48;
+          data[p4 + 2] = wlB * 0.52;
+          data[p4 + 3] = 255;
+          continue;
+        }
+
+        let r = bgR;
+        let g = bgG;
+        let b = bgB;
+
+        const t0 = trail0[i];
+        const t1 = trail1[i];
+        const t2 = trail2[i];
+
+        if (vizMode === `network`) {
+          const sum = t0 + t1 + t2;
+          if (sum > 0.20) {
+            const gain = Math.min(1.35, (sum - 0.16) * 1.35);
+            const norm = sum > 0 ? gain / sum : 0;
+            r += (t0 * emR + t1 * viR + t2 * pkR) * norm;
+            g += (t0 * emG + t1 * viG + t2 * pkG) * norm;
+            b += (t0 * emB + t1 * viB + t2 * pkB) * norm;
+          }
+        } else if (vizMode === `overlap`) {
+          const a0 = Math.min(1.0, t0 * 0.95);
+          const a1 = Math.min(1.0, t1 * 0.95);
+          const a2 = Math.min(1.0, t2 * 0.95);
+          const activePops = (a0 > 0.12 ? 1 : 0) + (a1 > 0.12 ? 1 : 0) + (a2 > 0.12 ? 1 : 0);
+          if (activePops >= 2) {
+            const ov = Math.min(1.0, (a0 + a1 + a2) * 0.7);
+            r += cpR * ov + 55 * ov;
+            g += cpG * ov + 75 * ov;
+            b += cpB * ov + 45 * ov;
+          } else {
+            r += a0 * emR + a1 * viR + a2 * pkR;
+            g += a0 * emG + a1 * viG + a2 * pkG;
+            b += a0 * emB + a1 * viB + a2 * pkB;
+          }
+        } else {
+          // Chemical Field or dimmed Agents backdrop
+          const g0 = Math.min(1.2, Math.pow(t0, 0.78) * 0.95) * dimFactor;
+          const g1 = Math.min(1.2, Math.pow(t1, 0.78) * 0.95) * dimFactor;
+          const g2 = Math.min(1.2, Math.pow(t2, 0.78) * 0.95) * dimFactor;
+          r += g0 * emR + g1 * viR + g2 * pkR;
+          g += g0 * emG + g1 * viG + g2 * pkG;
+          b += g0 * emB + g1 * viB + g2 * pkB;
+        }
+
+        // Nutrients (luminous copper-gold)
+        const nVal = nutrientField[i];
+        if (nVal > 0.04) {
+          const nf = Math.min(1.0, nVal * 0.75);
+          r = r * (1 - nf * 0.65) + cpR * nf;
+          g = g * (1 - nf * 0.65) + cpG * nf;
+          b = b * (1 - nf * 0.65) + cpB * nf;
+        }
+
+        // Repellents (crimson hazard)
+        const rep = repellentField[i];
+        if (rep > 0.05) {
+          const rf = Math.min(0.85, rep * 0.55);
+          r += rpR * rf;
+          g += rpG * rf * 0.25;
+          b += rpB * rf * 0.35;
+        }
+
+        data[p4] = r > 255 ? 255 : r;
+        data[p4 + 1] = g > 255 ? 255 : g;
+        data[p4 + 2] = b > 255 ? 255 : b;
+        data[p4 + 3] = 255;
+      }
+
+      offscreenCtx.putImageData(imgData, 0, 0);
+
+      // Draw scaled to main canvas
+      const cw = canvas.width;
+      const ch = canvas.height;
+      ctx.imageSmoothingEnabled = vizMode !== `network`;
+      ctx.drawImage(offscreenCanvas, 0, 0, cw, ch);
+
+      const scaleX = cw / W;
+      const scaleY = ch / H;
+
+      // Agent mode discrete particles
+      if (vizMode === `agents`) {
+        const popColors = [PALETTE.cyanLine, PALETTE.violetLine, PALETTE.pinkLine];
+        for (let p = 0; p < 3; p++) {
+          ctx.fillStyle = popColors[p];
+          for (let i = 0; i < agentCount; i++) {
+            if (agentPop[i] !== p) continue;
+            ctx.fillRect(agentX[i] * scaleX - 1, agentY[i] * scaleY - 1, 2.2, 2.2);
+          }
+        }
+      }
+
+      // Stylized VESTIGIA Mall Architectural Overlay
+      if (showMallOverlay) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(164, 155, 184, 0.10)';
+        ctx.lineWidth = 1;
+        const step = 40;
+        for (let gx = step; gx < cw; gx += step) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, ch);
+          ctx.stroke();
+        }
+        for (let gy = step; gy < ch; gy += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(cw, gy);
+          ctx.stroke();
+        }
+
+        ctx.font = '700 10px "Space Mono", monospace';
+        ctx.textAlign = 'center';
+        for (let i = 0; i < mallLabels.length; i++) {
+          const lb = mallLabels[i];
+          const lx = lb.x * cw;
+          const ly = lb.y * ch;
+          const w = ctx.measureText(lb.text).width + 10;
+          ctx.fillStyle = 'rgba(6, 6, 11, 0.72)';
+          ctx.fillRect(lx - w * 0.5, ly - 10, w, 15);
+          ctx.strokeStyle = 'rgba(217, 130, 69, 0.45)';
+          ctx.strokeRect(lx - w * 0.5, ly - 10, w, 15);
+          ctx.fillStyle = '#e8e0f0';
+          ctx.fillText(lb.text, lx, ly + 1);
+        }
+        ctx.restore();
+      }
+
+      // Optional Analytical Extracted Graph Overlay
+      if (showGraphOverlay && extractedGraph.nodes.length > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(232, 224, 240, 0.52)';
+        ctx.lineWidth = 1.4;
+        for (let e = 0; e < extractedGraph.edges.length; e++) {
+          const [ia, ib] = extractedGraph.edges[e];
+          const na = extractedGraph.nodes[ia];
+          const nb = extractedGraph.nodes[ib];
+          ctx.beginPath();
+          ctx.moveTo(na.x * scaleX, na.y * scaleY);
+          ctx.lineTo(nb.x * scaleX, nb.y * scaleY);
+          ctx.stroke();
+        }
+
+        for (let n = 0; n < extractedGraph.nodes.length; n++) {
+          const nd = extractedGraph.nodes[n];
+          ctx.beginPath();
+          ctx.arc(nd.x * scaleX, nd.y * scaleY, nd.isFood ? 5 : 3, 0, Math.PI * 2);
+          ctx.fillStyle = nd.isFood ? PALETTE.copperLine : '#e8e0f0';
+          ctx.fill();
+          ctx.strokeStyle = '#06060b';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    function renderTelemetryChart() {
+      const canvas = document.getElementById('telemetryCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cw = canvas.width;
+      const ch = canvas.height;
+      ctx.clearRect(0, 0, cw, ch);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(93, 82, 112, 0.25)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 3; i++) {
+        const y = (ch / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(cw, y);
+        ctx.stroke();
+      }
+
+      if (telemetryHistory.length < 2) return;
+
+      const n = telemetryHistory.length;
+      const minTick = telemetryHistory[0].tick;
+      const maxTick = telemetryHistory[n - 1].tick;
+      const span = Math.max(1, maxTick - minTick);
+
+      const spanLbl = document.getElementById('chartTickSpan');
+      if (spanLbl) spanLbl.textContent = `${minTick}–${maxTick} ticks`;
+
+      // Draw Intervention markers
+      ctx.strokeStyle = PALETTE.copperLine;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      for (let i = 0; i < ledgerEntries.length; i++) {
+        const ev = ledgerEntries[i];
+        if (ev.tick >= minTick && ev.tick <= maxTick && ev.type !== `INIT`) {
+          const x = ((ev.tick - minTick) / span) * cw;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, ch);
+          ctx.stroke();
+        }
+      }
+      ctx.setLineDash([]);
+
+      // Helper to draw series
+      function plotSeries(accessor, color, maxVal) {
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        for (let i = 0; i < n; i++) {
+          const pt = telemetryHistory[i];
+          const x = ((pt.tick - minTick) / span) * cw;
+          const y = ch - Math.min(1, Math.max(0, accessor(pt) / maxVal)) * (ch - 14) - 6;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      plotSeries(pt => pt.density, PALETTE.cyanLine, 65);
+      plotSeries(pt => pt.conn, PALETTE.pinkLine, 100);
+    }
+
+    // =========================================================================
+    // MAIN LOOP
+    // =========================================================================
+
+    function mainLoop() {
+      if (isRunning) {
+        stepAccumulator += simSpeed;
+        let safety = 0;
+        while (stepAccumulator >= 1 && safety < 4) {
+          simulateStep(false);
+          stepAccumulator -= 1;
+          safety++;
+        }
+      }
+      renderCanvas();
+      frameCounter++;
+      const now = performance.now();
+      if (now - lastFpsTime >= 450) {
+        measuredFps = Math.round((frameCounter * 1000) / (now - lastFpsTime));
+        frameCounter = 0;
+        lastFpsTime = now;
+      }
+      updateHeaderReadout();
+      animFrameId = requestAnimationFrame(mainLoop);
+    }
+
+    // =========================================================================
+    // POINTER PAINTING ON CANVAS
+    // =========================================================================
+
+    let isPainting = false;
+
+    function getCanvasGridCoords(e) {
+      const canvas = document.getElementById('simCanvas');
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      const gx = ((e.clientX - rect.left) / rect.width) * gridW;
+      const gy = ((e.clientY - rect.top) / rect.height) * gridH;
+      return { gx, gy };
+    }
+
+    function applyBrushAt(gx, gy) {
+      const rad = brushRadius;
+      const str = brushStrength;
+      if (paintTool === `nutrient`) {
+        paintCircleFloat(nutrientField, gx, gy, rad, 1.4 * str, true);
+      } else if (paintTool === `repellent`) {
+        paintCircleFloat(repellentField, gx, gy, rad, 1.4 * str, true);
+      } else if (paintTool === `trail`) {
+        const target = brushPop === 0 ? trail0 : brushPop === 1 ? trail1 : trail2;
+        paintCircleFloat(target, gx, gy, rad, 1.2 * str, true);
+      } else if (paintTool === `obstacle`) {
+        paintObstacleCircle(gx, gy, Math.max(2, rad * 0.7));
+      } else if (paintTool === `agents`) {
+        const batch = Math.round(60 * str);
+        spawnAgentsAround(brushPop, batch, gx, gy, 0, rad);
+      } else if (paintTool === `erase`) {
+        const r2 = rad * rad;
+        const x0 = Math.max(1, Math.floor(gx - rad));
+        const x1 = Math.min(gridW - 2, Math.ceil(gx + rad));
+        const y0 = Math.max(1, Math.floor(gy - rad));
+        const y1 = Math.min(gridH - 2, Math.ceil(gy + rad));
+        for (let y = y0; y <= y1; y++) {
+          for (let x = x0; x <= x1; x++) {
+            if ((x - gx) * (x - gx) + (y - gy) * (y - gy) <= r2) {
+              const idx = y * gridW + x;
+              obstacleField[idx] = 0;
+              nutrientField[idx] = 0;
+              repellentField[idx] = 0;
+              trail0[idx] = 0;
+              trail1[idx] = 0;
+              trail2[idx] = 0;
+            }
+          }
+        }
+      }
+      if (!isRunning) {
+        computeTelemetry();
+        updateTelemetryUI();
+        renderCanvas();
+      }
+    }
+
+    function setupCanvasPointer() {
+      const canvas = document.getElementById('simCanvas');
+      if (!canvas) return;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isPainting = true;
+        canvas.setPointerCapture(e.pointerId);
+        const pt = getCanvasGridCoords(e);
+        if (pt) {
+          applyBrushAt(pt.gx, pt.gy);
+          markIntervention(`PAINT_${paintTool.toUpperCase()}`, `Brush ${paintTool} at (${Math.round(pt.gx)}, ${Math.round(pt.gy)})`);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = getCanvasGridCoords(e);
+        if (!pt) return;
+        const ix = Math.max(0, Math.min(gridW - 1, pt.gx | 0));
+        const iy = Math.max(0, Math.min(gridH - 1, pt.gy | 0));
+        const idx = iy * gridW + ix;
+        const probe = document.getElementById('hoverProbe');
+        if (probe) {
+          probe.textContent = `(${ix},${iy}) · A:${trail0[idx].toFixed(2)} B:${trail1[idx].toFixed(2)} C:${trail2[idx].toFixed(2)} · Food:${nutrientField[idx].toFixed(2)}`;
+        }
+        if (isPainting) {
+          applyBrushAt(pt.gx, pt.gy);
+        }
+      });
+
+      canvas.addEventListener('pointerup', () => { isPainting = false; });
+      canvas.addEventListener('pointercancel', () => { isPainting = false; });
+    }
+
+    // =========================================================================
+    // INTERVENTIONS & MATCHED-SEED BRANCHING
+    // =========================================================================
+
+    function interveneGhostPurge() {
+      agentCount = 0;
+      for (let p = 0; p < 3; p++) popConfigs[p].count = 0;
+      computeTelemetry();
+      markIntervention(`GHOST_PURGE`, `Purged all live agents; chemical trails preserved`);
+      syncPopulationInputs();
+      renderCanvas();
+      setStatus(`All live agents purged — Ghost trails remain intact.`);
+    }
+
+    function interveneIntroducePop() {
+      const addCount = 2400;
+      popConfigs[brushPop].count = Math.min(MAX_POP_AGENTS, popConfigs[brushPop].count + addCount);
+      spawnAgentsUniform(brushPop, Math.min(addCount, MAX_AGENTS_TOTAL - agentCount));
+      computeTelemetry();
+      markIntervention(`INTRODUCE_POP`, `Spawned ${addCount} agents into Pop ${['A','B','C'][brushPop]}`);
+      syncPopulationInputs();
+      renderCanvas();
+      setStatus(`Introduced ${addCount} agents into ${popConfigs[brushPop].name}.`);
+    }
+
+    function interveneDepleteWest(fromSchedule) {
+      const midX = Math.floor(gridW * 0.48);
+      for (let y = 0; y < gridH; y++) {
+        for (let x = 0; x < midX; x++) {
+          nutrientField[y * gridW + x] = 0;
+        }
+      }
+      // Boost East food
+      const R = Math.max(5, Math.round(gridW * 0.036));
+      paintCircleFloat(nutrientField, gridW * 0.80, gridH * 0.24, R, 2.2, false);
+      paintCircleFloat(nutrientField, gridW * 0.82, gridH * 0.76, R, 2.2, false);
+      paintCircleFloat(nutrientField, gridW * 0.72, gridH * 0.50, R, 2.0, false);
+
+      computeTelemetry();
+      markIntervention(
+        fromSchedule ? `AUTO_MIGRATION` : `DEPLETE_WEST`,
+        `Western food depleted; eastern mall kiosks seeded`
+      );
+      renderCanvas();
+      setStatus(`West food depleted & East atrium bloomed — observe trail migration.`);
+    }
+
+    function interveneDropJuiceBox() {
+      const x = gridW * (0.12 + nextRand() * 0.76);
+      const y = gridH * (0.12 + nextRand() * 0.76);
+      const R = Math.max(4, Math.round(gridW * 0.032));
+      paintCircleFloat(nutrientField, x, y, R, 2.2, false);
+      computeTelemetry();
+      markIntervention(`DROP_JUICE`, `Dropped Juice Box at (${Math.round(x)}, ${Math.round(y)})`);
+      renderCanvas();
+      setStatus(`Juice Box dropped at (${Math.round(x)}, ${Math.round(y)}).`);
+    }
+
+    function buildSnapshotObject() {
+      return {
+        format: `VESTIGIA_DOQS_SLIME_SNAPSHOT_V1`,
+        specimenId: (PRESETS[currentPreset] || PRESETS.food_court).id,
+        preset: currentPreset,
+        initialSeed,
+        prngState,
+        tickCount,
+        gridW,
+        gridH,
+        fieldParams: { ...fieldParams },
+        popConfigs: popConfigs.map(p => ({ ...p })),
+        interactionMatrix: interactionMatrix.map(r => r.slice()),
+        mallLabels: mallLabels.map(m => ({ ...m })),
+        telemetryHistory: telemetryHistory.slice(),
+        ledgerEntries: ledgerEntries.slice(),
+        lastInterventionTick,
+        baselineConnectivity,
+        adaptationSettledTick,
+        agentCount,
+        agents: {
+          x: Array.from(agentX.subarray(0, agentCount), v => Number(v.toFixed(2))),
+          y: Array.from(agentY.subarray(0, agentCount), v => Number(v.toFixed(2))),
+          a: Array.from(agentA.subarray(0, agentCount), v => Number(v.toFixed(3))),
+          p: Array.from(agentPop.subarray(0, agentCount))
+        },
+        fields: {
+          trail0: Array.from(trail0, v => Math.round(v * 1000)),
+          trail1: Array.from(trail1, v => Math.round(v * 1000)),
+          trail2: Array.from(trail2, v => Math.round(v * 1000)),
+          nutrient: Array.from(nutrientField, v => Math.round(v * 1000)),
+          repellent: Array.from(repellentField, v => Math.round(v * 1000)),
+          obstacle: Array.from(obstacleField)
+        }
+      };
+    }
+
+    function restoreFromSnapshotObject(snap) {
+      if (!snap || snap.format !== `VESTIGIA_DOQS_SLIME_SNAPSHOT_V1`) {
+        setStatus(`Invalid snapshot format.`);
+        return;
+      }
+      allocateGridBuffers(snap.gridW, snap.gridH);
+      currentPreset = snap.preset || `food_court`;
+      initialSeed = snap.initialSeed >>> 0;
+      prngState = snap.prngState >>> 0;
+      tickCount = snap.tickCount | 0;
+      fieldParams = { ...snap.fieldParams };
+      popConfigs = snap.popConfigs.map(p => ({ ...p }));
+      interactionMatrix = snap.interactionMatrix.map(r => r.slice());
+      mallLabels = (snap.mallLabels || []).map(m => ({ ...m }));
+      telemetryHistory = (snap.telemetryHistory || []).slice();
+      ledgerEntries = (snap.ledgerEntries || []).slice();
+      lastInterventionTick = snap.lastInterventionTick | 0;
+      baselineConnectivity = Number(snap.baselineConnectivity || 0);
+      adaptationSettledTick = snap.adaptationSettledTick;
+
+      agentCount = Math.min(MAX_AGENTS_TOTAL, snap.agentCount | 0);
+      for (let i = 0; i < agentCount; i++) {
+        agentX[i] = snap.agents.x[i];
+        agentY[i] = snap.agents.y[i];
+        agentA[i] = snap.agents.a[i];
+        agentPop[i] = snap.agents.p[i];
+      }
+
+      for (let i = 0; i < gridLen; i++) {
+        trail0[i] = (snap.fields.trail0[i] || 0) / 1000;
+        trail1[i] = (snap.fields.trail1[i] || 0) / 1000;
+        trail2[i] = (snap.fields.trail2[i] || 0) / 1000;
+        nutrientField[i] = (snap.fields.nutrient[i] || 0) / 1000;
+        repellentField[i] = (snap.fields.repellent[i] || 0) / 1000;
+        obstacleField[i] = snap.fields.obstacle[i] || 0;
+      }
+
+      computeTelemetry();
+      syncAllUI();
+      renderCanvas();
+      renderTelemetryChart();
+    }
+
+    function saveBranchBaseline() {
+      const snap = buildSnapshotObject();
+      branchBaseline = {
+        snap,
+        metrics: { ...currentMetrics }
+      };
+      const btn = document.getElementById('btnForkBranch');
+      if (btn) btn.disabled = false;
+      const st = document.getElementById('branchStatus');
+      if (st) st.textContent = `Baseline locked at tick ${tickCount} (Seed ${initialSeed} · PRNG 0x${prngState.toString(16)})`;
+      const grid = document.getElementById('branchGrid');
+      if (grid) grid.style.display = 'grid';
+      updateBranchComparisonUI();
+      logLedger(`BASELINE`, `Snapshot baseline saved at tick ${tickCount}`);
+      setStatus(`Matched-seed baseline snapshot saved.`);
+    }
+
+    function forkMatchedBranch() {
+      if (!branchBaseline) return;
+      restoreFromSnapshotObject(branchBaseline.snap);
+      logLedger(`BRANCH_FORK`, `Forked matched-seed branch from tick ${tickCount}`);
+      updateBranchComparisonUI();
+      setStatus(`Restored exact PRNG & field state from baseline — ready for comparative intervention.`);
+    }
+
+    function updateBranchComparisonUI() {
+      if (!branchBaseline) return;
+      const b = branchBaseline.metrics;
+      const dConn = currentMetrics.connectivity - b.connectivity;
+      const dLen = currentMetrics.length - b.length;
+      const elBC = document.getElementById('brBaseConn');
+      const elCC = document.getElementById('brCurrConn');
+      const elBL = document.getElementById('brBaseLen');
+      const elCL = document.getElementById('brCurrLen');
+      if (elBC) elBC.textContent = `${b.connectivity}%`;
+      if (elCC) elCC.textContent = `${currentMetrics.connectivity}% (${dConn >= 0 ? '+' : ''}${dConn}%)`;
+      if (elBL) elBL.textContent = `${b.length}`;
+      if (elCL) elCL.textContent = `${currentMetrics.length} (${dLen >= 0 ? '+' : ''}${dLen})`;
+    }
+
+    // =========================================================================
+    // UI EVENT HANDLERS (ALL TOP-LEVEL HOISTED FUNCTIONS)
+    // =========================================================================
+
+    function loadPreset(key) {
+      buildPresetWorld(key);
+      persistConfigState();
+      setStatus(`Loaded ${PRESETS[key].title}.`);
+    }
+
+    function togglePlay() {
+      isRunning = !isRunning;
+      const btn = document.getElementById('btnPlayPause');
+      if (btn) {
+        btn.textContent = isRunning ? `Pause` : `Play`;
+        btn.classList.toggle(`is-active`, isRunning);
+      }
+    }
+
+    function stepOnce() {
+      isRunning = false;
+      const btn = document.getElementById('btnPlayPause');
+      if (btn) {
+        btn.textContent = `Play`;
+        btn.classList.remove(`is-active`);
+      }
+      simulateStep(false);
+      computeTelemetry();
+      recordTelemetryPoint();
+      updateTelemetryUI();
+      renderCanvas();
+      renderTelemetryChart();
+    }
+
+    function handleReset(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirm Reset`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reset`;
+          }
+        }, 3200);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset`;
+      buildPresetWorld(currentPreset);
+      setStatus(`Specimen reset to tick 0 with seed ${initialSeed}.`);
+    }
+
+    function reseedAndRestart() {
+      initialSeed = ((Date.now() ^ (tickCount * 2654435761)) >>> 0) % 999999 + 1;
+      const seedEl = document.getElementById('seedInput');
+      if (seedEl) seedEl.value = initialSeed;
+      buildPresetWorld(currentPreset);
+      persistConfigState();
+      setStatus(`Generated fresh seed ${initialSeed}.`);
+    }
+
+    function applyCustomSeed(val) {
+      const parsed = Math.max(1, parseInt(val, 10) || 133742);
+      initialSeed = parsed;
+      buildPresetWorld(currentPreset);
+      persistConfigState();
+      setStatus(`Seed set to ${initialSeed}.`);
+    }
+
+    function setSimSpeed(val) {
+      simSpeed = parseFloat(val) || 1;
+    }
+
+    function setVizMode(mode) {
+      vizMode = mode;
+      document.querySelectorAll('[data-viz]').forEach(el => {
+        el.classList.toggle(`is-active`, el.dataset.viz === mode);
+      });
+      renderCanvas();
+      persistConfigState();
+    }
+
+    function toggleMallOverlay(checked) {
+      showMallOverlay = !!checked;
+      renderCanvas();
+    }
+
+    function toggleGraphOverlay(checked) {
+      showGraphOverlay = !!checked;
+      const bar = document.getElementById('graphWarningBar');
+      if (bar) bar.classList.toggle(`is-visible`, showGraphOverlay);
+      renderCanvas();
+    }
+
+    function setPaintTool(tool) {
+      paintTool = tool;
+      document.querySelectorAll('[data-tool]').forEach(el => {
+        el.classList.toggle(`is-active`, el.dataset.tool === tool);
+      });
+    }
+
+    function setBrushPop(val) {
+      brushPop = Math.max(0, Math.min(2, parseInt(val, 10) || 0));
+    }
+
+    function setBrushRadius(val) {
+      brushRadius = parseInt(val, 10) || 8;
+      const lbl = document.getElementById('lblBrushRadius');
+      if (lbl) lbl.textContent = brushRadius;
+    }
+
+    function setBrushStrength(val) {
+      brushStrength = parseFloat(val) || 1.0;
+      const lbl = document.getElementById('lblBrushStrength');
+      if (lbl) lbl.textContent = brushStrength.toFixed(1);
+    }
+
+    function selectEditPop(idx) {
+      editPopIdx = idx;
+      document.querySelectorAll('.pop-tab').forEach(el => {
+        el.classList.toggle(`is-active`, parseInt(el.dataset.pop, 10) === idx);
+      });
+      const badge = document.getElementById('activePopBadge');
+      if (badge) {
+        badge.textContent = popConfigs[idx].name.toUpperCase();
+        badge.style.color = idx === 0 ? `var(--secondary)` : idx === 1 ? `var(--violet)` : `var(--primary)`;
+      }
+      syncPopulationInputs();
+    }
+
+    function applyPopParam(field, numVal) {
+      if (field === `count`) {
+        reconcilePopulationCount(editPopIdx, numVal);
+      } else {
+        popConfigs[editPopIdx][field] = numVal;
+      }
+      persistConfigState();
+    }
+
+    function onPopSlider(field, val) {
+      const num = parseFloat(val);
+      const mapIds = {
+        count: `numPopCount`,
+        sensorAngle: `numSensorAngle`,
+        sensorDist: `numSensorDist`,
+        turnAngle: `numTurnAngle`,
+        moveSpeed: `numMoveSpeed`,
+        deposition: `numDeposition`,
+        noise: `numNoise`
+      };
+      const el = document.getElementById(mapIds[field]);
+      if (el) el.value = num;
+      applyPopParam(field, num);
+    }
+
+    function onPopNumber(field, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      const mapIds = {
+        count: `slPopCount`,
+        sensorAngle: `slSensorAngle`,
+        sensorDist: `slSensorDist`,
+        turnAngle: `slTurnAngle`,
+        moveSpeed: `slMoveSpeed`,
+        deposition: `slDeposition`,
+        noise: `slNoise`
+      };
+      const el = document.getElementById(mapIds[field]);
+      if (el) el.value = num;
+      applyPopParam(field, num);
+    }
+
+    function onFieldSlider(field, val) {
+      const num = parseFloat(val);
+      fieldParams[field] = num;
+      const id = field === `diffusion` ? `numDiffusion` : `numDecay`;
+      const el = document.getElementById(id);
+      if (el) el.value = num;
+      persistConfigState();
+    }
+
+    function onFieldNumber(field, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      fieldParams[field] = num;
+      const id = field === `diffusion` ? `slDiffusion` : `slDecay`;
+      const el = document.getElementById(id);
+      if (el) el.value = num;
+      persistConfigState();
+    }
+
+    function changeGridResolution(val) {
+      const parts = val.split('x');
+      const w = parseInt(parts[0], 10) || 240;
+      const h = parseInt(parts[1], 10) || 180;
+      allocateGridBuffers(w, h);
+      buildPresetWorld(currentPreset);
+      persistConfigState();
+      setStatus(`Grid resolution reallocated to ${w}×${h}.`);
+    }
+
+    function updateMatrix(r, c, val) {
+      const num = Math.max(-2, Math.min(2, parseFloat(val) || 0));
+      interactionMatrix[r][c] = num;
+      persistConfigState();
+    }
+
+    function applyMatrixPreset(mode) {
+      if (mode === `cooperate`) {
+        interactionMatrix = [[1.0, 0.7, 0.7], [0.7, 1.0, 0.7], [0.7, 0.7, 1.0]];
+      } else if (mode === `compete`) {
+        interactionMatrix = [[1.0, -0.7, -0.7], [-0.7, 1.0, -0.7], [-0.7, -0.7, 1.0]];
+      } else {
+        interactionMatrix = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+      }
+      syncMatrixInputs();
+      markIntervention(`MATRIX_${mode.toUpperCase()}`, `Population interaction matrix set to ${mode}`);
+      persistConfigState();
+    }
+
+    // =========================================================================
+    // UI SYNC HELPERS
+    // =========================================================================
+
+    function syncPopulationInputs() {
+      const cfg = popConfigs[editPopIdx];
+      const pairs = [
+        [`slPopCount`, `numPopCount`, cfg.count],
+        [`slSensorAngle`, `numSensorAngle`, cfg.sensorAngle],
+        [`slSensorDist`, `numSensorDist`, cfg.sensorDist],
+        [`slTurnAngle`, `numTurnAngle`, cfg.turnAngle],
+        [`slMoveSpeed`, `numMoveSpeed`, cfg.moveSpeed],
+        [`slDeposition`, `numDeposition`, cfg.deposition],
+        [`slNoise`, `numNoise`, cfg.noise]
+      ];
+      for (let i = 0; i < pairs.length; i++) {
+        const s = document.getElementById(pairs[i][0]);
+        const n = document.getElementById(pairs[i][1]);
+        if (s) s.value = pairs[i][2];
+        if (n) n.value = pairs[i][2];
+      }
+    }
+
+    function syncMatrixInputs() {
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const el = document.getElementById(`mat_${r}_${c}`);
+          if (el) el.value = interactionMatrix[r][c].toFixed(2);
+        }
+      }
+    }
+
+    function syncAllUI() {
+      const p = PRESETS[currentPreset] || PRESETS.food_court;
+      document.querySelectorAll('.preset-pill').forEach(el => {
+        el.classList.toggle(`is-active`, el.dataset.preset === currentPreset);
+      });
+      const tag = document.getElementById('presetTag');
+      if (tag) tag.textContent = `ACTIVE: ${p.title.toUpperCase()}`;
+      const brief = document.getElementById('presetBrief');
+      if (brief) brief.innerHTML = p.desc;
+      const spec = document.getElementById('hdrSpecimen');
+      if (spec) spec.textContent = p.id;
+      const seedIn = document.getElementById('seedInput');
+      if (seedIn) seedIn.value = initialSeed;
+      const resSel = document.getElementById('gridResSelect');
+      if (resSel) resSel.value = `${gridW}x${gridH}`;
+
+      const slDiff = document.getElementById('slDiffusion');
+      const numDiff = document.getElementById('numDiffusion');
+      const slDec = document.getElementById('slDecay');
+      const numDec = document.getElementById('numDecay');
+      if (slDiff) slDiff.value = fieldParams.diffusion;
+      if (numDiff) numDiff.value = fieldParams.diffusion;
+      if (slDec) slDec.value = fieldParams.decay;
+      if (numDec) numDec.value = fieldParams.decay;
+
+      selectEditPop(editPopIdx);
+      syncMatrixInputs();
+      updateHeaderReadout();
+      updateTelemetryUI();
+      renderLedger();
+    }
+
+    function updateHeaderReadout() {
+      const s = document.getElementById('hdrSeed');
+      const t = document.getElementById('hdrTick');
+      const p = document.getElementById('hdrPerf');
+      const a = document.getElementById('hdrAgents');
+      if (s) s.textContent = initialSeed;
+      if (t) t.textContent = tickCount;
+      if (p) p.textContent = `${measuredFps} / ${lastStepMs.toFixed(1)}ms`;
+      if (a) a.textContent = agentCount.toLocaleString();
+    }
+
+    function updateTelemetryUI() {
+      const m = currentMetrics;
+      const kConn = document.getElementById('kpiConn');
+      const kConnSub = document.getElementById('kpiConnSub');
+      const kDens = document.getElementById('kpiDensity');
+      const kLen = document.getElementById('kpiLength');
+      const kRed = document.getElementById('kpiRedundancy');
+      const kCov = document.getElementById('kpiCoverage');
+      const kAdapt = document.getElementById('kpiAdapt');
+      const kRec = document.getElementById('kpiRecovery');
+      const gInline = document.getElementById('graphStatsInline');
+
+      if (kConn) kConn.textContent = `${m.connectivity}%`;
+      if (kConnSub) kConnSub.textContent = `${m.linkedClusters} / ${m.totalClusters} food clusters linked`;
+      if (kDens) kDens.textContent = `${m.density.toFixed(1)}%`;
+      if (kLen) kLen.textContent = `${m.length}`;
+      if (kRed) kRed.textContent = m.redundancy.toFixed(2);
+      if (kCov) kCov.textContent = `${Math.round(m.coverage)}%`;
+
+      const elapsed = tickCount - lastInterventionTick;
+      if (kAdapt) {
+        kAdapt.textContent = adaptationSettledTick !== null ? `${adaptationSettledTick}t` : `${elapsed}t…`;
+      }
+      if (kRec) {
+        const recPct = baselineConnectivity > 0 ? Math.min(100, Math.round((m.connectivity / baselineConnectivity) * 100)) : 100;
+        kRec.textContent = baselineConnectivity > 0 ? `Recovery: ${recPct}% of baseline` : `Baseline tracking`;
+      }
+      if (gInline) {
+        gInline.textContent = `V: ${m.graphV} · E: ${m.graphE} · C: ${m.graphC}`;
+      }
+      updateBranchComparisonUI();
+    }
+
+    function renderLedger() {
+      const body = document.getElementById('ledgerBody');
+      const cnt = document.getElementById('ledgerCount');
+      if (cnt) cnt.textContent = `${ledgerEntries.length} entries`;
+      if (!body) return;
+      body.innerHTML = ledgerEntries.slice(0, 60).map(ev => (
+        `<tr><td>${ev.tick}</td><td><strong>${ev.type}</strong> — ${ev.details}</td><td>${ev.conn}%</td><td>${ev.density}%</td></tr>`
+      )).join('');
+    }
+
+    function setStatus(msg) {
+      const el = document.getElementById('statusMessage');
+      if (el) el.textContent = msg;
+    }
+
+    // =========================================================================
+    // JSON SNAPSHOT & CSV EXPORTS (USING notebookAppApi WHEN PRESENT)
+    // =========================================================================
+
+    function triggerDownload(content, contentType, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType,
+          encoding: `UTF-8`,
+          filename
+        });
+        return;
+      }
+      const blob = new Blob([content], { type: contentType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSnapshotJSON() {
+      const snap = buildSnapshotObject();
+      const jsonStr = JSON.stringify(snap);
+      triggerDownload(jsonStr, `text/plain`, `DOQS_${snap.specimenId}_tick${tickCount}.json`);
+      logLedger(`EXPORT_JSON`, `Exported full JSON snapshot (Seed ${initialSeed})`);
+      setStatus(`Snapshot JSON exported (includes PRNG state 0x${prngState.toString(16)}).`);
+    }
+
+    function triggerImportJSON() {
+      const inp = document.getElementById('jsonImportInput');
+      if (inp) inp.click();
+    }
+
+    function handleImportJSON(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          restoreFromSnapshotObject(parsed);
+          logLedger(`IMPORT_JSON`, `Restored snapshot at tick ${tickCount} (Seed ${initialSeed})`);
+          setStatus(`Snapshot restored from ${file.name}.`);
+        } catch (err) {
+          setStatus(`Failed to parse snapshot JSON: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+      input.value = ``;
+    }
+
+    function exportTelemetryCSV() {
+      const header = `tick,connectivity_pct,trail_density_pct,network_length,redundancy,nutrient_coverage_pct\n`;
+      const rows = telemetryHistory.map(r =>
+        `${r.tick},${r.conn},${r.density.toFixed(2)},${r.length},${r.redundancy.toFixed(4)},${r.coverage.toFixed(2)}`
+      ).join(`\n`);
+      triggerDownload(header + rows, `text/csv`, `DOQS_${currentPreset}_telemetry.csv`);
+      setStatus(`Telemetry CSV exported (${telemetryHistory.length} rows).`);
+    }
+
+    function exportLedgerCSV() {
+      const header = `tick,event_type,details,connectivity_pct,trail_density_pct,seed\n`;
+      const rows = ledgerEntries.map(e =>
+        `${e.tick},"${e.type}","${String(e.details).replace(/"/g, '""')}",${e.conn},${e.density},${e.seed}`
+      ).join(`\n`);
+      triggerDownload(header + rows, `text/csv`, `DOQS_${currentPreset}_ledger.csv`);
+      setStatus(`Intervention ledger CSV exported (${ledgerEntries.length} rows).`);
+    }
+
+    // =========================================================================
+    // SHIM STATE PERSISTENCE (STRUCTURAL PARAMS ONLY — ZERO IMAGES/BLOBS)
+    // =========================================================================
+
+    async function persistConfigState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          preset: currentPreset,
+          seed: initialSeed,
+          vizMode,
+          gridW,
+          gridH,
+          fieldParams,
+          popConfigs,
+          interactionMatrix
+        });
+      } catch (e) {
+        // Ignore transient persistence errors
+      }
+    }
+
+    async function initApp() {
+      syncPaletteFromCSS();
+      setupCanvasPointer();
+
+      let restored = null;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          restored = await window.notebookAppApi.getAppState();
+        } catch (e) {
+          restored = null;
+        }
+      }
+
+      if (restored && restored.preset && PRESETS[restored.preset]) {
+        initialSeed = restored.seed || 133742;
+        if (restored.gridW && restored.gridH) {
+          allocateGridBuffers(restored.gridW, restored.gridH);
+        } else {
+          allocateGridBuffers(240, 180);
+        }
+        buildPresetWorld(restored.preset);
+        if (restored.popConfigs) {
+          popConfigs = restored.popConfigs;
+          for (let p = 0; p < 3; p++) {
+            reconcilePopulationCount(p, popConfigs[p].count);
+          }
+        }
+        if (restored.fieldParams) fieldParams = restored.fieldParams;
+        if (restored.interactionMatrix) interactionMatrix = restored.interactionMatrix;
+        if (restored.vizMode) setVizMode(restored.vizMode);
+        syncAllUI();
+      } else {
+        allocateGridBuffers(240, 180);
+        buildPresetWorld(`food_court`);
+      }
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(mainLoop);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

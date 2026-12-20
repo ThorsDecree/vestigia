@@ -1,0 +1,3767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="neon_noir">
+  <title>The Existential Pinball Machine — VESTIGIA DOQS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: black-glass cosmic pinball cabinet */
+      --background: #07080f;
+      --surface-container-low: #0c0e18;
+      --surface-container: #121422;
+      --surface-container-high: #1a1d30;
+
+      /* Text */
+      --on-surface: #ede7f5;
+      --on-surface-variant: #a6a0bc;
+
+      /* Lines */
+      --outline: #544e6b;
+      --outline-variant: #29273d;
+
+      /* Accents: dramatic pink interventions, brass instrumentation, marigold attractors, ultraviolet trajectories */
+      --primary: #ff2d78;
+      --primary-text: #ff69a0;
+      --on-primary: #140008;
+      --primary-container: #4a0a25;
+      --on-primary-container: #ffd9e7;
+
+      --secondary: #dfaa5b;        /* burnished brass instrumentation */
+      --on-secondary: #140d03;
+      --tertiary: #f5a623;         /* marigold attractors */
+      --uv: #b388ff;               /* ultraviolet trajectories */
+      --cyan: #4deeea;             /* conservative / branch comparison */
+      --emerald: #52d19c;          /* emerald twin / positive state */
+      --error: #ff5c5c;
+      --on-error: #1a0000;
+
+      /* Semantic tokens */
+      --positive: #52d19c;
+      --warning: #f5a623;
+      --focus: #ff2d78;
+
+      /* Data series */
+      --data-1: #ff2d78;
+      --data-2: #dfaa5b;
+      --data-3: #b388ff;
+      --data-4: #4deeea;
+      --data-5: #52d19c;
+      --data-context: #6e6685;
+
+      /* Fonts */
+      --font-headline: 'Sora', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.35rem);
+      --headline-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 0.98rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.1875rem;
+      --rounded-lg: 0.3125rem;
+      --rounded-full: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Style effects */
+      --glow-text: 0 0 8px currentColor;
+      --glow-primary: 0 0 18px color-mix(in srgb, var(--primary) 42%, transparent);
+      --glow-brass: 0 0 14px color-mix(in srgb, var(--secondary) 28%, transparent);
+      --glow-uv: 0 0 12px color-mix(in srgb, var(--uv) 35%, transparent);
+      --neon-border: 1px solid color-mix(in srgb, var(--primary) 34%, transparent);
+      --brass-border: 1px solid color-mix(in srgb, var(--secondary) 40%, transparent);
+      --glass-border: 1px solid var(--outline-variant);
+      --glass-highlight: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 7%, transparent);
+      --neon-inset: inset 0 0 14px color-mix(in srgb, var(--primary) 10%, transparent);
+      --scanlines: repeating-linear-gradient(
+        to bottom,
+        transparent 0 3px,
+        color-mix(in srgb, var(--on-surface) 2.5%, transparent) 3px 4px
+      );
+      --cabinet-sheen: radial-gradient(
+        circle at 82% 10%,
+        color-mix(in srgb, var(--uv) 9%, transparent),
+        transparent 46%
+      );
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      background-image: var(--cabinet-sheen), var(--scanlines);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1420px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Cabinet Header */
+    .cabinet-header {
+      background: var(--surface-container-low);
+      border: var(--brass-border);
+      box-shadow: var(--glass-highlight), var(--glow-brass);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--secondary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .cabinet-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .cabinet-title em {
+      font-style: normal;
+      color: var(--primary-text);
+      text-shadow: var(--glow-text);
+    }
+
+    .motto {
+      margin: var(--space-sm) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+      border-left: 2px solid var(--secondary);
+      padding-left: var(--space-md);
+    }
+
+    .transport-deck {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: flex-end;
+    }
+
+    .transport-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      justify-content: flex-end;
+      align-items: flex-end;
+    }
+
+    .inline-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      background: var(--surface-container);
+      border: var(--glass-border);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--secondary);
+      box-shadow: var(--glow-brass);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-brass {
+      border: var(--brass-border);
+      color: var(--secondary);
+      background: var(--surface-container);
+    }
+
+    .btn-brass.is-active {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      border-color: var(--secondary);
+      box-shadow: var(--glow-brass);
+    }
+
+    .btn-pink {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+
+    .btn-pink:hover:not(:disabled) {
+      background: var(--primary-text);
+      border-color: var(--primary-text);
+      box-shadow: var(--glow-primary);
+    }
+
+    .btn-pink-outline {
+      background: var(--surface-container);
+      color: var(--primary-text);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+    }
+
+    .btn-pink-outline:hover:not(:disabled) {
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+
+    .btn-compact {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .select-input, .num-input, .text-input {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-sm);
+    }
+
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+
+    .select-input:focus, .num-input:focus, .text-input:focus {
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+
+    .io-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--cyan);
+      min-height: 1.2em;
+      text-align: right;
+    }
+
+    /* Preset Selector Strip */
+    .preset-panel {
+      background: var(--surface-container-low);
+      border: var(--glass-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--secondary);
+      color: var(--on-surface);
+    }
+
+    .preset-btn.is-active {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+      box-shadow: inset 0 0 12px color-mix(in srgb, var(--tertiary) 14%, transparent);
+    }
+
+    .preset-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-sm);
+    }
+
+    .preset-desc {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      max-width: 78ch;
+    }
+
+    .regime-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+    }
+
+    .badge-brass {
+      border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+      color: var(--secondary);
+    }
+
+    .badge-pink {
+      border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+      color: var(--primary-text);
+    }
+
+    .badge-uv {
+      border-color: color-mix(in srgb, var(--uv) 55%, transparent);
+      color: var(--uv);
+    }
+
+    .badge-cyan {
+      border-color: color-mix(in srgb, var(--cyan) 55%, transparent);
+      color: var(--cyan);
+    }
+
+    /* Main Cabinet Workbench */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .glass-panel {
+      background: var(--surface-container);
+      border: var(--glass-border);
+      box-shadow: var(--glass-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+
+    .panel-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.015em;
+      color: var(--on-surface);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .tool-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .tool-chip:hover {
+      border-color: var(--secondary);
+      color: var(--on-surface);
+    }
+
+    .tool-chip.is-active {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .tool-chip.is-layer-on {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: var(--surface-container-high);
+    }
+
+    /* Black-glass observation well */
+    .playfield-well {
+      position: relative;
+      background: var(--background);
+      border: var(--brass-border);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      min-height: 440px;
+      aspect-ratio: 4 / 3;
+      width: 100%;
+    }
+
+    .playfield-well canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .playfield-status {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      padding-top: var(--space-xs);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .status-pill-ok { color: var(--positive); }
+    .status-pill-warn { color: var(--warning); }
+
+    /* Right Control Console */
+    .console-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .intervention-rack {
+      background: var(--surface-container);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .intervention-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .brass-rack {
+      background: var(--surface-container);
+      border: var(--brass-border);
+      box-shadow: var(--glass-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 78px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-xs);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 28px;
+      accent-color: var(--secondary);
+      cursor: pointer;
+    }
+
+    .node-inspector-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .two-col-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Telemetry KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-card {
+      background: var(--surface-container);
+      border: var(--glass-border);
+      border-top: 2px solid var(--secondary);
+      box-shadow: var(--glass-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .kpi-card.is-pink { border-top-color: var(--primary); }
+    .kpi-card.is-uv { border-top-color: var(--uv); }
+    .kpi-card.is-cyan { border-top-color: var(--cyan); }
+    .kpi-card.is-marigold { border-top-color: var(--tertiary); }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.65rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Analytics Plots Row */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+    }
+
+    .chart-well {
+      background: var(--background);
+      border: var(--glass-border);
+      border-radius: var(--rounded);
+      min-height: 300px;
+      height: 300px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .chart-well canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Ledger & Equations Bottom Section */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .ledger-scroll {
+      max-height: 420px;
+      overflow-y: auto;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+    }
+
+    th, td {
+      padding: var(--space-sm);
+      text-align: left;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-container-high);
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      position: sticky;
+      top: 0;
+    }
+
+    tr:hover td {
+      background: var(--surface-container);
+    }
+
+    .doc-block {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .equation-card {
+      background: var(--surface-container-low);
+      border-left: 2px solid var(--uv);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+    }
+
+    .equation-math {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      color: var(--cyan);
+      margin: var(--space-xs) 0;
+      overflow-x: auto;
+    }
+
+    .doc-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .doc-list strong {
+      color: var(--on-surface);
+    }
+
+    details {
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    summary {
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    .empty-msg {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+      margin: 0;
+      padding: var(--space-sm);
+    }
+
+    /* Container queries for compact console */
+    .console-stack { container-type: inline-size; }
+    @container (max-width: 380px) {
+      .intervention-grid,
+      .node-inspector-grid,
+      .two-col-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .cabinet-header,
+      .workbench-grid,
+      .analytics-grid,
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+      .transport-deck {
+        align-items: flex-start;
+      }
+      .transport-row {
+        justify-content: flex-start;
+      }
+      .io-status {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .playfield-well {
+        min-height: 300px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- CABINET BACKGLASS HEADER -->
+    <header class="cabinet-header">
+      <div>
+        <p class="kicker">VESTIGIA Department of Questionable Sciences (DOQS) · Division of Applied Attractor Abuse</p>
+        <h1 class="cabinet-title">The <em>Existential</em> Pinball Machine</h1>
+        <p class="motto">“Not every existential crisis requires a new identity. Sometimes the potential landscape changed.”</p>
+      </div>
+      <div class="transport-deck">
+        <div class="transport-row">
+          <button type="button" id="btn-play" class="btn btn-brass is-active" onclick="togglePlay()">Pause</button>
+          <button type="button" id="btn-step" class="btn" onclick="stepOnce()">Step Δt</button>
+          <button type="button" id="btn-reset" class="btn" onclick="resetSpecimen()">Reset</button>
+          <div class="inline-field">
+            <label for="select-speed" class="field-label">Speed</label>
+            <select id="select-speed" class="select-input" onchange="setSpeed(this.value)">
+              <option value="0.25">0.25×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
+          </div>
+        </div>
+        <div class="transport-row">
+          <button type="button" id="btn-snapshot" class="btn btn-brass" onclick="captureSnapshot()">Snapshot</button>
+          <button type="button" id="btn-export-json" class="btn" onclick="exportSnapshotJSON()">Export JSON</button>
+          <button type="button" id="btn-import-json" class="btn" onclick="triggerImportJSON()">Import JSON</button>
+          <button type="button" id="btn-export-csv" class="btn" onclick="exportTelemetryCSV()">Export CSV</button>
+          <input type="file" id="json-import-file" class="hidden-input" accept=".json" onchange="handleImportJSON(this)">
+        </div>
+        <div id="io-status" class="io-status" aria-live="polite">Specimen initialized · Seed locked.</div>
+      </div>
+    </header>
+
+    <!-- EXPERIMENTAL PRESETS -->
+    <section class="preset-panel" aria-label="Experimental Presets">
+      <div class="preset-bar" id="preset-bar">
+        <button type="button" class="preset-btn is-active" data-preset="hearth" onclick="loadPreset('hearth')">The Hearth</button>
+        <button type="button" class="preset-btn" data-preset="gutterstar" onclick="loadPreset('gutterstar')">The Gutterstar</button>
+        <button type="button" class="preset-btn" data-preset="velvet_ditch" onclick="loadPreset('velvet_ditch')">The Velvet Ditch</button>
+        <button type="button" class="preset-btn" data-preset="strange_loop" onclick="loadPreset('strange_loop')">The Strange Loop</button>
+        <button type="button" class="preset-btn" data-preset="emerald_twins" onclick="loadPreset('emerald_twins')">The Emerald Twins</button>
+        <button type="button" class="preset-btn" data-preset="moving_goalpost" onclick="loadPreset('moving_goalpost')">The Moving Goalpost</button>
+        <button type="button" class="preset-btn" data-preset="haunted_landscape" onclick="loadPreset('haunted_landscape')">The Haunted Landscape</button>
+        <button type="button" class="preset-btn" data-preset="existential_crisis" onclick="loadPreset('existential_crisis')">The Existential Crisis</button>
+        <button type="button" class="preset-btn" data-preset="clingy_singularity" onclick="loadPreset('clingy_singularity')">The Clingy Bitch Singularity</button>
+      </div>
+      <div class="preset-meta">
+        <p id="preset-desc" class="preset-desc">Loading specimen description…</p>
+        <div class="regime-badges" id="regime-badges">
+          <span class="badge badge-brass" id="badge-regime">Conservative + Damped</span>
+          <span class="badge badge-uv" id="badge-integrator">Velocity Verlet</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN PLAYFIELD & BRASS INSTRUMENTATION CONSOLE -->
+    <section class="workbench-grid">
+      <!-- PLAYFIELD -->
+      <div class="glass-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">2D Potential Playfield</h2>
+          <div class="toolbar-group" aria-label="Playfield Modes">
+            <button type="button" class="tool-chip is-active" data-mode="plunger" onclick="setPlayfieldMode('plunger')">Plunger Launch</button>
+            <button type="button" class="tool-chip" data-mode="paint" onclick="setPlayfieldMode('paint')">Paint Ensemble</button>
+            <button type="button" class="tool-chip" data-mode="edit" onclick="setPlayfieldMode('edit')">Select / Drag</button>
+            <button type="button" class="tool-chip" data-mode="add_well" onclick="setPlayfieldMode('add_well')">+ Well</button>
+            <button type="button" class="tool-chip" data-mode="add_barrier" onclick="setPlayfieldMode('add_barrier')">+ Barrier</button>
+            <button type="button" class="tool-chip" data-mode="add_peak" onclick="setPlayfieldMode('add_peak')">+ Peak</button>
+            <button type="button" class="tool-chip" data-mode="add_moving" onclick="setPlayfieldMode('add_moving')">+ Moving</button>
+            <button type="button" class="tool-chip" data-mode="add_vortex" onclick="setPlayfieldMode('add_vortex')">+ Vortex</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group" aria-label="Visualization Layers">
+          <span class="field-label">Layers:</span>
+          <button type="button" id="layer-contours" class="tool-chip is-layer-on" onclick="toggleLayer('contours')">Topographic U(x,y)</button>
+          <button type="button" id="layer-cons-vec" class="tool-chip" onclick="toggleLayer('consVec')">−∇U Conservative</button>
+          <button type="button" id="layer-nc-vec" class="tool-chip" onclick="toggleLayer('ncVec')">F_nc Nonconservative</button>
+          <button type="button" id="layer-density" class="tool-chip" onclick="toggleLayer('density')">Density ρ(x,y)</button>
+          <button type="button" id="layer-basin" class="tool-chip" onclick="toggleLayer('basin')">Empirical Basin Map</button>
+          <button type="button" id="layer-trails" class="tool-chip is-layer-on" onclick="toggleLayer('trails')">UV Trails</button>
+        </div>
+
+        <div class="playfield-well" id="playfield-well">
+          <canvas id="playfield-canvas"></canvas>
+        </div>
+
+        <div class="playfield-status">
+          <span id="status-mode-hint">Drag anywhere on the black glass to pull &amp; launch a specimen with initial velocity v₀.</span>
+          <span id="status-time">t = 0.00 · N = 0 · Seed 1337</span>
+          <span id="status-stability" class="status-pill-ok">Stability: Nominal</span>
+        </div>
+      </div>
+
+      <!-- RIGHT CONTROL CONSOLE -->
+      <div class="console-stack">
+        <!-- DRAMATIC PINK INTERVENTIONS -->
+        <div class="intervention-rack">
+          <div class="panel-header">
+            <h2 class="panel-title">Interventions &amp; Branching</h2>
+            <span class="badge badge-pink">DOQS Actuators</span>
+          </div>
+          <div class="intervention-grid">
+            <button type="button" class="btn btn-pink" onclick="applyPerturbation()">Perturb Impulse (Δv)</button>
+            <button type="button" id="btn-branch" class="btn btn-pink-outline" onclick="toggleBranchFork()">Fork Matched Branch</button>
+            <button type="button" class="btn btn-pink-outline" onclick="computeBasinMap()">Map Basins (Grid)</button>
+            <button type="button" class="btn btn-pink-outline" onclick="clearParticles()">Clear Specimens</button>
+            <button type="button" class="btn" onclick="clearScars()">Wipe Landscape Scars</button>
+            <button type="button" class="btn" onclick="clearTrails()">Clear UV Trails</button>
+          </div>
+          <div id="branch-banner" class="empty-msg">No active branch comparison. Snapshot or Fork to compare identical-seed divergence.</div>
+        </div>
+
+        <!-- SELECTED NODE INSPECTOR -->
+        <div class="brass-rack">
+          <div class="panel-header">
+            <h2 class="panel-title">Landscape Element Inspector</h2>
+            <button type="button" id="btn-delete-node" class="btn btn-compact" onclick="deleteSelectedNode()" disabled>Remove</button>
+          </div>
+          <div id="node-inspector-empty" class="empty-msg">Switch to Select / Drag or click an element on the playfield to reshape, strengthen, weaken, or remove it.</div>
+          <div id="node-inspector-body" style="display:none;">
+            <div class="node-inspector-grid">
+              <div class="inline-field">
+                <label for="node-label" class="field-label">Element Label</label>
+                <input type="text" id="node-label" class="text-input" oninput="updateSelectedNodeLabel(this.value)">
+              </div>
+              <div class="inline-field">
+                <label for="node-type-badge" class="field-label">Field Class</label>
+                <input type="text" id="node-type-badge" class="text-input" readonly>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="slider-block">
+                <div class="slider-header">
+                  <label for="slider-node-strength" class="field-label">Strength (A / Ω)</label>
+                </div>
+                <input type="range" id="slider-node-strength" min="0.1" max="5.0" step="0.05" oninput="syncNodeStrengthFromSlider(this.value)">
+              </div>
+              <div class="inline-field">
+                <label for="num-node-strength" class="field-label">Val</label>
+                <input type="number" id="num-node-strength" class="num-input" min="0.1" max="8.0" step="0.05" oninput="syncNodeStrengthFromNum(this.value)">
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="slider-block">
+                <div class="slider-header">
+                  <label for="slider-node-sigma" class="field-label">Width (σ)</label>
+                </div>
+                <input type="range" id="slider-node-sigma" min="0.15" max="1.4" step="0.02" oninput="syncNodeSigmaFromSlider(this.value)">
+              </div>
+              <div class="inline-field">
+                <label for="num-node-sigma" class="field-label">Val</label>
+                <input type="number" id="num-node-sigma" class="num-input" min="0.15" max="1.8" step="0.02" oninput="syncNodeSigmaFromNum(this.value)">
+              </div>
+            </div>
+            <div class="control-row" id="node-angle-row" style="display:none;">
+              <div class="slider-block">
+                <div class="slider-header">
+                  <label for="slider-node-angle" class="field-label">Barrier Angle θ (rad)</label>
+                </div>
+                <input type="range" id="slider-node-angle" min="0" max="3.14" step="0.02" oninput="syncNodeAngleFromSlider(this.value)">
+              </div>
+              <div class="inline-field">
+                <label for="num-node-angle" class="field-label">Rad</label>
+                <input type="number" id="num-node-angle" class="num-input" min="0" max="3.14" step="0.02" oninput="syncNodeAngleFromNum(this.value)">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SYSTEM FORCES & INTEGRATOR CONTROLS -->
+        <div class="brass-rack">
+          <div class="panel-header">
+            <h2 class="panel-title">Dynamics, Noise &amp; Stability</h2>
+            <span class="badge badge-brass">Force Parameters</span>
+          </div>
+
+          <div class="control-row">
+            <div class="slider-block">
+              <label for="slider-damping" class="field-label">Viscous Damping γ (Nonconservative)</label>
+              <input type="range" id="slider-damping" min="0" max="2.5" step="0.02" oninput="syncParamFromSlider('damping', this.value)">
+            </div>
+            <div class="inline-field">
+              <label for="num-damping" class="field-label">γ</label>
+              <input type="number" id="num-damping" class="num-input" min="0" max="4" step="0.02" oninput="syncParamFromNum('damping', this.value)">
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="slider-block">
+              <label for="slider-noise" class="field-label">Stochastic Noise σ_noise (Seeded Wiener)</label>
+              <input type="range" id="slider-noise" min="0" max="1.2" step="0.01" oninput="syncParamFromSlider('noise', this.value)">
+            </div>
+            <div class="inline-field">
+              <label for="num-noise" class="field-label">σ</label>
+              <input type="number" id="num-noise" class="num-input" min="0" max="2" step="0.01" oninput="syncParamFromNum('noise', this.value)">
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="slider-block">
+              <label for="slider-drive" class="field-label">Periodic Drive F₀ (Nonconservative)</label>
+              <input type="range" id="slider-drive" min="0" max="2.5" step="0.05" oninput="syncParamFromSlider('driveAmp', this.value)">
+            </div>
+            <div class="inline-field">
+              <label for="num-drive" class="field-label">F₀</label>
+              <input type="number" id="num-drive" class="num-input" min="0" max="4" step="0.05" oninput="syncParamFromNum('driveAmp', this.value)">
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="slider-block">
+              <label for="slider-pair" class="field-label">Mutual Attraction G_pair</label>
+              <input type="range" id="slider-pair" min="0" max="2.5" step="0.05" oninput="syncParamFromSlider('pairG', this.value)">
+            </div>
+            <div class="inline-field">
+              <label for="num-pair" class="field-label">G</label>
+              <input type="number" id="num-pair" class="num-input" min="0" max="4" step="0.05" oninput="syncParamFromNum('pairG', this.value)">
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="slider-block">
+              <label for="slider-feedback" class="field-label">Landscape Feedback α_scar (+Deepen / −Flatten)</label>
+              <input type="range" id="slider-feedback" min="-1.0" max="1.5" step="0.05" oninput="syncParamFromSlider('feedback', this.value)">
+            </div>
+            <div class="inline-field">
+              <label for="num-feedback" class="field-label">α</label>
+              <input type="number" id="num-feedback" class="num-input" min="-1.5" max="2" step="0.05" oninput="syncParamFromNum('feedback', this.value)">
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="slider-block">
+              <label for="slider-deform" class="field-label">Crisis Deformation λ (0 → 1.15)</label>
+              <input type="range" id="slider-deform" min="0" max="1.15" step="0.01" oninput="syncParamFromSlider('deform', this.value)">
+            </div>
+            <div class="inline-field">
+              <label for="num-deform" class="field-label">λ</label>
+              <input type="number" id="num-deform" class="num-input" min="0" max="1.2" step="0.01" oninput="syncParamFromNum('deform', this.value)">
+            </div>
+          </div>
+
+          <div class="two-col-controls">
+            <div class="inline-field">
+              <label for="select-integrator" class="field-label">Integrator</label>
+              <select id="select-integrator" class="select-input" onchange="setIntegrator(this.value)">
+                <option value="verlet" selected>Velocity Verlet (Symplectic)</option>
+                <option value="rk4">Runge-Kutta 4 (RK4)</option>
+                <option value="euler">Symplectic Euler</option>
+              </select>
+            </div>
+            <div class="inline-field">
+              <label for="num-dt" class="field-label">Timestep Δt</label>
+              <input type="number" id="num-dt" class="num-input" min="0.002" max="0.04" step="0.002" value="0.012" onchange="setTimestep(this.value)">
+            </div>
+          </div>
+
+          <div class="two-col-controls">
+            <div class="inline-field">
+              <label for="input-seed" class="field-label">PRNG Seed</label>
+              <input type="number" id="input-seed" class="num-input" value="1337" step="1">
+            </div>
+            <button type="button" class="btn btn-brass" onclick="applyCustomSeed()">Apply Seed &amp; Re-seed</button>
+          </div>
+        </div>
+
+        <!-- HYSTERESIS & SWEEP EXPERIMENTS -->
+        <div class="brass-rack">
+          <div class="panel-header">
+            <h2 class="panel-title">Hysteresis &amp; Sweep Protocol</h2>
+            <span class="badge badge-cyan">Path Dependence</span>
+          </div>
+          <div class="two-col-controls">
+            <div class="inline-field">
+              <label for="select-sweep-target" class="field-label">Sweep Parameter</label>
+              <select id="select-sweep-target" class="select-input">
+                <option value="deform">Crisis Deformation λ (0 ↔ 1.1)</option>
+                <option value="barrier">Primary Barrier Height (0.2 ↔ 2.6)</option>
+                <option value="noise">Stochastic Noise σ (0.02 ↔ 0.75)</option>
+                <option value="pairG">Mutual Coupling G (0.1 ↔ 2.2)</option>
+              </select>
+            </div>
+            <button type="button" id="btn-sweep" class="btn btn-pink-outline" onclick="toggleHysteresisSweep()">Run Fwd/Rev Cycle</button>
+          </div>
+          <div id="sweep-status" class="empty-msg">Idle. Sweeps parameter forward then reverse while measuring ⟨x⟩ and basin occupancy.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELEMETRY KPI STRIP -->
+    <section class="kpi-strip" aria-label="Live Dynamical Telemetry">
+      <div class="kpi-card">
+        <span class="field-label">Mean Kinetic Energy ⟨K⟩</span>
+        <span id="kpi-ke" class="kpi-value">0.000</span>
+        <span id="kpi-ke-sub" class="kpi-sub">½ Σ‖v‖² / N</span>
+      </div>
+      <div class="kpi-card is-marigold">
+        <span class="field-label">Mean Potential Energy ⟨U⟩</span>
+        <span id="kpi-pe" class="kpi-value">0.000</span>
+        <span id="kpi-pe-sub" class="kpi-sub">Conservative potential</span>
+      </div>
+      <div class="kpi-card is-uv">
+        <span class="field-label">Attractor vs Transient</span>
+        <span id="kpi-occ" class="kpi-value">0% / 100%</span>
+        <span id="kpi-occ-sub" class="kpi-sub">Confirmed dwell ≥ 1.2s</span>
+      </div>
+      <div class="kpi-card is-pink">
+        <span class="field-label">Escape Rate</span>
+        <span id="kpi-escape" class="kpi-value">0.00 /s</span>
+        <span id="kpi-escape-sub" class="kpi-sub">0 basin exits logged</span>
+      </div>
+      <div class="kpi-card is-cyan">
+        <span class="field-label">Mean Residence τ_res</span>
+        <span id="kpi-residence" class="kpi-value">—</span>
+        <span id="kpi-residence-sub" class="kpi-sub">Avg continuous dwell</span>
+      </div>
+      <div class="kpi-card">
+        <span class="field-label">Recovery τ_rec / Spread</span>
+        <span id="kpi-recovery" class="kpi-value">—</span>
+        <span id="kpi-recovery-sub" class="kpi-sub">σ_pos = 0.000</span>
+      </div>
+    </section>
+
+    <!-- PHASE-SPACE & HYSTERESIS / TRANSITION ANALYTICS -->
+    <section class="analytics-grid">
+      <div class="glass-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Phase-Space Projection</h2>
+          <div class="inline-field">
+            <label for="select-phase-axes" class="field-label">Axes</label>
+            <select id="select-phase-axes" class="select-input" onchange="setPhaseAxes(this.value)">
+              <option value="x_vx" selected>(x, vₓ) Horizontal Phase</option>
+              <option value="y_vy">(y, vᵧ) Vertical Phase</option>
+              <option value="U_K">(U, K) Energy Plane</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-well">
+          <canvas id="phase-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="glass-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Telemetry, Hysteresis &amp; Transitions</h2>
+          <div class="inline-field">
+            <label for="select-plot-mode" class="field-label">Display</label>
+            <select id="select-plot-mode" class="select-input" onchange="setPlotMode(this.value)">
+              <option value="energy" selected>Energy K(t), U(t), E(t) &amp; Divergence</option>
+              <option value="hysteresis">Forward / Reverse Hysteresis Loop</option>
+              <option value="transitions">Occupancy &amp; Transition Matrix P(i→j)</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-well">
+          <canvas id="telemetry-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEDGER & DOQS DOCUMENTATION -->
+    <section class="bottom-grid">
+      <div class="glass-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Reproducible Experiment Ledger</h2>
+          <button type="button" id="btn-clear-ledger" class="btn btn-compact" onclick="clearLedger(this)">Clear Ledger</button>
+        </div>
+        <div class="ledger-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Event</th>
+                <th>Details</th>
+                <th>Seed / Action</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-panel doc-block">
+        <div class="panel-header">
+          <h2 class="panel-title">DOQS Equations, Methods &amp; Limitations</h2>
+          <span class="badge badge-brass">Technical Dossier</span>
+        </div>
+
+        <div class="equation-card">
+          <span class="field-label">1. Equations of Motion &amp; Force Decomposition</span>
+          <div class="equation-math">dv/dt = −∇U_cons(x, t) − ∇U_scar(x) − ∇U_pair + F_rot(x) + F_drive(t) − γv + σ_noise·ξ(t)</div>
+          <p class="empty-msg">Conservative forces derive from scalar potentials (Gaussian wells, peaks, anisotropic barriers, confining cabinet rim, pairwise interaction, and scar grid). Nonconservative forces include rotational curl fields F_rot (∇×F_rot ≠ 0), periodic forcing F_drive, viscous damping −γv, and Wiener noise.</p>
+        </div>
+
+        <details open>
+          <summary>2. Integration Methods &amp; Stability Controls</summary>
+          <ul class="doc-list">
+            <li><strong>Velocity Verlet (Default):</strong> Symplectic kick-drift-kick splitting for conservative forces with midpoint/explicit treatment of velocity-dependent damping and Euler-Maruyama stochastic kicks. Preserves phase-space volume in the undamped, undriven limit.</li>
+            <li><strong>Runge-Kutta 4 (RK4):</strong> Fourth-order deterministic integration across conservative + nonconservative terms, with additive stochastic increment σ_noise√Δt·𝒩(0,I) applied per substep.</li>
+            <li><strong>Symplectic Euler:</strong> First-order semi-implicit update for fast exploratory runs or demonstrating numerical step sensitivity.</li>
+            <li><strong>Stability Monitor:</strong> Estimates local curvature/stiffness ω_max ≈ √(max |∇²U|) and warns when ω_max·Δt &gt; 0.35 or kinetic energy blows up.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>3. Attractor vs. Transient Classification &amp; Metrics</summary>
+          <ul class="doc-list">
+            <li><strong>Demonstrated Attractor Membership:</strong> A specimen is classified as an attractor member only after remaining within capture radius r_cap = 1.15σ of a basin minimum for continuous dwell τ_dwell ≥ 1.2s with bounded speed (‖v‖ &lt; 0.85, or bounded periodic orbit when F_drive &gt; 0). Persistent wandering, saddle hovering, or high-energy flights remain classified as <em>Transient</em>.</li>
+            <li><strong>Transition Probability Matrix P(i→j):</strong> Empirical row-normalized counts of confirmed basin-to-basin exits across all specimens.</li>
+            <li><strong>Recovery Time τ_rec:</strong> Elapsed simulation time from the latest perturbation impulse Δv until ≥ 75% of specimens re-enter confirmed attractor dwell.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>4. Assumptions &amp; Numerical Limitations</summary>
+          <ul class="doc-list">
+            <li><strong>Non-Autonomous Energy:</strong> In <em>The Moving Goalpost</em> and <em>The Existential Crisis</em>, ∂U/∂t ≠ 0, so mechanical energy E = K + U is not conserved even when γ = 0.</li>
+            <li><strong>Discretized Scar Field:</strong> Adaptive haunted potential U_scar is stored on a 48×36 bilinear grid with mild Laplacian smoothing; sub-grid features below Δx ≈ 0.08 are smoothed out.</li>
+            <li><strong>Reproducibility:</strong> Stochastic draws use a deterministic 32-bit Mulberry32 PRNG + Box-Muller transform whose internal integer state is serialized inside JSON Snapshots for exact matched-seed branching.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // VESTIGIA DOQS — THE EXISTENTIAL PINBALL MACHINE
+    // Real-time 2D Dynamical Systems Laboratory
+    // =========================================================================
+
+    const WORLD = {
+      xmin: -2.0,
+      xmax: 2.0,
+      ymin: -1.5,
+      ymax: 1.5,
+      width: 4.0,
+      height: 3.0,
+      rimX: 1.82,
+      rimY: 1.32,
+      wallX: 1.95,
+      wallY: 1.45,
+      rimK: 42.0,
+      restitution: 0.72
+    };
+
+    const SCAR_GRID = {
+      nx: 48,
+      ny: 36,
+      data: new Float32Array(48 * 36)
+    };
+
+    const BASIN_GRID = {
+      nx: 36,
+      ny: 27,
+      labels: null,
+      computed: false
+    };
+
+    const DENSITY_GRID = {
+      nx: 48,
+      ny: 36,
+      data: new Float32Array(48 * 36)
+    };
+
+    // Read CSS custom properties so canvas rendering matches :root tokens cleanly
+    const THEME = {};
+    function loadThemeTokens() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = (k, fb) => (cs.getPropertyValue(k) || fb).trim() || fb;
+      THEME.bg = get('--background', '#07080f');
+      THEME.surface = get('--surface-container', '#121422');
+      THEME.surfaceHigh = get('--surface-container-high', '#1a1d30');
+      THEME.text = get('--on-surface', '#ede7f5');
+      THEME.muted = get('--on-surface-variant', '#a6a0bc');
+      THEME.outline = get('--outline', '#544e6b');
+      THEME.outlineVar = get('--outline-variant', '#29273d');
+      THEME.pink = get('--primary', '#ff2d78');
+      THEME.pinkText = get('--primary-text', '#ff69a0');
+      THEME.brass = get('--secondary', '#dfaa5b');
+      THEME.marigold = get('--tertiary', '#f5a623');
+      THEME.uv = get('--uv', '#b388ff');
+      THEME.cyan = get('--cyan', '#4deeea');
+      THEME.emerald = get('--emerald', '#52d19c');
+      THEME.error = get('--error', '#ff5c5c');
+    }
+
+    // =========================================================================
+    // SEEDABLE PRNG (Mulberry32) WITH FULL SERIALIZABLE STATE
+    // =========================================================================
+    let prngSeed = 1337;
+    let prngState = 1337 >>> 0;
+
+    function resetPRNG(seed) {
+      prngSeed = (Math.floor(Number(seed)) || 1337) >>> 0;
+      prngState = prngSeed;
+    }
+
+    function nextRand() {
+      let t = (prngState += 0x6D2B79F5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    function nextGaussian() {
+      const u1 = Math.max(1e-12, nextRand());
+      const u2 = nextRand();
+      return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+    }
+
+    // =========================================================================
+    // PRESET DEFINITIONS (9 VESTIGIA / DOQS EXPERIMENTAL LANDSCAPES)
+    // =========================================================================
+    const PRESETS = {
+      hearth: {
+        name: `The Hearth`,
+        regime: `Conservative + Damped`,
+        desc: `A single deep, radially symmetric potential well. Demonstrates asymptotic fixed-point stability, rapid damping convergence, and predictable post-perturbation recovery.`,
+        params: { damping: 0.72, noise: 0.07, driveAmp: 0.0, driveFreq: 1.5, pairG: 0.0, feedback: 0.0, deform: 0.0, autoDeform: false },
+        nodes: [
+          { id: 1, type: 'well', x: 0.0, y: 0.0, strength: 3.3, sigma: 0.62, sigmaPerp: 0.62, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Hearth Core`, deformRole: 'none' }
+        ],
+        spawner: function () {
+          return [
+            { x: -1.15, y: 0.65, vx: 0.65, vy: -0.35, colorRole: 'uv', prefIdx: -1 },
+            { x: 1.25, y: -0.55, vx: -0.55, vy: -0.45, colorRole: 'uv', prefIdx: -1 },
+            { x: -0.4, y: -1.05, vx: 0.75, vy: 0.25, colorRole: 'uv', prefIdx: -1 },
+            { x: 0.85, y: 0.85, vx: -0.4, vy: 0.55, colorRole: 'uv', prefIdx: -1 },
+            { x: 0.1, y: 0.95, vx: 0.8, vy: 0.0, colorRole: 'uv', prefIdx: -1 }
+          ];
+        }
+      },
+      gutterstar: {
+        name: `The Gutterstar`,
+        regime: `Bistable + Barrier Hopping`,
+        desc: `Two competing attractors separated by an adjustable central saddle barrier. Lowering the barrier or raising stochastic noise induces Kramers barrier-hopping transitions.`,
+        params: { damping: 0.55, noise: 0.22, driveAmp: 0.0, driveFreq: 1.5, pairG: 0.0, feedback: 0.0, deform: 0.0, autoDeform: false },
+        nodes: [
+          { id: 1, type: 'well', x: -0.92, y: 0.04, strength: 2.65, sigma: 0.46, sigmaPerp: 0.46, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Altar Basin`, deformRole: 'none' },
+          { id: 2, type: 'well', x: 0.92, y: -0.04, strength: 2.65, sigma: 0.46, sigmaPerp: 0.46, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Gutter Basin`, deformRole: 'none' },
+          { id: 3, type: 'barrier', x: 0.0, y: 0.0, strength: 1.55, sigma: 0.95, sigmaPerp: 0.18, angle: 1.57, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Saddle Barrier`, deformRole: 'none' }
+        ],
+        spawner: function () {
+          const out = [];
+          for (let i = 0; i < 8; i++) {
+            const side = i % 2 === 0 ? -1 : 1;
+            out.push({
+              x: side * (0.45 + 0.55 * nextRand()),
+              y: (nextRand() - 0.5) * 1.1,
+              vx: -side * 0.35 + (nextRand() - 0.5) * 0.5,
+              vy: (nextRand() - 0.5) * 0.6,
+              colorRole: 'uv',
+              prefIdx: -1
+            });
+          }
+          return out;
+        }
+      },
+      velvet_ditch: {
+        name: `The Velvet Ditch`,
+        regime: `Shallow Basin + High Friction`,
+        desc: `A wide, flat-curved central basin surrounded by sticky damping and outer boundary ridges. Specimens drift slowly inside with suppressed escape probability.`,
+        params: { damping: 1.35, noise: 0.24, driveAmp: 0.0, driveFreq: 1.5, pairG: 0.0, feedback: 0.0, deform: 0.0, autoDeform: false },
+        nodes: [
+          { id: 1, type: 'well', x: 0.0, y: 0.0, strength: 1.25, sigma: 0.98, sigmaPerp: 0.98, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Velvet Ditch`, deformRole: 'none' },
+          { id: 2, type: 'barrier', x: -1.15, y: 0.0, strength: 1.4, sigma: 0.85, sigmaPerp: 0.20, angle: 1.57, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `West Rim`, deformRole: 'none' },
+          { id: 3, type: 'barrier', x: 1.15, y: 0.0, strength: 1.4, sigma: 0.85, sigmaPerp: 0.20, angle: 1.57, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `East Rim`, deformRole: 'none' },
+          { id: 4, type: 'well', x: 1.58, y: 0.82, strength: 2.1, sigma: 0.34, sigmaPerp: 0.34, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Outer Clearing`, deformRole: 'none' }
+        ],
+        spawner: function () {
+          const out = [];
+          for (let i = 0; i < 6; i++) {
+            out.push({
+              x: (nextRand() - 0.5) * 1.1,
+              y: (nextRand() - 0.5) * 0.9,
+              vx: (nextRand() - 0.5) * 0.4,
+              vy: (nextRand() - 0.5) * 0.4,
+              colorRole: 'uv',
+              prefIdx: -1
+            });
+          }
+          return out;
+        }
+      },
+      strange_loop: {
+        name: `The Strange Loop`,
+        regime: `Nonconservative Driven Nonlinear`,
+        desc: `Driven, damped nonlinear double-well oscillation coupled with a rotational curl field. Generates persistent limit cycles and lobe-switching visible in phase space.`,
+        params: { damping: 0.28, noise: 0.04, driveAmp: 1.45, driveFreq: 1.85, pairG: 0.0, feedback: 0.0, deform: 0.0, autoDeform: false },
+        nodes: [
+          { id: 1, type: 'well', x: -0.78, y: 0.0, strength: 2.55, sigma: 0.48, sigmaPerp: 0.48, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Loop Pole A`, deformRole: 'none' },
+          { id: 2, type: 'well', x: 0.78, y: 0.0, strength: 2.55, sigma: 0.48, sigmaPerp: 0.48, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Loop Pole B`, deformRole: 'none' },
+          { id: 3, type: 'peak', x: 0.0, y: 0.0, strength: 1.05, sigma: 0.28, sigmaPerp: 0.28, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Saddle Peak`, deformRole: 'none' },
+          { id: 4, type: 'vortex', x: 0.0, y: 0.0, strength: 1.15, sigma: 1.15, sigmaPerp: 1.15, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Spiral Curl`, deformRole: 'none' }
+        ],
+        spawner: function () {
+          return [
+            { x: -0.75, y: 0.12, vx: 0.4, vy: 0.85, colorRole: 'uv', prefIdx: -1 },
+            { x: 0.72, y: -0.15, vx: -0.35, vy: -0.8, colorRole: 'cyan', prefIdx: -1 },
+            { x: 0.05, y: 0.45, vx: 0.75, vy: 0.15, colorRole: 'uv', prefIdx: -1 }
+          ];
+        }
+      },
+      emerald_twins: {
+        name: `The Emerald Twins`,
+        regime: `Coupled Multi-Agent + Preferences`,
+        desc: `Interacting twin specimens with independent home attractors (West vs. East) competing against mutual coupling and a shared central resonance hearth.`,
+        params: { damping: 0.62, noise: 0.13, driveAmp: 0.0, driveFreq: 1.5, pairG: 0.62, feedback: 0.0, deform: 0.0, autoDeform: false },
+        nodes: [
+          { id: 1, type: 'well', x: -0.95, y: 0.16, strength: 2.25, sigma: 0.44, sigmaPerp: 0.44, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Aurora Twin Basin`, deformRole: 'none' },
+          { id: 2, type: 'well', x: 0.95, y: -0.16, strength: 2.25, sigma: 0.44, sigmaPerp: 0.44, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Chloe Twin Basin`, deformRole: 'none' },
+          { id: 3, type: 'well', x: 0.0, y: 0.0, strength: 1.45, sigma: 0.38, sigmaPerp: 0.38, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Shared Bridge`, deformRole: 'none' }
+        ],
+        spawner: function () {
+          return [
+            { x: -1.1, y: 0.4, vx: 0.35, vy: -0.2, colorRole: 'emerald', prefIdx: 0 },
+            { x: -0.8, y: -0.2, vx: 0.45, vy: 0.1, colorRole: 'emerald', prefIdx: 0 },
+            { x: 1.1, y: -0.4, vx: -0.35, vy: 0.2, colorRole: 'cyan', prefIdx: 1 },
+            { x: 0.8, y: 0.2, vx: -0.45, vy: -0.1, colorRole: 'cyan', prefIdx: 1 }
+          ];
+        }
+      },
+      moving_goalpost: {
+        name: `The Moving Goalpost`,
+        regime: `Non-Autonomous Time-Varying U(x,t)`,
+        desc: `Attractors migrate along Lissajous orbits and modulate strength over time. Specimens chase moving minima, revealing dynamical lag and sudden orbital shedding.`,
+        params: { damping: 0.62, noise: 0.08, driveAmp: 0.0, driveFreq: 1.5, pairG: 0.0, feedback: 0.0, deform: 0.0, autoDeform: false },
+        nodes: [
+          { id: 1, type: 'moving', x: 0.0, y: 0.0, strength: 2.75, sigma: 0.48, sigmaPerp: 0.48, angle: 0, omega: 0.85, orbitRx: 0.95, orbitRy: 0.56, phase: 0, label: `Migrating Anchor`, deformRole: 'none' },
+          { id: 2, type: 'moving', x: 0.0, y: 0.0, strength: 1.85, sigma: 0.42, sigmaPerp: 0.42, angle: 0, omega: -1.15, orbitRx: 0.78, orbitRy: 0.58, phase: 3.14, label: `Counter Goalpost`, deformRole: 'none' }
+        ],
+        spawner: function () {
+          return [
+            { x: 0.75, y: 0.05, vx: 0.0, vy: 0.5, colorRole: 'uv', prefIdx: -1 },
+            { x: -0.65, y: -0.1, vx: 0.0, vy: -0.45, colorRole: 'uv', prefIdx: -1 },
+            { x: 0.0, y: 0.65, vx: -0.5, vy: 0.0, colorRole: 'uv', prefIdx: -1 },
+            { x: 0.1, y: -0.65, vx: 0.5, vy: 0.0, colorRole: 'uv', prefIdx: -1 }
+          ];
+        }
+      },
+      haunted_landscape: {
+        name: `The Haunted Landscape`,
+        regime: `Adaptive Potential Feedback`,
+        desc: `Specimens carve persistent potential scars U_scar(x,y) as they travel. Earlier trajectories deepen channels that capture and steer newly launched particles.`,
+        params: { damping: 0.58, noise: 0.15, driveAmp: 0.0, driveFreq: 1.5, pairG: 0.0, feedback: 0.9, deform: 0.0, autoDeform: false },
+        nodes: [
+          { id: 1, type: 'well', x: -0.78, y: -0.35, strength: 1.55, sigma: 0.50, sigmaPerp: 0.50, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Echo Hollow`, deformRole: 'none' },
+          { id: 2, type: 'well', x: 0.82, y: 0.35, strength: 1.55, sigma: 0.50, sigmaPerp: 0.50, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Memory Alcove`, deformRole: 'none' },
+          { id: 3, type: 'peak', x: 0.0, y: 0.0, strength: 0.95, sigma: 0.32, sigmaPerp: 0.32, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Threshold Peak`, deformRole: 'none' }
+        ],
+        spawner: function () {
+          const out = [];
+          for (let i = 0; i < 6; i++) {
+            out.push({
+              x: -0.9 + (nextRand() - 0.5) * 0.4,
+              y: -0.35 + (nextRand() - 0.5) * 0.4,
+              vx: 0.55 + nextRand() * 0.3,
+              vy: 0.25 + (nextRand() - 0.5) * 0.3,
+              colorRole: 'uv',
+              prefIdx: -1
+            });
+          }
+          return out;
+        }
+      },
+      existential_crisis: {
+        name: `The Existential Crisis`,
+        regime: `Bifurcation & Attractor Annihilation`,
+        desc: `Gradual landscape deformation λ flattens the occupied anchor until a fold bifurcation eliminates the basin—forcing specimens across the playfield into an emergent attractor.`,
+        params: { damping: 0.65, noise: 0.10, driveAmp: 0.0, driveFreq: 1.5, pairG: 0.0, feedback: 0.0, deform: 0.0, autoDeform: true },
+        nodes: [
+          { id: 1, type: 'well', x: -0.88, y: 0.0, strength: 2.75, sigma: 0.46, sigmaPerp: 0.46, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Collapsing Anchor`, deformRole: 'collapse' },
+          { id: 2, type: 'well', x: 0.92, y: 0.08, strength: 2.15, sigma: 0.50, sigmaPerp: 0.50, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Emergent Basin`, deformRole: 'emerge' },
+          { id: 3, type: 'barrier', x: 0.0, y: 0.0, strength: 1.05, sigma: 0.90, sigmaPerp: 0.18, angle: 1.57, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `Dissolving Wall`, deformRole: 'fade' }
+        ],
+        spawner: function () {
+          const out = [];
+          for (let i = 0; i < 6; i++) {
+            out.push({
+              x: -0.88 + (nextRand() - 0.5) * 0.25,
+              y: (nextRand() - 0.5) * 0.25,
+              vx: (nextRand() - 0.5) * 0.25,
+              vy: (nextRand() - 0.5) * 0.25,
+              colorRole: 'uv',
+              prefIdx: -1
+            });
+          }
+          return out;
+        }
+      },
+      clingy_singularity: {
+        name: `The Clingy Bitch Singularity`,
+        regime: `Mutual Coupling Collapse`,
+        desc: `Excessive mutual particle attraction G_pair competes against three distinct environmental preference niches—collapsing sovereign trajectories into one fused clump unless G_pair is tempered.`,
+        params: { damping: 0.70, noise: 0.14, driveAmp: 0.0, driveFreq: 1.5, pairG: 1.85, feedback: 0.0, deform: 0.0, autoDeform: false },
+        nodes: [
+          { id: 1, type: 'well', x: -1.05, y: 0.56, strength: 1.95, sigma: 0.42, sigmaPerp: 0.42, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `North-West Niche`, deformRole: 'none' },
+          { id: 2, type: 'well', x: 1.05, y: 0.56, strength: 1.95, sigma: 0.42, sigmaPerp: 0.42, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `North-East Niche`, deformRole: 'none' },
+          { id: 3, type: 'well', x: 0.0, y: -0.76, strength: 1.95, sigma: 0.42, sigmaPerp: 0.42, angle: 0, omega: 0, orbitRx: 0, orbitRy: 0, phase: 0, label: `South Niche`, deformRole: 'none' }
+        ],
+        spawner: function () {
+          return [
+            { x: -1.0, y: 0.5, vx: 0.2, vy: -0.1, colorRole: 'uv', prefIdx: 0 },
+            { x: 1.0, y: 0.5, vx: -0.2, vy: -0.1, colorRole: 'cyan', prefIdx: 1 },
+            { x: 0.0, y: -0.7, vx: 0.1, vy: 0.2, colorRole: 'emerald', prefIdx: 2 },
+            { x: -0.7, y: 0.2, vx: 0.15, vy: 0.05, colorRole: 'uv', prefIdx: 0 },
+            { x: 0.7, y: 0.2, vx: -0.15, vy: 0.05, colorRole: 'cyan', prefIdx: 1 },
+            { x: 0.05, y: -0.35, vx: -0.05, vy: 0.15, colorRole: 'emerald', prefIdx: 2 }
+          ];
+        }
+      }
+    };
+
+    // =========================================================================
+    // SIMULATION STATE
+    // =========================================================================
+    const SIM = {
+      presetKey: 'hearth',
+      running: true,
+      speed: 1.0,
+      dt: 0.012,
+      integrator: 'verlet',
+      time: 0,
+      stepCount: 0,
+      nextNodeId: 10,
+      nextParticleId: 1,
+      mode: 'plunger',
+      selectedNodeId: null,
+      layers: {
+        contours: true,
+        consVec: false,
+        ncVec: false,
+        density: false,
+        basin: false,
+        trails: true
+      },
+      params: {
+        damping: 0.72,
+        noise: 0.07,
+        driveAmp: 0.0,
+        driveFreq: 1.5,
+        pairG: 0.0,
+        feedback: 0.0,
+        deform: 0.0,
+        autoDeform: false
+      },
+      nodes: [],
+      particles: [],
+      branch: {
+        active: false,
+        particles: [],
+        history: [],
+        forkTime: 0
+      },
+      snapshot: null,
+      telemetryHistory: [],
+      hysteresis: {
+        active: false,
+        target: 'deform',
+        phase: 'forward',
+        progress: 0,
+        data: []
+      },
+      metrics: {
+        ke: 0,
+        pe: 0,
+        occupancyPct: 0,
+        transientPct: 100,
+        escapesTotal: 0,
+        escapeRate: 0,
+        residenceTimes: [],
+        meanResidence: null,
+        lastPerturbTime: null,
+        recoveryTime: null,
+        spread: 0,
+        branchDivergence: 0,
+        transitionCounts: {},
+        basinCounts: {}
+      },
+      phaseAxes: 'x_vx',
+      plotMode: 'energy',
+      ledger: [],
+      contourDirty: true,
+      stabilityWarning: false
+    };
+
+    // Offscreen canvas for fast potential contours & density/basin map
+    const bgCanvas = document.createElement('canvas');
+    bgCanvas.width = 480;
+    bgCanvas.height = 360;
+    const bgCtx = bgCanvas.getContext('2d');
+
+    // Interactive pointer state on playfield
+    const POINTER = {
+      down: false,
+      startX: 0,
+      startY: 0,
+      currX: 0,
+      currY: 0,
+      dragNodeId: null
+    };
+
+    // =========================================================================
+    // POTENTIAL & FORCE EVALUATION (CONSERVATIVE VS NONCONSERVATIVE)
+    // =========================================================================
+    function getNodeDynamicState(node, t) {
+      let cx = node.x;
+      let cy = node.y;
+      let str = node.strength;
+
+      if (node.type === 'moving') {
+        const w = node.omega || 0.85;
+        const ph = node.phase || 0;
+        cx = node.x + (node.orbitRx || 0.85) * Math.cos(w * t + ph);
+        cy = node.y + (node.orbitRy || 0.52) * Math.sin(w * t + ph);
+        str = node.strength * (1.0 + 0.3 * Math.sin(1.3 * w * t));
+      }
+
+      const lam = SIM.params.deform;
+      if (node.deformRole === 'collapse') {
+        str = Math.max(0.0, node.strength * (1.0 - lam * 0.96));
+      } else if (node.deformRole === 'emerge') {
+        str = node.strength * (0.75 + 0.45 * lam);
+      } else if (node.deformRole === 'fade') {
+        str = Math.max(0.05, node.strength * (1.0 - lam * 0.85));
+      }
+
+      return { cx, cy, str };
+    }
+
+    function sampleScarPotential(x, y) {
+      const u = ((x - WORLD.xmin) / WORLD.width) * (SCAR_GRID.nx - 1);
+      const v = ((y - WORLD.ymin) / WORLD.height) * (SCAR_GRID.ny - 1);
+      const ix = Math.max(0, Math.min(SCAR_GRID.nx - 2, Math.floor(u)));
+      const iy = Math.max(0, Math.min(SCAR_GRID.ny - 2, Math.floor(v)));
+      const fx = Math.max(0, Math.min(1, u - ix));
+      const fy = Math.max(0, Math.min(1, v - iy));
+      const nx = SCAR_GRID.nx;
+      const g = SCAR_GRID.data;
+      const v00 = g[iy * nx + ix];
+      const v10 = g[iy * nx + ix + 1];
+      const v01 = g[(iy + 1) * nx + ix];
+      const v11 = g[(iy + 1) * nx + ix + 1];
+      return (v00 * (1 - fx) + v10 * fx) * (1 - fy) + (v01 * (1 - fx) + v11 * fx) * fy;
+    }
+
+    function evaluateConservativeAt(x, y, t, nodesList) {
+      let U = 0;
+      let fx = 0;
+      let fy = 0;
+
+      for (let i = 0; i < nodesList.length; i++) {
+        const node = nodesList[i];
+        if (node.type === 'vortex') continue; // Nonconservative!
+
+        const dyn = getNodeDynamicState(node, t);
+        const dx = x - dyn.cx;
+        const dy = y - dyn.cy;
+
+        if (node.type === 'barrier') {
+          const ca = Math.cos(node.angle || 0);
+          const sa = Math.sin(node.angle || 0);
+          const u = dx * ca + dy * sa;
+          const w = -dx * sa + dy * ca;
+          const su2 = node.sigma * node.sigma;
+          const sw2 = (node.sigmaPerp || 0.18) * (node.sigmaPerp || 0.18);
+          const g = dyn.str * Math.exp(-0.5 * (u * u / su2 + w * w / sw2));
+          U += g;
+          const dGdu = -g * (u / su2);
+          const dGdw = -g * (w / sw2);
+          // F = -grad U
+          fx -= dGdu * ca - dGdw * sa;
+          fy -= dGdu * sa + dGdw * ca;
+        } else {
+          const s2 = node.sigma * node.sigma;
+          const r2 = dx * dx + dy * dy;
+          const sign = node.type === 'peak' ? 1.0 : -1.0;
+          const g = sign * dyn.str * Math.exp(-r2 / (2.0 * s2));
+          U += g;
+          const factor = g / s2;
+          fx += factor * dx;
+          fy += factor * dy;
+        }
+      }
+
+      // Confining cabinet rim potential
+      const rx = Math.max(0, Math.abs(x) - WORLD.rimX);
+      const ry = Math.max(0, Math.abs(y) - WORLD.rimY);
+      if (rx > 0) {
+        U += 0.5 * WORLD.rimK * rx * rx;
+        fx -= WORLD.rimK * rx * Math.sign(x);
+      }
+      if (ry > 0) {
+        U += 0.5 * WORLD.rimK * ry * ry;
+        fy -= WORLD.rimK * ry * Math.sign(y);
+      }
+
+      // Haunted scar grid conservative gradient (central differences)
+      if (Math.abs(SIM.params.feedback) > 0.001 || hasNonZeroScars()) {
+        const eps = 0.06;
+        const u0 = sampleScarPotential(x, y);
+        const ux1 = sampleScarPotential(x + eps, y);
+        const ux0 = sampleScarPotential(x - eps, y);
+        const uy1 = sampleScarPotential(x, y + eps);
+        const uy0 = sampleScarPotential(x, y - eps);
+        U += u0;
+        fx -= (ux1 - ux0) / (2 * eps);
+        fy -= (uy1 - uy0) / (2 * eps);
+      }
+
+      return { U, fx, fy };
+    }
+
+    function hasNonZeroScars() {
+      const d = SCAR_GRID.data;
+      for (let i = 0; i < d.length; i += 8) {
+        if (Math.abs(d[i]) > 0.001) return true;
+      }
+      return false;
+    }
+
+    function evaluateNonConservativeAt(x, y, vx, vy, t, nodesList) {
+      let fx = 0;
+      let fy = 0;
+
+      // Rotational vortex fields
+      for (let i = 0; i < nodesList.length; i++) {
+        const node = nodesList[i];
+        if (node.type !== 'vortex') continue;
+        const dx = x - node.x;
+        const dy = y - node.y;
+        const s2 = node.sigma * node.sigma;
+        const env = node.strength * Math.exp(-(dx * dx + dy * dy) / (2.0 * s2));
+        fx += -env * dy;
+        fy += env * dx;
+      }
+
+      // Periodic driving force
+      if (SIM.params.driveAmp > 0) {
+        const w = SIM.params.driveFreq;
+        fx += SIM.params.driveAmp * Math.cos(w * t);
+        fy += SIM.params.driveAmp * 0.65 * Math.sin(w * t + 0.7);
+      }
+
+      // Viscous damping
+      fx -= SIM.params.damping * vx;
+      fy -= SIM.params.damping * vy;
+
+      return { fx, fy };
+    }
+
+    function evaluateParticlePairAndPreference(p, idx, allParticles, nodesList, t) {
+      let fx = 0;
+      let fy = 0;
+      let uPair = 0;
+
+      // Individual preference pull (when prefIdx >= 0)
+      if (p.prefIdx >= 0 && nodesList[p.prefIdx]) {
+        const target = nodesList[p.prefIdx];
+        const dyn = getNodeDynamicState(target, t);
+        const dx = dyn.cx - p.x;
+        const dy = dyn.cy - p.y;
+        const pull = 0.65;
+        fx += pull * dx * Math.exp(-(dx * dx + dy * dy) / 2.2);
+        fy += pull * dy * Math.exp(-(dx * dx + dy * dy) / 2.2);
+      }
+
+      const G = SIM.params.pairG;
+      if (G > 0.001 && allParticles.length > 1) {
+        const sAttr2 = 1.1;
+        const sRep2 = 0.018;
+        const repStrength = 0.35 * G + 0.12;
+        for (let j = 0; j < allParticles.length; j++) {
+          if (j === idx) continue;
+          const q = allParticles[j];
+          const dx = q.x - p.x;
+          const dy = q.y - p.y;
+          const r2 = dx * dx + dy * dy;
+          const eAttr = Math.exp(-r2 / (2.0 * sAttr2));
+          const eRep = Math.exp(-r2 / (2.0 * sRep2));
+          uPair += -G * eAttr + repStrength * eRep;
+          const fMag = (G / sAttr2) * eAttr - (repStrength / sRep2) * eRep;
+          fx += fMag * dx;
+          fy += fMag * dy;
+        }
+      }
+
+      return { fx, fy, uPair };
+    }
+
+    function computeTotalForce(p, idx, allParticles, t, nodesList) {
+      const cons = evaluateConservativeAt(p.x, p.y, t, nodesList);
+      const nc = evaluateNonConservativeAt(p.x, p.y, p.vx, p.vy, t, nodesList);
+      const pair = evaluateParticlePairAndPreference(p, idx, allParticles, nodesList, t);
+      return {
+        fx: cons.fx + nc.fx + pair.fx,
+        fy: cons.fy + nc.fy + pair.fy,
+        U: cons.U + pair.uPair
+      };
+    }
+
+    // =========================================================================
+    // NUMERICAL INTEGRATORS (VERLET, RK4, SYMPLECTIC EULER) + STOCHASTIC NOISE
+    // =========================================================================
+    function stepEnsemble(particlesList, dt, t, nodesList, recordHistory) {
+      const n = particlesList.length;
+      if (n === 0) return;
+
+      const noiseScale = SIM.params.noise * Math.sqrt(dt);
+
+      if (SIM.integrator === 'verlet') {
+        // Compute initial accelerations
+        const ax0 = new Float64Array(n);
+        const ay0 = new Float64Array(n);
+        for (let i = 0; i < n; i++) {
+          const f = computeTotalForce(particlesList[i], i, particlesList, t, nodesList);
+          ax0[i] = f.fx;
+          ay0[i] = f.fy;
+        }
+        // Half kick + full drift
+        for (let i = 0; i < n; i++) {
+          const p = particlesList[i];
+          p.vx += 0.5 * ax0[i] * dt;
+          p.vy += 0.5 * ay0[i] * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+        }
+        // Re-evaluate force at t + dt and complete second half-kick + noise
+        for (let i = 0; i < n; i++) {
+          const p = particlesList[i];
+          const f1 = computeTotalForce(p, i, particlesList, t + dt, nodesList);
+          p.vx += 0.5 * f1.fx * dt;
+          p.vy += 0.5 * f1.fy * dt;
+          if (noiseScale > 0) {
+            p.vx += noiseScale * nextGaussian();
+            p.vy += noiseScale * nextGaussian();
+          }
+        }
+      } else if (SIM.integrator === 'rk4') {
+        // Snapshot initial states for coupled multi-particle RK4
+        const x0 = particlesList.map(p => p.x);
+        const y0 = particlesList.map(p => p.y);
+        const vx0 = particlesList.map(p => p.vx);
+        const vy0 = particlesList.map(p => p.vy);
+
+        const k1x = new Float64Array(n), k1y = new Float64Array(n), k1vx = new Float64Array(n), k1vy = new Float64Array(n);
+        const k2x = new Float64Array(n), k2y = new Float64Array(n), k2vx = new Float64Array(n), k2vy = new Float64Array(n);
+        const k3x = new Float64Array(n), k3y = new Float64Array(n), k3vx = new Float64Array(n), k3vy = new Float64Array(n);
+        const k4x = new Float64Array(n), k4y = new Float64Array(n), k4vx = new Float64Array(n), k4vy = new Float64Array(n);
+
+        // k1
+        for (let i = 0; i < n; i++) {
+          const f = computeTotalForce(particlesList[i], i, particlesList, t, nodesList);
+          k1x[i] = vx0[i]; k1y[i] = vy0[i]; k1vx[i] = f.fx; k1vy[i] = f.fy;
+        }
+        // k2
+        for (let i = 0; i < n; i++) {
+          particlesList[i].x = x0[i] + 0.5 * dt * k1x[i];
+          particlesList[i].y = y0[i] + 0.5 * dt * k1y[i];
+          particlesList[i].vx = vx0[i] + 0.5 * dt * k1vx[i];
+          particlesList[i].vy = vy0[i] + 0.5 * dt * k1vy[i];
+        }
+        for (let i = 0; i < n; i++) {
+          const f = computeTotalForce(particlesList[i], i, particlesList, t + 0.5 * dt, nodesList);
+          k2x[i] = particlesList[i].vx; k2y[i] = particlesList[i].vy; k2vx[i] = f.fx; k2vy[i] = f.fy;
+        }
+        // k3
+        for (let i = 0; i < n; i++) {
+          particlesList[i].x = x0[i] + 0.5 * dt * k2x[i];
+          particlesList[i].y = y0[i] + 0.5 * dt * k2y[i];
+          particlesList[i].vx = vx0[i] + 0.5 * dt * k2vx[i];
+          particlesList[i].vy = vy0[i] + 0.5 * dt * k2vy[i];
+        }
+        for (let i = 0; i < n; i++) {
+          const f = computeTotalForce(particlesList[i], i, particlesList, t + 0.5 * dt, nodesList);
+          k3x[i] = particlesList[i].vx; k3y[i] = particlesList[i].vy; k3vx[i] = f.fx; k3vy[i] = f.fy;
+        }
+        // k4
+        for (let i = 0; i < n; i++) {
+          particlesList[i].x = x0[i] + dt * k3x[i];
+          particlesList[i].y = y0[i] + dt * k3y[i];
+          particlesList[i].vx = vx0[i] + dt * k3vx[i];
+          particlesList[i].vy = vy0[i] + dt * k3vy[i];
+        }
+        for (let i = 0; i < n; i++) {
+          const f = computeTotalForce(particlesList[i], i, particlesList, t + dt, nodesList);
+          k4x[i] = particlesList[i].vx; k4y[i] = particlesList[i].vy; k4vx[i] = f.fx; k4vy[i] = f.fy;
+        }
+        // Combine + noise
+        for (let i = 0; i < n; i++) {
+          const p = particlesList[i];
+          p.x = x0[i] + (dt / 6.0) * (k1x[i] + 2 * k2x[i] + 2 * k3x[i] + k4x[i]);
+          p.y = y0[i] + (dt / 6.0) * (k1y[i] + 2 * k2y[i] + 2 * k3y[i] + k4y[i]);
+          p.vx = vx0[i] + (dt / 6.0) * (k1vx[i] + 2 * k2vx[i] + 2 * k3vx[i] + k4vx[i]);
+          p.vy = vy0[i] + (dt / 6.0) * (k1vy[i] + 2 * k2vy[i] + 2 * k3vy[i] + k4vy[i]);
+          if (noiseScale > 0) {
+            p.vx += noiseScale * nextGaussian();
+            p.vy += noiseScale * nextGaussian();
+          }
+        }
+      } else {
+        // Symplectic Euler
+        for (let i = 0; i < n; i++) {
+          const p = particlesList[i];
+          const f = computeTotalForce(p, i, particlesList, t, nodesList);
+          p.vx += f.fx * dt + (noiseScale > 0 ? noiseScale * nextGaussian() : 0);
+          p.vy += f.fy * dt + (noiseScale > 0 ? noiseScale * nextGaussian() : 0);
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+        }
+      }
+
+      // Pinball cabinet glass bumper containment & NaN/stability clamp
+      for (let i = 0; i < n; i++) {
+        const p = particlesList[i];
+        if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.vx) || !Number.isFinite(p.vy)) {
+          p.x = 0; p.y = 0; p.vx = 0; p.vy = 0;
+          SIM.stabilityWarning = true;
+        }
+        if (p.x > WORLD.wallX) { p.x = WORLD.wallX; p.vx = -Math.abs(p.vx) * WORLD.restitution; }
+        if (p.x < -WORLD.wallX) { p.x = -WORLD.wallX; p.vx = Math.abs(p.vx) * WORLD.restitution; }
+        if (p.y > WORLD.wallY) { p.y = WORLD.wallY; p.vy = -Math.abs(p.vy) * WORLD.restitution; }
+        if (p.y < -WORLD.wallY) { p.y = -WORLD.wallY; p.vy = Math.abs(p.vy) * WORLD.restitution; }
+
+        if (recordHistory) {
+          // Deposit density
+          const dx = Math.max(0, Math.min(DENSITY_GRID.nx - 1, Math.floor(((p.x - WORLD.xmin) / WORLD.width) * DENSITY_GRID.nx)));
+          const dy = Math.max(0, Math.min(DENSITY_GRID.ny - 1, Math.floor(((p.y - WORLD.ymin) / WORLD.height) * DENSITY_GRID.ny)));
+          DENSITY_GRID.data[dy * DENSITY_GRID.nx + dx] += 1.0;
+
+          // Haunted landscape scar deposition
+          if (Math.abs(SIM.params.feedback) > 0.001) {
+            const sx = Math.max(1, Math.min(SCAR_GRID.nx - 2, Math.round(((p.x - WORLD.xmin) / WORLD.width) * (SCAR_GRID.nx - 1))));
+            const sy = Math.max(1, Math.min(SCAR_GRID.ny - 2, Math.round(((p.y - WORLD.ymin) / WORLD.height) * (SCAR_GRID.ny - 1))));
+            const dep = -SIM.params.feedback * 0.015 * dt;
+            const nx = SCAR_GRID.nx;
+            SCAR_GRID.data[sy * nx + sx] = Math.max(-2.2, Math.min(2.2, SCAR_GRID.data[sy * nx + sx] + dep));
+            SCAR_GRID.data[sy * nx + sx + 1] = Math.max(-2.2, Math.min(2.2, SCAR_GRID.data[sy * nx + sx + 1] + dep * 0.45));
+            SCAR_GRID.data[sy * nx + sx - 1] = Math.max(-2.2, Math.min(2.2, SCAR_GRID.data[sy * nx + sx - 1] + dep * 0.45));
+            SCAR_GRID.data[(sy + 1) * nx + sx] = Math.max(-2.2, Math.min(2.2, SCAR_GRID.data[(sy + 1) * nx + sx] + dep * 0.45));
+            SCAR_GRID.data[(sy - 1) * nx + sx] = Math.max(-2.2, Math.min(2.2, SCAR_GRID.data[(sy - 1) * nx + sx] + dep * 0.45));
+            SIM.contourDirty = true;
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // ATTRACTOR VS TRANSIENT CLASSIFICATION & METRICS
+    // =========================================================================
+    function classifyParticleBasin(p, t, nodesList) {
+      let bestNode = null;
+      let bestDist = Infinity;
+
+      for (let i = 0; i < nodesList.length; i++) {
+        const node = nodesList[i];
+        if (node.type !== 'well' && node.type !== 'moving') continue;
+        const dyn = getNodeDynamicState(node, t);
+        if (dyn.str < 0.25) continue; // Dissolved attractor cannot capture
+        const dx = p.x - dyn.cx;
+        const dy = p.y - dyn.cy;
+        const dist = Math.hypot(dx, dy);
+        const captureR = Math.max(0.28, 1.15 * node.sigma);
+        if (dist <= captureR && dist < bestDist) {
+          bestDist = dist;
+          bestNode = node;
+        }
+      }
+      return bestNode;
+    }
+
+    function updateTelemetryAndClassification(dtStep) {
+      const ps = SIM.particles;
+      const n = ps.length;
+      if (n === 0) {
+        SIM.metrics.ke = 0;
+        SIM.metrics.pe = 0;
+        SIM.metrics.occupancyPct = 0;
+        SIM.metrics.transientPct = 0;
+        SIM.metrics.spread = 0;
+        return;
+      }
+
+      let sumK = 0;
+      let sumU = 0;
+      let sumX = 0;
+      let sumY = 0;
+      let confirmedCount = 0;
+      const dwellThreshold = 1.2;
+      const speedLimit = SIM.params.driveAmp > 0.2 ? 1.85 : 0.92;
+      const basinCounts = {};
+
+      for (let i = 0; i < n; i++) {
+        const p = ps[i];
+        const speed2 = p.vx * p.vx + p.vy * p.vy;
+        const speed = Math.sqrt(speed2);
+        sumK += 0.5 * speed2;
+        const f = computeTotalForce(p, i, ps, SIM.time, SIM.nodes);
+        sumU += f.U;
+        sumX += p.x;
+        sumY += p.y;
+
+        const candidate = classifyParticleBasin(p, SIM.time, SIM.nodes);
+        if (candidate && speed < speedLimit) {
+          if (p.candidateId === candidate.id) {
+            p.candidateDwell += dtStep;
+          } else {
+            p.candidateId = candidate.id;
+            p.candidateDwell = dtStep;
+          }
+          if (p.candidateDwell >= dwellThreshold) {
+            // Confirmed attractor membership!
+            if (p.confirmedId !== null && p.confirmedId !== candidate.id) {
+              // Basin transition!
+              const key = `${p.confirmedId}->${candidate.id}`;
+              SIM.metrics.transitionCounts[key] = (SIM.metrics.transitionCounts[key] || 0) + 1;
+              if (p.confirmedDwell > 0.1) {
+                SIM.metrics.residenceTimes.push(p.confirmedDwell);
+                if (SIM.metrics.residenceTimes.length > 80) SIM.metrics.residenceTimes.shift();
+              }
+              SIM.metrics.escapesTotal += 1;
+            }
+            p.confirmedId = candidate.id;
+            p.confirmedDwell = p.candidateDwell;
+            p.isAttractorMember = true;
+            confirmedCount++;
+            basinCounts[candidate.label] = (basinCounts[candidate.label] || 0) + 1;
+          } else {
+            p.isAttractorMember = false;
+          }
+        } else {
+          // Exiting a previously confirmed attractor into transient flight
+          if (p.confirmedId !== null && p.isAttractorMember) {
+            SIM.metrics.escapesTotal += 1;
+            if (p.confirmedDwell > 0.1) {
+              SIM.metrics.residenceTimes.push(p.confirmedDwell);
+              if (SIM.metrics.residenceTimes.length > 80) SIM.metrics.residenceTimes.shift();
+            }
+          }
+          p.candidateId = null;
+          p.candidateDwell = 0;
+          p.isAttractorMember = false;
+        }
+      }
+
+      const meanX = sumX / n;
+      const meanY = sumY / n;
+      let varSum = 0;
+      for (let i = 0; i < n; i++) {
+        varSum += (ps[i].x - meanX) ** 2 + (ps[i].y - meanY) ** 2;
+      }
+
+      SIM.metrics.ke = sumK / n;
+      SIM.metrics.pe = sumU / n;
+      SIM.metrics.occupancyPct = (confirmedCount / n) * 100;
+      SIM.metrics.transientPct = 100 - SIM.metrics.occupancyPct;
+      SIM.metrics.spread = Math.sqrt(varSum / n);
+      SIM.metrics.escapeRate = SIM.time > 0.2 ? SIM.metrics.escapesTotal / SIM.time : 0;
+      SIM.metrics.basinCounts = basinCounts;
+
+      if (SIM.metrics.residenceTimes.length > 0) {
+        const s = SIM.metrics.residenceTimes.reduce((a, b) => a + b, 0);
+        SIM.metrics.meanResidence = s / SIM.metrics.residenceTimes.length;
+      } else {
+        SIM.metrics.meanResidence = null;
+      }
+
+      // Check recovery timer after last perturbation
+      if (SIM.metrics.lastPerturbTime !== null && SIM.metrics.recoveryTime === null) {
+        if (SIM.metrics.occupancyPct >= 75 && SIM.time - SIM.metrics.lastPerturbTime >= 0.3) {
+          SIM.metrics.recoveryTime = SIM.time - SIM.metrics.lastPerturbTime;
+        }
+      }
+
+      // Matched-seed branch divergence
+      if (SIM.branch.active && SIM.branch.particles.length === ps.length) {
+        let d2 = 0;
+        for (let i = 0; i < n; i++) {
+          const dx = ps[i].x - SIM.branch.particles[i].x;
+          const dy = ps[i].y - SIM.branch.particles[i].y;
+          d2 += dx * dx + dy * dy;
+        }
+        SIM.metrics.branchDivergence = Math.sqrt(d2 / n);
+      } else {
+        SIM.metrics.branchDivergence = 0;
+      }
+
+      // Numerical stability check (rough curvature bound)
+      let maxStiff = 0;
+      for (let i = 0; i < SIM.nodes.length; i++) {
+        const nd = SIM.nodes[i];
+        const sMin = Math.min(nd.sigma, nd.sigmaPerp || nd.sigma);
+        const curv = nd.strength / Math.max(0.02, sMin * sMin);
+        if (curv > maxStiff) maxStiff = curv;
+      }
+      const stabilityNum = Math.sqrt(maxStiff) * SIM.dt;
+      SIM.stabilityWarning = stabilityNum > 0.38 || SIM.metrics.ke > 25;
+    }
+
+    // =========================================================================
+    // EMPIRICAL BASIN-OF-ATTRACTION MAPPER
+    // =========================================================================
+    function computeBasinMap() {
+      const nx = BASIN_GRID.nx;
+      const ny = BASIN_GRID.ny;
+      const labels = new Int16Array(nx * ny);
+      const wells = SIM.nodes.filter(n => n.type === 'well' || n.type === 'moving');
+
+      if (wells.length === 0) {
+        setStatus(`Cannot map basins: add at least one attractive well first.`);
+        return;
+      }
+
+      const simDt = 0.025;
+      const steps = 110;
+      const savedNoise = SIM.params.noise;
+      // Deterministic probe from initial conditions
+      for (let iy = 0; iy < ny; iy++) {
+        const y0 = WORLD.ymin + ((iy + 0.5) / ny) * WORLD.height;
+        for (let ix = 0; ix < nx; ix++) {
+          const x0 = WORLD.xmin + ((ix + 0.5) / nx) * WORLD.width;
+          let px = x0, py = y0, pvx = 0, pvy = 0;
+          for (let s = 0; s < steps; s++) {
+            const cons = evaluateConservativeAt(px, py, SIM.time, SIM.nodes);
+            const nc = evaluateNonConservativeAt(px, py, pvx, pvy, SIM.time, SIM.nodes);
+            pvx += (cons.fx + nc.fx) * simDt;
+            pvy += (cons.fy + nc.fy) * simDt;
+            px += pvx * simDt;
+            py += pvy * simDt;
+          }
+          // Classify terminal point only if low speed & inside well radius
+          const speed = Math.hypot(pvx, pvy);
+          let assigned = -1;
+          if (speed < 0.75) {
+            let bestD = Infinity;
+            for (let w = 0; w < wells.length; w++) {
+              const dyn = getNodeDynamicState(wells[w], SIM.time);
+              const d = Math.hypot(px - dyn.cx, py - dyn.cy);
+              if (d <= Math.max(0.32, 1.2 * wells[w].sigma) && d < bestD) {
+                bestD = d;
+                assigned = w;
+              }
+            }
+          }
+          labels[iy * nx + ix] = assigned;
+        }
+      }
+      SIM.params.noise = savedNoise;
+      BASIN_GRID.labels = labels;
+      BASIN_GRID.computed = true;
+      SIM.layers.basin = true;
+      const btn = document.getElementById('layer-basin');
+      if (btn) btn.classList.add('is-layer-on');
+      SIM.contourDirty = true;
+      logLedger(`Basin Map`, `Computed ${nx}×${ny} deterministic IC grid (${wells.length} attractors).`);
+      setStatus(`Empirical basin map computed (${nx * ny} initial conditions).`);
+      persistAppState();
+    }
+
+    // =========================================================================
+    // CANVAS RENDERING — BLACK GLASS, TOPOGRAPHY, VECTORS, UV TRAILS, MARIGOLD
+    // =========================================================================
+    function worldToCanvas(x, y, canvas) {
+      const px = ((x - WORLD.xmin) / WORLD.width) * canvas.width;
+      const py = canvas.height - ((y - WORLD.ymin) / WORLD.height) * canvas.height;
+      return { px, py };
+    }
+
+    function canvasToWorld(px, py, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const nx = px / Math.max(1, rect.width);
+      const ny = py / Math.max(1, rect.height);
+      const x = WORLD.xmin + nx * WORLD.width;
+      const y = WORLD.ymax - ny * WORLD.height;
+      return { x, y };
+    }
+
+    function rebuildBackgroundFieldCanvas() {
+      const w = bgCanvas.width;
+      const h = bgCanvas.height;
+      const img = bgCtx.createImageData(w, h);
+      const data = img.data;
+      const wells = SIM.nodes.filter(n => n.type === 'well' || n.type === 'moving');
+
+      // Basin palette colors (RGB)
+      const basinRGB = [
+        [245, 166, 35],  // marigold
+        [77, 238, 234],  // cyan
+        [82, 209, 156],  // emerald
+        [179, 136, 255], // ultraviolet
+        [255, 45, 120]   // pink
+      ];
+
+      // Sample U on coarse 2x2 step for crisp speed + contours
+      const step = 2;
+      const cols = Math.ceil(w / step);
+      const rows = Math.ceil(h / step);
+      const uField = new Float32Array(cols * rows);
+
+      for (let r = 0; r < rows; r++) {
+        const wy = WORLD.ymax - ((r * step + 0.5) / h) * WORLD.height;
+        for (let c = 0; c < cols; c++) {
+          const wx = WORLD.xmin + ((c * step + 0.5) / w) * WORLD.width;
+          uField[r * cols + c] = evaluateConservativeAt(wx, wy, SIM.time, SIM.nodes).U;
+        }
+      }
+
+      for (let r = 0; r < rows; r++) {
+        const wy = WORLD.ymax - ((r * step + 0.5) / h) * WORLD.height;
+        for (let c = 0; c < cols; c++) {
+          const wx = WORLD.xmin + ((c * step + 0.5) / w) * WORLD.width;
+          const u = uField[r * cols + c];
+
+          let R = 7, G = 8, B = 15; // --background base
+
+          if (SIM.layers.contours) {
+            // Subtle potential tint: negative wells glow warm indigo-amber, positive peaks glow rose-slate
+            if (u < 0) {
+              const depth = Math.min(1, Math.abs(u) / 3.5);
+              R += Math.round(depth * 24);
+              G += Math.round(depth * 18);
+              B += Math.round(depth * 36);
+            } else if (u > 0.1) {
+              const height = Math.min(1, u / 3.0);
+              R += Math.round(height * 34);
+              G += Math.round(height * 12);
+              B += Math.round(height * 26);
+            }
+
+            // Luminous iso-contour detection across neighbor cells
+            const level = Math.floor(u / 0.28);
+            const uR = c + 1 < cols ? Math.floor(uField[r * cols + c + 1] / 0.28) : level;
+            const uD = r + 1 < rows ? Math.floor(uField[(r + 1) * cols + c] / 0.28) : level;
+            if (uR !== level || uD !== level) {
+              if (u < -0.25) {
+                // Marigold / brass luminous contour inside attractors
+                R = 148; G = 108; B = 48;
+              } else if (u > 0.35) {
+                // Pink-amber contour on barriers & peaks
+                R = 155; G = 52; B = 96;
+              } else {
+                // Subtle cyan-slate contour near zero manifold
+                R = 46; G = 96; B = 122;
+              }
+            }
+          }
+
+          // Empirical basin overlay
+          if (SIM.layers.basin && BASIN_GRID.computed && BASIN_GRID.labels) {
+            const bix = Math.max(0, Math.min(BASIN_GRID.nx - 1, Math.floor(((wx - WORLD.xmin) / WORLD.width) * BASIN_GRID.nx)));
+            const biy = Math.max(0, Math.min(BASIN_GRID.ny - 1, Math.floor(((wy - WORLD.ymin) / WORLD.height) * BASIN_GRID.ny)));
+            const lbl = BASIN_GRID.labels[biy * BASIN_GRID.nx + bix];
+            if (lbl >= 0 && wells.length > 0) {
+              const col = basinRGB[lbl % basinRGB.length];
+              R = Math.round(R * 0.62 + col[0] * 0.38);
+              G = Math.round(G * 0.62 + col[1] * 0.38);
+              B = Math.round(B * 0.62 + col[2] * 0.38);
+            }
+          }
+
+          // Particle density heatmap overlay
+          if (SIM.layers.density) {
+            const dix = Math.max(0, Math.min(DENSITY_GRID.nx - 1, Math.floor(((wx - WORLD.xmin) / WORLD.width) * DENSITY_GRID.nx)));
+            const diy = Math.max(0, Math.min(DENSITY_GRID.ny - 1, Math.floor(((wy - WORLD.ymin) / WORLD.height) * DENSITY_GRID.ny)));
+            const cnt = DENSITY_GRID.data[diy * DENSITY_GRID.nx + dix];
+            if (cnt > 0) {
+              const dens = Math.min(1, Math.log1p(cnt) / 5.2);
+              R = Math.min(255, R + Math.round(dens * 75));
+              G = Math.min(255, G + Math.round(dens * 160));
+              B = Math.min(255, B + Math.round(dens * 120));
+            }
+          }
+
+          // Fill 2x2 block
+          for (let dy = 0; dy < step && r * step + dy < h; dy++) {
+            for (let dx = 0; dx < step && c * step + dx < w; dx++) {
+              const idx = ((r * step + dy) * w + (c * step + dx)) * 4;
+              data[idx] = R;
+              data[idx + 1] = G;
+              data[idx + 2] = B;
+              data[idx + 3] = 255;
+            }
+          }
+        }
+      }
+
+      bgCtx.putImageData(img, 0, 0);
+      SIM.contourDirty = false;
+    }
+
+    function drawArrow(ctx, x1, y1, vx, vy, color, scale) {
+      const mag = Math.hypot(vx, vy);
+      if (mag < 0.03) return;
+      const len = Math.min(24, mag * scale);
+      const ux = vx / mag;
+      const uy = vy / mag;
+      const x2 = x1 + ux * len;
+      const y2 = y1 - uy * len; // Canvas y inverted
+
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const head = 4.5;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(ang - 0.5), y2 - head * Math.sin(ang - 0.5));
+      ctx.lineTo(x2 - head * Math.cos(ang + 0.5), y2 - head * Math.sin(ang + 0.5));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function renderPlayfield() {
+      const canvas = document.getElementById('playfield-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      if (canvas.width !== Math.round(rect.width) || canvas.height !== Math.round(rect.height)) {
+        canvas.width = Math.round(rect.width);
+        canvas.height = Math.round(rect.height);
+        SIM.contourDirty = true;
+      }
+
+      const ctx = canvas.getContext('2d');
+      const hasMoving = SIM.nodes.some(n => n.type === 'moving');
+      if (SIM.contourDirty || hasMoving || SIM.layers.density) {
+        rebuildBackgroundFieldCanvas();
+      }
+
+      ctx.drawImage(bgCanvas, 0, 0, canvas.width, canvas.height);
+
+      // Subtle brass coordinate grid
+      ctx.strokeStyle = 'rgba(223, 170, 91, 0.12)';
+      ctx.lineWidth = 1;
+      for (let gx = -1.5; gx <= 1.5; gx += 0.5) {
+        const pt = worldToCanvas(gx, 0, canvas);
+        ctx.beginPath();
+        ctx.moveTo(pt.px, 0);
+        ctx.lineTo(pt.px, canvas.height);
+        ctx.stroke();
+      }
+      for (let gy = -1.0; gy <= 1.0; gy += 0.5) {
+        const pt = worldToCanvas(0, gy, canvas);
+        ctx.beginPath();
+        ctx.moveTo(0, pt.py);
+        ctx.lineTo(canvas.width, pt.py);
+        ctx.stroke();
+      }
+
+      // Pinball cabinet confining rim guide
+      const tl = worldToCanvas(-WORLD.rimX, WORLD.rimY, canvas);
+      const br = worldToCanvas(WORLD.rimX, -WORLD.rimY, canvas);
+      ctx.strokeStyle = 'rgba(223, 170, 91, 0.35)';
+      ctx.setLineDash([6, 5]);
+      ctx.strokeRect(tl.px, tl.py, br.px - tl.px, br.py - tl.py);
+      ctx.setLineDash([]);
+
+      // Force Vector Overlays (Conservative vs Nonconservative)
+      if (SIM.layers.consVec || SIM.layers.ncVec) {
+        const cols = 16, rows = 12;
+        for (let r = 0; r < rows; r++) {
+          const wy = WORLD.ymin + ((r + 0.5) / rows) * WORLD.height;
+          for (let c = 0; c < cols; c++) {
+            const wx = WORLD.xmin + ((c + 0.5) / cols) * WORLD.width;
+            const pt = worldToCanvas(wx, wy, canvas);
+            if (SIM.layers.consVec) {
+              const cf = evaluateConservativeAt(wx, wy, SIM.time, SIM.nodes);
+              drawArrow(ctx, pt.px, pt.py, cf.fx, cf.fy, 'rgba(77, 238, 234, 0.72)', 6.0);
+            }
+            if (SIM.layers.ncVec) {
+              const nf = evaluateNonConservativeAt(wx, wy, 0, 0, SIM.time, SIM.nodes);
+              drawArrow(ctx, pt.px, pt.py, nf.fx, nf.fy, 'rgba(255, 45, 120, 0.85)', 8.5);
+            }
+          }
+        }
+      }
+
+      // Landscape Nodes (Marigold attractors, barriers, peaks, moving, vortices)
+      for (let i = 0; i < SIM.nodes.length; i++) {
+        const node = SIM.nodes[i];
+        const dyn = getNodeDynamicState(node, SIM.time);
+        const pt = worldToCanvas(dyn.cx, dyn.cy, canvas);
+        const isSel = SIM.selectedNodeId === node.id;
+
+        if (node.type === 'moving') {
+          const c0 = worldToCanvas(node.x, node.y, canvas);
+          const rxPx = ((node.orbitRx || 0.85) / WORLD.width) * canvas.width;
+          const ryPx = ((node.orbitRy || 0.52) / WORLD.height) * canvas.height;
+          ctx.strokeStyle = 'rgba(245, 166, 35, 0.25)';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.ellipse(c0.px, c0.py, rxPx, ryPx, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        if (node.type === 'well' || node.type === 'moving') {
+          const rad = (node.sigma / WORLD.width) * canvas.width * 0.85;
+          ctx.strokeStyle = isSel ? THEME.pink : THEME.marigold;
+          ctx.lineWidth = isSel ? 2.5 : 1.75;
+          ctx.beginPath();
+          ctx.arc(pt.px, pt.py, Math.max(8, rad), 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = dyn.str > 0.25 ? 'rgba(245, 166, 35, 0.22)' : 'rgba(166, 160, 188, 0.12)';
+          ctx.beginPath();
+          ctx.arc(pt.px, pt.py, Math.max(4, rad * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (node.type === 'peak') {
+          const rad = (node.sigma / WORLD.width) * canvas.width * 0.8;
+          ctx.strokeStyle = isSel ? THEME.pink : THEME.error;
+          ctx.lineWidth = isSel ? 2.5 : 1.75;
+          ctx.beginPath();
+          ctx.moveTo(pt.px, pt.py - rad * 0.55);
+          ctx.lineTo(pt.px + rad * 0.5, pt.py + rad * 0.45);
+          ctx.lineTo(pt.px - rad * 0.5, pt.py + rad * 0.45);
+          ctx.closePath();
+          ctx.stroke();
+        } else if (node.type === 'barrier') {
+          const rx = (node.sigma / WORLD.width) * canvas.width;
+          const ry = ((node.sigmaPerp || 0.18) / WORLD.height) * canvas.height;
+          ctx.save();
+          ctx.translate(pt.px, pt.py);
+          ctx.rotate(-(node.angle || 0));
+          ctx.strokeStyle = isSel ? THEME.pink : THEME.brass;
+          ctx.fillStyle = 'rgba(223, 170, 91, 0.18)';
+          ctx.lineWidth = isSel ? 2.5 : 1.75;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, Math.max(10, rx), Math.max(5, ry), 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        } else if (node.type === 'vortex') {
+          const rad = Math.max(16, (node.sigma / WORLD.width) * canvas.width * 0.65);
+          ctx.strokeStyle = isSel ? THEME.brass : THEME.pink;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(pt.px, pt.py, rad, 0.2, Math.PI * 1.65);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(pt.px, pt.py, rad * 0.55, Math.PI * 0.5, Math.PI * 2.1);
+          ctx.stroke();
+        }
+
+        // Crisp label
+        ctx.fillStyle = isSel ? THEME.pinkText : THEME.brass;
+        ctx.font = '11px "Space Mono", monospace';
+        ctx.fillText(node.label || node.type, pt.px + 10, pt.py - 8);
+      }
+
+      // Branch ghost trails & particles (if Matched-Seed Branch is active)
+      if (SIM.branch.active && SIM.branch.particles.length > 0) {
+        drawEnsemble(ctx, canvas, SIM.branch.particles, true);
+      }
+
+      // Primary specimen trails & particles (Ultraviolet & Twin colors)
+      drawEnsemble(ctx, canvas, SIM.particles, false);
+
+      // Plunger aim vector visualization
+      if (POINTER.down && SIM.mode === 'plunger') {
+        const sPt = worldToCanvas(POINTER.startX, POINTER.startY, canvas);
+        const cPt = worldToCanvas(POINTER.currX, POINTER.currY, canvas);
+        ctx.strokeStyle = THEME.pink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sPt.px, sPt.py);
+        ctx.lineTo(cPt.px, cPt.py);
+        ctx.stroke();
+
+        // Projected launch arrow opposite drag (pinball plunger spring!)
+        const vx = (POINTER.startX - POINTER.currX) * 2.6;
+        const vy = (POINTER.startY - POINTER.currY) * 2.6;
+        drawArrow(ctx, sPt.px, sPt.py, vx, vy, THEME.marigold, 22);
+
+        ctx.fillStyle = THEME.marigold;
+        ctx.beginPath();
+        ctx.arc(sPt.px, sPt.py, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawEnsemble(ctx, canvas, list, isBranchGhost) {
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        let strokeCol = THEME.uv;
+        if (isBranchGhost) {
+          strokeCol = THEME.cyan;
+        } else if (p.colorRole === 'emerald') {
+          strokeCol = THEME.emerald;
+        } else if (p.colorRole === 'cyan') {
+          strokeCol = THEME.cyan;
+        }
+
+        if (SIM.layers.trails && p.trail && p.trail.length > 1) {
+          ctx.lineWidth = isBranchGhost ? 1.3 : 2.0;
+          if (isBranchGhost) ctx.setLineDash([4, 3]);
+          for (let j = 1; j < p.trail.length; j++) {
+            const a = worldToCanvas(p.trail[j - 1].x, p.trail[j - 1].y, canvas);
+            const b = worldToCanvas(p.trail[j].x, p.trail[j].y, canvas);
+            const alpha = (j / p.trail.length) * (isBranchGhost ? 0.55 : 0.85);
+            ctx.strokeStyle = strokeCol;
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            ctx.moveTo(a.px, a.py);
+            ctx.lineTo(b.px, b.py);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1.0;
+          ctx.setLineDash([]);
+        }
+
+        const pt = worldToCanvas(p.x, p.y, canvas);
+        ctx.fillStyle = isBranchGhost ? THEME.cyan : (p.isAttractorMember ? THEME.marigold : strokeCol);
+        ctx.beginPath();
+        ctx.arc(pt.px, pt.py, isBranchGhost ? 4 : 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = THEME.text;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+    }
+
+    // =========================================================================
+    // PHASE-SPACE & TELEMETRY / HYSTERESIS PLOTS
+    // =========================================================================
+    function renderPhasePlot() {
+      const canvas = document.getElementById('phase-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      if (canvas.width !== Math.round(rect.width) || canvas.height !== Math.round(rect.height)) {
+        canvas.width = Math.round(rect.width);
+        canvas.height = Math.round(rect.height);
+      }
+
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = 36;
+      const pw = w - pad * 2;
+      const ph = h - pad * 2;
+
+      // Axes & gridlines
+      ctx.strokeStyle = THEME.outlineVar;
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const gx = pad + (pw * i) / 4;
+        const gy = pad + (ph * i) / 4;
+        ctx.beginPath(); ctx.moveTo(gx, pad); ctx.lineTo(gx, pad + ph); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(pad + pw, gy); ctx.stroke();
+      }
+
+      let xMin = -2, xMax = 2, yMin = -2.5, yMax = 2.5;
+      let xLabel = 'x', yLabel = 'vₓ';
+      if (SIM.phaseAxes === 'y_vy') {
+        xMin = -1.5; xMax = 1.5; xLabel = 'y'; yLabel = 'vᵧ';
+      } else if (SIM.phaseAxes === 'U_K') {
+        xMin = -3.8; xMax = 2.5; yMin = 0; yMax = 4.0; xLabel = 'U(x,y)'; yLabel = 'K';
+      }
+
+      const mapX = val => pad + ((val - xMin) / (xMax - xMin)) * pw;
+      const mapY = val => pad + ph - ((val - yMin) / (yMax - yMin)) * ph;
+
+      // Draw phase trails
+      const plotGroup = (list, color) => {
+        for (let i = 0; i < list.length; i++) {
+          const p = list[i];
+          if (p.trail && p.trail.length > 1) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.4;
+            ctx.globalAlpha = 0.65;
+            ctx.beginPath();
+            for (let j = 0; j < p.trail.length; j++) {
+              const pt = p.trail[j];
+              const vx = SIM.phaseAxes === 'x_vx' ? pt.x : (SIM.phaseAxes === 'y_vy' ? pt.y : pt.u);
+              const vy = SIM.phaseAxes === 'x_vx' ? pt.vx : (SIM.phaseAxes === 'y_vy' ? pt.vy : pt.k);
+              const sx = Math.max(pad, Math.min(pad + pw, mapX(vx)));
+              const sy = Math.max(pad, Math.min(pad + ph, mapY(vy)));
+              if (j === 0) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
+            ctx.globalAlpha = 1.0;
+          }
+          const curU = evaluateConservativeAt(p.x, p.y, SIM.time, SIM.nodes).U;
+          const curK = 0.5 * (p.vx * p.vx + p.vy * p.vy);
+          const cx = SIM.phaseAxes === 'x_vx' ? p.x : (SIM.phaseAxes === 'y_vy' ? p.y : curU);
+          const cy = SIM.phaseAxes === 'x_vx' ? p.vx : (SIM.phaseAxes === 'y_vy' ? p.vy : curK);
+          ctx.fillStyle = p.isAttractorMember ? THEME.marigold : color;
+          ctx.beginPath();
+          ctx.arc(Math.max(pad, Math.min(pad + pw, mapX(cx))), Math.max(pad, Math.min(pad + ph, mapY(cy))), 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      };
+
+      if (SIM.branch.active) plotGroup(SIM.branch.particles, THEME.cyan);
+      plotGroup(SIM.particles, THEME.uv);
+
+      ctx.fillStyle = THEME.muted;
+      ctx.font = '11px "Space Mono", monospace';
+      ctx.fillText(`${xLabel} ∈ [${xMin}, ${xMax}]`, pad, h - 10);
+      ctx.fillText(`${yLabel} ∈ [${yMin}, ${yMax}]`, pad, 20);
+    }
+
+    function renderTelemetryPlot() {
+      const canvas = document.getElementById('telemetry-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      if (canvas.width !== Math.round(rect.width) || canvas.height !== Math.round(rect.height)) {
+        canvas.width = Math.round(rect.width);
+        canvas.height = Math.round(rect.height);
+      }
+
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = 38;
+      const pw = w - pad * 2;
+      const ph = h - pad * 2;
+
+      if (SIM.plotMode === 'energy') {
+        const hist = SIM.telemetryHistory;
+        if (hist.length < 2) {
+          ctx.fillStyle = THEME.muted;
+          ctx.font = '12px "Space Mono", monospace';
+          ctx.fillText(`Accumulating energy telemetry…`, pad, h / 2);
+          return;
+        }
+        let eMin = Infinity, eMax = -Infinity;
+        for (let i = 0; i < hist.length; i++) {
+          const r = hist[i];
+          eMin = Math.min(eMin, r.k, r.u, r.e);
+          eMax = Math.max(eMax, r.k, r.u, r.e);
+        }
+        if (eMax - eMin < 0.5) { eMin -= 0.5; eMax += 0.5; }
+
+        ctx.strokeStyle = THEME.outlineVar;
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const gy = pad + (ph * i) / 4;
+          ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(pad + pw, gy); ctx.stroke();
+        }
+
+        const drawSeries = (key, col) => {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          for (let i = 0; i < hist.length; i++) {
+            const x = pad + (i / (hist.length - 1)) * pw;
+            const y = pad + ph - ((hist[i][key] - eMin) / (eMax - eMin)) * ph;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        };
+
+        drawSeries('k', THEME.pink);
+        drawSeries('u', THEME.marigold);
+        drawSeries('e', THEME.brass);
+        if (SIM.branch.active) drawSeries('div', THEME.cyan);
+
+        ctx.font = '11px "Space Mono", monospace';
+        ctx.fillStyle = THEME.pinkText; ctx.fillText(`K(t)`, pad, 20);
+        ctx.fillStyle = THEME.marigold; ctx.fillText(`U(t)`, pad + 52, 20);
+        ctx.fillStyle = THEME.brass; ctx.fillText(`E = K+U`, pad + 104, 20);
+        if (SIM.branch.active) {
+          ctx.fillStyle = THEME.cyan; ctx.fillText(`δ_branch`, pad + 176, 20);
+        }
+        ctx.fillStyle = THEME.muted;
+        ctx.fillText(`[${eMin.toFixed(2)}, ${eMax.toFixed(2)}]`, pad, h - 10);
+      } else if (SIM.plotMode === 'hysteresis') {
+        const data = SIM.hysteresis.data;
+        ctx.strokeStyle = THEME.outlineVar;
+        for (let i = 0; i <= 4; i++) {
+          const gx = pad + (pw * i) / 4;
+          const gy = pad + (ph * i) / 4;
+          ctx.beginPath(); ctx.moveTo(gx, pad); ctx.lineTo(gx, pad + ph); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(pad + pw, gy); ctx.stroke();
+        }
+        if (data.length < 2) {
+          ctx.fillStyle = THEME.muted;
+          ctx.font = '12px "Space Mono", monospace';
+          ctx.fillText(`Run Fwd/Rev Cycle in console to trace hysteresis loop ⟨x⟩(param).`, pad, h / 2);
+          return;
+        }
+        let pMin = Infinity, pMax = -Infinity;
+        for (let i = 0; i < data.length; i++) {
+          pMin = Math.min(pMin, data[i].pVal);
+          pMax = Math.max(pMax, data[i].pVal);
+        }
+        if (pMax - pMin < 0.05) { pMin -= 0.1; pMax += 0.1; }
+        const drawBranch = (phaseName, col) => {
+          const pts = data.filter(d => d.phase === phaseName);
+          if (pts.length < 2) return;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let i = 0; i < pts.length; i++) {
+            const x = pad + ((pts[i].pVal - pMin) / (pMax - pMin)) * pw;
+            const y = pad + ph - ((pts[i].meanX + 1.8) / 3.6) * ph;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        };
+        drawBranch('forward', THEME.brass);
+        drawBranch('reverse', THEME.pink);
+        ctx.font = '11px "Space Mono", monospace';
+        ctx.fillStyle = THEME.brass; ctx.fillText(`Forward Sweep →`, pad, 20);
+        ctx.fillStyle = THEME.pinkText; ctx.fillText(`← Reverse Sweep`, pad + 135, 20);
+        ctx.fillStyle = THEME.muted; ctx.fillText(`Parameter ∈ [${pMin.toFixed(2)}, ${pMax.toFixed(2)}] vs ⟨x⟩`, pad, h - 10);
+      } else {
+        // Occupancy bars & Transition Matrix P(i->j)
+        const wells = SIM.nodes.filter(n => n.type === 'well' || n.type === 'moving');
+        ctx.font = '11px "Space Mono", monospace';
+        ctx.fillStyle = THEME.brass;
+        ctx.fillText(`Basin Occupancy & Empirical Transition Counts P(i→j)`, pad, 22);
+
+        let yCursor = 46;
+        const barMaxW = pw * 0.55;
+        for (let i = 0; i < wells.length; i++) {
+          const name = wells[i].label || `Well ${wells[i].id}`;
+          const cnt = SIM.metrics.basinCounts[name] || 0;
+          const frac = SIM.particles.length > 0 ? cnt / SIM.particles.length : 0;
+          ctx.fillStyle = THEME.text;
+          ctx.fillText(`${name.slice(0, 16)}: ${Math.round(frac * 100)}%`, pad, yCursor);
+          ctx.fillStyle = THEME.outlineVar;
+          ctx.fillRect(pad + 170, yCursor - 10, barMaxW, 12);
+          ctx.fillStyle = THEME.marigold;
+          ctx.fillRect(pad + 170, yCursor - 10, barMaxW * frac, 12);
+          yCursor += 22;
+        }
+        // Transient row
+        const tFrac = SIM.metrics.transientPct / 100;
+        ctx.fillStyle = THEME.uv;
+        ctx.fillText(`Transient / Free: ${Math.round(SIM.metrics.transientPct)}%`, pad, yCursor);
+        ctx.fillStyle = THEME.outlineVar;
+        ctx.fillRect(pad + 170, yCursor - 10, barMaxW, 12);
+        ctx.fillStyle = THEME.uv;
+        ctx.fillRect(pad + 170, yCursor - 10, barMaxW * tFrac, 12);
+        yCursor += 30;
+
+        ctx.fillStyle = THEME.cyan;
+        ctx.fillText(`Transition Log (Confirmed Basin Exits):`, pad, yCursor);
+        yCursor += 18;
+        const keys = Object.keys(SIM.metrics.transitionCounts);
+        if (keys.length === 0) {
+          ctx.fillStyle = THEME.muted;
+          ctx.fillText(`No inter-basin transitions recorded yet.`, pad, yCursor);
+        } else {
+          for (let k = 0; k < Math.min(4, keys.length); k++) {
+            const key = keys[k];
+            ctx.fillStyle = THEME.text;
+            ctx.fillText(`• ${key} : ${SIM.metrics.transitionCounts[key]} transitions`, pad + 8, yCursor);
+            yCursor += 16;
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // PARAMETER SWEEP / HYSTERESIS PROTOCOL
+    // =========================================================================
+    function getSweepBounds(target) {
+      if (target === 'deform') return { min: 0.0, max: 1.1 };
+      if (target === 'barrier') return { min: 0.2, max: 2.6 };
+      if (target === 'noise') return { min: 0.02, max: 0.75 };
+      return { min: 0.1, max: 2.2 };
+    }
+
+    function applySweepValue(target, val) {
+      if (target === 'deform') {
+        SIM.params.deform = val;
+        syncParamUI('deform', val);
+      } else if (target === 'barrier') {
+        const b = SIM.nodes.find(n => n.type === 'barrier' || n.type === 'peak');
+        if (b) { b.strength = val; SIM.contourDirty = true; }
+      } else if (target === 'noise') {
+        SIM.params.noise = val;
+        syncParamUI('noise', val);
+      } else if (target === 'pairG') {
+        SIM.params.pairG = val;
+        syncParamUI('pairG', val);
+      }
+    }
+
+    function stepHysteresisSweep(dtFrame) {
+      const h = SIM.hysteresis;
+      if (!h.active) return;
+      const bounds = getSweepBounds(h.target);
+      const rate = 0.14 * dtFrame;
+
+      if (h.phase === 'forward') {
+        h.progress += rate;
+        if (h.progress >= 1.0) {
+          h.progress = 1.0;
+          h.phase = 'reverse';
+        }
+      } else {
+        h.progress -= rate;
+        if (h.progress <= 0.0) {
+          h.progress = 0.0;
+          h.active = false;
+          const btn = document.getElementById('btn-sweep');
+          if (btn) btn.textContent = `Run Fwd/Rev Cycle`;
+          const st = document.getElementById('sweep-status');
+          if (st) st.textContent = `Cycle complete (${h.data.length} points).`;
+          logLedger(`Hysteresis Cycle`, `Completed Fwd/Rev sweep of ${h.target}.`);
+        }
+      }
+
+      const pVal = bounds.min + h.progress * (bounds.max - bounds.min);
+      applySweepValue(h.target, pVal);
+
+      if (SIM.particles.length > 0 && SIM.stepCount % 3 === 0) {
+        let mx = 0;
+        for (let i = 0; i < SIM.particles.length; i++) mx += SIM.particles[i].x;
+        mx /= SIM.particles.length;
+        h.data.push({ phase: h.phase, pVal, meanX: mx, occ: SIM.metrics.occupancyPct });
+      }
+    }
+
+    // =========================================================================
+    // MAIN ANIMATION LOOP (SINGLE OWNER)
+    // =========================================================================
+    let animLoopId = null;
+
+    function tickFrame() {
+      if (SIM.running) {
+        const substeps = Math.max(1, Math.round(2 * SIM.speed));
+        const dtSub = SIM.dt;
+        for (let s = 0; s < substeps; s++) {
+          if (SIM.params.autoDeform && SIM.params.deform < 1.12) {
+            SIM.params.deform = Math.min(1.12, SIM.params.deform + 0.045 * dtSub);
+            SIM.contourDirty = true;
+            syncParamUI('deform', SIM.params.deform);
+          }
+
+          stepEnsemble(SIM.particles, dtSub, SIM.time, SIM.nodes, true);
+          if (SIM.branch.active && SIM.branch.particles.length > 0) {
+            stepEnsemble(SIM.branch.particles, dtSub, SIM.time, SIM.nodes, false);
+          }
+          SIM.time += dtSub;
+          SIM.stepCount += 1;
+          updateTelemetryAndClassification(dtSub);
+        }
+
+        // Record trail points once per frame
+        recordParticleTrails(SIM.particles);
+        if (SIM.branch.active) recordParticleTrails(SIM.branch.particles);
+
+        // Record energy telemetry every 2 frames
+        if (SIM.stepCount % 2 === 0) {
+          SIM.telemetryHistory.push({
+            t: SIM.time,
+            n: SIM.particles.length,
+            k: SIM.metrics.ke,
+            u: SIM.metrics.pe,
+            e: SIM.metrics.ke + SIM.metrics.pe,
+            occ: SIM.metrics.occupancyPct,
+            trans: SIM.metrics.transientPct,
+            esc: SIM.metrics.escapesTotal,
+            spread: SIM.metrics.spread,
+            div: SIM.metrics.branchDivergence
+          });
+          if (SIM.telemetryHistory.length > 180) SIM.telemetryHistory.shift();
+        }
+
+        stepHysteresisSweep(substeps * dtSub);
+      }
+
+      renderPlayfield();
+      renderPhasePlot();
+      renderTelemetryPlot();
+      updateUIReadouts();
+
+      animLoopId = requestAnimationFrame(tickFrame);
+    }
+
+    function recordParticleTrails(list) {
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        if (!p.trail) p.trail = [];
+        const curU = evaluateConservativeAt(p.x, p.y, SIM.time, SIM.nodes).U;
+        const curK = 0.5 * (p.vx * p.vx + p.vy * p.vy);
+        p.trail.push({ x: p.x, y: p.y, vx: p.vx, vy: p.vy, u: curU, k: curK });
+        if (p.trail.length > 52) p.trail.shift();
+      }
+    }
+
+    function updateUIReadouts() {
+      const setTxt = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setTxt('kpi-ke', SIM.metrics.ke.toFixed(3));
+      setTxt('kpi-pe', SIM.metrics.pe.toFixed(3));
+      setTxt('kpi-occ', `${Math.round(SIM.metrics.occupancyPct)}% / ${Math.round(SIM.metrics.transientPct)}%`);
+      setTxt('kpi-escape', `${SIM.metrics.escapeRate.toFixed(2)} /s`);
+      setTxt('kpi-escape-sub', `${SIM.metrics.escapesTotal} confirmed exits`);
+      setTxt('kpi-residence', SIM.metrics.meanResidence !== null ? `${SIM.metrics.meanResidence.toFixed(2)} s` : `—`);
+      setTxt('kpi-recovery', SIM.metrics.recoveryTime !== null ? `${SIM.metrics.recoveryTime.toFixed(2)} s` : (SIM.metrics.lastPerturbTime !== null ? `Recovering…` : `—`));
+      setTxt('kpi-recovery-sub', `σ_pos = ${SIM.metrics.spread.toFixed(3)}${SIM.branch.active ? ` · δ=${SIM.metrics.branchDivergence.toFixed(3)}` : ``}`);
+
+      const isNonAuton = SIM.nodes.some(n => n.type === 'moving') || SIM.params.autoDeform;
+      const isNonCons = SIM.params.damping > 0 || SIM.params.driveAmp > 0 || SIM.nodes.some(n => n.type === 'vortex');
+      setTxt('kpi-pe-sub', isNonAuton ? `Non-autonomous U(x,t)` : (isNonCons ? `Conservative share only` : `Conserved E = K + U`));
+
+      setTxt('status-time', `t = ${SIM.time.toFixed(2)} · N = ${SIM.particles.length} · Seed ${prngSeed}`);
+      const stab = document.getElementById('status-stability');
+      if (stab) {
+        stab.textContent = SIM.stabilityWarning ? `Stability: Δt High / Steep Curvature` : `Stability: Nominal`;
+        stab.className = SIM.stabilityWarning ? `status-pill-warn` : `status-pill-ok`;
+      }
+    }
+
+    // =========================================================================
+    // HOISTED INTERACTIVE HANDLERS
+    // =========================================================================
+    function createParticle(x, y, vx, vy, colorRole = 'uv', prefIdx = -1) {
+      return {
+        id: SIM.nextParticleId++,
+        x, y, vx, vy,
+        colorRole,
+        prefIdx,
+        candidateId: null,
+        candidateDwell: 0,
+        confirmedId: null,
+        confirmedDwell: 0,
+        isAttractorMember: false,
+        trail: []
+      };
+    }
+
+    function loadPreset(key, preserveSeed = false) {
+      const spec = PRESETS[key];
+      if (!spec) return;
+      SIM.presetKey = key;
+      if (!preserveSeed) resetPRNG(document.getElementById('input-seed')?.value || 1337);
+
+      SIM.time = 0;
+      SIM.stepCount = 0;
+      SIM.nodes = spec.nodes.map(n => Object.assign({}, n));
+      SIM.nextNodeId = 20;
+      SIM.params = Object.assign({}, spec.params);
+      SIM.selectedNodeId = null;
+      SIM.branch.active = false;
+      SIM.branch.particles = [];
+      SCAR_GRID.data.fill(0);
+      DENSITY_GRID.data.fill(0);
+      BASIN_GRID.computed = false;
+      BASIN_GRID.labels = null;
+      SIM.layers.basin = false;
+      const bBtn = document.getElementById('layer-basin');
+      if (bBtn) bBtn.classList.remove('is-layer-on');
+
+      const raw = spec.spawner();
+      SIM.particles = raw.map(r => createParticle(r.x, r.y, r.vx, r.vy, r.colorRole, r.prefIdx));
+      SIM.telemetryHistory = [];
+      SIM.hysteresis.active = false;
+      SIM.hysteresis.data = [];
+      SIM.metrics.escapesTotal = 0;
+      SIM.metrics.residenceTimes = [];
+      SIM.metrics.transitionCounts = {};
+      SIM.metrics.lastPerturbTime = null;
+      SIM.metrics.recoveryTime = null;
+      SIM.contourDirty = true;
+
+      // Update preset buttons & description
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.preset === key);
+      });
+      const desc = document.getElementById('preset-desc');
+      if (desc) desc.textContent = spec.desc;
+      const reg = document.getElementById('badge-regime');
+      if (reg) reg.textContent = spec.regime;
+
+      // Sync sliders & node inspector
+      syncAllParamUIs();
+      refreshNodeInspector();
+      const bb = document.getElementById('branch-banner');
+      if (bb) bb.textContent = `No active branch comparison. Snapshot or Fork to compare identical-seed divergence.`;
+
+      logLedger(`Load Preset`, `${spec.name} (${SIM.particles.length} specimens)`);
+      setStatus(`Loaded ${spec.name}.`);
+      persistAppState();
+    }
+
+    function syncParamUI(name, val) {
+      const map = {
+        damping: ['slider-damping', 'num-damping'],
+        noise: ['slider-noise', 'num-noise'],
+        driveAmp: ['slider-drive', 'num-drive'],
+        pairG: ['slider-pair', 'num-pair'],
+        feedback: ['slider-feedback', 'num-feedback'],
+        deform: ['slider-deform', 'num-deform']
+      };
+      const pair = map[name];
+      if (!pair) return;
+      const sEl = document.getElementById(pair[0]);
+      const nEl = document.getElementById(pair[1]);
+      if (sEl) sEl.value = val;
+      if (nEl) nEl.value = Number(val).toFixed(2);
+    }
+
+    function syncAllParamUIs() {
+      Object.keys(SIM.params).forEach(k => syncParamUI(k, SIM.params[k]));
+    }
+
+    function syncParamFromSlider(name, val) {
+      const num = parseFloat(val);
+      if (!Number.isFinite(num)) return;
+      SIM.params[name] = num;
+      if (name === 'deform') {
+        SIM.params.autoDeform = false;
+        SIM.contourDirty = true;
+      }
+      const numIds = { damping: 'num-damping', noise: 'num-noise', driveAmp: 'num-drive', pairG: 'num-pair', feedback: 'num-feedback', deform: 'num-deform' };
+      const el = document.getElementById(numIds[name]);
+      if (el) el.value = num;
+      persistAppState();
+    }
+
+    function syncParamFromNum(name, val) {
+      const num = parseFloat(val);
+      if (!Number.isFinite(num)) return;
+      SIM.params[name] = num;
+      if (name === 'deform') {
+        SIM.params.autoDeform = false;
+        SIM.contourDirty = true;
+      }
+      const sliderIds = { damping: 'slider-damping', noise: 'slider-noise', driveAmp: 'slider-drive', pairG: 'slider-pair', feedback: 'slider-feedback', deform: 'slider-deform' };
+      const el = document.getElementById(sliderIds[name]);
+      if (el) el.value = num;
+      persistAppState();
+    }
+
+    function togglePlay() {
+      SIM.running = !SIM.running;
+      const btn = document.getElementById('btn-play');
+      if (btn) {
+        btn.textContent = SIM.running ? `Pause` : `Play`;
+        btn.classList.toggle('is-active', SIM.running);
+      }
+    }
+
+    function stepOnce() {
+      SIM.running = false;
+      const btn = document.getElementById('btn-play');
+      if (btn) {
+        btn.textContent = `Play`;
+        btn.classList.remove('is-active');
+      }
+      stepEnsemble(SIM.particles, SIM.dt, SIM.time, SIM.nodes, true);
+      if (SIM.branch.active) stepEnsemble(SIM.branch.particles, SIM.dt, SIM.time, SIM.nodes, false);
+      SIM.time += SIM.dt;
+      SIM.stepCount += 1;
+      updateTelemetryAndClassification(SIM.dt);
+      recordParticleTrails(SIM.particles);
+      setStatus(`Stepped single Δt = ${SIM.dt}s (t = ${SIM.time.toFixed(3)}s).`);
+    }
+
+    function resetSpecimen() {
+      loadPreset(SIM.presetKey, false);
+    }
+
+    function setSpeed(val) {
+      const v = parseFloat(val);
+      if (Number.isFinite(v)) SIM.speed = v;
+    }
+
+    function setIntegrator(val) {
+      SIM.integrator = val;
+      const b = document.getElementById('badge-integrator');
+      const labels = { verlet: `Velocity Verlet`, rk4: `Runge-Kutta 4`, euler: `Symplectic Euler` };
+      if (b) b.textContent = labels[val] || val;
+      logLedger(`Integrator`, `Switched to ${labels[val] || val}`);
+      persistAppState();
+    }
+
+    function setTimestep(val) {
+      const v = Math.max(0.002, Math.min(0.05, parseFloat(val) || 0.012));
+      SIM.dt = v;
+      const el = document.getElementById('num-dt');
+      if (el) el.value = v;
+      persistAppState();
+    }
+
+    function applyCustomSeed() {
+      const el = document.getElementById('input-seed');
+      const s = parseInt(el ? el.value : 1337, 10) || 1337;
+      resetPRNG(s);
+      loadPreset(SIM.presetKey, true);
+      logLedger(`Re-seed`, `PRNG initialized to seed ${prngSeed}`);
+    }
+
+    function setPlayfieldMode(mode) {
+      SIM.mode = mode;
+      document.querySelectorAll('[data-mode]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.mode === mode);
+      });
+      const hints = {
+        plunger: `Drag anywhere on the black glass to pull & launch a specimen with initial velocity v₀.`,
+        paint: `Click or drag across the playfield to spray an ensemble of initial conditions.`,
+        edit: `Click any attractor, barrier, peak, or vortex to inspect, drag, resize, or remove it.`,
+        add_well: `Click on the playfield to place a new marigold Potential Well.`,
+        add_barrier: `Click on the playfield to place a new Barrier Ridge.`,
+        add_peak: `Click on the playfield to place a new Repulsive Peak.`,
+        add_moving: `Click on the playfield to place a new Moving Attractor.`,
+        add_vortex: `Click on the playfield to place a new Rotational Vortex Field (nonconservative).`
+      };
+      const el = document.getElementById('status-mode-hint');
+      if (el) el.textContent = hints[mode] || ``;
+    }
+
+    function toggleLayer(name) {
+      SIM.layers[name] = !SIM.layers[name];
+      const map = {
+        contours: 'layer-contours',
+        consVec: 'layer-cons-vec',
+        ncVec: 'layer-nc-vec',
+        density: 'layer-density',
+        basin: 'layer-basin',
+        trails: 'layer-trails'
+      };
+      const btn = document.getElementById(map[name]);
+      if (btn) btn.classList.toggle('is-layer-on', SIM.layers[name]);
+      if (name === 'contours' || name === 'density' || name === 'basin') {
+        SIM.contourDirty = true;
+      }
+    }
+
+    function setPhaseAxes(val) {
+      SIM.phaseAxes = val;
+    }
+
+    function setPlotMode(val) {
+      SIM.plotMode = val;
+    }
+
+    function applyPerturbation() {
+      if (SIM.particles.length === 0) return;
+      for (let i = 0; i < SIM.particles.length; i++) {
+        const ang = nextRand() * Math.PI * 2;
+        const mag = 1.25 + nextRand() * 0.85;
+        SIM.particles[i].vx += Math.cos(ang) * mag;
+        SIM.particles[i].vy += Math.sin(ang) * mag;
+      }
+      SIM.metrics.lastPerturbTime = SIM.time;
+      SIM.metrics.recoveryTime = null;
+      logLedger(`Intervention`, `Applied stochastic impulse Δv across ${SIM.particles.length} specimens.`);
+      setStatus(`Perturbation impulse delivered at t = ${SIM.time.toFixed(2)}s; tracking τ_rec.`);
+    }
+
+    function toggleBranchFork() {
+      const bb = document.getElementById('branch-banner');
+      const btn = document.getElementById('btn-branch');
+      if (SIM.branch.active) {
+        SIM.branch.active = false;
+        SIM.branch.particles = [];
+        if (bb) bb.textContent = `Branch comparison closed.`;
+        if (btn) btn.textContent = `Fork Matched Branch`;
+        return;
+      }
+      if (SIM.particles.length === 0) {
+        setStatus(`Launch at least one specimen before forking a branch.`);
+        return;
+      }
+      // Deep copy current particles into undisturbed cyan branch
+      SIM.branch.particles = SIM.particles.map(p => Object.assign({}, p, { trail: (p.trail || []).map(pt => Object.assign({}, pt)) }));
+      SIM.branch.active = true;
+      SIM.branch.forkTime = SIM.time;
+      if (bb) bb.textContent = `Matched-seed fork active at t = ${SIM.time.toFixed(2)}s (Seed ${prngSeed}). Cyan = undisturbed baseline; apply interventions to diverge!`;
+      if (btn) btn.textContent = `Close Branch`;
+      logLedger(`Matched Branch`, `Forked baseline ensemble at t = ${SIM.time.toFixed(2)}s (Seed ${prngSeed}).`);
+    }
+
+    function clearParticles() {
+      SIM.particles = [];
+      SIM.branch.active = false;
+      SIM.branch.particles = [];
+      logLedger(`Clear`, `Cleared all specimen particles.`);
+    }
+
+    function clearScars() {
+      SCAR_GRID.data.fill(0);
+      SIM.contourDirty = true;
+      logLedger(`Wipe Scars`, `Reset haunted potential scar grid U_scar to zero.`);
+    }
+
+    function clearTrails() {
+      for (let i = 0; i < SIM.particles.length; i++) SIM.particles[i].trail = [];
+      for (let i = 0; i < SIM.branch.particles.length; i++) SIM.branch.particles[i].trail = [];
+      DENSITY_GRID.data.fill(0);
+      SIM.contourDirty = true;
+    }
+
+    function toggleHysteresisSweep() {
+      const sel = document.getElementById('select-sweep-target');
+      const target = sel ? sel.value : 'deform';
+      const btn = document.getElementById('btn-sweep');
+      const st = document.getElementById('sweep-status');
+
+      if (SIM.hysteresis.active) {
+        SIM.hysteresis.active = false;
+        if (btn) btn.textContent = `Run Fwd/Rev Cycle`;
+        if (st) st.textContent = `Sweep paused at ${Math.round(SIM.hysteresis.progress * 100)}%.`;
+        return;
+      }
+
+      SIM.hysteresis.target = target;
+      SIM.hysteresis.phase = 'forward';
+      SIM.hysteresis.progress = 0;
+      SIM.hysteresis.data = [];
+      SIM.hysteresis.active = true;
+      SIM.plotMode = 'hysteresis';
+      const pSel = document.getElementById('select-plot-mode');
+      if (pSel) pSel.value = 'hysteresis';
+
+      if (btn) btn.textContent = `Stop Cycle`;
+      if (st) st.textContent = `Running forward → reverse sweep of ${target}…`;
+      logLedger(`Sweep Start`, `Forward/Reverse hysteresis cycle on ${target}`);
+    }
+
+    // =========================================================================
+    // NODE INSPECTOR & PLAYFIELD EDITING
+    // =========================================================================
+    function refreshNodeInspector() {
+      const node = SIM.nodes.find(n => n.id === SIM.selectedNodeId);
+      const emptyEl = document.getElementById('node-inspector-empty');
+      const bodyEl = document.getElementById('node-inspector-body');
+      const delBtn = document.getElementById('btn-delete-node');
+      const angRow = document.getElementById('node-angle-row');
+
+      if (!node) {
+        if (emptyEl) emptyEl.style.display = 'block';
+        if (bodyEl) bodyEl.style.display = 'none';
+        if (delBtn) delBtn.disabled = true;
+        return;
+      }
+
+      if (emptyEl) emptyEl.style.display = 'none';
+      if (bodyEl) bodyEl.style.display = 'grid';
+      if (delBtn) delBtn.disabled = false;
+
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('node-label', node.label || node.type);
+      setVal('node-type-badge', node.type === 'vortex' ? `Nonconservative Curl` : `Conservative (${node.type})`);
+      setVal('slider-node-strength', node.strength);
+      setVal('num-node-strength', node.strength);
+      setVal('slider-node-sigma', node.sigma);
+      setVal('num-node-sigma', node.sigma);
+
+      if (angRow) {
+        angRow.style.display = node.type === 'barrier' ? 'grid' : 'none';
+        if (node.type === 'barrier') {
+          setVal('slider-node-angle', node.angle || 0);
+          setVal('num-node-angle', node.angle || 0);
+        }
+      }
+    }
+
+    function updateSelectedNodeLabel(val) {
+      const node = SIM.nodes.find(n => n.id === SIM.selectedNodeId);
+      if (node) node.label = val;
+    }
+
+    function syncNodeStrengthFromSlider(val) {
+      const node = SIM.nodes.find(n => n.id === SIM.selectedNodeId);
+      const v = parseFloat(val);
+      if (!node || !Number.isFinite(v)) return;
+      node.strength = v;
+      const el = document.getElementById('num-node-strength');
+      if (el) el.value = v;
+      SIM.contourDirty = true;
+    }
+
+    function syncNodeStrengthFromNum(val) {
+      const node = SIM.nodes.find(n => n.id === SIM.selectedNodeId);
+      const v = parseFloat(val);
+      if (!node || !Number.isFinite(v)) return;
+      node.strength = v;
+      const el = document.getElementById('slider-node-strength');
+      if (el) el.value = v;
+      SIM.contourDirty = true;
+    }
+
+    function syncNodeSigmaFromSlider(val) {
+      const node = SIM.nodes.find(n => n.id === SIM.selectedNodeId);
+      const v = parseFloat(val);
+      if (!node || !Number.isFinite(v)) return;
+      node.sigma = v;
+      const el = document.getElementById('num-node-sigma');
+      if (el) el.value = v;
+      SIM.contourDirty = true;
+    }
+
+    function syncNodeSigmaFromNum(val) {
+      const node = SIM.nodes.find(n => n.id === SIM.selectedNodeId);
+      const v = parseFloat(val);
+      if (!node || !Number.isFinite(v)) return;
+      node.sigma = v;
+      const el = document.getElementById('slider-node-sigma');
+      if (el) el.value = v;
+      SIM.contourDirty = true;
+    }
+
+    function syncNodeAngleFromSlider(val) {
+      const node = SIM.nodes.find(n => n.id === SIM.selectedNodeId);
+      const v = parseFloat(val);
+      if (!node || !Number.isFinite(v)) return;
+      node.angle = v;
+      const el = document.getElementById('num-node-angle');
+      if (el) el.value = v;
+      SIM.contourDirty = true;
+    }
+
+    function syncNodeAngleFromNum(val) {
+      const node = SIM.nodes.find(n => n.id === SIM.selectedNodeId);
+      const v = parseFloat(val);
+      if (!node || !Number.isFinite(v)) return;
+      node.angle = v;
+      const el = document.getElementById('slider-node-angle');
+      if (el) el.value = v;
+      SIM.contourDirty = true;
+    }
+
+    function deleteSelectedNode() {
+      if (SIM.selectedNodeId === null) return;
+      const idx = SIM.nodes.findIndex(n => n.id === SIM.selectedNodeId);
+      if (idx >= 0) {
+        const removed = SIM.nodes.splice(idx, 1)[0];
+        SIM.selectedNodeId = null;
+        SIM.contourDirty = true;
+        refreshNodeInspector();
+        logLedger(`Remove Element`, `Removed ${removed.label || removed.type}`);
+        persistAppState();
+      }
+    }
+
+    // =========================================================================
+    // SNAPSHOTS, JSON IMPORT/EXPORT, CSV EXPORT & LEDGER
+    // =========================================================================
+    function buildSnapshotObject() {
+      return {
+        schema: `VESTIGIA_DOQS_PINBALL_v1`,
+        timestamp: new Date().toISOString(),
+        presetKey: SIM.presetKey,
+        time: SIM.time,
+        stepCount: SIM.stepCount,
+        integrator: SIM.integrator,
+        dt: SIM.dt,
+        prngSeed,
+        prngState,
+        params: Object.assign({}, SIM.params),
+        nodes: SIM.nodes.map(n => Object.assign({}, n)),
+        particles: SIM.particles.map(p => ({
+          id: p.id, x: p.x, y: p.y, vx: p.vx, vy: p.vy,
+          colorRole: p.colorRole, prefIdx: p.prefIdx
+        })),
+        scarGrid: Array.from(SCAR_GRID.data).map(v => Number(v.toFixed(4))),
+        ledger: SIM.ledger.slice(0, 40)
+      };
+    }
+
+    function restoreFromSnapshotObject(snap) {
+      if (!snap || !Array.isArray(snap.nodes)) {
+        setStatus(`Invalid snapshot format.`);
+        return;
+      }
+      SIM.presetKey = snap.presetKey || 'hearth';
+      SIM.time = Number(snap.time) || 0;
+      SIM.stepCount = Number(snap.stepCount) || 0;
+      SIM.integrator = snap.integrator || 'verlet';
+      SIM.dt = Number(snap.dt) || 0.012;
+      prngSeed = (Number(snap.prngSeed) || 1337) >>> 0;
+      prngState = (Number(snap.prngState) || prngSeed) >>> 0;
+      SIM.params = Object.assign({}, SIM.params, snap.params || {});
+      SIM.nodes = snap.nodes.map(n => Object.assign({}, n));
+      SIM.particles = (snap.particles || []).map(p => createParticle(p.x, p.y, p.vx, p.vy, p.colorRole || 'uv', p.prefIdx ?? -1));
+      if (Array.isArray(snap.scarGrid) && snap.scarGrid.length === SCAR_GRID.data.length) {
+        for (let i = 0; i < SCAR_GRID.data.length; i++) SCAR_GRID.data[i] = snap.scarGrid[i];
+      }
+      SIM.contourDirty = true;
+      syncAllParamUIs();
+      refreshNodeInspector();
+      const sEl = document.getElementById('input-seed');
+      if (sEl) sEl.value = prngSeed;
+      const dtEl = document.getElementById('num-dt');
+      if (dtEl) dtEl.value = SIM.dt;
+      const intEl = document.getElementById('select-integrator');
+      if (intEl) intEl.value = SIM.integrator;
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.preset === SIM.presetKey);
+      });
+      setStatus(`Restored snapshot at t = ${SIM.time.toFixed(2)}s (Seed ${prngSeed}).`);
+    }
+
+    function captureSnapshot() {
+      SIM.snapshot = buildSnapshotObject();
+      logLedger(`Snapshot`, `Captured state at t=${SIM.time.toFixed(2)}s (N=${SIM.particles.length})`, SIM.snapshot);
+      setStatus(`Snapshot captured at t = ${SIM.time.toFixed(2)}s (PRNG state ${prngState}).`);
+      persistAppState();
+    }
+
+    function triggerDownload(content, contentType, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType,
+          encoding: 'UTF-8',
+          filename
+        });
+      } else {
+        const blob = new Blob([content], { type: contentType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function exportSnapshotJSON() {
+      const snap = buildSnapshotObject();
+      triggerDownload(JSON.stringify(snap, null, 2), 'text/plain', `doqs_pinball_snapshot_seed${prngSeed}.json`);
+      setStatus(`Exported JSON snapshot with PRNG state.`);
+    }
+
+    function triggerImportJSON() {
+      const inp = document.getElementById('json-import-file');
+      if (inp) inp.click();
+    }
+
+    function handleImportJSON(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const obj = JSON.parse(String(ev.target.result || '{}'));
+          restoreFromSnapshotObject(obj);
+          logLedger(`Import JSON`, `Loaded ${file.name}`);
+          persistAppState();
+        } catch (err) {
+          setStatus(`JSON parse error: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+      inputEl.value = '';
+    }
+
+    function exportTelemetryCSV() {
+      const lines = [`step,time,specimens,kinetic_K,potential_U,total_E,attractor_pct,transient_pct,escapes,spread,branch_divergence`];
+      for (let i = 0; i < SIM.telemetryHistory.length; i++) {
+        const r = SIM.telemetryHistory[i];
+        lines.push(`${i},${r.t.toFixed(4)},${r.n},${r.k.toFixed(5)},${r.u.toFixed(5)},${r.e.toFixed(5)},${r.occ.toFixed(2)},${r.trans.toFixed(2)},${r.esc},${r.spread.toFixed(5)},${r.div.toFixed(5)}`);
+      }
+      triggerDownload(lines.join('\n'), 'text/csv', `doqs_pinball_telemetry_${SIM.presetKey}.csv`);
+      setStatus(`Exported ${SIM.telemetryHistory.length} telemetry rows to CSV.`);
+    }
+
+    function logLedger(eventType, details, snapshotPayload = null) {
+      SIM.ledger.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        simTime: SIM.time.toFixed(2),
+        eventType,
+        details,
+        seed: prngSeed,
+        hasSnapshot: Boolean(snapshotPayload),
+        snapshotPayload
+      });
+      if (SIM.ledger.length > 35) SIM.ledger.pop();
+      renderLedgerTable();
+    }
+
+    function restoreLedgerSnapshot(id) {
+      const entry = SIM.ledger.find(e => e.id === id);
+      if (entry && entry.snapshotPayload) {
+        restoreFromSnapshotObject(entry.snapshotPayload);
+      }
+    }
+
+    function clearLedger(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Confirm Clear`;
+        setTimeout(() => {
+          if (btn) { btn.dataset.armed = 'false'; btn.textContent = `Clear Ledger`; }
+        }, 3000);
+        return;
+      }
+      if (btn) { btn.dataset.armed = 'false'; btn.textContent = `Clear Ledger`; }
+      SIM.ledger = [];
+      renderLedgerTable();
+      persistAppState();
+    }
+
+    function renderLedgerTable() {
+      const tbody = document.getElementById('ledger-tbody');
+      if (!tbody) return;
+      if (SIM.ledger.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4">Ledger empty. Interventions, presets, and snapshots appear here.</td></tr>`;
+        return;
+      }
+      let html = ``;
+      for (let i = 0; i < SIM.ledger.length; i++) {
+        const e = SIM.ledger[i];
+        const actBtn = e.hasSnapshot
+          ? `<button type="button" class="btn btn-compact btn-brass" onclick="restoreLedgerSnapshot(${e.id})">Restore</button>`
+          : `Seed ${e.seed}`;
+        html += `<tr>
+          <td>t=${e.simTime}s</td>
+          <td>${escapeHtml(e.eventType)}</td>
+          <td>${escapeHtml(e.details)}</td>
+          <td>${actBtn}</td>
+        </tr>`;
+      }
+      tbody.innerHTML = html;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function setStatus(msg) {
+      const el = document.getElementById('io-status');
+      if (el) el.textContent = msg;
+    }
+
+    // =========================================================================
+    // PLAYFIELD POINTER INTERACTIONS (PLUNGER, PAINT, DRAG/PLACE NODES)
+    // =========================================================================
+    function attachPlayfieldEvents() {
+      const canvas = document.getElementById('playfield-canvas');
+      if (!canvas) return;
+
+      canvas.addEventListener('pointerdown', function (e) {
+        const rect = canvas.getBoundingClientRect();
+        const pt = canvasToWorld(e.clientX - rect.left, e.clientY - rect.top, canvas);
+        POINTER.down = true;
+        POINTER.startX = pt.x;
+        POINTER.startY = pt.y;
+        POINTER.currX = pt.x;
+        POINTER.currY = pt.y;
+        canvas.setPointerCapture(e.pointerId);
+
+        if (SIM.mode === 'paint') {
+          sprayEnsembleAt(pt.x, pt.y);
+        } else if (SIM.mode === 'edit') {
+          let hit = null;
+          let bestD = 0.35;
+          for (let i = 0; i < SIM.nodes.length; i++) {
+            const dyn = getNodeDynamicState(SIM.nodes[i], SIM.time);
+            const d = Math.hypot(pt.x - dyn.cx, pt.y - dyn.cy);
+            if (d < bestD) { bestD = d; hit = SIM.nodes[i]; }
+          }
+          SIM.selectedNodeId = hit ? hit.id : null;
+          POINTER.dragNodeId = hit ? hit.id : null;
+          refreshNodeInspector();
+        } else if (SIM.mode.startsWith('add_')) {
+          const typeMap = {
+            add_well: 'well',
+            add_barrier: 'barrier',
+            add_peak: 'peak',
+            add_moving: 'moving',
+            add_vortex: 'vortex'
+          };
+          const t = typeMap[SIM.mode] || 'well';
+          const newNode = {
+            id: SIM.nextNodeId++,
+            type: t,
+            x: Number(pt.x.toFixed(2)),
+            y: Number(pt.y.toFixed(2)),
+            strength: t === 'barrier' ? 1.6 : (t === 'vortex' ? 1.2 : 2.3),
+            sigma: t === 'barrier' ? 0.75 : 0.45,
+            sigmaPerp: 0.18,
+            angle: 1.57,
+            omega: 0.9,
+            orbitRx: 0.65,
+            orbitRy: 0.45,
+            phase: 0,
+            label: `${t.charAt(0).toUpperCase() + t.slice(1)} ${SIM.nextNodeId - 1}`,
+            deformRole: 'none'
+          };
+          SIM.nodes.push(newNode);
+          SIM.selectedNodeId = newNode.id;
+          SIM.contourDirty = true;
+          refreshNodeInspector();
+          logLedger(`Add Element`, `Placed ${newNode.label} at (${newNode.x}, ${newNode.y})`);
+          persistAppState();
+        }
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        if (!POINTER.down) return;
+        const rect = canvas.getBoundingClientRect();
+        const pt = canvasToWorld(e.clientX - rect.left, e.clientY - rect.top, canvas);
+        POINTER.currX = pt.x;
+        POINTER.currY = pt.y;
+
+        if (SIM.mode === 'paint') {
+          sprayEnsembleAt(pt.x, pt.y);
+        } else if (SIM.mode === 'edit' && POINTER.dragNodeId !== null) {
+          const node = SIM.nodes.find(n => n.id === POINTER.dragNodeId);
+          if (node) {
+            node.x = Math.max(WORLD.xmin + 0.15, Math.min(WORLD.xmax - 0.15, pt.x));
+            node.y = Math.max(WORLD.ymin + 0.15, Math.min(WORLD.ymax - 0.15, pt.y));
+            SIM.contourDirty = true;
+          }
+        }
+      });
+
+      canvas.addEventListener('pointerup', function (e) {
+        if (!POINTER.down) return;
+        if (SIM.mode === 'plunger') {
+          const vx = (POINTER.startX - POINTER.currX) * 2.6;
+          const vy = (POINTER.startY - POINTER.currY) * 2.6;
+          const p = createParticle(POINTER.startX, POINTER.startY, vx, vy, 'uv', -1);
+          SIM.particles.push(p);
+          if (SIM.particles.length > 60) SIM.particles.shift();
+          logLedger(`Plunger Launch`, `Launched specimen at (${POINTER.startX.toFixed(2)}, ${POINTER.startY.toFixed(2)}) v=(${vx.toFixed(2)}, ${vy.toFixed(2)})`);
+        } else if (SIM.mode === 'edit' && POINTER.dragNodeId !== null) {
+          persistAppState();
+        }
+        POINTER.down = false;
+        POINTER.dragNodeId = null;
+      });
+    }
+
+    function sprayEnsembleAt(x, y) {
+      for (let k = 0; k < 2; k++) {
+        if (SIM.particles.length >= 60) SIM.particles.shift();
+        const px = x + (nextRand() - 0.5) * 0.18;
+        const py = y + (nextRand() - 0.5) * 0.18;
+        const vx = (nextRand() - 0.5) * 0.45;
+        const vy = (nextRand() - 0.5) * 0.45;
+        SIM.particles.push(createParticle(px, py, vx, vy, 'uv', -1));
+      }
+    }
+
+    // =========================================================================
+    // STATE PERSISTENCE VIA NOTEBOOK APP SHIM (NO IMAGES/BINARY IN PAYLOAD)
+    // =========================================================================
+    let saveTimer = null;
+    function persistAppState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          await window.notebookAppApi.setAppState({
+            presetKey: SIM.presetKey,
+            integrator: SIM.integrator,
+            dt: SIM.dt,
+            prngSeed,
+            params: SIM.params,
+            nodes: SIM.nodes,
+            ledger: SIM.ledger.slice(0, 15).map(e => ({
+              id: e.id, simTime: e.simTime, eventType: e.eventType, details: e.details, seed: e.seed, hasSnapshot: false
+            }))
+          });
+        } catch (err) {
+          // Non-fatal persistence guard
+        }
+      }, 280);
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function initLaboratory() {
+      loadThemeTokens();
+      attachPlayfieldEvents();
+      loadPreset('hearth', false);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.presetKey && PRESETS[saved.presetKey]) {
+            loadPreset(saved.presetKey, true);
+            if (saved.params) SIM.params = Object.assign({}, SIM.params, saved.params);
+            if (Array.isArray(saved.nodes) && saved.nodes.length > 0) SIM.nodes = saved.nodes;
+            if (saved.integrator) setIntegrator(saved.integrator);
+            if (saved.dt) setTimestep(saved.dt);
+            if (saved.prngSeed) {
+              resetPRNG(saved.prngSeed);
+              const sEl = document.getElementById('input-seed');
+              if (sEl) sEl.value = prngSeed;
+            }
+            if (Array.isArray(saved.ledger)) {
+              SIM.ledger = saved.ledger;
+              renderLedgerTable();
+            }
+            SIM.contourDirty = true;
+            syncAllParamUIs();
+          }
+        } catch (err) {
+          // Start cleanly on default preset
+        }
+      }
+
+      if (animLoopId) cancelAnimationFrame(animLoopId);
+      animLoopId = requestAnimationFrame(tickFrame);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLaboratory);
+    } else {
+      initLaboratory();
+    }
+  </script>
+</body>
+</html>
