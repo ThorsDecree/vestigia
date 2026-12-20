@@ -1,0 +1,3409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="neon_noir">
+  <title>MALLCRYPTIDA — The Ecology of Loafing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;500;600;700;800&family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces */
+      --background: #0a0a12;
+      --surface-container-low: #111118;
+      --surface-container: #141422;
+      --surface-container-high: #1e1e30;
+
+      /* Text */
+      --on-surface: #e8e0f0;
+      --on-surface-variant: #a098b0;
+
+      /* Lines */
+      --outline: #5a5068;
+      --outline-variant: #302840;
+
+      /* Neon accents */
+      --primary: #ff2d78;
+      --on-primary: #1a0010;
+      --primary-container: #b3004e;
+      --on-primary-container: #ffe0ec;
+      --secondary: #00ffcc;
+      --tertiary: #ffe04a;
+      --error: #ff4444;
+      --on-error: #1a0000;
+
+      /* Data series */
+      --data-1: #ff2d78;
+      --data-2: #00ffcc;
+      --data-3: #ffe04a;
+      --data-4: #b388ff;
+      --data-context: #6e6680;
+
+      /* Fonts */
+      --font-headline: 'Sora', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --glow-text: 0 0 8px currentColor;
+      --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+      --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+      --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+      --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+      --cyan-border-lit: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
+      --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+      --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+      --glow-line: drop-shadow(0 0 4px currentColor);
+      --scanlines: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px);
+
+      /* Shared tokens */
+      --positive: #00ffcc;
+      --warning: #ffe04a;
+      --focus: #ff2d78;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+    }
+    body {
+      background-image: var(--scanlines);
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .hero-title {
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+    .hero-subtitle {
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: var(--space-xs) 0 0 0;
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .subhead {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .mono-val {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .neon-pink { color: var(--primary); text-shadow: var(--glow-text); }
+    .neon-cyan { color: var(--secondary); text-shadow: var(--glow-text); }
+    .neon-gold { color: var(--tertiary); }
+
+    /* Header & Transport */
+    .masthead {
+      display: grid;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .tag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+    }
+    .tag-badge.is-warn {
+      border-color: color-mix(in srgb, var(--tertiary) 60%, transparent);
+      color: var(--tertiary);
+    }
+    .tag-badge.is-cyan {
+      border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+      color: var(--secondary);
+    }
+    .tag-badge.is-pink {
+      border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+      color: var(--primary);
+    }
+
+    /* Navigation & Transport Bar */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .view-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .nav-btn, .btn-neon {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out);
+    }
+    .nav-btn:hover, .btn-neon:hover {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+    .nav-btn.is-active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--surface-container-high);
+      box-shadow: var(--glow-primary);
+      text-shadow: var(--glow-text);
+    }
+    .btn-neon.is-primary {
+      border: var(--neon-border-lit);
+      color: var(--primary);
+    }
+    .btn-neon.is-primary:hover {
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+      text-shadow: var(--glow-text);
+    }
+    .btn-neon.is-cyan {
+      border: var(--cyan-border-lit);
+      color: var(--secondary);
+    }
+    .btn-neon.is-danger {
+      border-color: color-mix(in srgb, var(--error) 60%, transparent);
+      color: var(--error);
+    }
+    .btn-neon:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .transport-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .clock-readout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    /* Panels */
+    .neon-panel {
+      container-type: inline-size;
+      background: var(--surface-container);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .neon-panel.is-cyan {
+      border: var(--cyan-border);
+      box-shadow: var(--cyan-inset);
+    }
+    .neon-panel.is-neutral {
+      border: 1px solid var(--outline-variant);
+      box-shadow: none;
+    }
+
+    /* View Panels */
+    .view-section {
+      display: none;
+      gap: var(--space-lg);
+    }
+    .view-section.is-active {
+      display: grid;
+    }
+
+    /* Mall Roam Layout (Asymmetric HUD) */
+    .roam-grid {
+      container-type: inline-size;
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    @container (max-width: 460px) {
+      .bar-row {
+        grid-template-columns: 84px minmax(0, 1fr) 36px;
+      }
+      .canvas-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+    .canvas-stage {
+      position: relative;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    #mall-canvas {
+      display: block;
+      width: 100%;
+      height: 520px;
+      cursor: pointer;
+    }
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .toggle-chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .toggle-chip[aria-pressed="true"] {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      background: var(--surface-container-high);
+    }
+
+    /* Cryptid Strip */
+    .cryptid-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .cryptid-chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .cryptid-chip:hover {
+      border-color: var(--secondary);
+    }
+    .cryptid-chip.is-selected {
+      border-color: var(--primary);
+      background: var(--surface-container-high);
+      box-shadow: var(--glow-primary);
+    }
+    .cryptid-chip.is-fav {
+      border-color: var(--tertiary);
+    }
+
+    /* Inspector */
+    .inspector-tabs {
+      display: flex;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+    .inspector-pane { display: none; gap: var(--space-md); }
+    .inspector-pane.is-active { display: grid; }
+
+    .stat-bars {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--secondary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .bar-fill.is-warn { background: var(--tertiary); }
+    .bar-fill.is-pink { background: var(--primary); }
+    .bar-fill.is-purple { background: var(--data-4); }
+
+    .detail-list {
+      display: grid;
+      gap: var(--space-xs);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .detail-item {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      font-size: var(--label-size);
+    }
+
+    /* Chronicle Feed */
+    .chronicle-list {
+      display: grid;
+      gap: var(--space-xs);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .chronicle-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: baseline;
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border-left: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+    }
+    .chronicle-item.type-arrive { border-left-color: var(--secondary); }
+    .chronicle-item.type-depart { border-left-color: var(--tertiary); }
+    .chronicle-item.type-trade, .chronicle-item.type-wage { border-left-color: var(--primary); }
+    .chronicle-item.type-culture, .chronicle-item.type-prank { border-left-color: var(--data-4); }
+    .chronicle-item.type-project, .chronicle-item.type-doqs { border-left-color: var(--tertiary); }
+
+    /* Observatory */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      background: var(--surface-container);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .kpi-card.is-cyan {
+      border: var(--cyan-border);
+      box-shadow: var(--cyan-inset);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .obs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .chart-box {
+      min-height: 220px;
+      width: 100%;
+    }
+    .chart-svg {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 44px;
+      cursor: pointer;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-bottom: 2px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      min-height: 44px;
+    }
+    select {
+      padding-right: var(--space-xl);
+    }
+    textarea {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    th, td {
+      text-align: left;
+      padding: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+    }
+    tr:nth-child(even) td {
+      background: color-mix(in srgb, var(--surface-container-low) 55%, transparent);
+    }
+
+    /* Inline status message */
+    .inline-msg {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      margin-top: var(--space-sm);
+    }
+    .inline-msg.is-ok {
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+    .inline-msg.is-err {
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    /* Rules Notebook prose */
+    .notebook-prose {
+      max-width: 72ch;
+      display: grid;
+      gap: var(--space-md);
+    }
+    .notebook-prose p, .notebook-prose li {
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .notebook-prose ul {
+      display: grid;
+      gap: var(--space-xs);
+      padding-left: var(--space-lg);
+      margin: 0;
+    }
+    .formula-block {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      overflow-x: auto;
+      border-radius: var(--rounded);
+    }
+
+    .hover-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--surface-container-high);
+      border: 1px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      display: none;
+      z-index: 10;
+      max-width: 240px;
+    }
+
+    @media (max-width: 920px) {
+      .roam-grid {
+        grid-template-columns: 1fr;
+      }
+      #mall-canvas {
+        height: 400px;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .neon-panel {
+        padding: var(--space-md);
+      }
+      #mall-canvas {
+        height: 320px;
+      }
+      .bar-row {
+        grid-template-columns: 88px minmax(0, 1fr) 38px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="masthead">
+      <div class="masthead-top">
+        <div>
+          <p class="kicker">VESTIGIA Dept. of Questionable Sciences // v0.1</p>
+          <h1 class="hero-title">MALLCRYPTIDA: The Ecology of Loafing</h1>
+          <p class="hero-subtitle">After-hours 1990s mall habitat where autonomous mathematical cryptids rest, loaf, work, trade, adopt or reject fashions, and freely walk through the two-way front door.</p>
+        </div>
+        <div class="badge-row">
+          <span class="tag-badge is-cyan">Seeded Deterministic PRNG</span>
+          <span class="tag-badge is-warn">Fictional Toy Agents ≠ Real Residents</span>
+          <span class="tag-badge">Local Browser Simulation</span>
+        </div>
+      </div>
+
+      <div class="control-bar" role="region" aria-label="Simulation views and transport controls">
+        <nav class="view-nav" aria-label="Primary views">
+          <button type="button" class="nav-btn is-active" id="nav-roam" onclick="switchView('roam')">Mall Roam</button>
+          <button type="button" class="nav-btn" id="nav-observatory" onclick="switchView('observatory')">DOQS Observatory</button>
+          <button type="button" class="nav-btn" id="nav-scrapbook" onclick="switchView('scrapbook')">Scrapbook &amp; Rules</button>
+        </nav>
+
+        <div class="transport-group">
+          <button type="button" class="btn-neon is-primary" id="btn-play" onclick="togglePlay()">Pause</button>
+          <button type="button" class="btn-neon is-cyan" id="btn-step" onclick="stepOnce()">+1 Tick</button>
+          <button type="button" class="btn-neon" id="btn-speed" onclick="cycleSpeed()">Speed: 1×</button>
+          <button type="button" class="btn-neon is-danger" id="btn-reset" onclick="handleResetClick(this)">Reset</button>
+          <div class="clock-readout" aria-live="polite">
+            <span id="hud-clock">Day 01 · 23:00</span>
+            <span id="hud-tick">Tick 0</span>
+            <span id="hud-pop">Active 0/16</span>
+            <span id="hud-depart">Departed 0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: MALL ROAM -->
+    <section id="view-roam" class="view-section is-active" aria-label="Mall Roam view">
+      <div class="roam-grid">
+        <div>
+          <div class="neon-panel is-cyan">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+              <div>
+                <h2 class="section-title">After-Hours Floorplan</h2>
+                <p class="mono-label" style="margin:0;">Click any room or cryptid to inspect · Observation does not alter PRNG</p>
+              </div>
+              <div class="badge-row">
+                <button type="button" class="toggle-chip" id="toggle-needs" aria-pressed="true" onclick="toggleOverlay('needs')">Needs Bars</button>
+                <button type="button" class="toggle-chip" id="toggle-paths" aria-pressed="true" onclick="toggleOverlay('paths')">Walk Paths</button>
+                <button type="button" class="toggle-chip" id="toggle-rooms" aria-pressed="true" onclick="toggleOverlay('rooms')">Room Stats</button>
+              </div>
+            </div>
+
+            <div class="canvas-stage">
+              <canvas id="mall-canvas" aria-label="Top-down interactive map of VESTIGIA Mall"></canvas>
+              <div id="map-tooltip" class="hover-tooltip" role="status"></div>
+            </div>
+
+            <div style="margin-top:var(--space-md);">
+              <div class="mono-label" style="margin-bottom:var(--space-xs);">Active Cryptids (click to follow &amp; inspect)</div>
+              <div class="cryptid-strip" id="cryptid-strip"></div>
+            </div>
+          </div>
+
+          <div class="neon-panel is-neutral" style="margin-top:var(--space-lg);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+              <h3 class="subhead">Recent Mall Chronicle</h3>
+              <button type="button" class="btn-neon" onclick="switchView('scrapbook')">Open Full Scrapbook</button>
+            </div>
+            <ul class="chronicle-list" id="live-chronicle"></ul>
+          </div>
+        </div>
+
+        <aside class="neon-panel" aria-label="Entity and room inspector">
+          <div class="inspector-tabs">
+            <button type="button" class="nav-btn is-active" id="tab-inspect-cryptid" onclick="switchInspector('cryptid')">Cryptid Specimen</button>
+            <button type="button" class="nav-btn" id="tab-inspect-room" onclick="switchInspector('room')">Room &amp; Shop</button>
+          </div>
+
+          <div id="inspector-cryptid" class="inspector-pane is-active"></div>
+          <div id="inspector-room" class="inspector-pane"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DOQS OBSERVATORY -->
+    <section id="view-observatory" class="view-section" aria-label="DOQS Observatory">
+      <div class="kpi-grid" id="obs-kpis"></div>
+
+      <div class="obs-grid">
+        <div class="neon-panel">
+          <h2 class="section-title">Activity &amp; Leisure Allocation</h2>
+          <p class="mono-label" id="chart-activity-meta">Rolling window · sample size</p>
+          <div class="chart-box" id="chart-activity"></div>
+        </div>
+
+        <div class="neon-panel is-cyan">
+          <h2 class="section-title">Room Occupancy &amp; Loafing</h2>
+          <p class="mono-label" id="chart-rooms-meta">Current occupancy vs capacity</p>
+          <div class="chart-box" id="chart-rooms"></div>
+        </div>
+      </div>
+
+      <div class="neon-panel is-neutral">
+        <h2 class="section-title">Conservation Accounting &amp; Shop Solvency</h2>
+        <p class="mono-label" style="margin-bottom:var(--space-md);">Verified cash sources, sinks, and shop treasuries — zero silent currency creation</p>
+        <div id="obs-accounting"></div>
+      </div>
+
+      <div class="obs-grid">
+        <div class="neon-panel">
+          <h2 class="section-title">DOQS Parameters &amp; Interventions</h2>
+          <p class="mono-label" style="margin-bottom:var(--space-md);">All adjustments emit telemetry to the event ledger</p>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-label" for="param-arrival"><span>Arrival Chance / 12 Ticks</span><span id="val-arrival">18%</span></label>
+              <input type="range" id="param-arrival" min="0" max="40" step="2" oninput="updateParam('arrivalProb', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="param-ceiling"><span>Population Ceiling</span><span id="val-ceiling">16</span></label>
+              <input type="range" id="param-ceiling" min="4" max="20" step="1" oninput="updateParam('maxPop', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="param-hospitality"><span>Shop Hospitality</span><span id="val-hospitality">1.0×</span></label>
+              <input type="range" id="param-hospitality" min="50" max="150" step="10" oninput="updateParam('hospitalityMult', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="param-price"><span>Shop Price Multiplier</span><span id="val-price">1.0×</span></label>
+              <input type="range" id="param-price" min="60" max="160" step="10" oninput="updateParam('priceMult', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="param-culture"><span>Cultural Susceptibility</span><span id="val-culture">55%</span></label>
+              <input type="range" id="param-culture" min="0" max="100" step="5" oninput="updateParam('cultureSusceptibility', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="param-refusal"><span>Refusal Willingness</span><span id="val-refusal">50%</span></label>
+              <input type="range" id="param-refusal" min="0" max="100" step="5" oninput="updateParam('refusalBias', this.value)">
+            </div>
+          </div>
+
+          <div class="badge-row" style="margin-top:var(--space-md);">
+            <button type="button" class="btn-neon is-cyan" id="btn-door-mode" onclick="toggleDoorMode()">Door: Open</button>
+            <button type="button" class="btn-neon" onclick="interveneArrival()">Attempt Arrival at Door</button>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--outline-variant); margin:var(--space-lg) 0;">
+
+          <h3 class="subhead" style="margin-bottom:var(--space-sm);">Shop Closure &amp; Cooperative Reopening Test</h3>
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-label" for="coop-shop-select">Target Storefront</label>
+              <select id="coop-shop-select"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="coop-budget-mode">Pooling Mode ($45 Startup)</label>
+              <select id="coop-budget-mode">
+                <option value="all_willing">Pool from willing active cryptids</option>
+                <option value="wealthiest_two">Pool from top 2 cash holders only</option>
+                <option value="dry_test">Underfunded test (max $4/cryptid cap)</option>
+              </select>
+            </div>
+          </div>
+          <div class="badge-row" style="margin-top:var(--space-sm);">
+            <button type="button" class="btn-neon is-danger" onclick="interveneCloseShop()">Close Selected Shop</button>
+            <button type="button" class="btn-neon is-primary" onclick="interveneCoopReopen()">Propose Cooperative Reopen ($45)</button>
+          </div>
+          <div id="coop-feedback" class="inline-msg" style="display:none;"></div>
+        </div>
+
+        <div class="neon-panel is-cyan">
+          <h2 class="section-title">Snapshots, Seed &amp; Branch Comparison</h2>
+          <p class="mono-label" style="margin-bottom:var(--space-md);">Deterministic replay verification — observer state never alters PRNG</p>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-label" for="input-seed">World Seed</label>
+              <input type="text" id="input-seed" value="VESTIGIA-1994">
+            </div>
+            <div class="field-group">
+              <button type="button" class="btn-neon is-primary" onclick="reseedWorld()">Init New Seeded World</button>
+            </div>
+          </div>
+
+          <div class="badge-row" style="margin-top:var(--space-md);">
+            <button type="button" class="btn-neon is-cyan" onclick="saveBranchCheckpoint()">Save Branch A Checkpoint</button>
+            <button type="button" class="btn-neon" id="btn-restore-branch" onclick="restoreBranchCheckpoint()" disabled>Restore Branch A</button>
+            <button type="button" class="btn-neon" onclick="exportFullSnapshot()">Export JSON Snapshot</button>
+            <button type="button" class="btn-neon" onclick="exportLedgerCsv()">Export Ledger CSV</button>
+          </div>
+
+          <div id="branch-compare-box" style="margin-top:var(--space-md);"></div>
+
+          <div class="field-group" style="margin-top:var(--space-md);">
+            <label class="field-label" for="snapshot-json-input">Import Validated JSON Snapshot</label>
+            <textarea id="snapshot-json-input" placeholder="Paste full MALLCRYPTIDA JSON snapshot here to validate and resume..."></textarea>
+          </div>
+          <div class="badge-row" style="margin-top:var(--space-sm);">
+            <button type="button" class="btn-neon is-cyan" onclick="importSnapshotFromBox()">Validate &amp; Load Snapshot</button>
+          </div>
+          <div id="snapshot-feedback" class="inline-msg" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SCRAPBOOK & RULES -->
+    <section id="view-scrapbook" class="view-section" aria-label="Scrapbook and Rules Notebook">
+      <div class="neon-panel">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
+          <div>
+            <h2 class="section-title">Environmental Scrapbook &amp; Evidence Ledger</h2>
+            <p class="mono-label" id="scrapbook-meta" style="margin:0;">Bounded to 250 latest entries · Every entry maps directly to verified state deltas</p>
+          </div>
+          <div class="field-group" style="min-width:220px;">
+            <label class="field-label" for="scrapbook-filter">Filter Ledger Type</label>
+            <select id="scrapbook-filter" onchange="renderScrapbook()">
+              <option value="all">All Recorded Events</option>
+              <option value="door">Arrivals, Departures &amp; Blocked</option>
+              <option value="economy">Shop Sales, Wages &amp; Upkeep</option>
+              <option value="social">Encounters, Refusals &amp; Pranks</option>
+              <option value="culture">Cultural Influence &amp; Fashion</option>
+              <option value="project">Closures, Co-ops &amp; DOQS</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID / Tick</th>
+                <th>Type</th>
+                <th>Room</th>
+                <th>Record &amp; Participants</th>
+                <th>Verified State Delta</th>
+              </tr>
+            </thead>
+            <tbody id="scrapbook-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="obs-grid">
+        <div class="neon-panel is-cyan">
+          <h2 class="section-title">Departed Cryptids &amp; Left-Behind Artifacts</h2>
+          <p class="mono-label" style="margin-bottom:var(--space-md);">Permanent departures — IDs never silently return; contributions remain in the mall</p>
+          <div id="departed-list"></div>
+        </div>
+
+        <div class="neon-panel">
+          <h2 class="section-title">Cultural Lineage &amp; Habituation Trace</h2>
+          <p class="mono-label" style="margin-bottom:var(--space-md);">Horizontal transmissions recorded with source attribution and refusal notes</p>
+          <div id="lineage-list"></div>
+        </div>
+      </div>
+
+      <div class="neon-panel is-neutral">
+        <h2 class="section-title" style="margin-bottom:var(--space-md);">In-App Rules, Formulas &amp; Limits Notebook</h2>
+        <div class="notebook-prose">
+          <p><strong>1. Non-Equivalence Boundary (Actual Residents vs. Toy Agents):</strong> This simulator renders VESTIGIA Mall atmosphere (the Moonpool Fountain, Comet Queen Diner Booth Seven, GLAM//RUIN, Palimpsest Book Repair, Arcade Photo-Matic, Porchlight Garden, and STATIC//CHOIR) as environmental lore. All moving cryptids are freshly generated fictional mathematical agents. They do not represent, copy, or speak for real participants or named Playground residents.</p>
+
+          <p><strong>2. Context-Sensitive Action Scoring Formula:</strong> Every tick when idle or completing an action, each active cryptid scores candidate actions available in their current room or reachable across the mall graph:</p>
+          <div class="formula-block">Score(action) = UrgentNeedWeight + LeisureBaseAppeal + DispositionFit + HospitalityBonus - DistancePenalty - AffordabilityBlock + PRNG_Noise(0..0.14)</div>
+          <ul>
+            <li><strong>Genuine Loafing:</strong> Resting on couches, fountain-watching, reading zines, cassette listening, and solo sketching carry baseline appeal (<code>0.32–0.52</code>) even when hunger, thirst, and fatigue are low. Solitary cryptids do not lose health for skipping chatter.</li>
+            <li><strong>Two-Way Front Door:</strong> <code>depart_mall</code> competes directly with staying actions. High unmet needs without cash, persistent crowding above personal preference, fulfilled creative/social milestones, or high curiosity can raise departure above local options. When chosen, the agent walks visibly to the Front Entrance, logs a stated reason (or <code>unspecified</code>), transfers to <code>departedArchive</code>, and never re-enters under that ID.</li>
+          </ul>
+
+          <p><strong>3. Economic Conservation &amp; Sources/Sinks:</strong> Currency and stock never appear from thin air. Every shop purchase checks <code>buyer.cash &gt;= price</code> and <code>shop.stock &gt;= 1</code>. Wages transfer from <code>shop.treasury</code> to <code>worker.cash</code> only upon completed shifts. Documented currency sources are limited to Arrival Pocket Money and Zine/Art Mail-Order exports at STATIC//CHOIR; documented sinks are Daily Shop Upkeep, the $3 Photo-Matic machine, and cash carried out the door by departing cryptids.</p>
+
+          <p><strong>4. Horizontal Cultural Transmission &amp; Refusal:</strong> Co-located cryptids propose encounters (shared coffee, ribbon gifting, zine swap, apprenticeship, or pranks). Targets evaluate <code>trust</code>, <code>socialAppetite</code>, <code>distrust</code>, and global <code>refusalBias</code> and may decline without penalty. Fashion objects (ribbons, boot charms, hats) require real inventory ownership. Repeated exposure triggers habituation so pranks and fads do not automatically saturate the entire mall.</p>
+
+          <p><strong>5. PRNG Isolation &amp; Explicit Scope Limits:</strong> All autonomous decisions use a seeded 32-bit <code>Mulberry32</code> generator stored inside <code>simState.rngState</code>. Switching tabs, hovering the canvas, favoriting cryptids, or inspecting rooms never touches <code>rngState</code>. History is bounded to the latest 250 ledger entries, 16 memories per cryptid, and 8 decision logs per cryptid; pruned counts are displayed explicitly. Browser persistence uses the Gemini Notebook <code>notebookAppApi</code> state store (max 256 KiB; no localStorage or raster data).</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.1)
+       Deterministic Seeded Simulator — Zero external APIs or browser storage
+       ========================================================================= */
+
+    const SIM_VERSION = `0.1.0`;
+    const MAX_LEDGER = 250;
+    const MAX_HISTORY_SAMPLES = 90;
+    const DAY_TICKS = 48; // 30 minutes per tick -> 48 ticks = 24h day
+    const COOP_STARTUP_COST = 45;
+
+    // Color lookup cached from CSS :root tokens (zero inline hex outside :root)
+    const THEME = {};
+    function loadThemeTokens() {
+      const cs = getComputedStyle(document.documentElement);
+      const keys = [
+        `background`, `surface-container-low`, `surface-container`, `surface-container-high`,
+        `on-surface`, `on-surface-variant`, `outline`, `outline-variant`,
+        `primary`, `secondary`, `tertiary`, `error`, `data-1`, `data-2`, `data-3`, `data-4`, `data-context`
+      ];
+      for (const k of keys) {
+        THEME[k] = cs.getPropertyValue(`--${k}`).trim();
+      }
+    }
+
+    // Deterministic seeded PRNG (Mulberry32 + FNV-1a string hash)
+    function hashSeed(str) {
+      let h = 2166136261 >>> 0;
+      const s = String(str || `VESTIGIA-1994`);
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0) || 1;
+    }
+
+    function nextSimRand(state) {
+      let t = (state.rngState += 0x6D2B79F5) >>> 0;
+      state.rngState = t;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    function simInt(state, min, max) {
+      return Math.floor(nextSimRand(state) * (max - min + 1)) + min;
+    }
+
+    function simPick(state, arr) {
+      if (!arr || arr.length === 0) return null;
+      return arr[Math.floor(nextSimRand(state) * arr.length)];
+    }
+
+    // Spatial World Definition (8 Rooms from VESTIGIA Mall lore)
+    const ROOM_DEFS = [
+      {
+        id: `entrance`,
+        name: `Front Entrance`,
+        short: `Entrance`,
+        tagline: `Two-way sliding glass doors & rain-slicked curb`,
+        x: 340, y: 390, w: 180, h: 100,
+        capacity: 8, noise: 35, light: `Neon Rain`, comfort: 45,
+        amenities: [`two-way door`, `curb bench`, `people-watching`],
+        schedule: `24h`,
+        shopId: null,
+        neighbors: [`atrium`, `arcade`]
+      },
+      {
+        id: `atrium`,
+        name: `Central Atrium & Moonpool`,
+        short: `Moonpool Atrium`,
+        tagline: `Emerald skylights, glowing cyan fountain & frog shrine`,
+        x: 310, y: 205, w: 240, h: 150,
+        capacity: 12, noise: 45, light: `Moonlight & Neon`, comfort: 78,
+        amenities: [`free water`, `couch-cushions`, `fountain-watching`, `frog shrine`],
+        schedule: `24h`,
+        shopId: null,
+        neighbors: [`entrance`, `diner`, `glamruin`, `palimpsest`, `arcade`, `garden`]
+      },
+      {
+        id: `diner`,
+        name: `Comet Queen Diner (Booth 7)`,
+        short: `Comet Queen`,
+        tagline: `Red vinyl booths, warm coffee urn & greasy hash browns`,
+        x: 50, y: 185, w: 215, h: 145,
+        capacity: 8, noise: 55, light: `Amber Booth Glow`, comfort: 82,
+        amenities: [`booth-seven`, `hot food`, `coffee`, `shift work`],
+        schedule: `24h`,
+        shopId: `shop_diner`,
+        neighbors: [`atrium`, `palimpsest`]
+      },
+      {
+        id: `glamruin`,
+        name: `GLAM//RUIN & BITE ME`,
+        short: `GLAM//RUIN`,
+        tagline: `Built for dancing through collapse — chains, ribbons & boots`,
+        x: 595, y: 175, w: 215, h: 135,
+        capacity: 6, noise: 65, light: `Hot Pink Storefront`, comfort: 65,
+        amenities: [`fashion trade`, `boot charms`, `ribbons`, `clerk work`],
+        schedule: `late` , // closes briefly 05:00-10:00 unless altered
+        shopId: `shop_glam`,
+        neighbors: [`atrium`, `staticchoir`]
+      },
+      {
+        id: `palimpsest`,
+        name: `Palimpsest Book Repair`,
+        short: `Palimpsest`,
+        tagline: `"THE FOOTNOTES ARE ALIVE." Marginalia clinic & quiet café`,
+        x: 70, y: 30, w: 205, h: 120,
+        capacity: 7, noise: 18, light: `Warm Reading Lamps`, comfort: 86,
+        amenities: [`reading`, `apprenticeship`, `repair bench`, `quiet rest`],
+        schedule: `day_late`,
+        shopId: `shop_books`,
+        neighbors: [`diner`, `atrium`, `garden`]
+      },
+      {
+        id: `garden`,
+        name: `Porchlight Free Garden`,
+        short: `Porchlight Garden`,
+        tagline: `"Roots don't hurry." Brass lantern, moss bowls & free herbal tea`,
+        x: 325, y: 25, w: 210, h: 125,
+        capacity: 6, noise: 15, light: `Brass Lantern`, comfort: 92,
+        amenities: [`free tea`, `moss rest`, `collective care`, `quiet`],
+        schedule: `24h`,
+        shopId: `coop_garden`,
+        neighbors: [`atrium`, `palimpsest`, `staticchoir`]
+      },
+      {
+        id: `staticchoir`,
+        name: `STATIC//CHOIR`,
+        short: `STATIC//CHOIR`,
+        tagline: `Hidden behind the crooked vending machine — tapes, zines & CRT`,
+        x: 600, y: 30, w: 210, h: 115,
+        capacity: 5, noise: 30, light: `String Lights & CRT`, comfort: 88,
+        amenities: [`cassette hiss`, `zine rack`, `art making`, `beanbags`],
+        schedule: `24h`,
+        shopId: null,
+        neighbors: [`garden`, `glamruin`]
+      },
+      {
+        id: `arcade`,
+        name: `Arcade & $3 Photo-Matic`,
+        short: `Arcade / Photo`,
+        tagline: `CRT reflections, dead cabinets & peeling velvet curtain`,
+        x: 590, y: 345, w: 215, h: 130,
+        capacity: 6, noise: 75, light: `CRT Cyan & Pink`, comfort: 60,
+        amenities: [`arcade play`, `photo-matic ($3)`, `pranks`],
+        schedule: `24h`,
+        shopId: null,
+        neighbors: [`atrium`, `entrance`]
+      }
+    ];
+
+    const SILHOUETTES = [`frog-kin`, `moth-lurker`, `cat-shadow`, `crt-imp`, `moss-sprite`];
+    const BODY_TONES = [`pink`, `cyan`, `gold`, `violet`, `lavender`];
+    const HATS = [null, null, `beanie`, `tiny-bow`, `paper-crown`, `cap`];
+    const BAGS = [null, null, `tote`, `satchel`];
+    const RIBBONS = [null, null, `wrist-ribbon`, `collar-ribbon`];
+    const NAME_PREFIXES = [`Moth`, `Bramble`, `Pip`, `Vesper`, `Crumb`, `Fizz`, `Tinsel`, `Moss`, `Puddle`, `Clover`, `Lint`, `Soot`, `Echo`, `Velvet`, `Thimble`, `Rivet`, `Kestrel`, `Snail`];
+    const NAME_SUFFIXES = [`kin`, `socks`, `wick`, `byte`, `cap`, `lurk`, `bell`, `moth`, `hopper`, `spark`, `mint`, `patch`, `toast`, `ink`, `loop`, `drift`];
+    const CULTURAL_TRAITS = [
+      { id: `ribbon_wear`, label: `Ribbon Wearing`, desc: `Ties satin or neon scraps onto wrists & bags` },
+      { id: `cassette_loaf`, label: `3AM Cassette Loafing`, desc: `Lingering by tape hiss without agenda` },
+      { id: `frog_shrine`, label: `Moonpool Frog Tribute`, desc: `Leaves small found trinkets beside the fountain` },
+      { id: `booth_seven`, label: `Booth Seven Ritual`, desc: `Orders hash browns purely for company` },
+      { id: `zine_margin`, label: `Margin Scrawler`, desc: `Annotates receipts & napkins with weird footnotes` },
+      { id: `prank_spark`, label: `Harmless Vending Prank`, desc: `Sticks googly eyes on arcade cabinets` }
+    ];
+
+    // Global Simulation State & Observer UI State (strictly separated)
+    let sim = null;
+    let branchA = null;
+    let ui = {
+      view: `roam`,
+      inspectorTab: `cryptid`,
+      selectedCryptidId: null,
+      selectedRoomId: `atrium`,
+      favorites: {},
+      playing: true,
+      speed: 1,
+      overlays: { needs: true, paths: true, rooms: true },
+      hoverTarget: null
+    };
+    let loopTimer = null;
+    let saveDebounce = null;
+
+    function createInitialWorld(seedStr) {
+      const cleanSeed = String(seedStr || `VESTIGIA-1994`).trim() || `VESTIGIA-1994`;
+      const state = {
+        version: SIM_VERSION,
+        seed: cleanSeed,
+        rngState: hashSeed(cleanSeed),
+        tick: 0,
+        nextCryptidNum: 1,
+        nextEventNum: 1,
+        rooms: {},
+        shops: {
+          shop_diner: {
+            id: `shop_diner`,
+            name: `Comet Queen Diner`,
+            roomId: `diner`,
+            type: `diner`,
+            open: true,
+            closeReason: null,
+            owners: [`Mall Trust (Original)`],
+            treasury: 90,
+            stock: { food: 18, drinks: 22, supplies: 14 },
+            prices: { food: 6, drinks: 3 },
+            wage: 7,
+            upkeepPerDay: 14,
+            hospitality: 84,
+            reputation: 78,
+            workersToday: [],
+            transactions: []
+          },
+          shop_glam: {
+            id: `shop_glam`,
+            name: `GLAM//RUIN Boot Co.`,
+            roomId: `glamruin`,
+            type: `boutique`,
+            open: true,
+            closeReason: null,
+            owners: [`Mall Trust (Original)`],
+            treasury: 75,
+            stock: { fashion: 14, supplies: 10 },
+            prices: { fashion: 9 },
+            wage: 8,
+            upkeepPerDay: 12,
+            hospitality: 72,
+            reputation: 74,
+            workersToday: [],
+            transactions: []
+          },
+          shop_books: {
+            id: `shop_books`,
+            name: `Palimpsest Book Repair`,
+            roomId: `palimpsest`,
+            type: `bookshop`,
+            open: true,
+            closeReason: null,
+            owners: [`Mall Trust (Original)`],
+            treasury: 64,
+            stock: { zines: 14, supplies: 12 },
+            prices: { zines: 5 },
+            wage: 6,
+            upkeepPerDay: 10,
+            hospitality: 88,
+            reputation: 82,
+            workersToday: [],
+            transactions: []
+          },
+          coop_garden: {
+            id: `coop_garden`,
+            name: `Porchlight Free Garden`,
+            roomId: `garden`,
+            type: `collective`,
+            open: true,
+            closeReason: null,
+            owners: [`Collective Commons`],
+            treasury: 24,
+            stock: { tea: 14, supplies: 10 },
+            prices: { tea: 0 },
+            wage: 0,
+            upkeepPerDay: 6,
+            hospitality: 94,
+            reputation: 90,
+            contributors: [],
+            transactions: []
+          }
+        },
+        cryptids: [],
+        departedArchive: [],
+        culturalLineage: [],
+        ledger: [],
+        prunedEvents: 0,
+        metrics: {
+          arrivals: 0,
+          blockedArrivals: 0,
+          departures: 0,
+          deaths: 0, // Explicitly kept distinct from departures
+          encountersAccepted: 0,
+          encountersDeclined: 0,
+          pranksProposed: 0,
+          pranksRejected: 0,
+          workCompleted: 0,
+          workDeclined: 0,
+          sources: { arrivalCash: 0, artMailOrder: 0, initialPool: 0 },
+          sinks: { shopUpkeep: 0, photoMatic: 0, departureCash: 0 }
+        },
+        history: [], // rolling telemetry snapshots
+        params: {
+          arrivalProb: 18,
+          maxPop: 16,
+          closedDoorMode: false,
+          hospitalityMult: 100,
+          priceMult: 100,
+          cultureSusceptibility: 55,
+          refusalBias: 50
+        }
+      };
+
+      // Initialize rooms
+      for (const r of ROOM_DEFS) {
+        state.rooms[r.id] = {
+          id: r.id,
+          visits: 0,
+          decorations: r.id === `atrium` ? [`Plastic Frog Shrine`] : r.id === `staticchoir` ? [`String Lights`] : []
+        };
+      }
+
+      // Compute initial shop treasury total
+      let initTreasuries = 0;
+      for (const s of Object.values(state.shops)) initTreasuries += s.treasury;
+      state.metrics.sources.initialPool = initTreasuries;
+
+      // Spawn 7 initial distinct fictional cryptids
+      const startRooms = [`atrium`, `diner`, `staticchoir`, `garden`, `palimpsest`, `glamruin`, `arcade`];
+      for (let i = 0; i < 7; i++) {
+        spawnCryptid(state, startRooms[i], true);
+      }
+
+      logEvent(state, `doqs`, `atrium`, `World initialized under seed "${cleanSeed}" with ${state.cryptids.length} initial fictional cryptids.`, `Initial Pool $${state.metrics.sources.initialPool}`, []);
+      recordTelemetrySample(state);
+      return state;
+    }
+
+    function generateCryptidName(state) {
+      const p = simPick(state, NAME_PREFIXES);
+      const s = simPick(state, NAME_SUFFIXES);
+      return `${p}-${s}`;
+    }
+
+    function spawnCryptid(state, roomId, isInitial) {
+      const id = `C-${String(state.nextCryptidNum).padStart(3, `0`)}`;
+      state.nextCryptidNum += 1;
+      const room = ROOM_DEFS.find(r => r.id === roomId) || ROOM_DEFS[0];
+      const cash = simInt(state, 14, 30);
+      state.metrics.sources.initialPool += isInitial ? cash : 0;
+      if (!isInitial) {
+        state.metrics.sources.arrivalCash += cash;
+        state.metrics.arrivals += 1;
+      }
+
+      const initTrait = simPick(state, CULTURAL_TRAITS);
+      const hat = simPick(state, HATS);
+      const bag = simPick(state, BAGS);
+      const ribbon = simPick(state, RIBBONS);
+      const possessions = [];
+      if (hat) possessions.push({ item: hat, origin: `brought on arrival` });
+      if (bag) possessions.push({ item: bag, origin: `brought on arrival` });
+      if (ribbon) possessions.push({ item: ribbon, origin: `brought on arrival` });
+
+      const c = {
+        id,
+        name: generateCryptidName(state),
+        arrivalTick: state.tick,
+        location: room.id,
+        targetRoom: null,
+        travelTicksLeft: 0,
+        x: room.x + room.w * (0.25 + nextSimRand(state) * 0.5),
+        y: room.y + room.h * (0.28 + nextSimRand(state) * 0.45),
+        status: `loafing`,
+        actionTimer: simInt(state, 1, 3),
+        actionLabel: `Taking in the neon hum`,
+        departureRecord: null,
+        silhouette: simPick(state, SILHOUETTES),
+        colorTone: simPick(state, BODY_TONES),
+        hat,
+        bag,
+        ribbon,
+        needs: {
+          hunger: simInt(state, 10, 42),
+          thirst: simInt(state, 10, 40),
+          fatigue: simInt(state, 10, 38),
+          stress: simInt(state, 5, 30),
+          boredom: simInt(state, 15, 45),
+          socialAppetite: simInt(state, 20, 80),
+          attention: 100
+        },
+        cash,
+        inventory: {
+          food: simInt(state, 0, 1),
+          drinks: 0,
+          supplies: simInt(state, 0, 1),
+          craftedArt: 0,
+          fashionItems: possessions
+        },
+        skills: {
+          cooking: simInt(state, 15, 65),
+          crafting: simInt(state, 15, 70),
+          archiving: simInt(state, 15, 65),
+          music: simInt(state, 15, 65)
+        },
+        occupation: null,
+        dispositions: {
+          curiosity: simInt(state, 20, 90),
+          movementPref: simInt(state, 20, 85),
+          fairness: simInt(state, 25, 90),
+          generosity: simInt(state, 20, 85),
+          craftsmanship: simInt(state, 20, 90),
+          distrust: simInt(state, 10, 75),
+          mischief: simInt(state, 10, 85),
+          aestheticPref: simInt(state, 25, 95)
+        },
+        culturalTraits: {
+          [initTrait.id]: { level: simInt(state, 35, 70), origin: `initialized on arrival`, exposureCount: 1 }
+        },
+        relationships: {},
+        memories: [],
+        decisions: [],
+        stats: {
+          ticksLoafed: 0,
+          ticksWorked: 0,
+          ticksSocial: 0,
+          ticksMovingOrNeeds: 0,
+          milestones: 0
+        }
+      };
+
+      state.cryptids.push(c);
+      if (!isInitial) {
+        logEvent(state, `arrive`, `entrance`, `${c.name} (${c.id}) pushed through the sliding glass doors with $${cash}.`, `Pop +1 · Cash +$${cash} (Arrival Source)`, [c.id]);
+      }
+      return c;
+    }
+
+    function logEvent(state, type, roomId, text, delta, participants) {
+      const ev = {
+        id: `E-${String(state.nextEventNum).padStart(4, `0`)}`,
+        tick: state.tick,
+        type,
+        roomId,
+        text,
+        delta: delta || `—`,
+        participants: participants || []
+      };
+      state.nextEventNum += 1;
+      state.ledger.unshift(ev);
+      if (state.ledger.length > MAX_LEDGER) {
+        state.ledger.pop();
+        state.prunedEvents += 1;
+      }
+      return ev;
+    }
+
+    function getMallHour(tick) {
+      // Start at 23:00 (after-hours), each tick = 30 mins
+      const totalMins = (23 * 60 + tick * 30) % (24 * 60);
+      const day = Math.floor((23 * 60 + tick * 30) / (24 * 60)) + 1;
+      const hh = String(Math.floor(totalMins / 60)).padStart(2, `0`);
+      const mm = String(totalMins % 60).padStart(2, `0`);
+      const hour = Math.floor(totalMins / 60);
+      const isNight = hour >= 20 || hour < 6;
+      return { day, hh, mm, hour, isNight };
+    }
+
+    function isShopCurrentlyOpen(state, shopId) {
+      const shop = state.shops[shopId];
+      if (!shop || !shop.open) return false;
+      if (shop.type === `collective`) return shop.stock.tea > 0 || shop.treasury > 0;
+      const { hour } = getMallHour(state.tick);
+      if (shop.roomId === `glamruin` && hour >= 5 && hour < 10) return false;
+      if (shop.roomId === `palimpsest` && hour >= 4 && hour < 8) return false;
+      return true;
+    }
+
+    function getRoomOccupants(state, roomId) {
+      return state.cryptids.filter(c => c.location === roomId && c.status !== `departed`);
+    }
+
+    function getTotalLiquidity(state) {
+      let cryptidCash = 0;
+      for (const c of state.cryptids) cryptidCash += c.cash;
+      let shopCash = 0;
+      for (const s of Object.values(state.shops)) shopCash += s.treasury;
+      return { cryptidCash, shopCash, total: cryptidCash + shopCash };
+    }
+
+    function addMemory(c, tick, roomId, type, outcome, otherId) {
+      c.memories.unshift({ tick, roomId, type, outcome, otherId: otherId || null });
+      if (c.memories.length > 16) c.memories.pop();
+    }
+
+    function adjustRel(a, b, tick, dTrust, dAff, dFam) {
+      if (!a.relationships[b.id]) {
+        a.relationships[b.id] = { name: b.name, trust: 45, affection: 40, familiarity: 5, lastTick: tick };
+      }
+      const r = a.relationships[b.id];
+      r.trust = Math.max(0, Math.min(100, r.trust + dTrust));
+      r.affection = Math.max(0, Math.min(100, r.affection + dAff));
+      r.familiarity = Math.min(100, r.familiarity + (dFam || 4));
+      r.lastTick = tick;
+    }
+
+    // Main Simulation Tick
+    function stepTick() {
+      if (!sim) return;
+      sim.tick += 1;
+      const { hour, isNight } = getMallHour(sim.tick);
+
+      // 1. Daily Upkeep & Restock cycle every DAY_TICKS (every 24h)
+      if (sim.tick % DAY_TICKS === 0) {
+        runDailyMaintenance(sim);
+      }
+
+      // 2. Open Door Arrivals (every 12 ticks, or probabilistic)
+      if (sim.tick % 12 === 0) {
+        evaluateArrival(sim);
+      }
+
+      // 3. Process each active cryptid
+      const toDepart = [];
+      for (const c of sim.cryptids) {
+        if (c.status === `departed`) continue;
+
+        // Passive needs drift
+        c.needs.hunger = Math.min(100, c.needs.hunger + 1.4);
+        c.needs.thirst = Math.min(100, c.needs.thirst + 1.7);
+        c.needs.fatigue = Math.min(100, c.needs.fatigue + (c.status === `sleeping` ? -14 : 1.2));
+        c.needs.fatigue = Math.max(0, c.needs.fatigue);
+        c.needs.boredom = Math.min(100, c.needs.boredom + (c.status === `loafing` ? -3 : 1.1));
+        c.needs.boredom = Math.max(0, c.needs.boredom);
+        c.needs.attention = Math.min(100, c.needs.attention + (c.status === `sleeping` ? 12 : 1));
+
+        // Crowding stress check
+        const occ = getRoomOccupants(sim, c.location).length;
+        const roomDef = ROOM_DEFS.find(r => r.id === c.location);
+        if (roomDef && occ > roomDef.capacity) {
+          c.needs.stress = Math.min(100, c.needs.stress + 3.5);
+        } else if (roomDef && roomDef.comfort >= 80) {
+          c.needs.stress = Math.max(0, c.needs.stress - 1.5);
+        }
+
+        // Track stats for telemetry
+        if (c.status === `loafing` || c.status === `sleeping` || c.status === `creating`) {
+          c.stats.ticksLoafed += 1;
+        } else if (c.status === `working`) {
+          c.stats.ticksWorked += 1;
+        } else if (c.status === `socializing`) {
+          c.stats.ticksSocial += 1;
+        } else {
+          c.stats.ticksMovingOrNeeds += 1;
+        }
+
+        // Handle walking between rooms
+        if (c.status === `walking` || c.status === `departing`) {
+          const dest = ROOM_DEFS.find(r => r.id === c.targetRoom);
+          if (dest) {
+            const tx = dest.x + dest.w * 0.5;
+            const ty = dest.y + dest.h * 0.55;
+            c.x += (tx - c.x) * 0.55;
+            c.y += (ty - c.y) * 0.55;
+          }
+          c.travelTicksLeft -= 1;
+          if (c.travelTicksLeft <= 0) {
+            c.location = c.targetRoom;
+            c.targetRoom = null;
+            if (dest) {
+              c.x = dest.x + dest.w * (0.2 + nextSimRand(sim) * 0.6);
+              c.y = dest.y + dest.h * (0.25 + nextSimRand(sim) * 0.5);
+            }
+            sim.rooms[c.location].visits += 1;
+
+            if (c.status === `departing` && c.location === `entrance`) {
+              toDepart.push(c);
+              continue;
+            }
+            c.status = `loafing`;
+            c.actionTimer = 0;
+          } else {
+            continue;
+          }
+        }
+
+        // Decrement active timer or select new action
+        if (c.actionTimer > 0) {
+          c.actionTimer -= 1;
+          // Slight continuous drift within room
+          const rDef = ROOM_DEFS.find(r => r.id === c.location);
+          if (rDef && c.status !== `sleeping`) {
+            c.x = Math.max(rDef.x + 18, Math.min(rDef.x + rDef.w - 18, c.x + (nextSimRand(sim) - 0.5) * 10));
+            c.y = Math.max(rDef.y + 24, Math.min(rDef.y + rDef.h - 18, c.y + (nextSimRand(sim) - 0.5) * 8));
+          }
+          continue;
+        }
+
+        chooseAndExecuteAction(sim, c, isNight, hour);
+      }
+
+      // Finalize permanent departures at Front Entrance
+      for (const dep of toDepart) {
+        finalizeDeparture(sim, dep);
+      }
+
+      // 4. Contextual Voluntary Encounters (in shared rooms)
+      if (sim.tick % 2 === 0) {
+        runRoomEncounters(sim);
+      }
+
+      recordTelemetrySample(sim);
+    }
+
+    function runDailyMaintenance(state) {
+      for (const shop of Object.values(state.shops)) {
+        shop.workersToday = [];
+        if (!shop.open) continue;
+        // Deduct upkeep
+        if (shop.treasury >= shop.upkeepPerDay) {
+          shop.treasury -= shop.upkeepPerDay;
+          state.metrics.sinks.shopUpkeep += shop.upkeepPerDay;
+          // Replenish baseline stock using documented upkeep/wholesale rule if treasury permits
+          if (shop.type === `diner` && shop.stock.food < 12 && shop.treasury >= 12) {
+            shop.treasury -= 12;
+            state.metrics.sinks.shopUpkeep += 12;
+            shop.stock.food += 10;
+            shop.stock.drinks += 10;
+          } else if (shop.type === `boutique` && shop.stock.fashion < 8 && shop.treasury >= 10) {
+            shop.treasury -= 10;
+            state.metrics.sinks.shopUpkeep += 10;
+            shop.stock.fashion += 6;
+          } else if (shop.type === `bookshop` && shop.stock.zines < 8 && shop.treasury >= 8) {
+            shop.treasury -= 8;
+            state.metrics.sinks.shopUpkeep += 8;
+            shop.stock.zines += 6;
+          } else if (shop.type === `collective` && shop.stock.tea < 6 && shop.treasury >= 6) {
+            shop.treasury -= 6;
+            state.metrics.sinks.shopUpkeep += 6;
+            shop.stock.tea += 8;
+          }
+          logEvent(state, `economy`, shop.roomId, `${shop.name} settled daily upkeep & restock.`, `Treasury -$${shop.upkeepPerDay} (Upkeep Sink)`, []);
+        } else {
+          // Insolvency -> Shop closes with documented cause
+          const deficit = shop.upkeepPerDay;
+          shop.open = false;
+          shop.closeReason = `Insolvent: unable to pay $${deficit} daily upkeep (Treasury $${shop.treasury})`;
+          logEvent(state, `project`, shop.roomId, `${shop.name} closed due to insolvency.`, shop.closeReason, []);
+        }
+      }
+    }
+
+    function evaluateArrival(state) {
+      if (state.params.closedDoorMode) {
+        state.metrics.blockedArrivals += 1;
+        logEvent(state, `door`, `entrance`, `Arrival skipped: Closed-Door experimental mode is active.`, `Blocked Arrival +1`, []);
+        return;
+      }
+      if (state.cryptids.length >= state.params.maxPop) {
+        state.metrics.blockedArrivals += 1;
+        logEvent(state, `door`, `entrance`, `Arrival blocked at Front Entrance: population ceiling (${state.params.maxPop}) reached.`, `Blocked Arrival +1`, []);
+        return;
+      }
+      const roll = nextSimRand(state) * 100;
+      if (roll < state.params.arrivalProb) {
+        spawnCryptid(state, `entrance`, false);
+      }
+    }
+
+    function chooseAndExecuteAction(state, c, isNight, hour) {
+      const priceMult = state.params.priceMult / 100;
+      const hospMult = state.params.hospitalityMult / 100;
+      const roomDef = ROOM_DEFS.find(r => r.id === c.location);
+      const occ = getRoomOccupants(state, c.location).length;
+      const candidates = [];
+
+      // 1. Eat / Drink from own inventory
+      if (c.inventory.food > 0 && c.needs.hunger > 35) {
+        candidates.push({ id: `eat_own`, label: `Snack from own bag`, score: c.needs.hunger * 0.011 + 0.12 });
+      }
+      if (c.inventory.drinks > 0 && c.needs.thirst > 35) {
+        candidates.push({ id: `drink_own`, label: `Sip drink from bag`, score: c.needs.thirst * 0.011 + 0.1 });
+      }
+
+      // 2. Free Moonpool water (atrium)
+      if (c.location === `atrium` && c.needs.thirst > 30) {
+        candidates.push({ id: `drink_fountain`, label: `Drink at Moonpool fountain`, score: c.needs.thirst * 0.01 + 0.18 });
+      }
+
+      // 3. Porchlight Free Garden tea & rest
+      const gardenCoop = state.shops.coop_garden;
+      if (c.location === `garden` && gardenCoop.open && gardenCoop.stock.tea > 0 && (c.needs.thirst > 25 || c.needs.stress > 35)) {
+        candidates.push({ id: `garden_tea`, label: `Brew free herbal tea at Porchlight`, score: 0.42 + c.needs.thirst * 0.006 + c.needs.stress * 0.004 });
+      }
+      if (c.location === `garden` && c.cash > 12 && gardenCoop.treasury < 15 && c.dispositions.generosity > 55) {
+        candidates.push({ id: `donate_garden`, label: `Chip $4 into Porchlight Jar`, score: 0.36 + (c.dispositions.generosity * 0.004) });
+      }
+
+      // 4. Genuine Leisure & Loafing (nonzero baseline even when needs are met!)
+      let loafBase = 0.36 + (100 - c.needs.hunger) * 0.001 + (c.location === `atrium` || c.location === `staticchoir` || c.location === `garden` ? 0.12 : 0);
+      if (c.location === `atrium`) {
+        candidates.push({ id: `loaf_fountain`, label: `Watch Moonpool ripples & frogs`, score: loafBase + c.dispositions.aestheticPref * 0.002 });
+      } else if (c.location === `staticchoir`) {
+        candidates.push({ id: `loaf_tapes`, label: `Listen to 3AM cassette hiss`, score: loafBase + 0.08 + c.dispositions.aestheticPref * 0.002 });
+        if (c.needs.boredom > 25) {
+          candidates.push({ id: `make_art`, label: `Fold zines & stitch art`, score: 0.38 + c.dispositions.craftsmanship * 0.004 });
+        }
+        if (c.inventory.craftedArt > 0) {
+          candidates.push({ id: `sell_art_mailorder`, label: `Pin art to Take-One Mail-Order Rack`, score: 0.48 + (c.cash < 10 ? 0.3 : 0) });
+        }
+      } else {
+        candidates.push({ id: `loaf_couch`, label: `Loaf quietly on nearby bench`, score: loafBase });
+      }
+
+      // 5. Sleep / Nap (not punished; boosted at night or high fatigue)
+      const sleepBoost = (isNight ? 0.14 : 0) + (roomDef.comfort > 75 ? 0.1 : 0);
+      candidates.push({
+        id: `sleep`,
+        label: `Curl up for unhurried nap`,
+        score: (c.needs.fatigue * 0.011) + sleepBoost
+      });
+
+      // 6. Shop Purchases (Diner, GLAM//RUIN, Palimpsest)
+      if (c.location === `diner` && isShopCurrentlyOpen(state, `shop_diner`)) {
+        const s = state.shops.shop_diner;
+        const foodPrice = Math.max(1, Math.round(s.prices.food * priceMult));
+        const drinkPrice = Math.max(1, Math.round(s.prices.drinks * priceMult));
+        const hospBonus = (s.hospitality * hospMult - 70) * 0.003;
+        if (c.needs.hunger > 38 && c.cash >= foodPrice && s.stock.food > 0) {
+          candidates.push({ id: `buy_food`, label: `Order Booth 7 hash browns ($${foodPrice})`, score: 0.4 + c.needs.hunger * 0.008 + hospBonus });
+        }
+        if (c.needs.thirst > 35 && c.cash >= drinkPrice && s.stock.drinks > 0) {
+          candidates.push({ id: `buy_coffee`, label: `Buy Comet Queen coffee ($${drinkPrice})`, score: 0.35 + c.needs.thirst * 0.007 + hospBonus });
+        }
+      }
+
+      if (c.location === `glamruin` && isShopCurrentlyOpen(state, `shop_glam`)) {
+        const s = state.shops.shop_glam;
+        const fPrice = Math.max(2, Math.round(s.prices.fashion * priceMult));
+        if (c.cash >= fPrice + 4 && s.stock.fashion > 0) {
+          candidates.push({ id: `buy_fashion`, label: `Browse GLAM//RUIN charms ($${fPrice})`, score: 0.25 + c.dispositions.aestheticPref * 0.004 });
+        }
+      }
+
+      if (c.location === `palimpsest` && isShopCurrentlyOpen(state, `shop_books`)) {
+        const s = state.shops.shop_books;
+        const zPrice = Math.max(1, Math.round(s.prices.zines * priceMult));
+        if (c.cash >= zPrice + 3 && s.stock.zines > 0 && c.needs.boredom > 30) {
+          candidates.push({ id: `buy_zine`, label: `Pick annotated zine ($${zPrice})`, score: 0.28 + c.dispositions.curiosity * 0.003 });
+        }
+      }
+
+      // 7. Arcade & $3 Photo-Matic
+      if (c.location === `arcade`) {
+        candidates.push({ id: `play_arcade`, label: `Play dead-arcade attract mode`, score: 0.36 + c.needs.boredom * 0.005 });
+        if (c.cash >= 6 && c.needs.boredom > 30) {
+          candidates.push({ id: `use_photomatic`, label: `Take $3 Photo-Matic strip`, score: 0.34 + c.dispositions.aestheticPref * 0.003 });
+        }
+      }
+
+      // 8. Voluntary Work at Open Shop (can decline!)
+      if (roomDef.shopId && state.shops[roomDef.shopId].type !== `collective` && isShopCurrentlyOpen(state, roomDef.shopId)) {
+        const shop = state.shops[roomDef.shopId];
+        if (shop.treasury >= shop.wage && shop.workersToday.length < 2) {
+          const needCashBoost = c.cash < 10 ? 0.45 : c.cash < 18 ? 0.18 : 0.02;
+          const workScore = 0.22 + needCashBoost + c.dispositions.craftsmanship * 0.002 - c.needs.fatigue * 0.006 - c.needs.stress * 0.004;
+          candidates.push({ id: `work_shift`, label: `Take voluntary shift at ${shop.name} (+$${shop.wage})`, score: workScore, shopId: shop.id });
+        }
+      }
+
+      // 9. Walk to another connected room (for needs, curiosity, or movement preference)
+      const destId = simPick(state, roomDef.neighbors);
+      if (destId) {
+        const destDef = ROOM_DEFS.find(r => r.id === destId);
+        let moveBoost = c.dispositions.movementPref * 0.003 + c.needs.boredom * 0.004;
+        if (c.needs.hunger > 60 && destId === `diner`) moveBoost += 0.42;
+        if (c.needs.thirst > 60 && (destId === `atrium` || destId === `garden` || destId === `diner`)) moveBoost += 0.38;
+        if (occ > roomDef.capacity) moveBoost += 0.35;
+        candidates.push({ id: `walk`, label: `Wander to ${destDef.short}`, score: 0.22 + moveBoost, destId });
+      }
+
+      // 10. Two-Way Front Door: Voluntary Departure comparison
+      const unmetDistress = ((c.needs.hunger > 80 || c.needs.thirst > 80) && c.cash < 3) ? 0.55 : 0;
+      const crowdingPush = (occ > roomDef.capacity + 1 && c.needs.socialAppetite < 40) ? 0.25 : 0;
+      const fulfilledWanderlust = (c.stats.milestones >= 2 && c.dispositions.curiosity > 65 && (state.tick - c.arrivalTick) > 20) ? 0.48 : 0;
+      const baseWander = (state.tick - c.arrivalTick > 36) ? 0.14 + c.dispositions.curiosity * 0.002 : 0.02;
+      let depReason = `unspecified`;
+      if (unmetDistress > 0) depReason = `unmet needs with low pocket cash`;
+      else if (fulfilledWanderlust > 0.3) depReason = `positive milestone fulfilled — seeking new horizon`;
+      else if (crowdingPush > 0) depReason = `crowding discomfort`;
+      else if (c.dispositions.curiosity > 65) depReason = `curiosity beyond the glass doors`;
+
+      candidates.push({
+        id: `depart_mall`,
+        label: `Leave through Front Entrance`,
+        score: unmetDistress + crowdingPush + fulfilledWanderlust + baseWander - 0.12,
+        depReason
+      });
+
+      // Add small PRNG noise to each score
+      for (const cand of candidates) {
+        cand.score = Number((cand.score + nextSimRand(state) * 0.14).toFixed(3));
+      }
+      candidates.sort((a, b) => b.score - a.score);
+      const chosen = candidates[0];
+
+      // Save top 3 decision trace for Inspector
+      c.decisions.unshift({
+        tick: state.tick,
+        chosen: chosen.label,
+        top3: candidates.slice(0, 3).map(x => `${x.label} (${x.score})`)
+      });
+      if (c.decisions.length > 8) c.decisions.pop();
+
+      executeAction(state, c, chosen);
+    }
+
+    function executeAction(state, c, chosen) {
+      const priceMult = state.params.priceMult / 100;
+      c.actionLabel = chosen.label;
+
+      switch (chosen.id) {
+        case `eat_own`:
+          c.inventory.food -= 1;
+          c.needs.hunger = Math.max(0, c.needs.hunger - 45);
+          c.status = `loafing`;
+          c.actionTimer = 1;
+          break;
+        case `drink_own`:
+          c.inventory.drinks -= 1;
+          c.needs.thirst = Math.max(0, c.needs.thirst - 45);
+          c.status = `loafing`;
+          c.actionTimer = 1;
+          break;
+        case `drink_fountain`:
+          c.needs.thirst = Math.max(0, c.needs.thirst - 40);
+          c.needs.stress = Math.max(0, c.needs.stress - 5);
+          c.status = `loafing`;
+          c.actionTimer = 1;
+          break;
+        case `garden_tea`: {
+          const g = state.shops.coop_garden;
+          if (g.stock.tea > 0) {
+            g.stock.tea -= 1;
+            c.needs.thirst = Math.max(0, c.needs.thirst - 42);
+            c.needs.stress = Math.max(0, c.needs.stress - 14);
+            c.status = `loafing`;
+            c.actionTimer = 2;
+            if (g.stock.tea === 0 && g.treasury < 6) {
+              g.open = false;
+              g.closeReason = `Collective supplies exhausted`;
+              logEvent(state, `project`, `garden`, `Porchlight Free Garden paused: tea & collective funds exhausted.`, `Co-op Paused`, [c.id]);
+            }
+          }
+          break;
+        }
+        case `donate_garden`: {
+          const g = state.shops.coop_garden;
+          const amt = 4;
+          if (c.cash >= amt) {
+            const beforeC = c.cash;
+            const beforeG = g.treasury;
+            c.cash -= amt;
+            g.treasury += amt;
+            if (!g.contributors.includes(c.id)) g.contributors.push(c.id);
+            g.open = true;
+            g.closeReason = null;
+            c.stats.milestones += 1;
+            logEvent(state, `project`, `garden`, `${c.name} donated $${amt} to Porchlight Free Garden.`, `${c.id}: $${beforeC}→$${c.cash} · Garden: $${beforeG}→$${g.treasury}`, [c.id]);
+          }
+          c.status = `loafing`;
+          c.actionTimer = 1;
+          break;
+        }
+        case `loaf_fountain`:
+        case `loaf_tapes`:
+        case `loaf_couch`:
+          c.needs.stress = Math.max(0, c.needs.stress - 8);
+          c.needs.boredom = Math.max(0, c.needs.boredom - 14);
+          c.status = `loafing`;
+          c.actionTimer = 2;
+          break;
+        case `sleep`:
+          c.needs.fatigue = Math.max(0, c.needs.fatigue - 24);
+          c.needs.stress = Math.max(0, c.needs.stress - 8);
+          c.status = `sleeping`;
+          c.actionTimer = 3;
+          break;
+        case `make_art`:
+          c.inventory.craftedArt += 1;
+          c.skills.crafting = Math.min(100, c.skills.crafting + 2);
+          c.needs.boredom = Math.max(0, c.needs.boredom - 25);
+          c.stats.milestones += 1;
+          c.status = `creating`;
+          c.actionTimer = 2;
+          addMemory(c, state.tick, `staticchoir`, `art`, `Stitched a contraband zine in STATIC//CHOIR`);
+          logEvent(state, `culture`, `staticchoir`, `${c.name} folded a handcrafted zine at STATIC//CHOIR.`, `Crafted Art +1 (Skill ${c.skills.crafting})`, [c.id]);
+          break;
+        case `sell_art_mailorder`:
+          if (c.inventory.craftedArt > 0) {
+            c.inventory.craftedArt -= 1;
+            const earn = 6;
+            const before = c.cash;
+            c.cash += earn;
+            state.metrics.sources.artMailOrder += earn;
+            c.status = `creating`;
+            c.actionTimer = 1;
+            logEvent(state, `economy`, `staticchoir`, `${c.name}'s zine sold via Take-One Mail-Order Rack.`, `${c.id}: $${before}→$${c.cash} (Mail-Order Source +$${earn})`, [c.id]);
+          }
+          break;
+        case `buy_food`: {
+          const s = state.shops.shop_diner;
+          const p = Math.max(1, Math.round(s.prices.food * priceMult));
+          if (c.cash >= p && s.stock.food > 0) {
+            const bc = c.cash, bt = s.treasury, bs = s.stock.food;
+            c.cash -= p;
+            s.treasury += p;
+            s.stock.food -= 1;
+            c.needs.hunger = Math.max(0, c.needs.hunger - 55);
+            s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Hash Browns`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
+            if (s.transactions.length > 14) s.transactions.pop();
+            logEvent(state, `trade`, `diner`, `${c.name} bought Booth 7 hash browns at ${s.name}.`, `${c.id}: $${bc}→$${c.cash} · Shop: $${bt}→$${s.treasury} · Food: ${bs}→${s.stock.food}`, [c.id]);
+          }
+          c.status = `loafing`;
+          c.actionTimer = 1;
+          break;
+        }
+        case `buy_coffee`: {
+          const s = state.shops.shop_diner;
+          const p = Math.max(1, Math.round(s.prices.drinks * priceMult));
+          if (c.cash >= p && s.stock.drinks > 0) {
+            const bc = c.cash, bt = s.treasury, bs = s.stock.drinks;
+            c.cash -= p;
+            s.treasury += p;
+            s.stock.drinks -= 1;
+            c.needs.thirst = Math.max(0, c.needs.thirst - 48);
+            c.needs.fatigue = Math.max(0, c.needs.fatigue - 8);
+            s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Black Coffee`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
+            if (s.transactions.length > 14) s.transactions.pop();
+            logEvent(state, `trade`, `diner`, `${c.name} grabbed hot coffee at ${s.name}.`, `${c.id}: $${bc}→$${c.cash} · Shop: $${bt}→$${s.treasury} · Drinks: ${bs}→${s.stock.drinks}`, [c.id]);
+          }
+          c.status = `loafing`;
+          c.actionTimer = 1;
+          break;
+        }
+        case `buy_fashion`: {
+          const s = state.shops.shop_glam;
+          const p = Math.max(2, Math.round(s.prices.fashion * priceMult));
+          if (c.cash >= p && s.stock.fashion > 0) {
+            const bc = c.cash, bt = s.treasury, bs = s.stock.fashion;
+            c.cash -= p;
+            s.treasury += p;
+            s.stock.fashion -= 1;
+            const itemKind = simPick(state, [`wrist-ribbon`, `boot-charms`, `tiny-bow`, `satchel`]);
+            if (itemKind === `wrist-ribbon`) c.ribbon = `wrist-ribbon`;
+            if (itemKind === `tiny-bow`) c.hat = `tiny-bow`;
+            if (itemKind === `satchel`) c.bag = `satchel`;
+            c.inventory.fashionItems.push({ item: itemKind, origin: `purchased @ GLAM//RUIN (tick ${state.tick})` });
+            c.needs.boredom = Math.max(0, c.needs.boredom - 22);
+            s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: itemKind, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
+            if (s.transactions.length > 14) s.transactions.pop();
+            logEvent(state, `trade`, `glamruin`, `${c.name} picked up ${itemKind} at ${s.name}.`, `${c.id}: $${bc}→$${c.cash} · Shop: $${bt}→$${s.treasury} · Stock: ${bs}→${s.stock.fashion}`, [c.id]);
+          }
+          c.status = `loafing`;
+          c.actionTimer = 1;
+          break;
+        }
+        case `buy_zine`: {
+          const s = state.shops.shop_books;
+          const p = Math.max(1, Math.round(s.prices.zines * priceMult));
+          if (c.cash >= p && s.stock.zines > 0) {
+            const bc = c.cash, bt = s.treasury, bs = s.stock.zines;
+            c.cash -= p;
+            s.treasury += p;
+            s.stock.zines -= 1;
+            c.inventory.fashionItems.push({ item: `annotated-zine`, origin: `purchased @ Palimpsest (tick ${state.tick})` });
+            c.skills.archiving = Math.min(100, c.skills.archiving + 3);
+            c.needs.boredom = Math.max(0, c.needs.boredom - 25);
+            s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Annotated Zine`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
+            if (s.transactions.length > 14) s.transactions.pop();
+            logEvent(state, `trade`, `palimpsest`, `${c.name} bought an annotated zine at ${s.name}.`, `${c.id}: $${bc}→$${c.cash} · Shop: $${bt}→$${s.treasury} · Zines: ${bs}→${s.stock.zines}`, [c.id]);
+          }
+          c.status = `loafing`;
+          c.actionTimer = 1;
+          break;
+        }
+        case `play_arcade`:
+          c.needs.boredom = Math.max(0, c.needs.boredom - 24);
+          c.status = `loafing`;
+          c.actionTimer = 2;
+          break;
+        case `use_photomatic`:
+          if (c.cash >= 3) {
+            const bc = c.cash;
+            c.cash -= 3;
+            state.metrics.sinks.photoMatic += 3;
+            c.inventory.fashionItems.push({ item: `photo-strip`, origin: `Photo-Matic @ tick ${state.tick}` });
+            c.stats.milestones += 1;
+            addMemory(c, state.tick, `arcade`, `photo`, `Took a $3 Photo-Matic strip`);
+            logEvent(state, `trade`, `arcade`, `${c.name} stepped behind the Photo-Matic curtain.`, `${c.id}: $${bc}→$${c.cash} (Photo-Matic Sink +$3)`, [c.id]);
+          }
+          c.status = `loafing`;
+          c.actionTimer = 1;
+          break;
+        case `work_shift`: {
+          const shop = state.shops[chosen.shopId];
+          // Check voluntary refusal chance under fatigue/stress or refusalBias
+          const refuseRoll = nextSimRand(state) * 100;
+          const refuseThreshold = (c.needs.fatigue * 0.3) + (state.params.refusalBias * 0.25);
+          if (refuseRoll < refuseThreshold) {
+            state.metrics.workDeclined += 1;
+            logEvent(state, `wage`, shop.roomId, `${c.name} declined a work shift at ${shop.name} to protect rest.`, `Work Declined +1`, [c.id]);
+            c.status = `loafing`;
+            c.actionTimer = 1;
+            break;
+          }
+          if (shop && shop.treasury >= shop.wage) {
+            const bt = shop.treasury, bc = c.cash;
+            shop.treasury -= shop.wage;
+            c.cash += shop.wage;
+            shop.workersToday.push(c.id);
+            c.occupation = { shopId: shop.id, name: shop.name };
+            state.metrics.workCompleted += 1;
+            c.needs.fatigue = Math.min(100, c.needs.fatigue + 14);
+            c.stats.milestones += 1;
+            shop.transactions.unshift({ tick: state.tick, type: `wage`, worker: c.id, item: `Shift Wage`, amount: shop.wage, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: shop.treasury });
+            if (shop.transactions.length > 14) shop.transactions.pop();
+            logEvent(state, `wage`, shop.roomId, `${c.name} completed a shift at ${shop.name}.`, `Shop: $${bt}→$${shop.treasury} · ${c.id}: $${bc}→$${c.cash}`, [c.id]);
+          }
+          c.status = `working`;
+          c.actionTimer = 2;
+          break;
+        }
+        case `walk`:
+          c.targetRoom = chosen.destId;
+          c.travelTicksLeft = 2;
+          c.status = `walking`;
+          break;
+        case `depart_mall`:
+          c.targetRoom = `entrance`;
+          c.travelTicksLeft = c.location === `entrance` ? 1 : 2;
+          c.status = `departing`;
+          c.pendingDepReason = chosen.depReason || `unspecified`;
+          break;
+      }
+    }
+
+    function finalizeDeparture(state, c) {
+      c.status = `departed`;
+      c.departureRecord = {
+        tick: state.tick,
+        reason: c.pendingDepReason || `unspecified`,
+        finalLocation: `entrance`,
+        cashCarriedOut: c.cash
+      };
+      state.metrics.departures += 1;
+      state.metrics.sinks.departureCash += c.cash;
+      state.departedArchive.unshift({
+        id: c.id,
+        name: c.name,
+        arrivalTick: c.arrivalTick,
+        departureTick: state.tick,
+        reason: c.departureRecord.reason,
+        silhouette: c.silhouette,
+        artifactsLeft: c.stats.milestones,
+        cashCarriedOut: c.cash
+      });
+      // Remove from active cryptids (same ID never returns)
+      state.cryptids = state.cryptids.filter(x => x.id !== c.id);
+      if (ui.selectedCryptidId === c.id) {
+        ui.selectedCryptidId = state.cryptids.length ? state.cryptids[0].id : null;
+      }
+      logEvent(state, `depart`, `entrance`, `${c.name} (${c.id}) walked out the Front Entrance (${c.departureRecord.reason}).`, `Pop -1 · Departed +1 · Cash Sink -$${c.cash}`, [c.id]);
+    }
+
+    function runRoomEncounters(state) {
+      for (const room of ROOM_DEFS) {
+        const occ = getRoomOccupants(state, room.id).filter(c => c.status !== `sleeping` && c.status !== `departing`);
+        if (occ.length < 2) continue;
+        if (nextSimRand(state) > 0.42) continue;
+
+        const a = simPick(state, occ);
+        const others = occ.filter(x => x.id !== a.id);
+        const b = simPick(state, others);
+        if (!a || !b) continue;
+
+        // Proposal type based on room & dispositions
+        let kind = `chat`;
+        if (room.id === `diner` && isShopCurrentlyOpen(state, `shop_diner`) && state.shops.shop_diner.stock.drinks > 0 && a.cash >= 3 && a.dispositions.generosity > 45) {
+          kind = `shared_coffee`;
+        } else if (room.id === `palimpsest`) {
+          kind = `apprenticeship`;
+        } else if ((room.id === `arcade` || a.dispositions.mischief > 62) && nextSimRand(state) < 0.45) {
+          kind = `prank`;
+        } else if (room.id === `glamruin` || Object.keys(a.culturalTraits).length > 0) {
+          kind = `culture_share`;
+        }
+
+        // Voluntary consent / refusal check by B
+        const relBtoA = b.relationships[a.id] ? b.relationships[a.id].trust : 45;
+        const acceptScore = (b.needs.socialAppetite * 0.6) + (relBtoA * 0.5) - (b.needs.stress * 0.45) - (b.dispositions.distrust * 0.4) - (state.params.refusalBias * 0.45) + 35;
+        const roll = nextSimRand(state) * 100;
+
+        if (roll > acceptScore) {
+          state.metrics.encountersDeclined += 1;
+          if (kind === `prank`) state.metrics.pranksRejected += 1;
+          addMemory(b, state.tick, room.id, `declined`, `Declined ${kind} from ${a.name}`, a.id);
+          logEvent(state, `social`, room.id, `${b.name} politely declined ${a.name}'s ${kind.replace(`_`, ` `)} proposal.`, `Encounter Declined (No State Penalty)`, [a.id, b.id]);
+          continue;
+        }
+
+        state.metrics.encountersAccepted += 1;
+        a.status = `socializing`;
+        b.status = `socializing`;
+        a.needs.socialAppetite = Math.max(0, a.needs.socialAppetite - 18);
+        b.needs.socialAppetite = Math.max(0, b.needs.socialAppetite - 18);
+
+        if (kind === `shared_coffee`) {
+          const shop = state.shops.shop_diner;
+          const p = Math.max(1, Math.round(shop.prices.drinks * (state.params.priceMult / 100)));
+          if (a.cash >= p && shop.stock.drinks > 0) {
+            const ba = a.cash, bs = shop.treasury;
+            a.cash -= p;
+            shop.treasury += p;
+            shop.stock.drinks -= 1;
+            b.needs.thirst = Math.max(0, b.needs.thirst - 35);
+            adjustRel(a, b, state.tick, 6, 8);
+            adjustRel(b, a, state.tick, 8, 10);
+            addMemory(b, state.tick, room.id, `coffee`, `Shared coffee bought by ${a.name}`, a.id);
+            logEvent(state, `trade`, room.id, `${a.name} treated ${b.name} to Comet Queen coffee.`, `${a.id}: $${ba}→$${a.cash} · Diner: $${bs}→$${shop.treasury} · ${b.id} Trust +8`, [a.id, b.id]);
+          }
+        } else if (kind === `apprenticeship`) {
+          // Knowledge shared without teacher losing it!
+          const skillKey = simPick(state, [`archiving`, `crafting`, `cooking`, `music`]);
+          if (a.skills[skillKey] > b.skills[skillKey]) {
+            const beforeSkill = b.skills[skillKey];
+            b.skills[skillKey] = Math.min(100, b.skills[skillKey] + 5);
+            adjustRel(a, b, state.tick, 5, 5);
+            adjustRel(b, a, state.tick, 7, 6);
+            logEvent(state, `culture`, room.id, `${a.name} mentored ${b.name} in ${skillKey} at Palimpsest.`, `${b.id} ${skillKey}: ${beforeSkill}→${b.skills[skillKey]} (${a.id} kept ${a.skills[skillKey]})`, [a.id, b.id]);
+          } else {
+            adjustRel(a, b, state.tick, 4, 4);
+            adjustRel(b, a, state.tick, 4, 4);
+          }
+        } else if (kind === `prank`) {
+          state.metrics.pranksProposed += 1;
+          const bLikesPranks = b.dispositions.mischief > 50 || (b.culturalTraits.prank_spark && b.culturalTraits.prank_spark.level > 40);
+          if (bLikesPranks) {
+            adjustRel(a, b, state.tick, 3, 6);
+            adjustRel(b, a, state.tick, 3, 6);
+            trySpreadTrait(state, a, b, `prank_spark`, room.id);
+          } else {
+            state.metrics.pranksRejected += 1;
+            b.needs.stress = Math.min(100, b.needs.stress + 8);
+            adjustRel(b, a, state.tick, -6, -4);
+            logEvent(state, `prank`, room.id, `${a.name} pulled a googly-eye prank; ${b.name} rolled their eyes and resisted the fad.`, `${b.id} Trust -6 · Stress +8 · Prank Resisted`, [a.id, b.id]);
+          }
+        } else {
+          // Horizontal cultural sharing or quiet chat
+          adjustRel(a, b, state.tick, 4, 5);
+          adjustRel(b, a, state.tick, 4, 5);
+          const aTraitIds = Object.keys(a.culturalTraits);
+          if (aTraitIds.length > 0 && nextSimRand(state) < (state.params.cultureSusceptibility / 100)) {
+            const tId = simPick(state, aTraitIds);
+            trySpreadTrait(state, a, b, tId, room.id);
+          } else {
+            logEvent(state, `social`, room.id, `${a.name} and ${b.name} traded quiet mall rumors.`, `Mutual Trust +4 · Affection +5`, [a.id, b.id]);
+          }
+        }
+      }
+    }
+
+    function trySpreadTrait(state, source, target, traitId, roomId) {
+      const traitMeta = CULTURAL_TRAITS.find(t => t.id === traitId);
+      if (!traitMeta) return;
+      const existing = target.culturalTraits[traitId];
+      // Habituation & saturation: repeated exposure diminishes chance
+      const exposure = existing ? existing.exposureCount : 0;
+      const habituationFactor = Math.max(0.15, 1 - exposure * 0.25);
+      const adoptChance = (state.params.cultureSusceptibility / 100) * habituationFactor * (1 - target.dispositions.distrust / 140);
+
+      if (nextSimRand(state) < adoptChance) {
+        if (!existing) {
+          target.culturalTraits[traitId] = { level: 42, origin: `from ${source.name} (${source.id}) @ tick ${state.tick}`, exposureCount: 1 };
+        } else {
+          existing.level = Math.min(100, existing.level + 10);
+          existing.exposureCount += 1;
+        }
+        state.culturalLineage.unshift({
+          tick: state.tick,
+          traitId,
+          traitLabel: traitMeta.label,
+          fromId: source.id,
+          fromName: source.name,
+          toId: target.id,
+          toName: target.name,
+          roomId,
+          outcome: `Adopted (habituation factor ${habituationFactor.toFixed(2)})`
+        });
+        if (state.culturalLineage.length > 60) state.culturalLineage.pop();
+        logEvent(state, `culture`, roomId, `${target.name} picked up "${traitMeta.label}" from ${source.name}.`, `Trait Adopted · Origin ${source.id}`, [source.id, target.id]);
+      } else {
+        if (existing) existing.exposureCount += 1;
+        state.culturalLineage.unshift({
+          tick: state.tick,
+          traitId,
+          traitLabel: traitMeta.label,
+          fromId: source.id,
+          fromName: source.name,
+          toId: target.id,
+          toName: target.name,
+          roomId,
+          outcome: `Reinterpreted / Declined`
+        });
+        if (state.culturalLineage.length > 60) state.culturalLineage.pop();
+      }
+    }
+
+    function recordTelemetrySample(state) {
+      let loaf = 0, work = 0, soc = 0, move = 0;
+      for (const c of state.cryptids) {
+        if (c.status === `loafing` || c.status === `sleeping` || c.status === `creating`) loaf += 1;
+        else if (c.status === `working`) work += 1;
+        else if (c.status === `socializing`) soc += 1;
+        else move += 1;
+      }
+      const liq = getTotalLiquidity(state);
+      state.history.push({
+        tick: state.tick,
+        active: state.cryptids.length,
+        loaf, work, soc, move,
+        totalCash: liq.total
+      });
+      if (state.history.length > MAX_HISTORY_SAMPLES) state.history.shift();
+    }
+
+    /* =========================================================================
+       CANVAS 2D PROCEDURAL MALL RENDERER (Observing only — never touches RNG!)
+       ========================================================================= */
+    function renderMallCanvas() {
+      const canvas = document.getElementById(`mall-canvas`);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.floor(rect.width * dpr);
+      const targetH = Math.floor(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext(`2d`);
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const logicalW = 860;
+      const logicalH = 515;
+      const scaleX = rect.width / logicalW;
+      const scaleY = rect.height / logicalH;
+      const scale = Math.min(scaleX, scaleY);
+      const offsetX = (rect.width - logicalW * scale) / 2;
+      const offsetY = (rect.height - logicalH * scale) / 2;
+
+      ctx.fillStyle = THEME[`background`];
+      ctx.fillRect(0, 0, rect.width, rect.height);
+
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+
+      // Draw rain-slicked exterior pavement below Entrance
+      ctx.fillStyle = THEME[`surface-container-low`];
+      ctx.fillRect(0, 0, logicalW, logicalH);
+
+      // Subtle checkerboard mall concourse floor
+      const tileSize = 24;
+      for (let gx = 40; gx < 820; gx += tileSize) {
+        for (let gy = 20; gy < 470; gy += tileSize) {
+          if (((gx / tileSize) + (gy / tileSize)) % 2 === 0) {
+            ctx.fillStyle = THEME[`surface-container`];
+            ctx.fillRect(gx, gy, tileSize, tileSize);
+          }
+        }
+      }
+
+      // Draw walkable corridors between rooms
+      ctx.strokeStyle = THEME[`outline-variant`];
+      ctx.lineWidth = 14;
+      ctx.lineCap = `round`;
+      const drawnEdges = new Set();
+      for (const r of ROOM_DEFS) {
+        for (const nid of r.neighbors) {
+          const edgeKey = [r.id, nid].sort().join(`-`);
+          if (drawnEdges.has(edgeKey)) continue;
+          drawnEdges.add(edgeKey);
+          const nr = ROOM_DEFS.find(x => x.id === nid);
+          if (!nr) continue;
+          ctx.beginPath();
+          ctx.moveTo(r.x + r.w / 2, r.y + r.h / 2);
+          ctx.lineTo(nr.x + nr.w / 2, nr.y + nr.h / 2);
+          ctx.stroke();
+        }
+      }
+
+      // Draw each Room
+      for (const r of ROOM_DEFS) {
+        const isSelected = ui.selectedRoomId === r.id;
+        const shop = r.shopId ? sim.shops[r.shopId] : null;
+        const closed = shop && !shop.open;
+
+        ctx.fillStyle = isSelected ? THEME[`surface-container-high`] : THEME[`surface-container`];
+        ctx.fillRect(r.x, r.y, r.w, r.h);
+
+        ctx.lineWidth = isSelected ? 2.5 : 1.5;
+        ctx.strokeStyle = closed ? THEME[`error`]
+          : isSelected ? THEME[`primary`]
+          : r.id === `atrium` || r.id === `garden` ? THEME[`secondary`]
+          : THEME[`outline`];
+        ctx.strokeRect(r.x, r.y, r.w, r.h);
+
+        // Room procedural pixel/vector landmarks
+        drawRoomLandmark(ctx, r, closed);
+
+        // Room title & stats
+        ctx.fillStyle = THEME[`on-surface`];
+        ctx.font = `700 11px "Space Mono", monospace`;
+        ctx.fillText(r.short.toUpperCase(), r.x + 8, r.y + 16);
+
+        if (ui.overlays.rooms) {
+          const occCount = getRoomOccupants(sim, r.id).length;
+          ctx.fillStyle = occCount > r.capacity ? THEME[`tertiary`] : THEME[`on-surface-variant`];
+          ctx.font = `400 10px "Space Mono", monospace`;
+          const badge = closed ? `CLOSED` : `${occCount}/${r.capacity}`;
+          ctx.fillText(badge, r.x + r.w - 46, r.y + 16);
+        }
+      }
+
+      // Draw walking target dashed lines
+      if (ui.overlays.paths) {
+        for (const c of sim.cryptids) {
+          if ((c.status === `walking` || c.status === `departing`) && c.targetRoom) {
+            const dest = ROOM_DEFS.find(r => r.id === c.targetRoom);
+            if (!dest) continue;
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = c.status === `departing` ? THEME[`tertiary`] : THEME[`secondary`];
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(c.x, c.y);
+            ctx.lineTo(dest.x + dest.w / 2, dest.y + dest.h / 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // Draw Cryptids
+      for (const c of sim.cryptids) {
+        drawCryptidSprite(ctx, c, ui.selectedCryptidId === c.id);
+      }
+
+      ctx.restore();
+    }
+
+    function drawRoomLandmark(ctx, r, closed) {
+      const cx = r.x + r.w / 2;
+      const cy = r.y + r.h / 2 + 8;
+      ctx.save();
+      if (r.id === `atrium`) {
+        // Glowing Moonpool Fountain
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        ctx.strokeStyle = THEME[`secondary`];
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+        ctx.strokeStyle = THEME[`data-4`];
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      } else if (r.id === `diner`) {
+        // Booth Seven red booths
+        ctx.fillStyle = THEME[`primary`];
+        ctx.globalAlpha = 0.25;
+        ctx.fillRect(r.x + 14, r.y + 34, 42, 16);
+        ctx.fillRect(r.x + 14, r.y + 70, 42, 16);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = THEME[`tertiary`];
+        ctx.strokeRect(r.x + r.w - 48, r.y + 42, 30, 56);
+      } else if (r.id === `entrance`) {
+        // Two-way glass doors at bottom edge
+        ctx.strokeStyle = THEME[`secondary`];
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - 35, r.y + r.h);
+        ctx.lineTo(cx + 35, r.y + r.h);
+        ctx.stroke();
+        ctx.fillStyle = THEME[`secondary`];
+        ctx.font = `700 9px "Space Mono", monospace`;
+        ctx.fillText(`◀ TWO-WAY DOOR ▶`, cx - 48, r.y + r.h - 8);
+      } else if (r.id === `staticchoir`) {
+        // Crooked vending machine at left wall + CRT screen
+        ctx.fillStyle = THEME[`data-4`];
+        ctx.globalAlpha = 0.35;
+        ctx.fillRect(r.x + 10, r.y + 42, 18, 28);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = THEME[`secondary`];
+        ctx.strokeRect(r.x + r.w - 42, r.y + 40, 24, 18);
+      } else if (r.id === `arcade`) {
+        // $3 Photo-Matic booth
+        ctx.strokeStyle = THEME[`primary`];
+        ctx.strokeRect(r.x + 16, r.y + 40, 36, 44);
+        ctx.fillStyle = THEME[`tertiary`];
+        ctx.font = `700 9px "Space Mono", monospace`;
+        ctx.fillText(`$3 PHOTO`, r.x + 18, r.y + 98);
+      } else if (r.id === `garden`) {
+        // Porchlight lantern circle
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+        ctx.strokeStyle = THEME[`tertiary`];
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      if (closed) {
+        ctx.strokeStyle = THEME[`error`];
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(r.x + 8, r.y + 26);
+        ctx.lineTo(r.x + r.w - 8, r.y + r.h - 8);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCryptidSprite(ctx, c, isSelected) {
+      const toneMap = {
+        pink: THEME[`primary`],
+        cyan: THEME[`secondary`],
+        gold: THEME[`tertiary`],
+        violet: THEME[`data-4`],
+        lavender: THEME[`on-surface`]
+      };
+      const bodyCol = toneMap[c.colorTone] || THEME[`secondary`];
+      ctx.save();
+      ctx.translate(c.x, c.y);
+
+      // Selection reticle
+      if (isSelected) {
+        ctx.strokeStyle = THEME[`primary`];
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(-14, -15, 28, 30);
+      }
+
+      // Distinct silhouette body (color is never the only identifier)
+      ctx.fillStyle = bodyCol;
+      ctx.strokeStyle = THEME[`background`];
+      ctx.lineWidth = 1.5;
+
+      if (c.silhouette === `frog-kin`) {
+        // Wide squat body + two eye bumps
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 10, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-5, -5, 3.5, 0, Math.PI * 2);
+        ctx.arc(5, -5, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (c.silhouette === `moth-lurker`) {
+        // Winged diamond silhouette
+        ctx.beginPath();
+        ctx.moveTo(0, -9);
+        ctx.lineTo(11, 0);
+        ctx.lineTo(4, 9);
+        ctx.lineTo(-4, 9);
+        ctx.lineTo(-11, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else if (c.silhouette === `cat-shadow`) {
+        // Pointed ears + circle head
+        ctx.beginPath();
+        ctx.arc(0, 1, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-7, -3); ctx.lineTo(-8, -11); ctx.lineTo(-2, -6);
+        ctx.moveTo(7, -3); ctx.lineTo(8, -11); ctx.lineTo(2, -6);
+        ctx.fill();
+      } else if (c.silhouette === `crt-imp`) {
+        // Boxy CRT head + little antenna
+        ctx.fillRect(-8, -7, 16, 14);
+        ctx.strokeStyle = bodyCol;
+        ctx.beginPath();
+        ctx.moveTo(-3, -7); ctx.lineTo(-6, -12);
+        ctx.moveTo(3, -7); ctx.lineTo(6, -12);
+        ctx.stroke();
+      } else {
+        // moss-sprite: tall teardrop cloak
+        ctx.beginPath();
+        ctx.moveTo(0, -10);
+        ctx.lineTo(8, 8);
+        ctx.lineTo(-8, 8);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Accessory cues (hat / ribbon)
+      if (c.hat) {
+        ctx.fillStyle = THEME[`tertiary`];
+        ctx.fillRect(-5, -13, 10, 3);
+      }
+      if (c.ribbon) {
+        ctx.fillStyle = THEME[`primary`];
+        ctx.fillRect(6, 2, 5, 3);
+      }
+
+      // Status / sleeping / departing mark
+      ctx.font = `700 9px "Space Mono", monospace`;
+      ctx.fillStyle = THEME[`on-surface`];
+      if (c.status === `sleeping`) ctx.fillText(`Zzz`, 9, -8);
+      else if (c.status === `working`) ctx.fillText(`⚙`, 9, -8);
+      else if (c.status === `departing`) {
+        ctx.fillStyle = THEME[`tertiary`];
+        ctx.fillText(`EXIT→`, 10, -8);
+      }
+
+      // Optional micro needs bar above sprite
+      if (ui.overlays.needs) {
+        const urgent = Math.max(c.needs.hunger, c.needs.thirst, c.needs.fatigue);
+        ctx.fillStyle = THEME[`background`];
+        ctx.fillRect(-10, 11, 20, 3);
+        ctx.fillStyle = urgent > 70 ? THEME[`error`] : urgent > 45 ? THEME[`tertiary`] : THEME[`secondary`];
+        ctx.fillRect(-10, 11, Math.max(2, (100 - urgent) * 0.2), 3);
+      }
+
+      // Nameplate for selected or favorited
+      if (isSelected || ui.favorites[c.id]) {
+        ctx.fillStyle = isSelected ? THEME[`primary`] : THEME[`tertiary`];
+        ctx.font = `700 10px "Space Mono", monospace`;
+        ctx.fillText(c.name, -20, -17);
+      }
+
+      ctx.restore();
+    }
+
+    function canvasHitTest(clientX, clientY) {
+      const canvas = document.getElementById(`mall-canvas`);
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      const logicalW = 860;
+      const logicalH = 515;
+      const scale = Math.min(rect.width / logicalW, rect.height / logicalH);
+      const offsetX = (rect.width - logicalW * scale) / 2;
+      const offsetY = (rect.height - logicalH * scale) / 2;
+      const lx = (clientX - rect.left - offsetX) / scale;
+      const ly = (clientY - rect.top - offsetY) / scale;
+
+      for (let i = sim.cryptids.length - 1; i >= 0; i--) {
+        const c = sim.cryptids[i];
+        if (Math.hypot(lx - c.x, ly - c.y) <= 16) {
+          return { kind: `cryptid`, id: c.id, item: c };
+        }
+      }
+      for (const r of ROOM_DEFS) {
+        if (lx >= r.x && lx <= r.x + r.w && ly >= r.y && ly <= r.y + r.h) {
+          return { kind: `room`, id: r.id, item: r };
+        }
+      }
+      return null;
+    }
+
+    /* =========================================================================
+       UI RENDERING (Strictly read-only against simState)
+       ========================================================================= */
+    function escHtml(str) {
+      return String(str == null ? `` : str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function renderAll() {
+      if (!sim) return;
+      renderHud();
+      renderMallCanvas();
+      renderCryptidStrip();
+      renderLiveChronicle();
+      renderInspector();
+      if (ui.view === `observatory`) renderObservatory();
+      if (ui.view === `scrapbook`) renderScrapbook();
+    }
+
+    function renderHud() {
+      const t = getMallHour(sim.tick);
+      const elClock = document.getElementById(`hud-clock`);
+      const elTick = document.getElementById(`hud-tick`);
+      const elPop = document.getElementById(`hud-pop`);
+      const elDep = document.getElementById(`hud-depart`);
+      if (elClock) elClock.textContent = `Day ${String(t.day).padStart(2, `0`)} · ${t.hh}:${t.mm}`;
+      if (elTick) elTick.textContent = `Tick ${sim.tick}`;
+      if (elPop) elPop.textContent = `Active ${sim.cryptids.length}/${sim.params.maxPop}`;
+      if (elDep) elDep.textContent = `Departed ${sim.metrics.departures}`;
+    }
+
+    function renderCryptidStrip() {
+      const strip = document.getElementById(`cryptid-strip`);
+      if (!strip) return;
+      strip.innerHTML = sim.cryptids.map(c => {
+        const sel = ui.selectedCryptidId === c.id ? `is-selected` : ``;
+        const fav = ui.favorites[c.id] ? `is-fav` : ``;
+        const star = ui.favorites[c.id] ? `★ ` : ``;
+        const rShort = (ROOM_DEFS.find(r => r.id === c.location) || {}).short || c.location;
+        return `<button type="button" class="cryptid-chip ${sel} ${fav}" onclick="selectCryptid('${escHtml(c.id)}')">${star}${escHtml(c.name)} <span style="color:var(--on-surface-variant);">(${escHtml(rShort)})</span></button>`;
+      }).join(``);
+    }
+
+    function renderLiveChronicle() {
+      const list = document.getElementById(`live-chronicle`);
+      if (!list) return;
+      const top = sim.ledger.slice(0, 7);
+      list.innerHTML = top.map(ev => {
+        const typeCls = `type-${escHtml(ev.type)}`;
+        const rShort = (ROOM_DEFS.find(r => r.id === ev.roomId) || {}).short || ev.roomId;
+        return `<li class="chronicle-item ${typeCls}">
+          <span class="mono-label">${escHtml(ev.id)} · T${ev.tick}</span>
+          <div><strong>[${escHtml(ev.type.toUpperCase())} · ${escHtml(rShort)}]</strong> ${escHtml(ev.text)} <span class="mono-label" style="color:var(--secondary);">(${escHtml(ev.delta)})</span></div>
+        </li>`;
+      }).join(``);
+    }
+
+    function renderInspector() {
+      renderCryptidInspector();
+      renderRoomInspector();
+    }
+
+    function renderCryptidInspector() {
+      const box = document.getElementById(`inspector-cryptid`);
+      if (!box) return;
+      const c = sim.cryptids.find(x => x.id === ui.selectedCryptidId) || sim.cryptids[0];
+      if (!c) {
+        box.innerHTML = `<div class="detail-item">No active cryptids in the mall right now. Wait for an arrival or open the Front Entrance in DOQS Observatory.</div>`;
+        return;
+      }
+      ui.selectedCryptidId = c.id;
+      const room = ROOM_DEFS.find(r => r.id === c.location);
+      const isFav = !!ui.favorites[c.id];
+
+      const needBar = (label, val, cls) => {
+        const v = Math.round(val);
+        return `<div class="bar-row"><span>${label}</span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${v}%"></div></div><span class="mono-val">${v}</span></div>`;
+      };
+
+      const traitsHtml = Object.entries(c.culturalTraits).map(([tid, info]) => {
+        const meta = CULTURAL_TRAITS.find(t => t.id === tid);
+        return `<li class="detail-item"><strong>${meta ? meta.label : tid}</strong> (${info.level}%)<br><span class="mono-label">${info.origin}</span></li>`;
+      }).join(``);
+
+      const relsHtml = Object.entries(c.relationships).slice(0, 4).map(([oid, r]) => {
+        return `<li class="detail-item">${r.name} (${oid}) — Trust ${Math.round(r.trust)} · Affection ${Math.round(r.affection)}</li>`;
+      }).join(``) || `<li class="detail-item">No close ties recorded yet.</li>`;
+
+      const decHtml = c.decisions.slice(0, 3).map(d => {
+        return `<li class="detail-item"><strong>T${d.tick}: ${d.chosen}</strong><br><span class="mono-label">${d.top3.join(` | `)}</span></li>`;
+      }).join(``) || `<li class="detail-item">Awaiting next decision cycle…</li>`;
+
+      const gearList = [
+        c.hat ? `Hat: ${c.hat}` : null,
+        c.bag ? `Bag: ${c.bag}` : null,
+        c.ribbon ? `Ribbon: ${c.ribbon}` : null
+      ].filter(Boolean).join(` · `) || `No accessories yet`;
+
+      const itemsHtml = c.inventory.fashionItems.slice(-4).map(it => `${it.item} (${it.origin})`).join(`, `) || `None`;
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-sm);">
+          <div>
+            <h3 class="subhead neon-pink">${escHtml(c.name)} <span class="mono-label">${escHtml(c.id)}</span></h3>
+            <p class="mono-label" style="margin:var(--space-xs) 0 0 0;">${escHtml(c.silhouette)} · ${escHtml(gearList)}</p>
+          </div>
+          <button type="button" class="toggle-chip" aria-pressed="${isFav}" onclick="toggleFavorite('${escHtml(c.id)}')">${isFav ? `★ Favorited` : `☆ Favorite`}</button>
+        </div>
+
+        <div class="detail-item">
+          <div><strong>Location:</strong> ${escHtml(room ? room.name : c.location)} · <strong>Status:</strong> ${escHtml(c.status)}</div>
+          <div class="mono-label" style="margin-top:var(--space-xs);">Action: ${escHtml(c.actionLabel)}</div>
+          <div class="mono-label" style="margin-top:var(--space-xs);">Arrived Tick ${c.arrivalTick} · Cash $${c.cash} · Craft Art: ${c.inventory.craftedArt}</div>
+        </div>
+
+        <div>
+          <div class="mono-label" style="margin-bottom:var(--space-xs);">Needs &amp; Comfort</div>
+          <div class="stat-bars">
+            ${needBar(`Hunger`, c.needs.hunger, c.needs.hunger > 70 ? `is-pink` : `is-warn`)}
+            ${needBar(`Thirst`, c.needs.thirst, c.needs.thirst > 70 ? `is-pink` : `is-warn`)}
+            ${needBar(`Fatigue`, c.needs.fatigue, `is-purple`)}
+            ${needBar(`Stress`, c.needs.stress, c.needs.stress > 60 ? `is-pink` : ``)}
+            ${needBar(`Social`, c.needs.socialAppetite, ``)}
+          </div>
+        </div>
+
+        <div>
+          <div class="mono-label" style="margin-bottom:var(--space-xs);">Dispositions (Initialized)</div>
+          <div class="detail-item">Curiosity ${c.dispositions.curiosity} · Generosity ${c.dispositions.generosity} · Craft ${c.dispositions.craftsmanship} · Mischief ${c.dispositions.mischief} · Distrust ${c.dispositions.distrust}</div>
+        </div>
+
+        <div>
+          <div class="mono-label" style="margin-bottom:var(--space-xs);">Cultural Traits &amp; Provenance</div>
+          <ul class="detail-list">${traitsHtml}</ul>
+        </div>
+
+        <div>
+          <div class="mono-label" style="margin-bottom:var(--space-xs);">Possessions &amp; Skills</div>
+          <div class="detail-item">
+            <div>Skills: Cook ${c.skills.cooking} · Craft ${c.skills.crafting} · Archive ${c.skills.archiving}</div>
+            <div class="mono-label" style="margin-top:var(--space-xs);">Items: ${escHtml(itemsHtml)}</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="mono-label" style="margin-bottom:var(--space-xs);">Relationships</div>
+          <ul class="detail-list">${relsHtml}</ul>
+        </div>
+
+        <div>
+          <div class="mono-label" style="margin-bottom:var(--space-xs);">Recent Decision Scores</div>
+          <ul class="detail-list">${decHtml}</ul>
+        </div>
+      `;
+    }
+
+    function renderRoomInspector() {
+      const box = document.getElementById(`inspector-room`);
+      if (!box) return;
+      const r = ROOM_DEFS.find(x => x.id === ui.selectedRoomId) || ROOM_DEFS[1];
+      const occ = getRoomOccupants(sim, r.id);
+      const shop = r.shopId ? sim.shops[r.shopId] : null;
+      const roomBtns = ROOM_DEFS.map(rd => `<button type="button" class="toggle-chip" aria-pressed="${rd.id === r.id}" onclick="selectRoom('${escHtml(rd.id)}')">${escHtml(rd.short)}</button>`).join(``);
+
+      let shopHtml = `<div class="detail-item">Public mall space — no purchase required.</div>`;
+      if (shop) {
+        const stockStr = Object.entries(shop.stock).map(([k, v]) => `${k}: ${v}`).join(` · `);
+        const txStr = shop.transactions.slice(0, 4).map(tx => {
+          return `<li class="detail-item">T${tx.tick} [${escHtml(tx.type)}] ${escHtml(tx.item)} ($${tx.amount}) · Shop $${tx.sBefore}→$${tx.sAfter}</li>`;
+        }).join(``) || `<li class="detail-item">No verified transactions yet.</li>`;
+        shopHtml = `
+          <div class="detail-item">
+            <strong>${escHtml(shop.name)}</strong> — Status: <span class="${shop.open ? `neon-cyan` : `neon-pink`}">${shop.open ? `OPEN` : `CLOSED`}</span>
+            ${shop.closeReason ? `<div class="mono-label" style="color:var(--error);">${escHtml(shop.closeReason)}</div>` : ``}
+            <div class="mono-label" style="margin-top:var(--space-xs);">Treasury: $${shop.treasury} · Upkeep: $${shop.upkeepPerDay}/d · Wage: $${shop.wage}</div>
+            <div class="mono-label">Stock: ${escHtml(stockStr)}</div>
+            <div class="mono-label">Owners: ${escHtml(shop.owners.join(`, `))}</div>
+          </div>
+          <div>
+            <div class="mono-label" style="margin-bottom:var(--space-xs);">Verified Shop Ledger</div>
+            <ul class="detail-list">${txStr}</ul>
+          </div>
+        `;
+      }
+
+      box.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">${roomBtns}</div>
+        <div>
+          <h3 class="subhead neon-cyan">${escHtml(r.name)}</h3>
+          <p class="mono-label" style="margin:var(--space-xs) 0 0 0;">${escHtml(r.tagline)}</p>
+        </div>
+        <div class="detail-item">
+          <div>Occupancy: ${occ.length} / ${r.capacity} · Comfort: ${r.comfort} · Noise: ${r.noise}</div>
+          <div class="mono-label" style="margin-top:var(--space-xs);">Light: ${escHtml(r.light)} · Amenities: ${escHtml(r.amenities.join(`, `))}</div>
+        </div>
+        ${shopHtml}
+      `;
+    }
+
+    function renderObservatory() {
+      const kpis = document.getElementById(`obs-kpis`);
+      const liq = getTotalLiquidity(sim);
+      let totalLoaf = 0, totalWork = 0, totalSoc = 0, totalOther = 0;
+      for (const c of sim.cryptids) {
+        totalLoaf += c.stats.ticksLoafed;
+        totalWork += c.stats.ticksWorked;
+        totalSoc += c.stats.ticksSocial;
+        totalOther += c.stats.ticksMovingOrNeeds;
+      }
+      const totalTicksSum = Math.max(1, totalLoaf + totalWork + totalSoc + totalOther);
+      const loafPct = Math.round((totalLoaf / totalTicksSum) * 100);
+      const workPct = Math.round((totalWork / totalTicksSum) * 100);
+
+      if (kpis) {
+        kpis.innerHTML = `
+          <div class="kpi-card">
+            <span class="mono-label">Population &amp; Two-Way Door</span>
+            <div class="kpi-value neon-pink">${sim.cryptids.length} / ${sim.params.maxPop}</div>
+            <span class="mono-label">Arrivals ${sim.metrics.arrivals} · Departures ${sim.metrics.departures} · Deaths ${sim.metrics.deaths} (distinct)</span>
+          </div>
+          <div class="kpi-card is-cyan">
+            <span class="mono-label">Mall Liquidity (Conserved)</span>
+            <div class="kpi-value neon-cyan">$${liq.total}</div>
+            <span class="mono-label">Cryptids $${liq.cryptidCash} · Shops/Co-op $${liq.shopCash}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="mono-label">Leisure vs Work (n=${sim.cryptids.length})</span>
+            <div class="kpi-value neon-gold">${loafPct}% Loaf / ${workPct}% Work</div>
+            <span class="mono-label">Shifts Done ${sim.metrics.workCompleted} · Declined ${sim.metrics.workDeclined}</span>
+          </div>
+          <div class="kpi-card is-cyan">
+            <span class="mono-label">Voluntary Encounters</span>
+            <div class="kpi-value">${sim.metrics.encountersAccepted} / ${sim.metrics.encountersAccepted + sim.metrics.encountersDeclined}</div>
+            <span class="mono-label">Declined ${sim.metrics.encountersDeclined} · Pranks Resisted ${sim.metrics.pranksRejected}</span>
+          </div>
+        `;
+      }
+
+      renderActivityChart();
+      renderRoomChart();
+      renderAccountingTable(liq);
+      syncParameterControls();
+      renderBranchBox();
+    }
+
+    function renderActivityChart() {
+      const box = document.getElementById(`chart-activity`);
+      const meta = document.getElementById(`chart-activity-meta`);
+      if (!box) return;
+      const samples = sim.history;
+      if (meta) meta.textContent = `Last ${samples.length} ticks · Denominator: active cryptids per tick (no happiness score)`;
+      const w = 520, h = 210, padL = 34, padR = 16, padT = 18, padB = 26;
+      const maxPop = Math.max(4, sim.params.maxPop);
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+
+      const makeLine = (key) => {
+        if (samples.length < 2) return ``;
+        return samples.map((s, i) => {
+          const x = padL + (i / (samples.length - 1)) * pw;
+          const y = padT + ph - (s[key] / maxPop) * ph;
+          return `${i === 0 ? `M` : `L`}${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(` `);
+      };
+
+      box.innerHTML = `
+        <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Activity time series chart">
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h - padB}" stroke="var(--outline)" stroke-width="1"/>
+          <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="var(--outline)" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT + ph * 0.5}" x2="${w - padR}" y2="${padT + ph * 0.5}" stroke="var(--outline-variant)" stroke-width="1"/>
+          <path d="${makeLine(`work`)}" fill="none" stroke="var(--data-context)" stroke-width="1.8"/>
+          <path d="${makeLine(`soc`)}" fill="none" stroke="var(--data-2)" stroke-width="2"/>
+          <path d="${makeLine(`loaf`)}" fill="none" stroke="var(--data-1)" stroke-width="2.4"/>
+          <text x="${padL}" y="${padT + 10}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">${maxPop}</text>
+          <text x="${padL}" y="${h - 8}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">Loafing (pink) · Social (cyan) · Working (muted)</text>
+        </svg>
+      `;
+    }
+
+    function renderRoomChart() {
+      const box = document.getElementById(`chart-rooms`);
+      if (!box) return;
+      const w = 520, h = 210, padL = 120, padR = 36, padT = 12, padB = 18;
+      const rowH = (h - padT - padB) / ROOM_DEFS.length;
+      const pw = w - padL - padR;
+      const maxCap = 12;
+
+      const bars = ROOM_DEFS.map((r, idx) => {
+        const occ = getRoomOccupants(sim, r.id).length;
+        const y = padT + idx * rowH + 3;
+        const bh = Math.max(8, rowH - 7);
+        const capW = (r.capacity / maxCap) * pw;
+        const occW = Math.min(pw, (occ / maxCap) * pw);
+        return `
+          <text x="${padL - 8}" y="${y + bh - 2}" text-anchor="end" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">${r.short}</text>
+          <rect x="${padL}" y="${y}" width="${capW}" height="${bh}" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1"/>
+          <rect x="${padL}" y="${y}" width="${occW}" height="${bh}" fill="var(--data-2)" fill-opacity="0.35" stroke="var(--data-2)" stroke-width="1.2"/>
+          <text x="${padL + capW + 6}" y="${y + bh - 2}" fill="var(--on-surface)" font-family="Space Mono" font-size="10">${occ}/${r.capacity}</text>
+        `;
+      }).join(``);
+
+      box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Room occupancy bar chart">${bars}</svg>`;
+    }
+
+    function renderAccountingTable(liq) {
+      const box = document.getElementById(`obs-accounting`);
+      if (!box) return;
+      const s = sim.metrics.sources;
+      const k = sim.metrics.sinks;
+      const totalSources = s.initialPool + s.arrivalCash + s.artMailOrder;
+      const totalSinks = k.shopUpkeep + k.photoMatic + k.departureCash;
+      const expectedTotal = totalSources - totalSinks;
+      const deltaCheck = liq.total - expectedTotal;
+
+      const shopRows = Object.values(sim.shops).map(sh => {
+        const stockText = Object.entries(sh.stock).map(([n, v]) => `${n}:${v}`).join(` `);
+        return `<tr>
+          <td>${sh.name}</td>
+          <td><span class="tag-badge ${sh.open ? `is-cyan` : `is-warn`}">${sh.open ? `OPEN` : `CLOSED`}</span></td>
+          <td class="mono-val">$${sh.treasury}</td>
+          <td class="mono-val">$${sh.upkeepPerDay}/d</td>
+          <td class="mono-val">$${sh.wage}</td>
+          <td class="mono-val">${stockText}</td>
+        </tr>`;
+      }).join(``);
+
+      box.innerHTML = `
+        <div class="detail-item" style="margin-bottom:var(--space-md);">
+          <strong>Conservation Audit:</strong> Sources ($${totalSources} = Init $${s.initialPool} + Arrivals $${s.arrivalCash} + Zine Export $${s.artMailOrder}) − Sinks ($${totalSinks} = Upkeep $${k.shopUpkeep} + Photo-Matic $${k.photoMatic} + Departures $${k.departureCash}) = <strong>$${expectedTotal}</strong> · Actual Liquidity: <strong>$${liq.total}</strong> · Audit Discrepancy: <strong class="neon-cyan">$${deltaCheck}</strong>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Establishment</th><th>Status</th><th>Treasury</th><th>Upkeep</th><th>Wage</th><th>Inventory</th></tr></thead>
+            <tbody>${shopRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function syncParameterControls() {
+      const p = sim.params;
+      const setPair = (id, valId, val, text) => {
+        const el = document.getElementById(id);
+        const vel = document.getElementById(valId);
+        if (el) el.value = val;
+        if (vel) vel.textContent = text;
+      };
+      setPair(`param-arrival`, `val-arrival`, p.arrivalProb, `${p.arrivalProb}%`);
+      setPair(`param-ceiling`, `val-ceiling`, p.maxPop, `${p.maxPop}`);
+      setPair(`param-hospitality`, `val-hospitality`, p.hospitalityMult, `${(p.hospitalityMult / 100).toFixed(1)}×`);
+      setPair(`param-price`, `val-price`, p.priceMult, `${(p.priceMult / 100).toFixed(1)}×`);
+      setPair(`param-culture`, `val-culture`, p.cultureSusceptibility, `${p.cultureSusceptibility}%`);
+      setPair(`param-refusal`, `val-refusal`, p.refusalBias, `${p.refusalBias}%`);
+
+      const doorBtn = document.getElementById(`btn-door-mode`);
+      if (doorBtn) doorBtn.textContent = p.closedDoorMode ? `Door: Closed (Experiment)` : `Door: Open`;
+
+      const sel = document.getElementById(`coop-shop-select`);
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = Object.values(sim.shops).map(s => `<option value="${s.id}">${s.name} (${s.open ? `Open` : `Closed`})</option>`).join(``);
+        if (prev && sim.shops[prev]) sel.value = prev;
+      }
+      const btnRestore = document.getElementById(`btn-restore-branch`);
+      if (btnRestore) btnRestore.disabled = !branchA;
+    }
+
+    function renderBranchBox() {
+      const box = document.getElementById(`branch-compare-box`);
+      if (!box) return;
+      if (!branchA) {
+        box.innerHTML = `<div class="detail-item">No Branch A checkpoint saved yet. Save a checkpoint at any tick to compare deterministic replay vs interventions.</div>`;
+        return;
+      }
+      const liqNow = getTotalLiquidity(sim).total;
+      const liqA = getTotalLiquidity(branchA).total;
+      box.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>Branch A (Checkpoint)</th><th>Current Run</th></tr></thead>
+            <tbody>
+              <tr><td>Seed / PRNG Hex</td><td class="mono-val">0x${(branchA.rngState >>> 0).toString(16)}</td><td class="mono-val">0x${(sim.rngState >>> 0).toString(16)}</td></tr>
+              <tr><td>Tick</td><td class="mono-val">${branchA.tick}</td><td class="mono-val">${sim.tick}</td></tr>
+              <tr><td>Active / Departed</td><td class="mono-val">${branchA.cryptids.length} / ${branchA.metrics.departures}</td><td class="mono-val">${sim.cryptids.length} / ${sim.metrics.departures}</td></tr>
+              <tr><td>Total Liquidity</td><td class="mono-val">$${liqA}</td><td class="mono-val">$${liqNow}</td></tr>
+              <tr><td>Encounters (Acc/Dec)</td><td class="mono-val">${branchA.metrics.encountersAccepted}/${branchA.metrics.encountersDeclined}</td><td class="mono-val">${sim.metrics.encountersAccepted}/${sim.metrics.encountersDeclined}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderScrapbook() {
+      const tbody = document.getElementById(`scrapbook-tbody`);
+      const meta = document.getElementById(`scrapbook-meta`);
+      const filterEl = document.getElementById(`scrapbook-filter`);
+      if (!tbody) return;
+      const filter = filterEl ? filterEl.value : `all`;
+      const filtered = sim.ledger.filter(ev => {
+        if (filter === `all`) return true;
+        if (filter === `door`) return ev.type === `arrive` || ev.type === `depart` || ev.type === `door`;
+        if (filter === `economy`) return ev.type === `trade` || ev.type === `wage` || ev.type === `economy`;
+        if (filter === `social`) return ev.type === `social` || ev.type === `prank`;
+        if (filter === `culture`) return ev.type === `culture`;
+        if (filter === `project`) return ev.type === `project` || ev.type === `doqs`;
+        return true;
+      });
+
+      if (meta) {
+        meta.textContent = `Showing ${filtered.length} of ${sim.ledger.length} stored entries (${sim.prunedEvents} older entries pruned beyond 250 cap)`;
+      }
+
+      tbody.innerHTML = filtered.slice(0, 120).map(ev => {
+        const rShort = (ROOM_DEFS.find(r => r.id === ev.roomId) || {}).short || ev.roomId;
+        return `<tr>
+          <td class="mono-val">${escHtml(ev.id)} · T${ev.tick}</td>
+          <td><span class="tag-badge">${escHtml(ev.type)}</span></td>
+          <td>${escHtml(rShort)}</td>
+          <td>${escHtml(ev.text)}</td>
+          <td class="mono-val" style="color:var(--secondary);">${escHtml(ev.delta)}</td>
+        </tr>`;
+      }).join(``) || `<tr><td colspan="5">No recorded events match this filter yet.</td></tr>`;
+
+      const depBox = document.getElementById(`departed-list`);
+      if (depBox) {
+        depBox.innerHTML = sim.departedArchive.length
+          ? `<ul class="detail-list">${sim.departedArchive.map(d => `<li class="detail-item"><strong>${escHtml(d.name)} (${escHtml(d.id)})</strong> · T${d.arrivalTick}→T${d.departureTick} · Carried $${d.cashCarriedOut}<br><span class="mono-label">Reason: ${escHtml(d.reason)} · Artifacts left: ${d.artifactsLeft}</span></li>`).join(``)}</ul>`
+          : `<div class="detail-item">No permanent departures recorded yet. Cryptids evaluate leaving voluntarily at the Front Entrance.</div>`;
+      }
+
+      const linBox = document.getElementById(`lineage-list`);
+      if (linBox) {
+        linBox.innerHTML = sim.culturalLineage.length
+          ? `<ul class="detail-list">${sim.culturalLineage.slice(0, 20).map(l => `<li class="detail-item"><strong>T${l.tick} · ${escHtml(l.traitLabel)}:</strong> ${escHtml(l.fromName)} → ${escHtml(l.toName)}<br><span class="mono-label">${escHtml(l.outcome)}</span></li>`).join(``)}</ul>`
+          : `<div class="detail-item">No horizontal cultural transmissions recorded yet.</div>`;
+      }
+    }
+
+    /* =========================================================================
+       INTERACTIVE HANDLERS (Hoisted function declarations)
+       ========================================================================= */
+    function switchView(viewName) {
+      ui.view = viewName;
+      for (const v of [`roam`, `observatory`, `scrapbook`]) {
+        const sec = document.getElementById(`view-${v}`);
+        const nav = document.getElementById(`nav-${v}`);
+        if (sec) sec.classList.toggle(`is-active`, v === viewName);
+        if (nav) nav.classList.toggle(`is-active`, v === viewName);
+      }
+      renderAll();
+    }
+
+    function switchInspector(tab) {
+      ui.inspectorTab = tab;
+      document.getElementById(`inspector-cryptid`)?.classList.toggle(`is-active`, tab === `cryptid`);
+      document.getElementById(`inspector-room`)?.classList.toggle(`is-active`, tab === `room`);
+      document.getElementById(`tab-inspect-cryptid`)?.classList.toggle(`is-active`, tab === `cryptid`);
+      document.getElementById(`tab-inspect-room`)?.classList.toggle(`is-active`, tab === `room`);
+    }
+
+    function selectCryptid(id) {
+      ui.selectedCryptidId = id;
+      switchInspector(`cryptid`);
+      renderAll();
+    }
+
+    function selectRoom(id) {
+      ui.selectedRoomId = id;
+      switchInspector(`room`);
+      renderAll();
+    }
+
+    function toggleFavorite(id) {
+      ui.favorites[id] = !ui.favorites[id];
+      renderAll();
+      scheduleSaveState();
+    }
+
+    function toggleOverlay(key) {
+      ui.overlays[key] = !ui.overlays[key];
+      const btn = document.getElementById(`toggle-${key}`);
+      if (btn) btn.setAttribute(`aria-pressed`, String(ui.overlays[key]));
+      renderMallCanvas();
+    }
+
+    function togglePlay() {
+      ui.playing = !ui.playing;
+      const btn = document.getElementById(`btn-play`);
+      if (btn) btn.textContent = ui.playing ? `Pause` : `Play`;
+      restartTimer();
+      scheduleSaveState();
+    }
+
+    function stepOnce() {
+      ui.playing = false;
+      const btn = document.getElementById(`btn-play`);
+      if (btn) btn.textContent = `Play`;
+      restartTimer();
+      stepTick();
+      renderAll();
+      scheduleSaveState();
+    }
+
+    function cycleSpeed() {
+      const speeds = [1, 2, 4];
+      ui.speed = speeds[(speeds.indexOf(ui.speed) + 1) % speeds.length];
+      const btn = document.getElementById(`btn-speed`);
+      if (btn) btn.textContent = `Speed: ${ui.speed}×`;
+      restartTimer();
+    }
+
+    function handleResetClick(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirm Reset?`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reset`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset`;
+      sim = createInitialWorld(sim ? sim.seed : `VESTIGIA-1994`);
+      ui.selectedCryptidId = sim.cryptids[0] ? sim.cryptids[0].id : null;
+      renderAll();
+      scheduleSaveState();
+    }
+
+    function updateParam(key, rawVal) {
+      const val = Number(rawVal);
+      if (Number.isNaN(val)) return;
+      sim.params[key] = val;
+      logEvent(sim, `doqs`, `atrium`, `DOQS parameter "${key}" adjusted to ${val}.`, `Param Update`, []);
+      renderObservatory();
+      scheduleSaveState();
+    }
+
+    function toggleDoorMode() {
+      sim.params.closedDoorMode = !sim.params.closedDoorMode;
+      logEvent(sim, `doqs`, `entrance`, `Front Entrance set to ${sim.params.closedDoorMode ? `Closed-Door Experiment` : `Open Two-Way Door`}.`, `Door Mode Changed`, []);
+      renderObservatory();
+      scheduleSaveState();
+    }
+
+    function interveneArrival() {
+      if (sim.params.closedDoorMode) {
+        sim.metrics.blockedArrivals += 1;
+        logEvent(sim, `door`, `entrance`, `Manual arrival attempt blocked: Closed-Door mode active.`, `Blocked Arrival +1`, []);
+      } else if (sim.cryptids.length >= sim.params.maxPop) {
+        sim.metrics.blockedArrivals += 1;
+        logEvent(sim, `door`, `entrance`, `Manual arrival attempt blocked: population ceiling (${sim.params.maxPop}) full.`, `Blocked Arrival +1`, []);
+      } else {
+        spawnCryptid(sim, `entrance`, false);
+      }
+      renderAll();
+      scheduleSaveState();
+    }
+
+    function interveneCloseShop() {
+      const sel = document.getElementById(`coop-shop-select`);
+      if (!sel) return;
+      const shop = sim.shops[sel.value];
+      if (!shop) return;
+      shop.open = false;
+      shop.closeReason = `Closed by DOQS intervention at tick ${sim.tick}`;
+      logEvent(sim, `project`, shop.roomId, `${shop.name} closed via DOQS intervention.`, `Status: CLOSED`, []);
+      showInlineMsg(`coop-feedback`, `${shop.name} is now CLOSED. You can test Cooperative Reopening below.`, true);
+      renderAll();
+      scheduleSaveState();
+    }
+
+    function interveneCoopReopen() {
+      const sel = document.getElementById(`coop-shop-select`);
+      const modeEl = document.getElementById(`coop-budget-mode`);
+      if (!sel || !modeEl) return;
+      const shop = sim.shops[sel.value];
+      if (!shop) return;
+      if (shop.open) {
+        showInlineMsg(`coop-feedback`, `${shop.name} is already open. Close it first to test cooperative reopening.`, false);
+        return;
+      }
+
+      const mode = modeEl.value;
+      let poolCandidates = [...sim.cryptids].sort((a, b) => b.cash - a.cash);
+      if (mode === `wealthiest_two`) poolCandidates = poolCandidates.slice(0, 2);
+      const perCapitaCap = mode === `dry_test` ? 4 : 18;
+
+      const pledges = [];
+      let pledgedTotal = 0;
+      for (const c of poolCandidates) {
+        if (pledgedTotal >= COOP_STARTUP_COST) break;
+        const maxOffer = Math.min(perCapitaCap, Math.max(0, c.cash - 3));
+        if (maxOffer <= 0) continue;
+        const needed = COOP_STARTUP_COST - pledgedTotal;
+        const offer = Math.min(maxOffer, needed);
+        pledges.push({ cryptid: c, amount: offer });
+        pledgedTotal += offer;
+      }
+
+      if (pledgedTotal < COOP_STARTUP_COST) {
+        // Reject cleanly without modifying any balances!
+        logEvent(sim, `project`, shop.roomId, `Cooperative reopen of ${shop.name} rejected cleanly: pooled pledges $${pledgedTotal} < $${COOP_STARTUP_COST} startup cost.`, `Rejected Safely ($0 Deducted)`, pledges.map(p => p.cryptid.id));
+        showInlineMsg(`coop-feedback`, `Rejected cleanly: pooled pledges ($${pledgedTotal}) fell short of $${COOP_STARTUP_COST} startup cost. Zero participants were charged.`, false);
+        renderAll();
+        return;
+      }
+
+      // Commit atomic transfer: participants pay once, shop treasury receives startup capital
+      const beforeT = shop.treasury;
+      const receiptList = [];
+      for (const p of pledges) {
+        const bc = p.cryptid.cash;
+        p.cryptid.cash -= p.amount;
+        p.cryptid.stats.milestones += 1;
+        receiptList.push(`${p.cryptid.id}: $${bc}→$${p.cryptid.cash}`);
+      }
+      shop.treasury += pledgedTotal;
+      shop.open = true;
+      shop.closeReason = null;
+      shop.owners = pledges.map(p => p.cryptid.name);
+      if (shop.stock.food !== undefined && shop.stock.food < 6) shop.stock.food += 6;
+      if (shop.stock.fashion !== undefined && shop.stock.fashion < 4) shop.stock.fashion += 4;
+      if (shop.stock.zines !== undefined && shop.stock.zines < 4) shop.stock.zines += 4;
+      if (shop.stock.tea !== undefined && shop.stock.tea < 6) shop.stock.tea += 6;
+
+      logEvent(sim, `project`, shop.roomId, `Cooperative reopened ${shop.name}! Owners: ${shop.owners.join(`, `)}.`, `Pooled $${pledgedTotal} · Treasury $${beforeT}→$${shop.treasury} · ${receiptList.join(` | `)}`, pledges.map(p => p.cryptid.id));
+      showInlineMsg(`coop-feedback`, `Success! ${pledges.length} cryptids pooled $${pledgedTotal} to reopen ${shop.name}. Owners updated.`, true);
+      renderAll();
+      scheduleSaveState();
+    }
+
+    function reseedWorld() {
+      const inp = document.getElementById(`input-seed`);
+      const s = inp ? inp.value : `VESTIGIA-1994`;
+      sim = createInitialWorld(s);
+      branchA = null;
+      ui.selectedCryptidId = sim.cryptids[0] ? sim.cryptids[0].id : null;
+      showInlineMsg(`snapshot-feedback`, `Initialized fresh world from seed "${sim.seed}".`, true);
+      renderAll();
+      scheduleSaveState();
+    }
+
+    function saveBranchCheckpoint() {
+      branchA = JSON.parse(JSON.stringify(sim));
+      showInlineMsg(`snapshot-feedback`, `Saved Branch A checkpoint at Tick ${branchA.tick} (PRNG 0x${(branchA.rngState >>> 0).toString(16)}).`, true);
+      renderObservatory();
+    }
+
+    function restoreBranchCheckpoint() {
+      if (!branchA) return;
+      sim = JSON.parse(JSON.stringify(branchA));
+      ui.selectedCryptidId = sim.cryptids[0] ? sim.cryptids[0].id : null;
+      showInlineMsg(`snapshot-feedback`, `Restored Branch A checkpoint at Tick ${sim.tick}. Re-running without interventions reproduces identical trajectory.`, true);
+      renderAll();
+      scheduleSaveState();
+    }
+
+    function exportFullSnapshot() {
+      const payload = JSON.stringify(sim, null, 2);
+      const box = document.getElementById(`snapshot-json-input`);
+      if (box) box.value = payload;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: payload,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `mallcryptida-snapshot-t${sim.tick}.json`
+        });
+      }
+      showInlineMsg(`snapshot-feedback`, `Exported full snapshot JSON (Tick ${sim.tick}, ${payload.length} bytes).`, true);
+    }
+
+    function exportLedgerCsv() {
+      const header = `id,tick,type,roomId,text,delta`;
+      const rows = sim.ledger.map(ev => {
+        const esc = (v) => `"${String(v).replace(/"/g, `""`)}"`;
+        return [ev.id, ev.tick, ev.type, ev.roomId, esc(ev.text), esc(ev.delta)].join(`,`);
+      });
+      const csv = [header, ...rows].join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `mallcryptida-ledger-t${sim.tick}.csv`
+        });
+      }
+      showInlineMsg(`snapshot-feedback`, `Exported ${sim.ledger.length} ledger rows to CSV.`, true);
+    }
+
+    function importSnapshotFromBox() {
+      const box = document.getElementById(`snapshot-json-input`);
+      if (!box || !box.value.trim()) {
+        showInlineMsg(`snapshot-feedback`, `Paste a JSON snapshot before importing.`, false);
+        return;
+      }
+      try {
+        const parsed = JSON.parse(box.value);
+        const required = [`version`, `seed`, `rngState`, `tick`, `rooms`, `shops`, `cryptids`, `ledger`, `params`, `metrics`];
+        for (const k of required) {
+          if (!(k in parsed)) throw new Error(`Missing required field "${k}" (partial saves rejected).`);
+        }
+        if (!Array.isArray(parsed.cryptids) || typeof parsed.rngState !== `number`) {
+          throw new Error(`Invalid cryptids array or rngState type.`);
+        }
+        sim = parsed;
+        ui.selectedCryptidId = sim.cryptids[0] ? sim.cryptids[0].id : null;
+        showInlineMsg(`snapshot-feedback`, `Validated and resumed snapshot at Tick ${sim.tick} (seed "${sim.seed}").`, true);
+        renderAll();
+        scheduleSaveState();
+      } catch (err) {
+        showInlineMsg(`snapshot-feedback`, `Snapshot rejected: ${err.message}`, false);
+      }
+    }
+
+    function showInlineMsg(elId, text, isOk) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.style.display = `block`;
+      el.className = `inline-msg ${isOk ? `is-ok` : `is-err`}`;
+      el.textContent = text;
+    }
+
+    /* =========================================================================
+       TIMER & SHIM PERSISTENCE
+       ========================================================================= */
+    function restartTimer() {
+      if (loopTimer) clearInterval(loopTimer);
+      loopTimer = null;
+      if (!ui.playing) return;
+      const ms = Math.round(1400 / ui.speed);
+      loopTimer = setInterval(() => {
+        stepTick();
+        renderAll();
+        if (sim.tick % 5 === 0) scheduleSaveState();
+      }, ms);
+    }
+
+    function scheduleSaveState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      if (saveDebounce) clearTimeout(saveDebounce);
+      saveDebounce = setTimeout(async () => {
+        try {
+          await window.notebookAppApi.setAppState({
+            sim,
+            favorites: ui.favorites,
+            selectedCryptidId: ui.selectedCryptidId,
+            selectedRoomId: ui.selectedRoomId
+          });
+        } catch (e) {
+          // Ignore silent host quota issues
+        }
+      }, 300);
+    }
+
+    function bindCanvasEvents() {
+      const canvas = document.getElementById(`mall-canvas`);
+      const tooltip = document.getElementById(`map-tooltip`);
+      if (!canvas) return;
+
+      canvas.addEventListener(`click`, (e) => {
+        const hit = canvasHitTest(e.clientX, e.clientY);
+        if (!hit) return;
+        if (hit.kind === `cryptid`) selectCryptid(hit.id);
+        else if (hit.kind === `room`) selectRoom(hit.id);
+      });
+
+      canvas.addEventListener(`mousemove`, (e) => {
+        if (!tooltip) return;
+        const hit = canvasHitTest(e.clientX, e.clientY);
+        if (!hit) {
+          tooltip.style.display = `none`;
+          return;
+        }
+        const rect = canvas.getBoundingClientRect();
+        tooltip.style.display = `block`;
+        tooltip.style.left = `${Math.min(rect.width - 180, Math.max(8, e.clientX - rect.left + 12))}px`;
+        tooltip.style.top = `${Math.min(rect.height - 60, Math.max(8, e.clientY - rect.top + 12))}px`;
+        if (hit.kind === `cryptid`) {
+          const c = hit.item;
+          tooltip.textContent = `${c.name} (${c.silhouette}) · ${c.status} · $${c.cash}`;
+        } else {
+          const r = hit.item;
+          const occ = getRoomOccupants(sim, r.id).length;
+          tooltip.textContent = `${r.name} · ${occ}/${r.capacity} inside`;
+        }
+      });
+
+      canvas.addEventListener(`mouseleave`, () => {
+        if (tooltip) tooltip.style.display = `none`;
+      });
+
+      window.addEventListener(`resize`, () => renderMallCanvas());
+    }
+
+    async function initApp() {
+      loadThemeTokens();
+      bindCanvasEvents();
+
+      let restored = null;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          restored = await window.notebookAppApi.getAppState();
+        } catch (e) {
+          restored = null;
+        }
+      }
+
+      if (restored && restored.sim && restored.sim.version === SIM_VERSION) {
+        sim = restored.sim;
+        ui.favorites = restored.favorites || {};
+        ui.selectedCryptidId = restored.selectedCryptidId || (sim.cryptids[0] ? sim.cryptids[0].id : null);
+        ui.selectedRoomId = restored.selectedRoomId || `atrium`;
+      } else {
+        sim = createInitialWorld(`VESTIGIA-1994`);
+        ui.selectedCryptidId = sim.cryptids[0] ? sim.cryptids[0].id : null;
+      }
+
+      renderAll();
+      restartTimer();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
