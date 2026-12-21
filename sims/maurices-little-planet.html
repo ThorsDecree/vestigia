@@ -1,0 +1,3252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="canopy">
+  <title>Maurice’s Little Planet — VESTIGIA Department of Questionable Sciences</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (earth strata) */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Accents */
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+
+      /* Data series, in order of use */
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      /* Fonts */
+      --font-headline: 'Literata', Georgia, serif;
+      --font-body: 'Nunito Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'Geist Mono', ui-monospace, monospace;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.09);
+      --border-soft: 1px solid rgb(203 197 184 / 0.65);
+      --focus-glow: 0 0 0 4px rgb(54 105 72 / 0.18);
+
+      /* Terrarium glass & VESTIGIA subtle accents (kept inside glass & badges) */
+      --glass-frame: #d5cdbc;
+      --pond-deep: #305d68;
+      --pond-shallow: #4d8189;
+      --moss-base: #7f9a65;
+      --moss-rich: #56794b;
+      --loam-dry: #b79c77;
+      --dusk-tint: #2b3a44;
+      --vestigia-glow: #6cd4c2;
+      --vestigia-amber: #eab464;
+
+      /* Semantic */
+      --positive: #366948;
+      --warning: #8f5822;
+      --focus: #366948;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+    }
+    header { position: static !important; }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-glow);
+    }
+
+    .page-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Header */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--border-soft);
+    }
+    .masthead-text { max-width: 65ch; }
+    .kicker {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    h1 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .subtitle {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+    .masthead-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+      transform: translateY(-1px);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--on-primary-container);
+    }
+    .btn-warm {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .btn-warm:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      font-size: 0.8125rem;
+    }
+    .btn-compact {
+      min-height: 44px;
+      padding: 0 0.75rem;
+      font-size: 0.8125rem;
+    }
+    .btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Canopy Almanac Phenology Strip */
+    .season-strip {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .season-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .mono-stat {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .mono-stat strong {
+      color: var(--on-surface);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .season-cells {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .season-cell {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      background-color: var(--surface-container-high);
+      color: var(--secondary);
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .season-cell.is-prep {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 700;
+    }
+    .season-cell.is-peak {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+    }
+
+    /* Primary Terrarium Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .workspace-grid.is-loaf-mode {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .workspace-grid.is-loaf-mode .field-column {
+      display: none;
+    }
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* Terrarium Stage Card */
+    .terrarium-stage {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .pill-btn {
+      min-height: 36px;
+      padding: 0 0.75rem;
+      border-radius: var(--rounded-full);
+      border: var(--border-soft);
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .pill-btn:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .pill-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 280px;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      background-color: var(--dusk-tint);
+      border: 3px solid var(--glass-frame);
+      box-shadow: inset 0 0 24px rgb(42 48 43 / 0.18);
+    }
+    #terrarium-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+    .maurice-banner {
+      position: absolute;
+      left: var(--space-sm);
+      bottom: var(--space-sm);
+      background-color: rgb(250 246 239 / 0.92);
+      color: var(--on-surface);
+      padding: 6px 12px;
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+      border: var(--border-soft);
+      pointer-events: none;
+      max-width: calc(100% - 1rem);
+    }
+    .overlay-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-block;
+      border: var(--border-soft);
+    }
+
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: var(--border-soft);
+    }
+    .transport-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .select-label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+    select, input[type="number"], input[type="text"] {
+      min-height: 44px;
+      padding: 0 2rem 0 0.75rem;
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background-color: var(--background);
+      color: var(--on-surface);
+    }
+    input[type="number"], input[type="text"] {
+      padding: 0 0.75rem;
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .card.is-leaf-highlight {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--shadow-soft);
+    }
+    .card.is-leaf-highlight .muted,
+    .card.is-leaf-highlight .field-label {
+      color: var(--on-primary-container);
+      opacity: 0.85;
+    }
+    .card.is-leaf-highlight .kv-row {
+      border-bottom-color: rgb(31 77 48 / 0.16);
+    }
+    .card-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: 0;
+    }
+    .card-subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      margin: 0;
+    }
+    .muted {
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Field Card Inspector */
+    .field-column {
+      container-type: inline-size;
+      display: grid;
+      gap: var(--space-md);
+    }
+    .inspector-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .kv-list {
+      display: grid;
+      gap: 4px;
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      padding: 6px 0;
+      border-bottom: var(--border-soft);
+      font-size: 0.9rem;
+    }
+    .kv-row:last-child { border-bottom: 0; }
+    .kv-key { color: var(--on-surface-variant); }
+    .card.is-leaf-highlight .kv-key { color: var(--on-primary-container); opacity: 0.88; }
+    .kv-val {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .body-graph-box {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      border: var(--border-soft);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    #body-graph-svg {
+      width: 100%;
+      height: 140px;
+      display: block;
+    }
+    .module-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .tag.is-green {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .card.is-leaf-highlight .tag.is-green {
+      background-color: var(--background);
+      color: var(--on-primary-container);
+    }
+
+    /* Observatory Sections */
+    .observatory-details {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .observatory-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      min-height: 44px;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+    }
+    .observatory-summary::-webkit-details-marker { display: none; }
+    .observatory-body {
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .obs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .obs-panel {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      border: var(--border-soft);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .budget-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .budget-table th {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: var(--border-soft);
+      background-color: var(--surface-container-low);
+    }
+    .budget-table td {
+      padding: 7px 6px;
+      border-bottom: var(--border-soft);
+      font-variant-numeric: tabular-nums;
+    }
+    .budget-table td.num, .budget-table th.num {
+      text-align: right;
+      font-family: var(--font-label);
+    }
+    .delta-ok { color: var(--positive); font-weight: 700; }
+    .delta-warn { color: var(--warning); font-weight: 700; }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .preset-card {
+      text-align: left;
+      background-color: var(--surface-container-low);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .preset-card:hover {
+      background-color: var(--surface-container);
+      transform: translateY(-1px);
+    }
+    .preset-card.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .preset-name {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .preset-desc {
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+    .preset-card.is-active .preset-desc { color: var(--on-primary-container); }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+    .input-group {
+      display: grid;
+      gap: 4px;
+    }
+
+    /* Charts */
+    .chart-box {
+      width: 100%;
+      min-height: 200px;
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+    .chart-svg {
+      width: 100%;
+      height: 190px;
+      display: block;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Notebook Log */
+    .notebook-feed {
+      max-height: 260px;
+      overflow-y: auto;
+      display: grid;
+      gap: 6px;
+      padding-right: 4px;
+    }
+    .notebook-entry {
+      font-size: 0.875rem;
+      padding: 8px 10px;
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded);
+      border-left: 3px solid var(--primary);
+    }
+    .notebook-entry.is-intervention { border-left-color: var(--tertiary); }
+    .notebook-tick {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--tertiary);
+      margin-right: 6px;
+    }
+
+    .status-note {
+      font-size: 0.85rem;
+      padding: 8px 12px;
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .status-note.is-error {
+      background-color: var(--error);
+      color: var(--on-error);
+    }
+
+    .boundary-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: grid;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .card, .obs-panel, .terrarium-stage {
+        padding: var(--space-md);
+      }
+      .canvas-wrap {
+        min-height: 230px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="masthead">
+      <div class="masthead-text">
+        <p class="kicker">VESTIGIA Department of Questionable Sciences · Applied Loafology</p>
+        <h1>Maurice’s Little Planet</h1>
+        <p class="subtitle">A cozy, bounded browser terrarium with finite water and nutrient stocks, open sunlight and radiation, heritable modular organisms, and inspectable resource exchanges. Maurice watches calmly from outside the glass.</p>
+      </div>
+      <div class="masthead-actions">
+        <button type="button" class="btn btn-warm" id="btn-visit-maurice" onclick="visitMaurice()">Visit Maurice</button>
+        <button type="button" class="btn" id="btn-loaf-mode" onclick="toggleLoafMode()">Loaf Mode</button>
+      </div>
+    </header>
+
+    <!-- Seasonal Phenology & Cycle Strip -->
+    <section class="season-strip" aria-label="Planetary season and population status">
+      <div class="season-meta">
+        <span class="mono-stat">Tick <strong id="stat-tick">0</strong></span>
+        <span class="mono-stat">Season <strong id="stat-season">Spring Thaw</strong></span>
+        <span class="mono-stat">Light <strong id="stat-sun">100%</strong></span>
+        <span class="mono-stat">Living <strong id="stat-pop">0</strong> / <span id="stat-cap">140</span></span>
+        <span class="mono-stat">Links <strong id="stat-links">0</strong></span>
+      </div>
+      <div class="season-cells" id="season-cells" aria-label="Twelve-phase annual cycle"></div>
+    </section>
+
+    <!-- Terrarium First Workspace -->
+    <section class="workspace-grid" id="workspace-grid">
+      <div class="terrarium-stage">
+        <div class="stage-toolbar">
+          <div class="pill-group" role="group" aria-label="Terrarium visual overlay">
+            <button type="button" class="pill-btn is-active" data-overlay="biome" onclick="setOverlay('biome')">Terrarium</button>
+            <button type="button" class="pill-btn" data-overlay="moisture" onclick="setOverlay('moisture')">Moisture</button>
+            <button type="button" class="pill-btn" data-overlay="nutrient" onclick="setOverlay('nutrient')">Nutrient</button>
+            <button type="button" class="pill-btn" data-overlay="thermal" onclick="setOverlay('thermal')">Thermal</button>
+            <button type="button" class="pill-btn" data-overlay="lineages" onclick="setOverlay('lineages')">Lineages</button>
+          </div>
+          <div class="pill-group">
+            <button type="button" class="pill-btn" id="btn-reduced-motion" onclick="toggleReducedMotion()">Motion: Smooth</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="terrarium-canvas" aria-label="Interactive little planet terrarium grid"></canvas>
+          <div class="maurice-banner is-hidden" id="maurice-banner"></div>
+        </div>
+
+        <div class="overlay-legend" id="overlay-legend">
+          <span id="legend-desc">Biome view: pond basin, mossy wetlands, sunny rise, built mounds, and modular organisms.</span>
+          <span class="legend-bar" id="legend-swatches"></span>
+        </div>
+
+        <div class="transport-bar">
+          <div class="transport-group">
+            <button type="button" class="btn btn-primary btn-compact" id="btn-play-pause" onclick="togglePlay()">Pause</button>
+            <button type="button" class="btn btn-compact" onclick="stepOnce(1)">Step +1</button>
+            <button type="button" class="btn btn-compact" onclick="stepOnce(10)">+10</button>
+            <label class="select-label" for="speed-select">
+              Speed
+              <select id="speed-select" onchange="setSpeed(this.value)">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+              </select>
+            </label>
+          </div>
+          <div class="transport-group">
+            <button type="button" class="btn btn-compact" onclick="resetCurrentPreset()">Reset Run</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Naturalist's Field Card -->
+      <aside class="field-column" id="field-column">
+        <div class="card is-leaf-highlight" id="field-card">
+          <div class="inspector-tabs" role="tablist" aria-label="Field card view">
+            <button type="button" class="btn btn-sm is-active" id="tab-org" onclick="setInspectorMode('organism')">Organism</button>
+            <button type="button" class="btn btn-sm" id="tab-cell" onclick="setInspectorMode('cell')">Cell</button>
+            <button type="button" class="btn btn-sm" id="tab-link" onclick="setInspectorMode('link')">Relationship</button>
+          </div>
+
+          <div id="inspector-content">
+            <h2 class="card-title">Naturalist’s Field Card</h2>
+            <p class="muted">Click any organism, terrain cell, or golden exchange thread in the terrarium to inspect its live state.</p>
+          </div>
+        </div>
+
+        <div class="card" id="quick-ledger-card">
+          <h3 class="card-subhead">Conservation Snapshot</h3>
+          <div class="kv-list">
+            <div class="kv-row">
+              <span class="kv-key">Total Water (Tracked)</span>
+              <span class="kv-val" id="snap-water">0.0 wU</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">Water Drift (Δ)</span>
+              <span class="kv-val delta-ok" id="snap-water-delta">0.0000 wU</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">Total Matter (Tracked)</span>
+              <span class="kv-val" id="snap-matter">0.0 mU</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">Matter Drift (Δ)</span>
+              <span class="kv-val delta-ok" id="snap-matter-delta">0.0000 mU</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">Energy Drift (Open Boundary)</span>
+              <span class="kv-val delta-ok" id="snap-energy-delta">0.0000 eU</span>
+            </div>
+          </div>
+          <p class="muted" style="font-size: 0.82rem;">All matter transfers debit source before crediting destination. Sunlight enters and radiation leaves.</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Expandable Observatory -->
+    <details class="observatory-details" id="observatory-details" open>
+      <summary class="observatory-summary">
+        <span>Observatory: Budgets, Experiments &amp; Naturalist’s Notebook</span>
+        <span class="mono-stat">Seed <strong id="obs-seed-badge">4201</strong> · Preset <strong id="obs-preset-badge">Maurice’s Pond</strong></span>
+      </summary>
+
+      <div class="observatory-body">
+        <!-- Row 1: Presets & Interventions -->
+        <div class="obs-grid">
+          <section class="obs-panel" aria-label="Reproducible experiment presets">
+            <h2 class="card-subhead">Reproducible World Presets</h2>
+            <p class="muted">Presets define initial terrain, seed, and founding genomes—never guaranteed outcomes.</p>
+            <div class="preset-grid" id="preset-grid"></div>
+            <div class="control-row">
+              <div class="input-group">
+                <label class="field-label" for="custom-seed-input">Deterministic Seed (PRNG)</label>
+                <input type="number" id="custom-seed-input" min="1" max="2147483647" value="4201">
+              </div>
+              <button type="button" class="btn btn-primary" onclick="applyCustomSeed()">Apply Seed &amp; Reset</button>
+            </div>
+          </section>
+
+          <section class="obs-panel" aria-label="Explicit logged interventions">
+            <h2 class="card-subhead">Explicit Interventions (Logged)</h2>
+            <p class="muted">Every addition or removal is debited/credited explicitly in the conservation ledger and recorded in the notebook.</p>
+            <div class="pill-group">
+              <button type="button" class="btn btn-sm btn-primary" onclick="interveneRain()">+ Rain Shower (+45 wU)</button>
+              <button type="button" class="btn btn-sm btn-warm" onclick="interveneCompost()">+ Compost Dust (+24 mU)</button>
+              <button type="button" class="btn btn-sm" onclick="interveneDrought()">− Half Vapor (Drought)</button>
+              <button type="button" class="btn btn-sm" onclick="interveneDropOrganism('potato')">+ Drop Solar Potato</button>
+              <button type="button" class="btn btn-sm" onclick="interveneDropOrganism('exchange')">+ Drop Exchange Pair</button>
+              <button type="button" class="btn btn-sm" onclick="interveneToggleVeg()" id="btn-veg-toggle">Veg Shade/Transp: ON</button>
+            </div>
+            <div id="intervention-feedback" class="status-note is-hidden"></div>
+          </section>
+        </div>
+
+        <!-- Row 2: Honest Matter & Energy Budgets -->
+        <div class="obs-grid">
+          <section class="obs-panel" aria-label="Water and Nutrient Matter Accounting">
+            <h2 class="card-subhead">Closed Material Budgets (Water &amp; Nutrient)</h2>
+            <table class="budget-table">
+              <thead>
+                <tr>
+                  <th>Water Reservoir</th>
+                  <th class="num">Amount (wU)</th>
+                  <th>Nutrient Reservoir</th>
+                  <th class="num">Amount (mU)</th>
+                </tr>
+              </thead>
+              <tbody id="matter-budget-body"></tbody>
+            </table>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-key">Shaded vs. Bare Cell Temp (Measured)</span>
+                <span class="kv-val" id="veg-effect-readout">—</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Cap-Blocked Births (Pop Cap = 140)</span>
+                <span class="kv-val" id="cap-blocked-readout">0</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="obs-panel" aria-label="Open Energy Balance">
+            <h2 class="card-subhead">Open Energy Balance (eU)</h2>
+            <table class="budget-table">
+              <thead>
+                <tr>
+                  <th>Energy Flow / Store</th>
+                  <th class="num">Amount (eU)</th>
+                  <th>Boundary Role</th>
+                </tr>
+              </thead>
+              <tbody id="energy-budget-body"></tbody>
+            </table>
+            <p class="muted" style="font-size: 0.82rem;">Untracked by design: latent heat of evaporation/condensation is omitted so thermal heat and water vapor remain cleanly decoupled.</p>
+          </section>
+        </div>
+
+        <!-- Row 3: Live State Charts -->
+        <div class="obs-grid">
+          <section class="obs-panel" aria-label="Population and Exchange Links Chart">
+            <h2 class="card-subhead">Population, Dormancy &amp; Exchange Links</h2>
+            <div class="chart-box">
+              <svg class="chart-svg" id="chart-pop" viewBox="0 0 460 190" aria-label="Population chart"></svg>
+            </div>
+            <div class="chart-legend">
+              <span>■ Active Bodies</span>
+              <span>■ Dormant Spores</span>
+              <span>■ Exchange Links</span>
+              <span id="chart-window-note">Sampled every 10 ticks · window max 180 pts</span>
+            </div>
+          </section>
+
+          <section class="obs-panel" aria-label="Matter Pools History Chart">
+            <h2 class="card-subhead">Material Pool Flux (mU)</h2>
+            <div class="chart-box">
+              <svg class="chart-svg" id="chart-matter" viewBox="0 0 460 190" aria-label="Matter pools chart"></svg>
+            </div>
+            <div class="chart-legend">
+              <span>■ Living Biomass</span>
+              <span>■ Soil Nutrient</span>
+              <span>■ Detritus</span>
+              <span>■ Built Mounds</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Row 4: Naturalist's Notebook & Checkpoint Export/Import -->
+        <div class="obs-grid">
+          <section class="obs-panel" aria-label="Naturalist's Notebook">
+            <h2 class="card-subhead">Naturalist’s Notebook (Recorded Events)</h2>
+            <p class="muted">Generated strictly from observed simulation events with actual organism IDs and ticks. Older entries beyond 60 are truncated.</p>
+            <div class="notebook-feed" id="notebook-feed"></div>
+          </section>
+
+          <section class="obs-panel" aria-label="Checkpoints, Persistence and Simplifications">
+            <h2 class="card-subhead">Checkpoint Save / Load &amp; Model Boundaries</h2>
+            <div class="pill-group">
+              <button type="button" class="btn btn-sm btn-primary" onclick="exportCheckpoint()">Export Full JSON Checkpoint</button>
+              <button type="button" class="btn btn-sm" onclick="exportHistoryCsv()">Export CSV History</button>
+              <label class="btn btn-sm" for="import-checkpoint-input">Import JSON Checkpoint</label>
+              <input type="file" id="import-checkpoint-input" accept=".json,application/json" class="is-hidden" onchange="importCheckpointFile(this)">
+            </div>
+            <div id="checkpoint-status" class="status-note is-hidden"></div>
+            <ul class="boundary-list">
+              <li><strong>Units &amp; Grid:</strong> 32 × 20 bounded cells; toy units (<code>wU</code> water, <code>mU</code> nutrient/matter, <code>eU</code> energy, <code>°T</code> thermal index).</li>
+              <li><strong>Deterministic PRNG:</strong> Mulberry32 simulation stream; rendering, speed changes, Loaf Mode, Visit Maurice, and inspectors consume zero RNG draws.</li>
+              <li><strong>Caps &amp; Truncation:</strong> Max 140 living organisms, 120 active exchange links, 180 chart samples (1 per 10 ticks), 60 notebook entries.</li>
+              <li><strong>Omitted Features:</strong> No atmospheric carbon/oxygen, no latent heat of vaporization, no deep aquifer, no horizontal gene transfer, fusion, or co-dispersal attachment.</li>
+              <li><strong>Local Persistence:</strong> Saved automatically via host Notebook API (if available) with zero network requests.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================
+       MAURICE'S LITTLE PLANET — Simulation & Terrarium Engine
+       VESTIGIA Dept. of Questionable Sciences (v0.1)
+       ========================================================= */
+
+    const GRID_W = 32;
+    const GRID_H = 20;
+    const POND_X = 9;
+    const POND_Y = 11;
+    const POP_CAP = 140;
+    const LINK_CAP = 120;
+    const MAX_HISTORY = 180;
+    const SAMPLE_EVERY = 10;
+    const MAX_NOTEBOOK = 60;
+    const SEASON_LEN = 120;
+
+    const MODULE_DEFS = {
+      core:      { label: `Structural Core`,   short: `CR`, matter: 2.0, upkeep: 0.025, color: `#56794b`, desc: `Required body anchor; holds baseline integrity.` },
+      solar:     { label: `Solar Frond`,       short: `SL`, matter: 1.4, upkeep: 0.018, color: `#366948`, desc: `Captures sunlight into energy; transpires soil water & adds local shade.` },
+      uptake:    { label: `Root Siphon`,       short: `UP`, matter: 1.3, upkeep: 0.022, color: `#8f5822`, desc: `Absorbs dissolved soil nutrient and soil water.` },
+      digest:    { label: `Detritus Maw`,      short: `DG`, matter: 1.6, upkeep: 0.032, color: `#a85438`, desc: `Digests detritus into matter & energy; may graze smaller non-kin when hungry.` },
+      store:     { label: `Loaf Vacuole`,      short: `ST`, matter: 1.1, upkeep: 0.010, color: `#d6a756`, desc: `Expands matter, water & energy storage for winter or drought.` },
+      motile:    { label: `Cilia Paddle`,      short: `MT`, matter: 1.5, upkeep: 0.030, color: `#4b6b78`, desc: `Enables gradient-seeking movement at an energy cost.` },
+      construct: { label: `Loaf-Mason`,        short: `CN`, matter: 1.8, upkeep: 0.026, color: `#7a6b59`, desc: `Builds persistent soil mounds/dams that retain surface runoff.` },
+      symbiont:  { label: `Exchange Pore`,     short: `SY`, matter: 1.2, upkeep: 0.018, color: `#3d9b8f`, desc: `Enables two-way energy/matter sharing with nearby partners.` }
+    };
+
+    const PRESETS = [
+      {
+        id: `pond`,
+        name: `Maurice’s Pond`,
+        seed: 4201,
+        desc: `Balanced pond, wetlands, and sunny rise with Sun-Cradles, Silt-Sippers, Puddle-Paddles, and Loaf-Masons.`
+      },
+      {
+        id: `loafening`,
+        name: `The Great Loafening`,
+        seed: 7708,
+        desc: `Compares sessile high-storage Loafstones against energy-spending mobile Rovers under moderate sun.`
+      },
+      {
+        id: `potato`,
+        name: `Suspiciously Moist Solar Potato`,
+        seed: 3141,
+        desc: `Water-loving photosynthetic Solar Potato phenotypes clustered around the mossy basin.`
+      },
+      {
+        id: `exchange`,
+        name: `The Neighborly Exchange`,
+        seed: 9009,
+        desc: `Two complementary Exchange-Pore lineages (Solar Donor & Root/Decomposer) seeded side by side.`
+      }
+    ];
+
+    const SEASON_PHASES = [
+      { label: `S1`, name: `Early Thaw`,    type: `prep` },
+      { label: `S2`, name: `Spring Rain`,   type: `prep` },
+      { label: `S3`, name: `Pond Rise`,     type: `peak` },
+      { label: `U1`, name: `Warm Light`,    type: `peak` },
+      { label: `U2`, name: `Summer Zenith`, type: `peak` },
+      { label: `U3`, name: `High Canopy`,   type: `peak` },
+      { label: `A1`, name: `Late Glow`,     type: `prep` },
+      { label: `A2`, name: `Autumn Drift`,  type: `prep` },
+      { label: `A3`, name: `Leaf Fall`,     type: `idle` },
+      { label: `W1`, name: `First Frost`,   type: `idle` },
+      { label: `W2`, name: `Winter Hush`,   type: `idle` },
+      { label: `W3`, name: `Deep Loam`,     type: `prep` }
+    ];
+
+    let state = null;
+    let ui = {
+      running: true,
+      speed: 1,
+      overlay: `biome`,
+      loafMode: false,
+      reducedMotion: false,
+      inspectorMode: `organism`,
+      selectedOrgId: null,
+      selectedCell: { x: POND_X, y: POND_Y },
+      selectedLinkId: null,
+      visitMauriceTimer: 0,
+      lastFrameTime: 0,
+      tickAccumulator: 0,
+      animFrameId: null,
+      saveDebounce: null
+    };
+
+    /* ----------------- Deterministic PRNG (Mulberry32) ----------------- */
+    function nextRand() {
+      state.rngState = (state.rngState + 0x6D2B79F5) | 0;
+      let t = Math.imul(state.rngState ^ (state.rngState >>> 15), state.rngState | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    function randRange(min, max) {
+      return min + nextRand() * (max - min);
+    }
+
+    function randInt(min, maxInclusive) {
+      return Math.floor(nextRand() * (maxInclusive - min + 1)) + min;
+    }
+
+    /* ----------------- Genome & Module Graph Validation ----------------- */
+    function isGraphConnected(modules, edges) {
+      if (!modules || modules.length === 0) return false;
+      if (modules.length === 1) return true;
+      const adj = Array.from({ length: modules.length }, () => []);
+      for (const [a, b] of edges) {
+        if (a >= 0 && b >= 0 && a < modules.length && b < modules.length) {
+          adj[a].push(b);
+          adj[b].push(a);
+        }
+      }
+      const seen = new Set([0]);
+      const q = [0];
+      while (q.length > 0) {
+        const cur = q.shift();
+        for (const nxt of adj[cur]) {
+          if (!seen.has(nxt)) {
+            seen.add(nxt);
+            q.push(nxt);
+          }
+        }
+      }
+      return seen.size === modules.length;
+    }
+
+    function cloneGenome(g) {
+      return {
+        modules: g.modules.map(m => ({ type: m.type, gx: m.gx, gy: m.gy })),
+        edges: g.edges.map(e => [e[0], e[1]]),
+        traits: {
+          dormancyTemp: g.traits.dormancyTemp,
+          shareBias: g.traits.shareBias,
+          moveBias: g.traits.moveBias
+        }
+      };
+    }
+
+    function calcGenomeStats(genome) {
+      let buildMatter = 0;
+      let upkeep = 0;
+      const counts = { core: 0, solar: 0, uptake: 0, digest: 0, store: 0, motile: 0, construct: 0, symbiont: 0 };
+      for (const m of genome.modules) {
+        const def = MODULE_DEFS[m.type];
+        if (!def) continue;
+        buildMatter += def.matter;
+        upkeep += def.upkeep;
+        counts[m.type] = (counts[m.type] || 0) + 1;
+      }
+      const n = genome.modules.length;
+      const st = counts.store;
+      return {
+        buildMatter,
+        upkeep,
+        counts,
+        maxMatter: buildMatter * 1.9 + 1.5 + st * 3.5,
+        maxWater: 1.5 + n * 0.75 + st * 2.4,
+        maxEnergy: 3.5 + n * 1.35 + st * 3.2
+      };
+    }
+
+    function makeGenome(moduleTypes, traits) {
+      // Place modules on a compact connected local grid around (0,0)
+      const offsets = [
+        [0, 0], [1, 0], [0, -1], [-1, 0], [0, 1], [1, -1], [-1, 1], [1, 1]
+      ];
+      const modules = moduleTypes.slice(0, 8).map((type, idx) => ({
+        type,
+        gx: offsets[idx][0],
+        gy: offsets[idx][1]
+      }));
+      const edges = [];
+      for (let i = 0; i < modules.length; i++) {
+        for (let j = i + 1; j < modules.length; j++) {
+          const dist = Math.abs(modules[i].gx - modules[j].gx) + Math.abs(modules[i].gy - modules[j].gy);
+          if (dist === 1) edges.push([i, j]);
+        }
+      }
+      // Guarantee connectivity even if fallback
+      if (!isGraphConnected(modules, edges) && modules.length > 1) {
+        for (let i = 1; i < modules.length; i++) edges.push([0, i]);
+      }
+      return {
+        modules,
+        edges,
+        traits: Object.assign({ dormancyTemp: 12.2, shareBias: 0.55, moveBias: 0.45 }, traits || {})
+      };
+    }
+
+    function mutateGenome(parentGenome) {
+      const g = cloneGenome(parentGenome);
+      let mutated = false;
+      const mutatableTypes = [`solar`, `uptake`, `digest`, `store`, `motile`, `construct`, `symbiont`];
+
+      // Trait nudge
+      if (nextRand() < 0.55) {
+        g.traits.dormancyTemp = Math.max(9.0, Math.min(16.0, g.traits.dormancyTemp + (nextRand() - 0.5) * 1.0));
+        g.traits.shareBias = Math.max(0.1, Math.min(0.95, g.traits.shareBias + (nextRand() - 0.5) * 0.16));
+        mutated = true;
+      }
+
+      const roll = nextRand();
+      if (roll < 0.34 && g.modules.length < 8) {
+        // Add connected module adjacent to an existing one
+        const occupied = new Set(g.modules.map(m => `${m.gx},${m.gy}`));
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        const candidates = [];
+        g.modules.forEach((m, idx) => {
+          for (const [dx, dy] of dirs) {
+            const nx = m.gx + dx;
+            const ny = m.gy + dy;
+            if (Math.abs(nx) <= 2 && Math.abs(ny) <= 2 && !occupied.has(`${nx},${ny}`)) {
+              candidates.push({ idx, gx: nx, gy: ny });
+            }
+          }
+        });
+        if (candidates.length > 0) {
+          const pick = candidates[randInt(0, candidates.length - 1)];
+          const newType = mutatableTypes[randInt(0, mutatableTypes.length - 1)];
+          const newIdx = g.modules.length;
+          g.modules.push({ type: newType, gx: pick.gx, gy: pick.gy });
+          g.edges.push([pick.idx, newIdx]);
+          // Add any extra orthogonal adjacency edges
+          for (let i = 0; i < newIdx; i++) {
+            if (i !== pick.idx) {
+              const d = Math.abs(g.modules[i].gx - pick.gx) + Math.abs(g.modules[i].gy - pick.gy);
+              if (d === 1) g.edges.push([i, newIdx]);
+            }
+          }
+          mutated = true;
+        }
+      } else if (roll < 0.62 && g.modules.length > 2) {
+        // Try removing a non-core leaf module while keeping graph connected
+        const candidates = [];
+        for (let i = 1; i < g.modules.length; i++) {
+          const remMods = g.modules.filter((_, idx) => idx !== i);
+          const remEdges = g.edges
+            .filter(([a, b]) => a !== i && b !== i)
+            .map(([a, b]) => [a > i ? a - 1 : a, b > i ? b - 1 : b]);
+          if (isGraphConnected(remMods, remEdges)) {
+            candidates.push({ remMods, remEdges });
+          }
+        }
+        if (candidates.length > 0) {
+          const chosen = candidates[randInt(0, candidates.length - 1)];
+          g.modules = chosen.remMods;
+          g.edges = chosen.remEdges;
+          mutated = true;
+        }
+      } else if (g.modules.length > 1) {
+        // Swap one non-core module type
+        const idx = randInt(1, g.modules.length - 1);
+        const newType = mutatableTypes[randInt(0, mutatableTypes.length - 1)];
+        if (g.modules[idx].type !== newType) {
+          g.modules[idx].type = newType;
+          mutated = true;
+        }
+      }
+      return { genome: g, mutated };
+    }
+
+    function classifyBodyName(genome) {
+      const c = calcGenomeStats(genome).counts;
+      if (c.solar >= 2 && c.store >= 1 && c.motile === 0) return `Solar Potato`;
+      if (c.construct >= 1) return `Loaf-Mason`;
+      if (c.symbiont >= 1 && c.solar >= 1) return `Donor Frond`;
+      if (c.symbiont >= 1 && (c.uptake >= 1 || c.digest >= 1)) return `Root Partner`;
+      if (c.solar >= 1 && c.motile >= 1) return `Pond Rover`;
+      if (c.solar >= 1) return `Sun-Cradle`;
+      if (c.digest >= 1 && c.motile >= 1) return `Silt Grazer`;
+      if (c.digest >= 1) return `Detritus Sipper`;
+      if (c.store >= 2) return `Solitary Loafstone`;
+      return `Moss Sprout`;
+    }
+
+    /* ----------------- World Initialization ----------------- */
+    function addNotebookEntry(text, isIntervention = false) {
+      if (!state) return;
+      state.notebook.unshift({
+        tick: state.tick,
+        text,
+        isIntervention
+      });
+      if (state.notebook.length > MAX_NOTEBOOK) {
+        state.notebook.length = MAX_NOTEBOOK;
+      }
+    }
+
+    function createEmptyWorld(presetId, seed) {
+      state = {
+        version: `vestigia.maurice_planet.v1`,
+        presetId,
+        seed: Number(seed) || 4201,
+        rngState: (Number(seed) || 4201) >>> 0,
+        tick: 0,
+        nextOrgId: 1,
+        nextLineageId: 1,
+        nextLinkId: 1,
+        atmosphereVapor: 255,
+        config: {
+          popCap: POP_CAP,
+          linkCap: LINK_CAP,
+          vegEffectsEnabled: true
+        },
+        budget: {
+          initialWater: 0,
+          initialMatter: 0,
+          initialEnergy: 0,
+          waterInterventions: 0,
+          matterInterventions: 0,
+          cumIncident: 0,
+          cumReflected: 0,
+          cumAbsorbed: 0,
+          cumBioCaptured: 0,
+          cumBioDissipated: 0,
+          cumDetritusChem: 0,
+          cumRadiatedOut: 0,
+          capBlockedRepro: 0
+        },
+        metrics: {
+          shadedAvgTemp: null,
+          bareAvgTemp: null,
+          shadedCount: 0,
+          bareCount: 0
+        },
+        cells: [],
+        organisms: [],
+        links: [],
+        history: [],
+        notebook: []
+      };
+
+      // Build terrain: Maurice's pond (9,11), wetlands around it, sunny rise on right/top-right
+      for (let y = 0; y < GRID_H; y++) {
+        for (let x = 0; x < GRID_W; x++) {
+          const dxPond = (x - POND_X) / 4.8;
+          const dyPond = (y - POND_Y) / 3.9;
+          const dPond = Math.sqrt(dxPond * dxPond + dyPond * dyPond);
+
+          const dxRise = (x - 24) / 7.5;
+          const dyRise = (y - 6) / 6.2;
+          const dRise = Math.sqrt(dxRise * dxRise + dyRise * dyRise);
+
+          const noise = (nextRand() - 0.5) * 0.08;
+          let elev = 0.42 + 0.42 * Math.exp(-dRise * dRise) - 0.34 * Math.exp(-dPond * dPond) + noise;
+          elev = Math.max(0.05, Math.min(0.95, elev));
+
+          const soilCap = 4.2 + (1 - elev) * 2.8;
+          let surfaceWater = 0;
+          let soilWater = 1.1 + (1 - elev) * 2.1;
+
+          if (dPond < 0.85) {
+            surfaceWater = 2.6 + (0.85 - dPond) * 2.8;
+            soilWater = soilCap;
+          } else if (dPond < 1.35) {
+            surfaceWater = 0.35 + (1.35 - dPond) * 0.6;
+            soilWater = Math.min(soilCap, soilCap * 0.92);
+          }
+
+          const soilNutrient = 1.1 + (1 - elev) * 1.4 + nextRand() * 0.5;
+          const detritus = (dPond < 1.5 ? 0.65 : 0.25) + nextRand() * 0.3;
+          const heatCap = 1.0 + 0.35 * (surfaceWater + soilWater);
+          const initTemp = 15.5 + elev * 1.6;
+
+          state.cells.push({
+            x, y,
+            elev,
+            soilCap,
+            surfaceWater,
+            soilWater,
+            soilNutrient,
+            detritus,
+            structureMatter: 0,
+            heat: initTemp * heatCap,
+            lastLight: 0.9,
+            lastShade: 0,
+            lastTemp: initTemp,
+            lastBioCount: 0
+          });
+        }
+      }
+
+      // Seed preset organisms
+      seedPresetOrganisms(presetId);
+
+      // Compute exact initial totals for conservation ledger
+      const totals = computeWorldTotals();
+      state.budget.initialWater = totals.water;
+      state.budget.initialMatter = totals.matter;
+      state.budget.initialEnergy = totals.heat + totals.bioEnergy;
+
+      recordHistorySample();
+      addNotebookEntry(`World seeded with "${PRESETS.find(p => p.id === presetId)?.name || presetId}" (seed ${state.seed}).`);
+    }
+
+    function spawnSeedOrganism(x, y, genome, hue, lineageId) {
+      const stats = calcGenomeStats(genome);
+      const id = state.nextOrgId++;
+      const lid = lineageId || state.nextLineageId++;
+      const org = {
+        id,
+        parentId: null,
+        lineageId: lid,
+        speciesName: classifyBodyName(genome),
+        hue,
+        x: Math.max(0, Math.min(GRID_W - 1, x)),
+        y: Math.max(0, Math.min(GRID_H - 1, y)),
+        matter: Math.min(stats.maxMatter, stats.buildMatter * 1.25),
+        water: Math.min(stats.maxWater, 1.35),
+        energy: Math.min(stats.maxEnergy, 3.2),
+        age: 0,
+        dormant: false,
+        lastAction: `Settled`,
+        genome
+      };
+      state.organisms.push(org);
+      return org;
+    }
+
+    function seedPresetOrganisms(presetId) {
+      if (presetId === `loafening`) {
+        // Stationary high-storage Loafstones vs costly mobile Rovers
+        for (let i = 0; i < 10; i++) {
+          const x = randInt(5, 25);
+          const y = randInt(4, 15);
+          const g = makeGenome([`core`, `solar`, `store`, `store`, `uptake`], { dormancyTemp: 13.0 });
+          spawnSeedOrganism(x, y, g, 128, 1);
+        }
+        for (let i = 0; i < 10; i++) {
+          const x = randInt(5, 25);
+          const y = randInt(4, 15);
+          const g = makeGenome([`core`, `solar`, `motile`, `uptake`, `digest`], { moveBias: 0.75 });
+          spawnSeedOrganism(x, y, g, 198, 2);
+        }
+        state.nextLineageId = 3;
+      } else if (presetId === `potato`) {
+        // Suspiciously Moist Solar Potatoes near the wet basin
+        for (let i = 0; i < 14; i++) {
+          const x = Math.max(1, Math.min(GRID_W - 2, POND_X + randInt(-6, 8)));
+          const y = Math.max(1, Math.min(GRID_H - 2, POND_Y + randInt(-5, 5)));
+          const g = makeGenome([`core`, `solar`, `solar`, `store`, `uptake`], { dormancyTemp: 11.8 });
+          spawnSeedOrganism(x, y, g, 96, 1);
+        }
+        for (let i = 0; i < 5; i++) {
+          const x = randInt(7, 17);
+          const y = randInt(7, 15);
+          const g = makeGenome([`core`, `digest`, `uptake`, `motile`], { moveBias: 0.45 });
+          spawnSeedOrganism(x, y, g, 28, 2);
+        }
+        state.nextLineageId = 3;
+      } else if (presetId === `exchange`) {
+        // Complementary Neighborly Exchange pairs
+        for (let i = 0; i < 8; i++) {
+          const cx = randInt(8, 20);
+          const cy = randInt(6, 14);
+          const donorG = makeGenome([`core`, `solar`, `solar`, `symbiont`, `store`], { shareBias: 0.8 });
+          const rootG  = makeGenome([`core`, `uptake`, `digest`, `symbiont`, `store`], { shareBias: 0.8 });
+          spawnSeedOrganism(cx, cy, donorG, 145, 1);
+          spawnSeedOrganism(Math.min(GRID_W - 1, cx + 1), cy, rootG, 32, 2);
+        }
+        state.nextLineageId = 3;
+      } else {
+        // Default: Maurice's Pond — balanced mixed strategies
+        for (let i = 0; i < 9; i++) {
+          const x = randInt(6, 22);
+          const y = randInt(5, 15);
+          const g = makeGenome([`core`, `solar`, `uptake`, `store`], { dormancyTemp: 12.2 });
+          spawnSeedOrganism(x, y, g, 134, 1);
+        }
+        for (let i = 0; i < 6; i++) {
+          const x = randInt(6, 16);
+          const y = randInt(7, 15);
+          const g = makeGenome([`core`, `digest`, `uptake`, `motile`], { moveBias: 0.55 });
+          spawnSeedOrganism(x, y, g, 28, 2);
+        }
+        for (let i = 0; i < 4; i++) {
+          const x = randInt(11, 18);
+          const y = randInt(8, 14);
+          const g = makeGenome([`core`, `solar`, `construct`, `uptake`], { dormancyTemp: 11.5 });
+          spawnSeedOrganism(x, y, g, 168, 3);
+        }
+        for (let i = 0; i < 4; i++) {
+          const x = randInt(9, 15);
+          const y = randInt(8, 13);
+          const g = makeGenome([`core`, `solar`, `motile`, `symbiont`], { shareBias: 0.72 });
+          spawnSeedOrganism(x, y, g, 192, 4);
+        }
+        state.nextLineageId = 5;
+      }
+
+      if (state.organisms.length > 0) {
+        ui.selectedOrgId = state.organisms[0].id;
+      }
+    }
+
+    function cellAt(x, y) {
+      return state.cells[y * GRID_W + x];
+    }
+
+    function computeWorldTotals() {
+      let surfaceWater = 0;
+      let soilWater = 0;
+      let soilNutrient = 0;
+      let detritus = 0;
+      let structureMatter = 0;
+      let heat = 0;
+      for (const c of state.cells) {
+        surfaceWater += c.surfaceWater;
+        soilWater += c.soilWater;
+        soilNutrient += c.soilNutrient;
+        detritus += c.detritus;
+        structureMatter += c.structureMatter;
+        heat += c.heat;
+      }
+      let bioMatter = 0;
+      let bioWater = 0;
+      let bioEnergy = 0;
+      let activeCount = 0;
+      let dormantCount = 0;
+      for (const o of state.organisms) {
+        bioMatter += o.matter;
+        bioWater += o.water;
+        bioEnergy += o.energy;
+        if (o.dormant) dormantCount++;
+        else activeCount++;
+      }
+      const water = surfaceWater + soilWater + bioWater + state.atmosphereVapor;
+      const matter = soilNutrient + detritus + structureMatter + bioMatter;
+      return {
+        surfaceWater,
+        soilWater,
+        bioWater,
+        atmosphereVapor: state.atmosphereVapor,
+        water,
+        soilNutrient,
+        detritus,
+        structureMatter,
+        bioMatter,
+        matter,
+        heat,
+        bioEnergy,
+        activeCount,
+        dormantCount
+      };
+    }
+
+    /* ----------------- Simulation Step (Strictly Conserved) ----------------- */
+    function stepSimulation() {
+      state.tick += 1;
+
+      const yearPhase = (state.tick % SEASON_LEN) / SEASON_LEN;
+      const seasonalFactor = 0.72 + 0.36 * Math.sin((yearPhase - 0.12) * Math.PI * 2);
+      const cloudCover = Math.min(0.45, state.atmosphereVapor / 1600);
+      const baseSun = 1.45 * seasonalFactor * (1 - 0.45 * cloudCover);
+
+      // 1. Pre-compute cell organism density & vegetation shade
+      for (const c of state.cells) {
+        c.lastShade = 0;
+        c.lastBioCount = 0;
+      }
+      const cellOrgMap = new Map();
+      for (const o of state.organisms) {
+        const idx = o.y * GRID_W + o.x;
+        const c = state.cells[idx];
+        c.lastBioCount++;
+        if (!cellOrgMap.has(idx)) cellOrgMap.set(idx, []);
+        cellOrgMap.get(idx).push(o);
+        if (state.config.vegEffectsEnabled && !o.dormant) {
+          const solarCnt = o.genome.modules.filter(m => m.type === `solar`).length;
+          if (solarCnt > 0) {
+            c.lastShade = Math.min(0.65, c.lastShade + solarCnt * 0.14);
+          }
+        }
+      }
+
+      // 2. Solar input, outgoing radiation, & temperature
+      let shadedTempSum = 0, shadedCnt = 0, bareTempSum = 0, bareCnt = 0;
+      for (const c of state.cells) {
+        const incident = baseSun * (0.85 + 0.30 * c.elev);
+        const albedo = c.surfaceWater > 0.4 ? 0.14 : (c.lastShade > 0.08 ? 0.18 : 0.28);
+        const reflected = incident * albedo;
+        const absorbed = incident - reflected;
+
+        state.budget.cumIncident += incident;
+        state.budget.cumReflected += reflected;
+        state.budget.cumAbsorbed += absorbed;
+
+        c.heat += absorbed;
+        c.lastLight = absorbed * (1 - 0.35 * c.lastShade);
+
+        const heatCap = 1.0 + 0.35 * (c.surfaceWater + c.soilWater);
+        c.lastTemp = c.heat / heatCap;
+
+        const radOut = Math.min(c.heat, Math.max(0, (c.lastTemp - 8.0) * 0.055));
+        c.heat -= radOut;
+        state.budget.cumRadiatedOut += radOut;
+        c.lastTemp = c.heat / heatCap;
+
+        if (c.lastShade > 0.05) {
+          shadedTempSum += c.lastTemp;
+          shadedCnt++;
+        } else {
+          bareTempSum += c.lastTemp;
+          bareCnt++;
+        }
+      }
+      state.metrics.shadedAvgTemp = shadedCnt > 0 ? shadedTempSum / shadedCnt : null;
+      state.metrics.bareAvgTemp = bareCnt > 0 ? bareTempSum / bareCnt : null;
+      state.metrics.shadedCount = shadedCnt;
+      state.metrics.bareCount = bareCnt;
+
+      // 3. Conservative neighbor-to-neighbor thermal transport
+      for (let y = 0; y < GRID_H; y++) {
+        for (let x = 0; x < GRID_W; x++) {
+          const c = cellAt(x, y);
+          if (x + 1 < GRID_W) {
+            const n = cellAt(x + 1, y);
+            const flow = (c.lastTemp - n.lastTemp) * 0.05;
+            const bounded = flow > 0 ? Math.min(flow, c.heat * 0.25) : -Math.min(-flow, n.heat * 0.25);
+            c.heat -= bounded;
+            n.heat += bounded;
+          }
+          if (y + 1 < GRID_H) {
+            const n = cellAt(x, y + 1);
+            const flow = (c.lastTemp - n.lastTemp) * 0.05;
+            const bounded = flow > 0 ? Math.min(flow, c.heat * 0.25) : -Math.min(-flow, n.heat * 0.25);
+            c.heat -= bounded;
+            n.heat += bounded;
+          }
+        }
+      }
+
+      // 4. Water infiltration, evaporation, downhill runoff, precipitation, decomposition
+      for (let y = 0; y < GRID_H; y++) {
+        for (let x = 0; x < GRID_W; x++) {
+          const c = cellAt(x, y);
+          // Infiltration
+          if (c.surfaceWater > 0 && c.soilWater < c.soilCap) {
+            const inf = Math.min(c.surfaceWater * 0.26, c.soilCap - c.soilWater);
+            c.surfaceWater -= inf;
+            c.soilWater += inf;
+          }
+          // Evaporation (reduced by vegetation shade)
+          const evapBase = Math.max(0, (c.lastTemp - 10.5) * 0.0042) * (1 - 0.52 * c.lastShade);
+          const evSurf = Math.min(c.surfaceWater, evapBase * (c.surfaceWater > 0.05 ? 1.25 : 0.35));
+          const evSoil = Math.min(c.soilWater, evapBase * 0.20);
+          c.surfaceWater -= evSurf;
+          c.soilWater -= evSoil;
+          state.atmosphereVapor += evSurf + evSoil;
+
+          // Decomposition & Structure weathering
+          if (c.detritus > 0) {
+            const moistFactor = 0.25 + 0.75 * Math.min(1, c.soilWater / 2.2);
+            const warmFactor = Math.max(0.2, Math.min(1.5, c.lastTemp / 16));
+            const dec = Math.min(c.detritus, c.detritus * 0.016 * moistFactor * warmFactor);
+            c.detritus -= dec;
+            c.soilNutrient += dec;
+          }
+          if (c.structureMatter > 0) {
+            const decay = Math.min(c.structureMatter, c.structureMatter * 0.0022);
+            c.structureMatter -= decay;
+            c.detritus += decay;
+          }
+        }
+      }
+
+      // Surface runoff (downhill to lowest neighbor, buffered by structureMatter mounds)
+      const runoffDeltas = new Float64Array(GRID_W * GRID_H);
+      for (let y = 0; y < GRID_H; y++) {
+        for (let x = 0; x < GRID_W; x++) {
+          const i = y * GRID_W + x;
+          const c = state.cells[i];
+          if (c.surfaceWater <= 0.03) continue;
+          const hCur = c.elev + Math.min(0.26, c.structureMatter * 0.045) + c.surfaceWater * 0.05;
+          let bestIdx = -1;
+          let bestH = hCur;
+          const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+          for (const [dx, dy] of dirs) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= GRID_W || ny >= GRID_H) continue;
+            const ni = ny * GRID_W + nx;
+            const nc = state.cells[ni];
+            const hN = nc.elev + Math.min(0.26, nc.structureMatter * 0.045) + nc.surfaceWater * 0.05;
+            if (hN < bestH) {
+              bestH = hN;
+              bestIdx = ni;
+            }
+          }
+          if (bestIdx >= 0) {
+            const flow = Math.min(c.surfaceWater * 0.42, (hCur - bestH) * 1.15);
+            if (flow > 0.001) {
+              runoffDeltas[i] -= flow;
+              runoffDeltas[bestIdx] += flow;
+            }
+          }
+        }
+      }
+      for (let i = 0; i < state.cells.length; i++) {
+        state.cells[i].surfaceWater += runoffDeltas[i];
+        if (state.cells[i].surfaceWater < 0) state.cells[i].surfaceWater = 0;
+      }
+
+      // Precipitation from atmosphereVapor (weighted slightly toward higher elevation for watershed flow)
+      if (state.atmosphereVapor > 245) {
+        const rainTotal = Math.min(state.atmosphereVapor, (state.atmosphereVapor - 235) * 0.045);
+        const drops = 22;
+        const perDrop = rainTotal / drops;
+        for (let d = 0; d < drops; d++) {
+          const rx = randInt(0, GRID_W - 1);
+          const ry = randInt(0, GRID_H - 1);
+          const cell = cellAt(rx, ry);
+          const actual = Math.min(state.atmosphereVapor, perDrop * (0.7 + 0.6 * cell.elev));
+          state.atmosphereVapor -= actual;
+          cell.surfaceWater += actual;
+        }
+      }
+
+      // 5. Organisms step (deterministic sorted order)
+      const newborn = [];
+      const deadIds = new Set();
+      const orgsById = new Map();
+      for (const o of state.organisms) orgsById.set(o.id, o);
+
+      for (const o of state.organisms) {
+        if (deadIds.has(o.id)) continue;
+        o.age += 1;
+        const c = cellAt(o.x, o.y);
+        const stats = calcGenomeStats(o.genome);
+
+        // Dormancy transition
+        if (!o.dormant) {
+          if ((c.lastTemp < o.genome.traits.dormancyTemp || (o.water < 0.25 && c.soilWater < 0.15)) && o.energy < stats.maxEnergy * 0.62) {
+            o.dormant = true;
+            o.lastAction = `Dormant spore`;
+            if (o.age > 5 && nextRand() < 0.08) {
+              addNotebookEntry(`Organism #${o.id} (${o.speciesName}) curled into dormancy at (${o.x}, ${o.y}).`);
+            }
+          }
+        } else {
+          if (c.lastTemp >= o.genome.traits.dormancyTemp + 1.4 && c.soilWater >= 0.22 && o.water >= 0.15) {
+            o.dormant = false;
+            o.lastAction = `Waking`;
+          }
+        }
+
+        // Maintenance cost -> dissipated to cell heat
+        const upkeepReq = o.dormant ? stats.upkeep * 0.20 : stats.upkeep;
+        const paid = Math.min(o.energy, upkeepReq);
+        o.energy -= paid;
+        c.heat += paid;
+        state.budget.cumBioDissipated += paid;
+
+        if (paid < upkeepReq * 0.9) {
+          const loss = Math.min(o.matter, 0.07);
+          o.matter -= loss;
+          c.detritus += loss;
+        }
+
+        if (o.matter <= 0.35 || o.age >= 950) {
+          deadIds.add(o.id);
+          continue;
+        }
+
+        if (o.dormant) {
+          // Tiny spore water sip so dormancy can wake in rain
+          const sip = Math.min(c.soilWater, 0.04, stats.maxWater - o.water);
+          c.soilWater -= sip;
+          o.water += sip;
+          o.lastAction = `Loafing (dormant)`;
+          continue;
+        }
+
+        // Baseline water sip
+        const baseSip = Math.min(c.soilWater, 0.06, stats.maxWater - o.water);
+        c.soilWater -= baseSip;
+        o.water += baseSip;
+
+        // Solar capture (requires transpiration water)
+        if (stats.counts.solar > 0 && c.lastLight > 0.01 && o.energy < stats.maxEnergy) {
+          const desiredCap = Math.min(c.lastLight, c.heat * 0.5, stats.counts.solar * 0.42, stats.maxEnergy - o.energy);
+          const transpAvail = state.config.vegEffectsEnabled ? o.water : 99;
+          const cap = Math.min(desiredCap, transpAvail / 0.22);
+          if (cap > 0.002) {
+            const transp = state.config.vegEffectsEnabled ? Math.min(o.water, cap * 0.22) : 0;
+            c.lastLight -= cap;
+            c.heat -= cap;
+            o.energy += cap;
+            state.budget.cumBioCaptured += cap;
+            if (transp > 0) {
+              o.water -= transp;
+              state.atmosphereVapor += transp;
+            }
+            o.lastAction = `Photosynthesizing`;
+          }
+        }
+
+        // Root uptake
+        if (stats.counts.uptake > 0) {
+          const wUp = Math.min(c.soilWater, stats.counts.uptake * 0.24, stats.maxWater - o.water);
+          c.soilWater -= wUp;
+          o.water += wUp;
+
+          if (o.energy > 0.04 && o.matter < stats.maxMatter) {
+            const nUp = Math.min(c.soilNutrient, stats.counts.uptake * 0.11, stats.maxMatter - o.matter);
+            if (nUp > 0.002) {
+              const eCost = Math.min(o.energy, 0.015);
+              o.energy -= eCost;
+              c.heat += eCost;
+              state.budget.cumBioDissipated += eCost;
+              c.soilNutrient -= nUp;
+              o.matter += nUp;
+              o.lastAction = `Sipping soil nutrients`;
+            }
+          }
+        }
+
+        // Detritus digestion & occasional non-kin grazing
+        if (stats.counts.digest > 0) {
+          if (c.detritus > 0.02 && o.matter < stats.maxMatter) {
+            const dig = Math.min(c.detritus, stats.counts.digest * 0.18);
+            const assimilated = Math.min(dig * 0.78, stats.maxMatter - o.matter);
+            const leftover = dig - assimilated; // remains detritus
+            c.detritus -= assimilated;
+            o.matter += assimilated;
+            const eGain = Math.min(assimilated * 0.95, stats.maxEnergy - o.energy);
+            o.energy += eGain;
+            state.budget.cumDetritusChem += eGain;
+            o.lastAction = `Digesting detritus`;
+            if (leftover < 0) c.detritus += 0;
+          } else if (o.matter < stats.maxMatter * 0.58) {
+            const locals = cellOrgMap.get(o.y * GRID_W + o.x) || [];
+            const prey = locals.find(p => p.id !== o.id && !deadIds.has(p.id) && p.lineageId !== o.lineageId && p.matter < o.matter * 0.75);
+            if (prey) {
+              const biteM = Math.min(prey.matter * 0.45, 0.45);
+              const gainM = Math.min(biteM * 0.72, stats.maxMatter - o.matter);
+              const wasteM = biteM - gainM;
+              prey.matter -= biteM;
+              o.matter += gainM;
+              c.detritus += wasteM;
+              const biteW = Math.min(prey.water * 0.4, stats.maxWater - o.water);
+              prey.water -= biteW;
+              o.water += biteW;
+              const biteE = Math.min(prey.energy * 0.4, stats.maxEnergy - o.energy);
+              prey.energy -= biteE;
+              o.energy += biteE;
+              o.lastAction = `Grazed #${prey.id}`;
+            }
+          }
+        }
+
+        // Construct persistent mound/dam
+        if (stats.counts.construct > 0 && o.matter > stats.buildMatter * 1.25 && o.energy > stats.maxEnergy * 0.48 && c.structureMatter < 4.5) {
+          const mBuild = Math.min(0.14, o.matter - stats.buildMatter);
+          const eCost = Math.min(o.energy, 0.045);
+          if (mBuild > 0.02 && eCost > 0.01) {
+            o.matter -= mBuild;
+            c.structureMatter += mBuild;
+            o.energy -= eCost;
+            c.heat += eCost;
+            state.budget.cumBioDissipated += eCost;
+            o.lastAction = `Building mound`;
+          }
+        }
+
+        // Movement (cilia/paddle)
+        if (stats.counts.motile > 0 && o.energy > stats.maxEnergy * 0.34 && nextRand() < o.genome.traits.moveBias) {
+          let bestX = o.x;
+          let bestY = o.y;
+          let bestScore = -1e9;
+          const dirs = [[0,0],[1,0],[-1,0],[0,1],[0,-1]];
+          for (const [dx, dy] of dirs) {
+            const nx = o.x + dx;
+            const ny = o.y + dy;
+            if (nx < 0 || ny < 0 || nx >= GRID_W || ny >= GRID_H) continue;
+            const nc = cellAt(nx, ny);
+            let score = (nextRand() - 0.5) * 0.4;
+            if (stats.counts.solar > 0) score += nc.lastLight * 1.4 + Math.min(1.5, nc.soilWater) * 0.8;
+            if (stats.counts.uptake > 0) score += nc.soilNutrient * 1.2 + nc.soilWater * 0.6;
+            if (stats.counts.digest > 0) score += nc.detritus * 1.8;
+            score -= nc.lastBioCount * 0.35;
+            if (score > bestScore) {
+              bestScore = score;
+              bestX = nx;
+              bestY = ny;
+            }
+          }
+          if (bestX !== o.x || bestY !== o.y) {
+            const mCost = Math.min(o.energy, 0.055 + o.genome.modules.length * 0.012);
+            o.energy -= mCost;
+            c.heat += mCost;
+            state.budget.cumBioDissipated += mCost;
+            o.x = bestX;
+            o.y = bestY;
+            o.lastAction = `Swimming/crawling`;
+          }
+        }
+
+        // Reproduction
+        if (o.matter >= stats.buildMatter * 1.9 && o.energy >= stats.maxEnergy * 0.62 && o.water >= 0.45) {
+          if (state.organisms.length + newborn.length >= state.config.popCap) {
+            state.budget.capBlockedRepro += 1;
+          } else {
+            const mut = nextRand() < 0.22 ? mutateGenome(o.genome) : { genome: cloneGenome(o.genome), mutated: false };
+            const childStats = calcGenomeStats(mut.genome);
+            const childNeedMatter = childStats.buildMatter + 0.35;
+            if (o.matter > childNeedMatter + 0.85) {
+              const cx = Math.max(0, Math.min(GRID_W - 1, o.x + randInt(-1, 1)));
+              const cy = Math.max(0, Math.min(GRID_H - 1, o.y + randInt(-1, 1)));
+              const cWater = Math.min(o.water * 0.35, 0.85);
+              const cEnergy = Math.min(o.energy * 0.34, 2.4);
+              const spawnHeat = Math.min(o.energy - cEnergy, 0.22);
+
+              o.matter -= childNeedMatter;
+              o.water -= cWater;
+              o.energy -= (cEnergy + spawnHeat);
+              c.heat += spawnHeat;
+              state.budget.cumBioDissipated += spawnHeat;
+
+              const childLineage = mut.mutated && nextRand() < 0.25 ? state.nextLineageId++ : o.lineageId;
+              const childHue = mut.mutated ? (o.hue + randInt(-18, 18) + 360) % 360 : o.hue;
+              const child = {
+                id: state.nextOrgId++,
+                parentId: o.id,
+                lineageId: childLineage,
+                speciesName: classifyBodyName(mut.genome),
+                hue: childHue,
+                x: cx,
+                y: cy,
+                matter: childNeedMatter,
+                water: cWater,
+                energy: cEnergy,
+                age: 0,
+                dormant: false,
+                lastAction: `Born from #${o.id}`,
+                genome: mut.genome
+              };
+              newborn.push(child);
+              o.lastAction = `Reproduced (#${child.id})`;
+              if (mut.mutated && child.speciesName !== o.speciesName) {
+                addNotebookEntry(`#${o.id} budded mutated offspring #${child.id} (${child.speciesName}) at (${cx}, ${cy}).`);
+              }
+            }
+          }
+        }
+      }
+
+      // 6. Real two-way symbiotic exchange (Exchange Pore modules)
+      const activeOrgs = state.organisms.filter(o => !deadIds.has(o.id) && !o.dormant);
+      const symbionts = activeOrgs.filter(o => o.genome.modules.some(m => m.type === `symbiont`));
+
+      const existingByPair = new Map();
+      for (const l of state.links) {
+        if (!l.endedTick) {
+          const key = l.orgA < l.orgB ? `${l.orgA}:${l.orgB}` : `${l.orgB}:${l.orgA}`;
+          existingByPair.set(key, l);
+        }
+      }
+
+      for (let i = 0; i < symbionts.length; i++) {
+        const a = symbionts[i];
+        const aStats = calcGenomeStats(a.genome);
+        for (let j = i + 1; j < symbionts.length; j++) {
+          const b = symbionts[j];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist > 1.55) continue;
+
+          const bStats = calcGenomeStats(b.genome);
+          let eAB = 0, eBA = 0, mAB = 0, mBA = 0;
+          const cellMid = cellAt(a.x, a.y);
+
+          // Energy flow from surplus to need
+          const aERatio = a.energy / aStats.maxEnergy;
+          const bERatio = b.energy / bStats.maxEnergy;
+          if (aERatio > 0.55 && bERatio < 0.48 && aERatio - bERatio > 0.12) {
+            const amt = Math.min(0.24, a.energy * 0.2, bStats.maxEnergy - b.energy);
+            if (amt > 0.01) {
+              const tax = amt * 0.05;
+              a.energy -= amt;
+              b.energy += (amt - tax);
+              cellMid.heat += tax;
+              state.budget.cumBioDissipated += tax;
+              eAB = amt - tax;
+            }
+          } else if (bERatio > 0.55 && aERatio < 0.48 && bERatio - aERatio > 0.12) {
+            const amt = Math.min(0.24, b.energy * 0.2, aStats.maxEnergy - a.energy);
+            if (amt > 0.01) {
+              const tax = amt * 0.05;
+              b.energy -= amt;
+              a.energy += (amt - tax);
+              cellMid.heat += tax;
+              state.budget.cumBioDissipated += tax;
+              eBA = amt - tax;
+            }
+          }
+
+          // Matter flow from surplus to need
+          const aMRatio = a.matter / aStats.maxMatter;
+          const bMRatio = b.matter / bStats.maxMatter;
+          if (aMRatio > 0.55 && bMRatio < 0.50 && a.matter > aStats.buildMatter + 0.7) {
+            const amt = Math.min(0.11, a.matter - aStats.buildMatter - 0.3, bStats.maxMatter - b.matter);
+            if (amt > 0.005) {
+              a.matter -= amt;
+              b.matter += amt;
+              mAB = amt;
+            }
+          } else if (bMRatio > 0.55 && aMRatio < 0.50 && b.matter > bStats.buildMatter + 0.7) {
+            const amt = Math.min(0.11, b.matter - bStats.buildMatter - 0.3, aStats.maxMatter - a.matter);
+            if (amt > 0.005) {
+              b.matter -= amt;
+              a.matter += amt;
+              mBA = amt;
+            }
+          }
+
+          if (eAB > 0 || eBA > 0 || mAB > 0 || mBA > 0) {
+            const idA = Math.min(a.id, b.id);
+            const idB = Math.max(a.id, b.id);
+            const key = `${idA}:${idB}`;
+            let link = existingByPair.get(key);
+            if (!link && state.links.filter(l => !l.endedTick).length < state.config.linkCap) {
+              link = {
+                id: state.nextLinkId++,
+                orgA: idA,
+                orgB: idB,
+                createdTick: state.tick,
+                lastActiveTick: state.tick,
+                endedTick: null,
+                aToB_e: 0,
+                bToA_e: 0,
+                aToB_m: 0,
+                bToA_m: 0,
+                count: 0
+              };
+              state.links.push(link);
+              existingByPair.set(key, link);
+              addNotebookEntry(`Exchange link L${link.id} formed between #${idA} and #${idB}.`);
+            }
+            if (link) {
+              const flip = a.id !== idA;
+              link.aToB_e += flip ? eBA : eAB;
+              link.bToA_e += flip ? eAB : eBA;
+              link.aToB_m += flip ? mBA : mAB;
+              link.bToA_m += flip ? mAB : mBA;
+              link.lastActiveTick = state.tick;
+              link.count += 1;
+              a.lastAction = `Exchanging w/ #${b.id}`;
+              b.lastAction = `Exchanging w/ #${a.id}`;
+            }
+          }
+        }
+      }
+
+      // 7. Process deaths & deposit remaining matter/water/energy back into cell
+      if (deadIds.size > 0) {
+        const survivors = [];
+        for (const o of state.organisms) {
+          if (deadIds.has(o.id)) {
+            const c = cellAt(o.x, o.y);
+            c.detritus += o.matter;
+            const soilRoom = Math.max(0, c.soilCap - c.soilWater);
+            const toSoil = Math.min(o.water, soilRoom);
+            c.soilWater += toSoil;
+            c.surfaceWater += (o.water - toSoil);
+            c.heat += o.energy;
+            state.budget.cumBioDissipated += o.energy;
+          } else {
+            survivors.push(o);
+          }
+        }
+        state.organisms = survivors;
+      }
+
+      if (newborn.length > 0) {
+        for (const ch of newborn) state.organisms.push(ch);
+      }
+
+      // Update / expire links
+      const liveSet = new Set(state.organisms.map(o => o.id));
+      const orgMapNow = new Map(state.organisms.map(o => [o.id, o]));
+      for (const l of state.links) {
+        if (l.endedTick) continue;
+        if (!liveSet.has(l.orgA) || !liveSet.has(l.orgB)) {
+          l.endedTick = state.tick;
+          continue;
+        }
+        const oa = orgMapNow.get(l.orgA);
+        const ob = orgMapNow.get(l.orgB);
+        if (Math.hypot(oa.x - ob.x, oa.y - ob.y) > 2.2 || state.tick - l.lastActiveTick > 18) {
+          l.endedTick = state.tick;
+        }
+      }
+      // Keep only active links + last 30 ended links so state remains bounded
+      const activeLinks = state.links.filter(l => !l.endedTick);
+      const endedLinks = state.links.filter(l => l.endedTick).slice(-30);
+      state.links = activeLinks.concat(endedLinks);
+
+      if (state.tick % SAMPLE_EVERY === 0) {
+        recordHistorySample();
+      }
+    }
+
+    function recordHistorySample() {
+      const t = computeWorldTotals();
+      state.history.push({
+        tick: state.tick,
+        active: t.activeCount,
+        dormant: t.dormantCount,
+        links: state.links.filter(l => !l.endedTick).length,
+        bioMatter: Number(t.bioMatter.toFixed(2)),
+        soilNutrient: Number(t.soilNutrient.toFixed(2)),
+        detritus: Number(t.detritus.toFixed(2)),
+        structureMatter: Number(t.structureMatter.toFixed(2))
+      });
+      if (state.history.length > MAX_HISTORY) {
+        state.history.shift();
+      }
+    }
+
+    /* ----------------- Canvas Terrarium Renderer ----------------- */
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function renderTerrarium() {
+      const canvas = document.getElementById(`terrarium-canvas`);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext(`2d`);
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const cw = W / GRID_W;
+      const ch = H / GRID_H;
+
+      const yearPhase = (state.tick % SEASON_LEN) / SEASON_LEN;
+      const seasonalSun = 0.72 + 0.36 * Math.sin((yearPhase - 0.12) * Math.PI * 2);
+
+      // 1. Draw cells
+      for (let y = 0; y < GRID_H; y++) {
+        for (let x = 0; x < GRID_W; x++) {
+          const c = cellAt(x, y);
+          let fill = `#9a9e74`;
+
+          if (ui.overlay === `biome`) {
+            // Cozy organic blend from loam -> moss -> pond slate
+            const moist = Math.min(1, c.soilWater / c.soilCap);
+            const r = Math.round(176 - moist * 70 - c.elev * 12);
+            const g = Math.round(154 + moist * 10 - c.elev * 10);
+            const b = Math.round(112 + moist * 18 - c.elev * 14);
+            fill = `rgb(${r},${g},${b})`;
+          } else if (ui.overlay === `moisture`) {
+            const m = Math.min(1, (c.soilWater + c.surfaceWater) / 7.5);
+            const r = Math.round(218 - m * 170);
+            const g = Math.round(205 - m * 75);
+            const b = Math.round(176 + m * 30);
+            fill = `rgb(${r},${g},${b})`;
+          } else if (ui.overlay === `nutrient`) {
+            const n = Math.min(1, (c.soilNutrient + c.detritus * 0.6) / 4.2);
+            const r = Math.round(224 - n * 95);
+            const g = Math.round(212 - n * 125);
+            const b = Math.round(186 - n * 142);
+            fill = `rgb(${r},${g},${b})`;
+          } else if (ui.overlay === `thermal`) {
+            const t = Math.max(0, Math.min(1, (c.lastTemp - 10) / 14));
+            const r = Math.round(75 + t * 155);
+            const g = Math.round(115 + (0.5 - Math.abs(t - 0.5)) * 75);
+            const b = Math.round(150 - t * 95);
+            fill = `rgb(${r},${g},${b})`;
+          } else if (ui.overlay === `lineages`) {
+            fill = `rgb(230, 224, 211)`;
+          }
+
+          ctx.fillStyle = fill;
+          ctx.fillRect(x * cw, y * ch, cw + 0.6, ch + 0.6);
+
+          // Water overlay in Biome & Lineages
+          if ((ui.overlay === `biome` || ui.overlay === `lineages`) && c.surfaceWater > 0.08) {
+            const wAlpha = Math.min(0.86, 0.25 + c.surfaceWater * 0.22);
+            ctx.fillStyle = c.surfaceWater > 1.2 ? `rgba(48, 93, 104, ${wAlpha})` : `rgba(77, 129, 137, ${wAlpha})`;
+            ctx.fillRect(x * cw, y * ch, cw + 0.6, ch + 0.6);
+          }
+
+          // Built loaf-mound structure indicator
+          if (c.structureMatter > 0.15) {
+            ctx.fillStyle = `rgba(122, 107, 89, ${Math.min(0.85, 0.3 + c.structureMatter * 0.22)})`;
+            ctx.beginPath();
+            ctx.roundRect(x * cw + cw * 0.15, y * ch + ch * 0.55, cw * 0.7, ch * 0.32, 3);
+            ctx.fill();
+          }
+
+          // Subtle detritus flecks
+          if (ui.overlay === `biome` && c.detritus > 0.45) {
+            ctx.fillStyle = `rgba(110, 63, 12, 0.28)`;
+            ctx.fillRect(x * cw + cw * 0.2, y * ch + ch * 0.7, 2.5, 2.5);
+          }
+        }
+      }
+
+      // 2. Gentle seasonal dusk / light wash
+      if (ui.overlay === `biome`) {
+        if (seasonalSun < 0.65) {
+          const duskAlpha = (0.65 - seasonalSun) * 0.45;
+          ctx.fillStyle = `rgba(43, 58, 68, ${duskAlpha})`;
+          ctx.fillRect(0, 0, W, H);
+        } else if (seasonalSun > 0.92) {
+          ctx.fillStyle = `rgba(255, 232, 178, 0.09)`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+
+      // 3. Soft rain streaks when atmospheric vapor is high
+      if (state.atmosphereVapor > 255 && !ui.reducedMotion) {
+        const dropCount = Math.min(28, Math.floor((state.atmosphereVapor - 250) / 3));
+        ctx.strokeStyle = `rgba(216, 239, 224, 0.36)`;
+        ctx.lineWidth = 1;
+        const phase = (performance.now() * 0.18) % H;
+        for (let i = 0; i < dropCount; i++) {
+          const rx = ((i * 97 + state.tick * 13) % W);
+          const ry = ((i * 53 + phase) % H);
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 2, ry + 8);
+          ctx.stroke();
+        }
+      }
+
+      // 4. Inspectable Association Links (golden/teal exchange threads)
+      const orgMap = new Map(state.organisms.map(o => [o.id, o]));
+      for (const l of state.links) {
+        if (l.endedTick) continue;
+        const a = orgMap.get(l.orgA);
+        const b = orgMap.get(l.orgB);
+        if (!a || !b) continue;
+        const ax = (a.x + 0.5) * cw;
+        const ay = (a.y + 0.5) * ch;
+        const bx = (b.x + 0.5) * cw;
+        const by = (b.y + 0.5) * ch;
+
+        const isSel = ui.selectedLinkId === l.id;
+        ctx.strokeStyle = isSel ? `#eab464` : `rgba(108, 212, 194, 0.85)`;
+        ctx.lineWidth = isSel ? 3 : 2;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+      }
+
+      // 5. Modular Organisms
+      const bobNow = ui.reducedMotion ? 0 : performance.now() * 0.003;
+      for (const o of state.organisms) {
+        const cx = (o.x + 0.5) * cw;
+        const cy = (o.y + 0.5) * ch + (o.dormant || ui.reducedMotion ? 0 : Math.sin(bobNow + o.id) * 1.3);
+        const isSelected = ui.selectedOrgId === o.id;
+        const scale = Math.min(cw, ch) * 0.24;
+
+        // Selection halo
+        if (isSelected) {
+          ctx.strokeStyle = `#eab464`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.max(10, scale * 2.1), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Draw edges then modules
+        const mods = o.genome.modules;
+        if (o.dormant) {
+          // Curled spore loaf
+          ctx.fillStyle = `hsl(${o.hue}, 30%, 42%)`;
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.max(3.2, scale * 0.9), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = `#f2d4a7`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = `rgba(42, 48, 43, 0.55)`;
+          ctx.lineWidth = 1.2;
+          for (const [ia, ib] of o.genome.edges) {
+            const ma = mods[ia];
+            const mb = mods[ib];
+            if (!ma || !mb) continue;
+            ctx.beginPath();
+            ctx.moveTo(cx + ma.gx * scale, cy + ma.gy * scale);
+            ctx.lineTo(cx + mb.gx * scale, cy + mb.gy * scale);
+            ctx.stroke();
+          }
+
+          for (const m of mods) {
+            const mx = cx + m.gx * scale;
+            const my = cy + m.gy * scale;
+            let mColor = MODULE_DEFS[m.type]?.color || `#366948`;
+            if (ui.overlay === `lineages`) {
+              mColor = `hsl(${o.hue}, 62%, 44%)`;
+            }
+            ctx.fillStyle = mColor;
+            ctx.beginPath();
+            ctx.arc(mx, my, m.type === `core` ? Math.max(3.2, scale * 0.65) : Math.max(2.4, scale * 0.48), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // 6. Selected cell cursor
+      if (ui.selectedCell) {
+        ctx.strokeStyle = `rgba(250, 246, 239, 0.78)`;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(ui.selectedCell.x * cw + 1, ui.selectedCell.y * ch + 1, cw - 2, ch - 2);
+      }
+
+      // 7. Maurice! Optional decorative frog outside the glass at original pond coordinates (9, 11)
+      const mx = (POND_X + 0.5) * cw;
+      const my = (POND_Y + 0.5) * ch;
+      if (ui.visitMauriceTimer > 0) {
+        const pulse = 18 + (ui.reducedMotion ? 0 : Math.sin(performance.now() * 0.008) * 4);
+        ctx.strokeStyle = `#eab464`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(mx, my, pulse, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // Draw tiny cozy Maurice frog icon perched on a pebble at the edge of (9, 11)
+      const fx = mx - cw * 0.3;
+      const fy = my - ch * 0.25;
+      ctx.fillStyle = `#528a49`;
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, 6.5, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `#faf6ef`;
+      ctx.beginPath();
+      ctx.arc(fx - 2.5, fy - 3.5, 2, 0, Math.PI * 2);
+      ctx.arc(fx + 2.5, fy - 3.5, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `#2a302b`;
+      ctx.beginPath();
+      ctx.arc(fx - 2.5, fy - 3.5, 0.9, 0, Math.PI * 2);
+      ctx.arc(fx + 2.5, fy - 3.5, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    /* ----------------- UI Updates ----------------- */
+    function updateAllUI() {
+      const totals = computeWorldTotals();
+
+      // Season strip
+      const tickEl = document.getElementById(`stat-tick`);
+      if (tickEl) tickEl.textContent = String(state.tick);
+
+      const phaseIdx = Math.floor((state.tick % SEASON_LEN) / (SEASON_LEN / 12));
+      const phase = SEASON_PHASES[phaseIdx] || SEASON_PHASES[0];
+      const seasonEl = document.getElementById(`stat-season`);
+      if (seasonEl) seasonEl.textContent = phase.name;
+
+      const yearPhase = (state.tick % SEASON_LEN) / SEASON_LEN;
+      const sunPct = Math.round((0.72 + 0.36 * Math.sin((yearPhase - 0.12) * Math.PI * 2)) * 100);
+      const sunEl = document.getElementById(`stat-sun`);
+      if (sunEl) sunEl.textContent = `${sunPct}%`;
+
+      const popEl = document.getElementById(`stat-pop`);
+      if (popEl) popEl.textContent = String(state.organisms.length);
+      const capEl = document.getElementById(`stat-cap`);
+      if (capEl) capEl.textContent = String(state.config.popCap);
+
+      const activeLinks = state.links.filter(l => !l.endedTick);
+      const linksEl = document.getElementById(`stat-links`);
+      if (linksEl) linksEl.textContent = String(activeLinks.length);
+
+      // Update 12-cell phenology strip
+      const cellsContainer = document.getElementById(`season-cells`);
+      if (cellsContainer) {
+        cellsContainer.innerHTML = SEASON_PHASES.map((sp, i) => {
+          let cls = `season-cell`;
+          if (i === phaseIdx) cls += sp.type === `peak` ? ` is-peak` : ` is-prep`;
+          return `<span class="${cls}" title="${sp.name}">${sp.label}</span>`;
+        }).join(``);
+      }
+
+      // Conservation Snapshot
+      const expectedWater = state.budget.initialWater + state.budget.waterInterventions;
+      const waterDelta = totals.water - expectedWater;
+      const expectedMatter = state.budget.initialMatter + state.budget.matterInterventions;
+      const matterDelta = totals.matter - expectedMatter;
+      const expectedEnergy = state.budget.initialEnergy + state.budget.cumAbsorbed + state.budget.cumDetritusChem - state.budget.cumRadiatedOut;
+      const energyDelta = (totals.heat + totals.bioEnergy) - expectedEnergy;
+
+      setText(`snap-water`, `${totals.water.toFixed(1)} wU`);
+      setDeltaText(`snap-water-delta`, waterDelta, `wU`);
+      setText(`snap-matter`, `${totals.matter.toFixed(1)} mU`);
+      setDeltaText(`snap-matter-delta`, matterDelta, `mU`);
+      setDeltaText(`snap-energy-delta`, energyDelta, `eU`);
+
+      // Observatory Badges
+      setText(`obs-seed-badge`, String(state.seed));
+      setText(`obs-preset-badge`, PRESETS.find(p => p.id === state.presetId)?.name || state.presetId);
+
+      // Budget tables (only update when Observatory is open to save work)
+      const obs = document.getElementById(`observatory-details`);
+      if (obs && obs.open) {
+        renderBudgetTables(totals, waterDelta, matterDelta, energyDelta);
+        renderCharts();
+        renderNotebook();
+      }
+
+      renderInspector();
+    }
+
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function setDeltaText(id, val, unit) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = `${val >= 0 ? `+` : ``}${val.toFixed(4)} ${unit}`;
+      el.className = `kv-val ${Math.abs(val) < 0.01 ? `delta-ok` : `delta-warn`}`;
+    }
+
+    function renderBudgetTables(totals, waterDelta, matterDelta, energyDelta) {
+      const mb = document.getElementById(`matter-budget-body`);
+      if (mb) {
+        mb.innerHTML = `
+          <tr>
+            <td>Surface Water</td><td class="num">${totals.surfaceWater.toFixed(2)}</td>
+            <td>Soil Nutrient</td><td class="num">${totals.soilNutrient.toFixed(2)}</td>
+          </tr>
+          <tr>
+            <td>Soil Water</td><td class="num">${totals.soilWater.toFixed(2)}</td>
+            <td>Detritus</td><td class="num">${totals.detritus.toFixed(2)}</td>
+          </tr>
+          <tr>
+            <td>Organism Water</td><td class="num">${totals.bioWater.toFixed(2)}</td>
+            <td>Built Mounds</td><td class="num">${totals.structureMatter.toFixed(2)}</td>
+          </tr>
+          <tr>
+            <td>Atmosphere Vapor</td><td class="num">${totals.atmosphereVapor.toFixed(2)}</td>
+            <td>Living Biomass</td><td class="num">${totals.bioMatter.toFixed(2)}</td>
+          </tr>
+          <tr>
+            <td><strong>Total (Init + Int.)</strong></td>
+            <td class="num"><strong>${totals.water.toFixed(2)}</strong></td>
+            <td><strong>Total (Init + Int.)</strong></td>
+            <td class="num"><strong>${totals.matter.toFixed(2)}</strong></td>
+          </tr>
+          <tr>
+            <td>Reconciliation Δ</td>
+            <td class="num ${Math.abs(waterDelta) < 0.01 ? `delta-ok` : `delta-warn`}">${waterDelta.toFixed(4)}</td>
+            <td>Reconciliation Δ</td>
+            <td class="num ${Math.abs(matterDelta) < 0.01 ? `delta-ok` : `delta-warn`}">${matterDelta.toFixed(4)}</td>
+          </tr>
+        `;
+      }
+
+      const vegEl = document.getElementById(`veg-effect-readout`);
+      if (vegEl) {
+        const sT = state.metrics.shadedAvgTemp !== null ? `${state.metrics.shadedAvgTemp.toFixed(2)} °T (${state.metrics.shadedCount} cells)` : `None`;
+        const bT = state.metrics.bareAvgTemp !== null ? `${state.metrics.bareAvgTemp.toFixed(2)} °T (${state.metrics.bareCount} cells)` : `None`;
+        vegEl.textContent = `Shaded ${sT} vs Bare ${bT}`;
+      }
+      setText(`cap-blocked-readout`, String(state.budget.capBlockedRepro));
+
+      const eb = document.getElementById(`energy-budget-body`);
+      if (eb) {
+        eb.innerHTML = `
+          <tr><td>Incident Sunlight (Cumul.)</td><td class="num">${state.budget.cumIncident.toFixed(1)}</td><td>Enters planet</td></tr>
+          <tr><td>Reflected by Albedo (Cumul.)</td><td class="num">−${state.budget.cumReflected.toFixed(1)}</td><td>Leaves before capture</td></tr>
+          <tr><td>Absorbed Solar (Cumul.)</td><td class="num">+${state.budget.cumAbsorbed.toFixed(1)}</td><td>Thermal / Photo input</td></tr>
+          <tr><td>Detritus Chem. Released</td><td class="num">+${state.budget.cumDetritusChem.toFixed(1)}</td><td>Digestion energy</td></tr>
+          <tr><td>Outgoing Radiation (Cumul.)</td><td class="num">−${state.budget.cumRadiatedOut.toFixed(1)}</td><td>Leaves to space</td></tr>
+          <tr><td>Tracked Heat Store (Now)</td><td class="num">${totals.heat.toFixed(1)}</td><td>Soil &amp; pond heat</td></tr>
+          <tr><td>Bio Chemical Store (Now)</td><td class="num">${totals.bioEnergy.toFixed(1)}</td><td>Living organism reserves</td></tr>
+          <tr><td><strong>Boundary Reconciliation Δ</strong></td><td class="num ${Math.abs(energyDelta) < 0.05 ? `delta-ok` : `delta-warn`}"><strong>${energyDelta.toFixed(4)}</strong></td><td>Open-system balance</td></tr>
+        `;
+      }
+    }
+
+    function renderInspector() {
+      const box = document.getElementById(`inspector-content`);
+      if (!box) return;
+
+      document.getElementById(`tab-org`)?.classList.toggle(`is-active`, ui.inspectorMode === `organism`);
+      document.getElementById(`tab-cell`)?.classList.toggle(`is-active`, ui.inspectorMode === `cell`);
+      document.getElementById(`tab-link`)?.classList.toggle(`is-active`, ui.inspectorMode === `link`);
+
+      if (ui.inspectorMode === `organism`) {
+        const org = state.organisms.find(o => o.id === ui.selectedOrgId) || state.organisms[0];
+        if (!org) {
+          box.innerHTML = `<h2 class="card-title">No Living Organisms</h2><p class="muted">All lineages are currently extinct. Use an intervention or reset the seed to re-seed life.</p>`;
+          return;
+        }
+        ui.selectedOrgId = org.id;
+        const stats = calcGenomeStats(org.genome);
+        const orgLinks = state.links.filter(l => !l.endedTick && (l.orgA === org.id || l.orgB === org.id));
+
+        const modSvg = buildBodyGraphSvg(org);
+        const modBadges = org.genome.modules.map(m => {
+          const d = MODULE_DEFS[m.type];
+          return `<span class="tag is-green" title="${d.desc}">${d.short} · ${d.label}</span>`;
+        }).join(``);
+
+        box.innerHTML = `
+          <div>
+            <span class="field-label">Organism #${org.id} · Lineage L${org.lineageId}</span>
+            <h2 class="card-title">${org.speciesName}</h2>
+            <p class="muted">${org.dormant ? `Dormant spore` : org.lastAction} · Cell (${org.x}, ${org.y})</p>
+          </div>
+          <div class="body-graph-box">
+            <span class="field-label">Inherited Modular Body (${org.genome.modules.length}/8 modules)</span>
+            ${modSvg}
+            <div class="module-chips">${modBadges}</div>
+          </div>
+          <div class="kv-list">
+            <div class="kv-row"><span class="kv-key">Matter Store</span><span class="kv-val">${org.matter.toFixed(2)} / ${stats.maxMatter.toFixed(1)} mU</span></div>
+            <div class="kv-row"><span class="kv-key">Water Store</span><span class="kv-val">${org.water.toFixed(2)} / ${stats.maxWater.toFixed(1)} wU</span></div>
+            <div class="kv-row"><span class="kv-key">Energy Store</span><span class="kv-val">${org.energy.toFixed(2)} / ${stats.maxEnergy.toFixed(1)} eU</span></div>
+            <div class="kv-row"><span class="kv-key">Upkeep Cost</span><span class="kv-val">${stats.upkeep.toFixed(3)} eU/tick</span></div>
+            <div class="kv-row"><span class="kv-key">Age / Parent</span><span class="kv-val">${org.age} ticks · ${org.parentId ? `#${org.parentId}` : `Founder`}</span></div>
+            <div class="kv-row"><span class="kv-key">Active Exchange Links</span><span class="kv-val">${orgLinks.length}</span></div>
+          </div>
+          ${orgLinks.length > 0 ? `<button type="button" class="btn btn-sm" onclick="inspectLink(${orgLinks[0].id})">Inspect Partner Link L${orgLinks[0].id}</button>` : ``}
+        `;
+      } else if (ui.inspectorMode === `cell`) {
+        const sc = ui.selectedCell || { x: POND_X, y: POND_Y };
+        const c = cellAt(sc.x, sc.y);
+        const locals = state.organisms.filter(o => o.x === sc.x && o.y === sc.y);
+        const isPondOrigin = sc.x === POND_X && sc.y === POND_Y;
+
+        box.innerHTML = `
+          <div>
+            <span class="field-label">Grid Cell (${sc.x}, ${sc.y})${isPondOrigin ? ` · Maurice’s Lookout` : ``}</span>
+            <h2 class="card-title">${c.surfaceWater > 0.6 ? `Pond Basin` : (c.elev > 0.65 ? `Sunny Rise` : `Mossy Loam`)}</h2>
+            <p class="muted">${isPondOrigin ? `Maurice sits comfortably just outside the glass watching these coordinates.` : `Elevation ${c.elev.toFixed(2)} · Shade ${Math.round(c.lastShade * 100)}%`}</p>
+          </div>
+          <div class="kv-list">
+            <div class="kv-row"><span class="kv-key">Surface Water</span><span class="kv-val">${c.surfaceWater.toFixed(2)} wU</span></div>
+            <div class="kv-row"><span class="kv-key">Soil Water / Cap</span><span class="kv-val">${c.soilWater.toFixed(2)} / ${c.soilCap.toFixed(1)} wU</span></div>
+            <div class="kv-row"><span class="kv-key">Soil Nutrient</span><span class="kv-val">${c.soilNutrient.toFixed(2)} mU</span></div>
+            <div class="kv-row"><span class="kv-key">Detritus</span><span class="kv-val">${c.detritus.toFixed(2)} mU</span></div>
+            <div class="kv-row"><span class="kv-key">Built Mound Matter</span><span class="kv-val">${c.structureMatter.toFixed(2)} mU</span></div>
+            <div class="kv-row"><span class="kv-key">Temperature / Light</span><span class="kv-val">${c.lastTemp.toFixed(1)} °T · ${c.lastLight.toFixed(2)} eU</span></div>
+            <div class="kv-row"><span class="kv-key">Local Organisms</span><span class="kv-val">${locals.length}</span></div>
+          </div>
+          ${locals.length > 0 ? `<button type="button" class="btn btn-sm" onclick="inspectOrganism(${locals[0].id})">Inspect Resident #${locals[0].id}</button>` : ``}
+        `;
+      } else {
+        const link = state.links.find(l => l.id === ui.selectedLinkId) || state.links[0];
+        if (!link) {
+          box.innerHTML = `
+            <h2 class="card-title">No Exchange Links Yet</h2>
+            <p class="muted">Organisms with Exchange Pore (SY) modules form inspectable two-way links when sharing surplus energy or matter with neighbors.</p>
+          `;
+          return;
+        }
+        ui.selectedLinkId = link.id;
+        box.innerHTML = `
+          <div>
+            <span class="field-label">Association Link L${link.id} · ${link.endedTick ? `Ended @ tick ${link.endedTick}` : `Active`}</span>
+            <h2 class="card-title">#${link.orgA} ↔ #${link.orgB}</h2>
+            <p class="muted">Formed tick ${link.createdTick} · ${link.count} measured transfers</p>
+          </div>
+          <div class="kv-list">
+            <div class="kv-row"><span class="kv-key">#${link.orgA} → #${link.orgB} Energy</span><span class="kv-val">${link.aToB_e.toFixed(2)} eU</span></div>
+            <div class="kv-row"><span class="kv-key">#${link.orgB} → #${link.orgA} Energy</span><span class="kv-val">${link.bToA_e.toFixed(2)} eU</span></div>
+            <div class="kv-row"><span class="kv-key">#${link.orgA} → #${link.orgB} Matter</span><span class="kv-val">${link.aToB_m.toFixed(2)} mU</span></div>
+            <div class="kv-row"><span class="kv-key">#${link.orgB} → #${link.orgA} Matter</span><span class="kv-val">${link.bToA_m.toFixed(2)} mU</span></div>
+          </div>
+          <p class="muted" style="font-size: 0.82rem;">Every transfer debits donor stores and credits partner stores (with 5% thermal transfer cost). Attachment/fusion is not implemented.</p>
+        `;
+      }
+    }
+
+    function buildBodyGraphSvg(org) {
+      const mods = org.genome.modules;
+      const cx = 130;
+      const cy = 68;
+      const step = 30;
+      let edgesSvg = ``;
+      for (const [ia, ib] of org.genome.edges) {
+        const a = mods[ia];
+        const b = mods[ib];
+        if (!a || !b) continue;
+        edgesSvg += `<line x1="${cx + a.gx * step}" y1="${cy + a.gy * step}" x2="${cx + b.gx * step}" y2="${cy + b.gy * step}" stroke="#5c635c" stroke-width="2.5"/>`;
+      }
+      let nodesSvg = ``;
+      for (const m of mods) {
+        const def = MODULE_DEFS[m.type];
+        const x = cx + m.gx * step;
+        const y = cy + m.gy * step;
+        nodesSvg += `<circle cx="${x}" cy="${y}" r="11" fill="${def.color}" stroke="#faf6ef" stroke-width="2"/>`;
+        nodesSvg += `<text x="${x}" y="${y + 3.5}" text-anchor="middle" fill="#ffffff" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600">${def.short}</text>`;
+      }
+      return `<svg id="body-graph-svg" viewBox="0 0 260 136" aria-hidden="true">${edgesSvg}${nodesSvg}</svg>`;
+    }
+
+    function renderCharts() {
+      drawLineChart(`chart-pop`, state.history, [
+        { key: `active`, color: getCssVar(`--data-1`) || `#366948` },
+        { key: `dormant`, color: getCssVar(`--data-2`) || `#8f5822` },
+        { key: `links`, color: getCssVar(`--data-4`) || `#4b6b78` }
+      ]);
+      drawLineChart(`chart-matter`, state.history, [
+        { key: `bioMatter`, color: getCssVar(`--data-1`) || `#366948` },
+        { key: `soilNutrient`, color: getCssVar(`--data-2`) || `#8f5822` },
+        { key: `detritus`, color: getCssVar(`--data-3`) || `#a85438` },
+        { key: `structureMatter`, color: getCssVar(`--data-4`) || `#4b6b78` }
+      ]);
+    }
+
+    function drawLineChart(svgId, data, series) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      if (!data || data.length < 2) {
+        svg.innerHTML = `<text x="230" y="95" text-anchor="middle" fill="#5c635c" font-family="Geist Mono, monospace" font-size="11">Collecting samples (every 10 ticks)…</text>`;
+        return;
+      }
+      const W = 460, H = 190, padL = 38, padR = 14, padT = 16, padB = 24;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      let maxVal = 1;
+      for (const row of data) {
+        for (const s of series) {
+          if (row[s.key] > maxVal) maxVal = row[s.key];
+        }
+      }
+      maxVal = Math.ceil(maxVal * 1.1);
+
+      let out = ``;
+      for (let g = 0; g <= 3; g++) {
+        const y = padT + (plotH * g) / 3;
+        const val = Math.round(maxVal * (1 - g / 3));
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#cbc5b8" stroke-width="1"/>`;
+        out += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" fill="#5c635c" font-family="Geist Mono, monospace" font-size="9">${val}</text>`;
+      }
+
+      for (const s of series) {
+        const pts = data.map((row, idx) => {
+          const x = padL + (idx / (data.length - 1)) * plotW;
+          const y = padT + plotH - (row[s.key] / maxVal) * plotH;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(` `);
+        out += `<polyline fill="none" stroke="${s.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>`;
+      }
+
+      const tStart = data[0].tick;
+      const tEnd = data[data.length - 1].tick;
+      out += `<text x="${padL}" y="${H - 6}" fill="#5c635c" font-family="Geist Mono, monospace" font-size="9">t=${tStart}</text>`;
+      out += `<text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="#5c635c" font-family="Geist Mono, monospace" font-size="9">t=${tEnd}</text>`;
+      svg.innerHTML = out;
+    }
+
+    function renderNotebook() {
+      const feed = document.getElementById(`notebook-feed`);
+      if (!feed) return;
+      feed.innerHTML = state.notebook.map(entry => `
+        <div class="notebook-entry ${entry.isIntervention ? `is-intervention` : ``}">
+          <span class="notebook-tick">[t=${entry.tick}]</span>${entry.text}
+        </div>
+      `).join(``);
+    }
+
+    function renderPresetGrid() {
+      const grid = document.getElementById(`preset-grid`);
+      if (!grid) return;
+      grid.innerHTML = PRESETS.map(p => `
+        <button type="button" class="preset-card ${state.presetId === p.id ? `is-active` : ``}" onclick="loadPreset('${p.id}')">
+          <span class="preset-name">${p.name}</span>
+          <span class="preset-desc">${p.desc}</span>
+          <span class="mono-stat">Seed ${p.seed}</span>
+        </button>
+      `).join(``);
+    }
+
+    /* ----------------- Interactive Controls (Hoisted) ----------------- */
+    function togglePlay() {
+      ui.running = !ui.running;
+      const btn = document.getElementById(`btn-play-pause`);
+      if (btn) btn.textContent = ui.running ? `Pause` : `Play`;
+      schedulePersistState();
+    }
+
+    function stepOnce(n) {
+      ui.running = false;
+      const btn = document.getElementById(`btn-play-pause`);
+      if (btn) btn.textContent = `Play`;
+      for (let i = 0; i < n; i++) stepSimulation();
+      updateAllUI();
+      renderTerrarium();
+      schedulePersistState();
+    }
+
+    function setSpeed(val) {
+      ui.speed = Math.max(0.5, Math.min(4, Number(val) || 1));
+    }
+
+    function setOverlay(mode) {
+      ui.overlay = mode;
+      document.querySelectorAll(`[data-overlay]`).forEach(el => {
+        el.classList.toggle(`is-active`, el.dataset.overlay === mode);
+      });
+      const descEl = document.getElementById(`legend-desc`);
+      const swEl = document.getElementById(`legend-swatches`);
+      if (descEl && swEl) {
+        if (mode === `moisture`) {
+          descEl.textContent = `Moisture overlay: total surface + soil water per cell (0 to 7.5+ wU).`;
+          swEl.innerHTML = `Dry <span class="legend-swatch" style="background-color: var(--surface-container-high);"></span> → Wet <span class="legend-swatch" style="background-color: var(--pond-deep);"></span>`;
+        } else if (mode === `nutrient`) {
+          descEl.textContent = `Nutrient overlay: dissolved soil nutrient & detritus density (0 to 4.2+ mU).`;
+          swEl.innerHTML = `Low <span class="legend-swatch" style="background-color: var(--surface-container-low);"></span> → Rich <span class="legend-swatch" style="background-color: var(--tertiary);"></span>`;
+        } else if (mode === `thermal`) {
+          descEl.textContent = `Thermal overlay: cell temperature index (10 to 24 °T). Pond water buffers swings.`;
+          swEl.innerHTML = `Cool <span class="legend-swatch" style="background-color: var(--data-4);"></span> → Warm <span class="legend-swatch" style="background-color: var(--data-3);"></span>`;
+        } else if (mode === `lineages`) {
+          descEl.textContent = `Lineages overlay: organisms tinted by inherited lineage ID over neutral loam.`;
+          swEl.innerHTML = `Each hue tracks descent from a distinct founder or major mutation.`;
+        } else {
+          descEl.textContent = `Biome view: pond basin, mossy wetlands, sunny rise, built mounds, and modular organisms.`;
+          swEl.innerHTML = ``;
+        }
+      }
+      renderTerrarium();
+    }
+
+    function toggleLoafMode() {
+      ui.loafMode = !ui.loafMode;
+      document.getElementById(`workspace-grid`)?.classList.toggle(`is-loaf-mode`, ui.loafMode);
+      document.getElementById(`observatory-details`)?.classList.toggle(`is-hidden`, ui.loafMode);
+      const btn = document.getElementById(`btn-loaf-mode`);
+      if (btn) {
+        btn.textContent = ui.loafMode ? `Exit Loaf Mode` : `Loaf Mode`;
+        btn.classList.toggle(`is-active`, ui.loafMode);
+      }
+      renderTerrarium();
+    }
+
+    function toggleReducedMotion() {
+      ui.reducedMotion = !ui.reducedMotion;
+      const btn = document.getElementById(`btn-reduced-motion`);
+      if (btn) {
+        btn.textContent = ui.reducedMotion ? `Motion: Reduced` : `Motion: Smooth`;
+        btn.classList.toggle(`is-active`, ui.reducedMotion);
+      }
+      renderTerrarium();
+    }
+
+    function visitMaurice() {
+      ui.selectedCell = { x: POND_X, y: POND_Y };
+      ui.visitMauriceTimer = 180;
+      if (!ui.loafMode) {
+        ui.inspectorMode = `cell`;
+        renderInspector();
+      }
+      const banner = document.getElementById(`maurice-banner`);
+      if (banner) {
+        const pondCell = cellAt(POND_X, POND_Y);
+        banner.textContent = `Maurice watches calmly outside the glass at (${POND_X}, ${POND_Y}) — Pond surface: ${pondCell.surfaceWater.toFixed(2)} wU.`;
+        banner.classList.remove(`is-hidden`);
+      }
+      renderTerrarium();
+    }
+
+    function setInspectorMode(mode) {
+      ui.inspectorMode = mode;
+      renderInspector();
+    }
+
+    function inspectOrganism(id) {
+      ui.selectedOrgId = id;
+      ui.inspectorMode = `organism`;
+      renderInspector();
+      renderTerrarium();
+    }
+
+    function inspectLink(id) {
+      ui.selectedLinkId = id;
+      ui.inspectorMode = `link`;
+      renderInspector();
+      renderTerrarium();
+    }
+
+    function loadPreset(presetId) {
+      const p = PRESETS.find(x => x.id === presetId) || PRESETS[0];
+      const seedIn = document.getElementById(`custom-seed-input`);
+      if (seedIn) seedIn.value = String(p.seed);
+      createEmptyWorld(p.id, p.seed);
+      renderPresetGrid();
+      updateAllUI();
+      renderTerrarium();
+      schedulePersistState();
+    }
+
+    function resetCurrentPreset() {
+      createEmptyWorld(state.presetId, state.seed);
+      renderPresetGrid();
+      updateAllUI();
+      renderTerrarium();
+      schedulePersistState();
+    }
+
+    function applyCustomSeed() {
+      const seedIn = document.getElementById(`custom-seed-input`);
+      const s = Math.max(1, Math.min(2147483647, parseInt(seedIn?.value, 10) || 4201));
+      if (seedIn) seedIn.value = String(s);
+      createEmptyWorld(state.presetId, s);
+      renderPresetGrid();
+      updateAllUI();
+      renderTerrarium();
+      schedulePersistState();
+    }
+
+    /* ----------------- Explicit Logged Interventions ----------------- */
+    function showInterventionMsg(msg) {
+      const el = document.getElementById(`intervention-feedback`);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove(`is-hidden`);
+    }
+
+    function interveneRain() {
+      const amount = 45.0;
+      state.atmosphereVapor += amount;
+      state.budget.waterInterventions += amount;
+      addNotebookEntry(`Intervention: Added +${amount} wU atmospheric vapor (Rain Shower).`, true);
+      showInterventionMsg(`Added +45.0 wU to atmospheric vapor (logged in water ledger).`);
+      updateAllUI();
+      schedulePersistState();
+    }
+
+    function interveneCompost() {
+      const amount = 24.0;
+      const share = amount / 12;
+      for (let i = 0; i < 12; i++) {
+        const cx = Math.max(0, Math.min(GRID_W - 1, POND_X + (i % 4) - 1));
+        const cy = Math.max(0, Math.min(GRID_H - 1, POND_Y + Math.floor(i / 4) - 1));
+        cellAt(cx, cy).detritus += share;
+      }
+      state.budget.matterInterventions += amount;
+      addNotebookEntry(`Intervention: Dusted +${amount} mU detritus around pond basin.`, true);
+      showInterventionMsg(`Added +24.0 mU detritus around the pond (logged in matter ledger).`);
+      updateAllUI();
+      renderTerrarium();
+      schedulePersistState();
+    }
+
+    function interveneDrought() {
+      const removed = state.atmosphereVapor * 0.5;
+      state.atmosphereVapor -= removed;
+      state.budget.waterInterventions -= removed;
+      addNotebookEntry(`Intervention: Controlled drought removed −${removed.toFixed(1)} wU vapor.`, true);
+      showInterventionMsg(`Removed ${removed.toFixed(1)} wU from atmosphere vapor (logged in water ledger).`);
+      updateAllUI();
+      schedulePersistState();
+    }
+
+    function interveneDropOrganism(kind) {
+      if (state.organisms.length >= state.config.popCap) {
+        showInterventionMsg(`Population cap (${state.config.popCap}) reached; cannot drop new organism.`);
+        return;
+      }
+      if (kind === `potato`) {
+        const g = makeGenome([`core`, `solar`, `solar`, `store`, `uptake`], { dormancyTemp: 11.8 });
+        const org = spawnSeedOrganism(POND_X + 2, POND_Y, g, 96);
+        state.budget.matterInterventions += org.matter;
+        state.budget.waterInterventions += org.water;
+        state.budget.initialEnergy += org.energy;
+        addNotebookEntry(`Intervention: Dropped Solar Potato #${org.id} (+${org.matter.toFixed(1)} mU, +${org.water.toFixed(1)} wU).`, true);
+        showInterventionMsg(`Dropped Solar Potato #${org.id} with explicit matter/water ledger credit.`);
+        ui.selectedOrgId = org.id;
+      } else {
+        if (state.organisms.length + 2 > state.config.popCap) {
+          showInterventionMsg(`Population cap (${state.config.popCap}) reached; need 2 free slots.`);
+          return;
+        }
+        const gA = makeGenome([`core`, `solar`, `solar`, `symbiont`, `store`], { shareBias: 0.85 });
+        const gB = makeGenome([`core`, `uptake`, `digest`, `symbiont`, `store`], { shareBias: 0.85 });
+        const a = spawnSeedOrganism(14, 10, gA, 145);
+        const b = spawnSeedOrganism(15, 10, gB, 32);
+        state.budget.matterInterventions += (a.matter + b.matter);
+        state.budget.waterInterventions += (a.water + b.water);
+        state.budget.initialEnergy += (a.energy + b.energy);
+        addNotebookEntry(`Intervention: Dropped exchange pair #${a.id} & #${b.id} (+${(a.matter + b.matter).toFixed(1)} mU).`, true);
+        showInterventionMsg(`Dropped Exchange Pair #${a.id} & #${b.id} at (14–15, 10).`);
+        ui.selectedOrgId = a.id;
+      }
+      updateAllUI();
+      renderTerrarium();
+      schedulePersistState();
+    }
+
+    function interveneToggleVeg() {
+      state.config.vegEffectsEnabled = !state.config.vegEffectsEnabled;
+      const btn = document.getElementById(`btn-veg-toggle`);
+      if (btn) btn.textContent = `Veg Shade/Transp: ${state.config.vegEffectsEnabled ? `ON` : `OFF`}`;
+      addNotebookEntry(`Intervention: Toggled vegetation shade & transpiration ${state.config.vegEffectsEnabled ? `ON` : `OFF`}.`, true);
+      showInterventionMsg(`Vegetation shade & transpiration is now ${state.config.vegEffectsEnabled ? `ON` : `OFF`}. Watch shaded vs. bare temperature!`);
+      updateAllUI();
+      schedulePersistState();
+    }
+
+    /* ----------------- Canvas Click / Touch Selection ----------------- */
+    function handleCanvasClick(evt) {
+      const canvas = document.getElementById(`terrarium-canvas`);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = evt.clientX - rect.left;
+      const py = evt.clientY - rect.top;
+      const gx = Math.max(0, Math.min(GRID_W - 1, Math.floor((px / rect.width) * GRID_W)));
+      const gy = Math.max(0, Math.min(GRID_H - 1, Math.floor((py / rect.height) * GRID_H)));
+
+      ui.selectedCell = { x: gx, y: gy };
+
+      // Check closest organism within 18px
+      const cw = rect.width / GRID_W;
+      const ch = rect.height / GRID_H;
+      let bestOrg = null;
+      let bestDist = 20;
+      for (const o of state.organisms) {
+        const ox = (o.x + 0.5) * cw;
+        const oy = (o.y + 0.5) * ch;
+        const d = Math.hypot(px - ox, py - oy);
+        if (d < bestDist) {
+          bestDist = d;
+          bestOrg = o;
+        }
+      }
+      if (bestOrg) {
+        ui.selectedOrgId = bestOrg.id;
+        ui.inspectorMode = `organism`;
+      } else {
+        // Check closest active link midpoint
+        const orgMap = new Map(state.organisms.map(o => [o.id, o]));
+        let bestLink = null;
+        let bestLDist = 14;
+        for (const l of state.links) {
+          if (l.endedTick) continue;
+          const a = orgMap.get(l.orgA);
+          const b = orgMap.get(l.orgB);
+          if (!a || !b) continue;
+          const mx = ((a.x + b.x + 1) * 0.5) * cw;
+          const my = ((a.y + b.y + 1) * 0.5) * ch;
+          const d = Math.hypot(px - mx, py - my);
+          if (d < bestLDist) {
+            bestLDist = d;
+            bestLink = l;
+          }
+        }
+        if (bestLink) {
+          ui.selectedLinkId = bestLink.id;
+          ui.inspectorMode = `link`;
+        } else {
+          ui.inspectorMode = `cell`;
+        }
+      }
+
+      if (!ui.loafMode) renderInspector();
+      renderTerrarium();
+    }
+
+    /* ----------------- Export / Import & Persistence ----------------- */
+    function exportCheckpoint() {
+      const jsonStr = JSON.stringify(state, null, 2);
+      const filename = `maurice-planet-${state.presetId}-t${state.tick}.json`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: jsonStr,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename
+        });
+      } else {
+        const blob = new Blob([jsonStr], { type: `application/json` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      setCheckpointStatus(`Exported full deterministic checkpoint (${filename}).`, false);
+    }
+
+    function exportHistoryCsv() {
+      const header = `tick,active,dormant,links,bioMatter,soilNutrient,detritus,structureMatter\n`;
+      const rows = state.history.map(h =>
+        `${h.tick},${h.active},${h.dormant},${h.links},${h.bioMatter},${h.soilNutrient},${h.detritus},${h.structureMatter}`
+      ).join(`\n`);
+      const csv = header + rows;
+      const filename = `maurice-history-${state.presetId}-t${state.tick}.csv`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename
+        });
+      } else {
+        const blob = new Blob([csv], { type: `text/csv` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      setCheckpointStatus(`Exported ${state.history.length} sampled rows to ${filename}.`, false);
+    }
+
+    function importCheckpointFile(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(String(ev.target?.result || ``));
+          if (!validateCheckpoint(parsed)) {
+            setCheckpointStatus(`Invalid checkpoint structure: missing grid, organisms, budget, or version mismatch.`, true);
+            return;
+          }
+          state = parsed;
+          const seedIn = document.getElementById(`custom-seed-input`);
+          if (seedIn) seedIn.value = String(state.seed);
+          renderPresetGrid();
+          updateAllUI();
+          renderTerrarium();
+          schedulePersistState();
+          setCheckpointStatus(`Restored checkpoint at tick ${state.tick} (seed ${state.seed}).`, false);
+        } catch (err) {
+          setCheckpointStatus(`Could not parse JSON checkpoint file.`, true);
+        }
+      };
+      reader.readAsText(file);
+      input.value = ``;
+    }
+
+    function validateCheckpoint(obj) {
+      return Boolean(
+        obj &&
+        obj.version === `vestigia.maurice_planet.v1` &&
+        Array.isArray(obj.cells) && obj.cells.length === GRID_W * GRID_H &&
+        Array.isArray(obj.organisms) &&
+        Array.isArray(obj.links) &&
+        obj.budget && typeof obj.rngState === `number` && typeof obj.tick === `number`
+      );
+    }
+
+    function setCheckpointStatus(msg, isErr) {
+      const el = document.getElementById(`checkpoint-status`);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove(`is-hidden`);
+      el.classList.toggle(`is-error`, Boolean(isErr));
+    }
+
+    function compactStateForPersistence() {
+      // Round cell floats to keep JSON compact (< 80 KiB, well under 256 KiB shim limit)
+      return {
+        version: state.version,
+        presetId: state.presetId,
+        seed: state.seed,
+        rngState: state.rngState,
+        tick: state.tick,
+        nextOrgId: state.nextOrgId,
+        nextLineageId: state.nextLineageId,
+        nextLinkId: state.nextLinkId,
+        atmosphereVapor: Number(state.atmosphereVapor.toFixed(4)),
+        config: state.config,
+        budget: state.budget,
+        metrics: state.metrics,
+        cells: state.cells.map(c => ({
+          x: c.x, y: c.y,
+          elev: Number(c.elev.toFixed(4)),
+          soilCap: Number(c.soilCap.toFixed(4)),
+          surfaceWater: Number(c.surfaceWater.toFixed(4)),
+          soilWater: Number(c.soilWater.toFixed(4)),
+          soilNutrient: Number(c.soilNutrient.toFixed(4)),
+          detritus: Number(c.detritus.toFixed(4)),
+          structureMatter: Number(c.structureMatter.toFixed(4)),
+          heat: Number(c.heat.toFixed(4)),
+          lastLight: Number(c.lastLight.toFixed(4)),
+          lastShade: Number(c.lastShade.toFixed(4)),
+          lastTemp: Number(c.lastTemp.toFixed(4)),
+          lastBioCount: c.lastBioCount
+        })),
+        organisms: state.organisms,
+        links: state.links,
+        history: state.history.slice(-120),
+        notebook: state.notebook.slice(0, 40),
+        uiRunning: ui.running
+      };
+    }
+
+    function schedulePersistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      clearTimeout(ui.saveDebounce);
+      ui.saveDebounce = setTimeout(async () => {
+        try {
+          await window.notebookAppApi.setAppState(compactStateForPersistence());
+        } catch (e) {
+          // Non-fatal persistence failure
+        }
+      }, 300);
+    }
+
+    /* ----------------- Main Animation Loop ----------------- */
+    function mainLoop(ts) {
+      if (!ui.lastFrameTime) ui.lastFrameTime = ts;
+      const dt = Math.min(0.1, (ts - ui.lastFrameTime) / 1000);
+      ui.lastFrameTime = ts;
+
+      if (ui.running) {
+        const ticksPerSec = 4.5 * ui.speed;
+        ui.tickAccumulator += dt * ticksPerSec;
+        let steps = 0;
+        while (ui.tickAccumulator >= 1 && steps < 6) {
+          stepSimulation();
+          ui.tickAccumulator -= 1;
+          steps++;
+        }
+        if (steps > 0) {
+          updateAllUI();
+          if (state.tick % 40 === 0) schedulePersistState();
+        }
+      }
+
+      if (ui.visitMauriceTimer > 0) {
+        ui.visitMauriceTimer--;
+        if (ui.visitMauriceTimer === 0) {
+          document.getElementById(`maurice-banner`)?.classList.add(`is-hidden`);
+        }
+      }
+
+      renderTerrarium();
+      ui.animFrameId = requestAnimationFrame(mainLoop);
+    }
+
+    /* ----------------- Boot ----------------- */
+    async function boot() {
+      if (window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches) {
+        ui.reducedMotion = true;
+        const btn = document.getElementById(`btn-reduced-motion`);
+        if (btn) {
+          btn.textContent = `Motion: Reduced`;
+          btn.classList.add(`is-active`);
+        }
+      }
+
+      let restored = false;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (validateCheckpoint(saved)) {
+            state = saved;
+            if (typeof saved.uiRunning === `boolean`) {
+              ui.running = saved.uiRunning;
+              const playBtn = document.getElementById(`btn-play-pause`);
+              if (playBtn) playBtn.textContent = ui.running ? `Pause` : `Play`;
+            }
+            restored = true;
+          }
+        } catch (e) {
+          restored = false;
+        }
+      }
+
+      if (!restored) {
+        createEmptyWorld(`pond`, 4201);
+        // Advance 12 warm-up ticks so initial pond life has active interactions immediately
+        for (let i = 0; i < 12; i++) stepSimulation();
+      }
+
+      const seedIn = document.getElementById(`custom-seed-input`);
+      if (seedIn) seedIn.value = String(state.seed);
+      const vegBtn = document.getElementById(`btn-veg-toggle`);
+      if (vegBtn) vegBtn.textContent = `Veg Shade/Transp: ${state.config.vegEffectsEnabled ? `ON` : `OFF`}`;
+
+      const canvas = document.getElementById(`terrarium-canvas`);
+      if (canvas) {
+        canvas.addEventListener(`click`, handleCanvasClick);
+      }
+      window.addEventListener(`resize`, () => renderTerrarium());
+
+      renderPresetGrid();
+      setOverlay(`biome`);
+      updateAllUI();
+      renderTerrarium();
+
+      if (ui.animFrameId) cancelAnimationFrame(ui.animFrameId);
+      ui.animFrameId = requestAnimationFrame(mainLoop);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

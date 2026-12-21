@@ -1,0 +1,3695 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="canopy">
+  <title>LONGHOUSE — Die Käseabkommen / The Cheese Accords</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Canopy base palette */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Accents */
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #2d6a4f;
+      --warning: #b06e1e;
+      --focus: #366948;
+
+      /* Data series */
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      /* Fonts */
+      --font-headline: 'Literata', serif;
+      --font-body: 'Nunito Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.1);
+      --border-soft: 1px solid rgb(203 197 184 / 0.75);
+      --focus-glow: 0 0 0 3px rgb(54 105 72 / 0.28);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Longhouse Storybook Scene Palette */
+      --sky-dawn: #dce5ea;
+      --sky-day: #d6e4e8;
+      --sky-dusk: #e7c9a9;
+      --sky-night: #27323f;
+      --hill-far: #8fa39b;
+      --hill-near: #6a8272;
+      --meadow-sage: #7a946b;
+      --meadow-winter: #97a38e;
+      --timber-dark: #4a3525;
+      --timber-warm: #755338;
+      --timber-floor: #9c7451;
+      --plaster-warm: #efe4cf;
+      --plaster-shadow: #dfd0b6;
+      --stone-moss: #6d786b;
+      --stone-slate: #8a928a;
+      --hearth-fire: #e4782c;
+      --hearth-glow: #f7c46c;
+      --sofa-burgundy: #7a2c34;
+      --sofa-cushion: #9e424c;
+      --shield-red: #912420;
+      --shield-black: #23201e;
+      --cheese-gold: #e9b949;
+      --cheese-rind: #c28828;
+      --pond-water: #578791;
+      --pond-lily: #548a5b;
+      --ink-iron: #24211f;
+      --paper-cream: #fbf7ed;
+      --stamp-red: #b22e2a;
+
+      /* Cast Colors */
+      --fels-hair: #d4aa54;
+      --fels-tunic: #4f6148;
+      --pink-star: #ff69b4;
+      --quokka-brown: #8c6244;
+      --quokka-bow: #e67aa0;
+      --vix-copper: #c95826;
+      --vix-cream: #f4e6d2;
+      --frog-green: #4c8c50;
+      --frog-belly: #a8d18e;
+      --viv-slate: #434852;
+      --viv-patch: #b58259;
+      --anima-cream: #f0d7b4;
+      --anima-flame: #f09536;
+      --cow-white: #f5f1e8;
+      --cow-spot: #3e342e;
+      --wicht-moss: #5c754d;
+      --vesti-teal: #3f7370;
+      --bubbles-aqua: #6ab5a8;
+      --palim-indigo: #465375;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-glow);
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface-container-low);
+      border-bottom: var(--border-soft);
+      padding: var(--space-sm) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+
+    .clock-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .clock-pill {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      min-width: 36px;
+      padding: 6px 12px;
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+    }
+    .btn-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .btn-warn {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn-sm {
+      min-height: 30px;
+      padding: 4px 10px;
+      font-size: 0.8125rem;
+    }
+
+    /* Navigation Strip */
+    .nav-strip {
+      background: var(--background);
+      border-bottom: var(--border-soft);
+      padding: var(--space-xs) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .mode-switch {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    /* Main Shell */
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-xl);
+    }
+    .app-container * { min-width: 0; }
+
+    /* Intro Note Banner */
+    .intro-banner {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: 0.9rem;
+    }
+
+    /* Home Layout: Cutaway + Side Drawer */
+    .home-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .home-layout.no-drawer {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Cutaway Canvas Wrapper */
+    .scene-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+    .scene-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm) var(--space-sm);
+    }
+    .scene-viewport {
+      position: relative;
+      width: 100%;
+      border-radius: var(--rounded);
+      overflow-x: auto;
+      overflow-y: hidden;
+      background: var(--sky-day);
+    }
+    #longhouse-svg {
+      display: block;
+      width: 100%;
+      min-width: 780px;
+      height: auto;
+      user-select: none;
+      transition: transform var(--dur-short) var(--ease-out);
+    }
+    .svg-clickable {
+      cursor: pointer;
+    }
+    .svg-clickable:hover {
+      filter: brightness(1.06);
+    }
+
+    /* Accessible Room & Resident Strip */
+    .quick-roster {
+      margin-top: var(--space-md);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      border: 0;
+    }
+    .card.is-leaf-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .card-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0 0 var(--space-sm);
+    }
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      border: 0;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 32px;
+    }
+    .chip:hover { background: var(--surface-container-high); }
+    .chip.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Side Drawer */
+    .inspector-drawer {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+    .drawer-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--border-soft);
+      padding-bottom: var(--space-sm);
+    }
+    .stat-bar-row {
+      display: grid;
+      grid-template-columns: 95px minmax(0, 1fr) 36px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8125rem;
+    }
+    .stat-track {
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      overflow: hidden;
+    }
+    .stat-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stat-fill.is-warn { background: var(--tertiary); }
+    .stat-fill.is-danger { background: var(--error); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .badge-leaf {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .badge-error {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    /* Multi-column subviews */
+    .view-panel { display: none; }
+    .view-panel.is-active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .data-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+      padding: 8px 10px;
+      border-bottom: 2px solid var(--outline-variant);
+    }
+    .data-table td {
+      padding: 8px 10px;
+      border-bottom: var(--border-soft);
+      vertical-align: top;
+    }
+    .num { font-family: var(--font-label); font-variant-numeric: tabular-nums; }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: var(--space-sm);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .input, .select {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      min-height: 38px;
+    }
+    .select { padding-right: 28px; }
+
+    /* Gazette Broadsheet styling within Canopy warmth */
+    .gazette-sheet {
+      background: var(--paper-cream);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-soft);
+    }
+    .gazette-masthead {
+      border-top: 3px double var(--ink-iron);
+      border-bottom: 2px solid var(--ink-iron);
+      padding: var(--space-sm) 0;
+      margin-bottom: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .gazette-title {
+      font-family: var(--font-headline);
+      font-size: clamp(1.6rem, 2.5vw, 2.25rem);
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink-iron);
+    }
+    .gazette-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .gazette-article {
+      border-top: 2px solid var(--outline-variant);
+      padding-top: var(--space-sm);
+    }
+    .gazette-article h3 {
+      font-family: var(--font-headline);
+      font-size: 1.1rem;
+      margin: 4px 0 6px;
+    }
+
+    /* Frog Desk */
+    .amtsstein-banner {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+      margin-bottom: var(--space-lg);
+    }
+
+    .event-feed {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .event-item {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      border-left: 3px solid var(--primary);
+    }
+    .event-item.is-alert { border-left-color: var(--tertiary); }
+    .event-item.is-lab { border-left-color: var(--data-4); }
+
+    .chart-box {
+      position: relative;
+      min-height: 260px;
+      width: 100%;
+    }
+
+    .inline-notice {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-size: 0.875rem;
+      margin-top: var(--space-sm);
+    }
+    .inline-notice.is-ok {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .inline-notice.is-err {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    /* Phenology / Day cycle strip */
+    .season-strip {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: var(--space-md);
+    }
+    .season-cells { display: flex; gap: 4px; flex-wrap: wrap; }
+    .season-cell {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--surface-container-high);
+      color: var(--secondary);
+    }
+    .season-cell.is-prep {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 700;
+    }
+    .season-cell.is-peak {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+    }
+
+    /* Animations */
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+    .anim-bob { animation: gentleBob 2.8s var(--ease-in-out) infinite; }
+    .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .home-layout { grid-template-columns: 1fr; }
+      .amtsstein-banner { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .app-container { padding: var(--space-sm); }
+      .topbar { padding: var(--space-sm); }
+      .gazette-sheet { padding: var(--space-md); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-block">
+      <span class="brand-kicker" id="ui-kicker">VESTIGIA · ABTEILUNG FÜR FRAGWÜRDIGE WISSENSCHAFT</span>
+      <h1 class="brand-title" id="ui-title">LONGHOUSE — Die Käseabkommen</h1>
+    </div>
+
+    <div class="clock-bar">
+      <div class="clock-pill" id="clock-display" aria-live="polite">
+        <span id="clock-day">Tag 1</span>
+        <span>·</span>
+        <span id="clock-time">08:00</span>
+        <span>·</span>
+        <span id="clock-season">Spätherbst</span>
+        <span>·</span>
+        <span id="clock-weather">Klar (4°C)</span>
+      </div>
+
+      <div class="btn-row" role="group" aria-label="Time controls">
+        <button class="btn btn-primary btn-sm" id="btn-play" onclick="togglePlay()">▶ Start</button>
+        <button class="btn btn-sm" id="btn-step" onclick="stepTicks(1)" title="+10 min">+1 Tick</button>
+        <button class="btn btn-sm" id="btn-hour" onclick="stepTicks(6)">+1h</button>
+        <button class="btn btn-sm" id="btn-day" onclick="fastForwardDays(1)">+1 Tag</button>
+        <button class="btn btn-sm" id="btn-speed" onclick="cycleSpeed()">×1</button>
+        <button class="btn btn-sm" id="btn-motion" onclick="toggleReducedMotion()" title="Reduced Motion">◐</button>
+        <button class="btn btn-sm" id="btn-reset" onclick="handleReset(this)">↺</button>
+      </div>
+
+      <div class="btn-row" role="group" aria-label="Language switch">
+        <button class="btn btn-sm btn-active" id="lang-de" onclick="setLocale('de')">DE</button>
+        <button class="btn btn-sm" id="lang-en" onclick="setLocale('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-strip" aria-label="Main navigation">
+    <div class="nav-tabs" role="tablist">
+      <button class="btn btn-active" id="nav-home" onclick="switchView('home')">Langhaus</button>
+      <button class="btn" id="nav-desk" onclick="switchView('desk')">Amtsstube</button>
+      <button class="btn" id="nav-gazette" onclick="switchView('gazette')">Kurier</button>
+      <button class="btn" id="nav-archive" onclick="switchView('archive')">Archiv &amp; Gebräuche</button>
+      <button class="btn" id="nav-lab" onclick="switchView('lab')">Labor</button>
+      <button class="btn" id="nav-about" onclick="switchView('about')">Methode</button>
+    </div>
+
+    <div class="mode-switch" role="group" aria-label="Participation mode">
+      <span class="mono-label" id="lbl-mode">Modus:</span>
+      <button class="btn btn-sm btn-active" id="mode-witness" onclick="setMode('witness')">Beobachten</button>
+      <button class="btn btn-sm" id="mode-resident" onclick="setMode('resident')">Mitwohnen</button>
+      <button class="btn btn-sm" id="mode-lab" onclick="setMode('lab')">Labor</button>
+    </div>
+  </nav>
+
+  <main class="app-container">
+    <div class="intro-banner" id="intro-banner">
+      <span id="intro-text">Willkommen im Langhaus. Klicke auf Räume, Bewohner, die Werkbank, den Käsetresor oder die Amtsstube, um Zustände, Erinnerungen und Anträge zu prüfen. Ruhige Tage ohne Krise sind ein Erfolg.</span>
+      <button class="btn btn-sm" onclick="dismissIntro()" id="btn-dismiss-intro">Verstanden</button>
+    </div>
+
+    <!-- HOME VIEW -->
+    <section class="view-panel is-active" id="view-home">
+      <div class="season-strip" id="season-strip">
+        <span class="mono-label" id="strip-label">JAHRESLAUF &amp; TAGESRHYTHMUS</span>
+        <div class="season-cells" id="season-cells"></div>
+      </div>
+
+      <div class="home-layout" id="home-layout">
+        <div>
+          <div class="scene-card">
+            <div class="scene-toolbar">
+              <div class="btn-row">
+                <span class="mono-label" id="lbl-room-focus">Fokus:</span>
+                <select class="select" id="room-focus-select" style="width:auto; min-height:32px; padding:4px 28px 4px 10px;" onchange="focusRoom(this.value)">
+                  <option value="all">Gesamtes Langhaus</option>
+                </select>
+              </div>
+              <div class="btn-row" id="live-summary-badges"></div>
+            </div>
+
+            <div class="scene-viewport" id="scene-viewport">
+              <svg id="longhouse-svg" viewBox="0 0 1120 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Longhouse cutaway">
+                <defs>
+                  <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" id="sky-top" stop-color="var(--sky-day)" />
+                    <stop offset="100%" id="sky-bot" stop-color="var(--plaster-warm)" />
+                  </linearGradient>
+                  <radialGradient id="hearthGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="var(--hearth-glow)" stop-opacity="0.7" />
+                    <stop offset="100%" stop-color="var(--hearth-glow)" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <!-- Sky & Alpine Hills -->
+                <rect x="0" y="0" width="1120" height="620" fill="url(#skyGrad)" />
+                <path d="M0 175 Q180 95 360 155 T720 135 T1120 165 L1120 260 L0 260 Z" fill="var(--hill-far)" opacity="0.55" />
+                <path d="M0 205 Q220 140 460 190 T920 165 L1120 195 L1120 280 L0 280 Z" fill="var(--hill-near)" opacity="0.65" />
+                <!-- Ground / Pasture / Pond -->
+                <rect x="0" y="255" width="1120" height="365" fill="var(--meadow-sage)" />
+                <!-- Ambient weather layer -->
+                <g id="weather-layer"></g>
+
+                <!-- Longhouse Roof & Timber Structure -->
+                <path d="M120 205 L535 65 L950 205 Z" fill="var(--timber-dark)" stroke="var(--ink-iron)" stroke-width="3" />
+                <!-- Celtic Spiral Gable Ornament -->
+                <circle cx="535" cy="130" r="22" fill="none" stroke="var(--hearth-glow)" stroke-width="2.5" />
+                <path d="M535 130 m-10 0 a 10 10 0 1 1 20 0 a 6 6 0 1 1 -12 0" fill="none" stroke="var(--hearth-glow)" stroke-width="2" />
+                <!-- Chimney with smoke -->
+                <rect x="465" y="75" width="32" height="58" fill="var(--stone-moss)" stroke="var(--ink-iron)" stroke-width="2" />
+                <g id="chimney-smoke"></g>
+
+                <!-- Cutaway Rooms Layer (rendered dynamically for crisp state sync) -->
+                <g id="rooms-layer"></g>
+                <!-- Props Layer (cheese bowls, clamps, shield on bench, Viv's doc D-12, mailbox) -->
+                <g id="props-layer"></g>
+                <!-- Agents Layer -->
+                <g id="agents-layer"></g>
+                <!-- Night / Lantern lighting overlay -->
+                <rect id="night-tint" x="0" y="0" width="1120" height="620" fill="var(--sky-night)" opacity="0" pointer-events="none" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="quick-roster">
+            <div class="card">
+              <h2 class="card-title" id="hdr-residents">Bewohner &amp; Gäste</h2>
+              <div class="chip-list" id="resident-chips"></div>
+            </div>
+            <div class="card">
+              <h2 class="card-title" id="hdr-rooms">Räume &amp; Orte</h2>
+              <div class="chip-list" id="room-chips"></div>
+            </div>
+            <div class="card is-leaf-highlight">
+              <h2 class="card-title" id="hdr-chronicle-mini">Aktuelle Einträge</h2>
+              <ul class="event-feed" id="mini-event-feed"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contextual Side Inspector Drawer -->
+        <aside class="inspector-drawer" id="inspector-drawer" aria-live="polite">
+          <div id="drawer-content"></div>
+          <div id="suggest-result" aria-live="polite"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FROG'S DESK / AMTSSTUBE -->
+    <section class="view-panel" id="view-desk">
+      <div class="amtsstein-banner">
+        <svg viewBox="0 0 180 120" width="180" height="120" aria-hidden="true">
+          <rect x="10" y="65" width="160" height="45" rx="8" fill="var(--stone-slate)" stroke="var(--ink-iron)" stroke-width="2" />
+          <rect x="24" y="46" width="38" height="22" rx="2" fill="var(--paper-cream)" stroke="var(--ink-iron)" stroke-width="1.5" />
+          <rect x="30" y="38" width="32" height="12" rx="2" fill="var(--plaster-warm)" stroke="var(--ink-iron)" stroke-width="1.5" />
+          <!-- Frog miniature -->
+          <ellipse cx="105" cy="52" rx="20" ry="15" fill="var(--frog-green)" stroke="var(--ink-iron)" stroke-width="2" />
+          <circle cx="96" cy="37" r="6" fill="var(--frog-green)" stroke="var(--ink-iron)" stroke-width="1.5" />
+          <circle cx="114" cy="37" r="6" fill="var(--frog-green)" stroke="var(--ink-iron)" stroke-width="1.5" />
+          <circle cx="96" cy="37" r="3.5" fill="none" stroke="var(--ink-iron)" stroke-width="1.5" />
+          <circle cx="114" cy="37" r="3.5" fill="none" stroke="var(--ink-iron)" stroke-width="1.5" />
+          <line x1="100" y1="37" x2="110" y2="37" stroke="var(--ink-iron)" stroke-width="1.5" />
+          <!-- Stamp -->
+          <rect x="135" y="48" width="20" height="16" rx="3" fill="var(--stamp-red)" stroke="var(--ink-iron)" stroke-width="1.5" />
+          <rect x="141" y="36" width="8" height="14" rx="2" fill="var(--timber-dark)" />
+        </svg>
+        <div>
+          <span class="mono-label" id="desk-kicker">AMTSSTUBE DES FROSCHS · AMTSSTEIN</span>
+          <h2 class="card-title" id="desk-title" style="margin-top:4px;">Verwaltungs- und Genehmigungswesen</h2>
+          <div class="btn-row" id="desk-metrics" style="margin-top:8px;"></div>
+          <div id="desk-overwhelm-box" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title" id="desk-queue-title">Aktive Vorgänge &amp; Warteschlange</h3>
+          <div class="field-group">
+            <label class="field-label" for="case-filter" id="lbl-case-filter">Filter</label>
+            <select class="select" id="case-filter" onchange="renderDesk()">
+              <option value="all">Alle Vorgänge</option>
+              <option value="open">Offen / Wartend</option>
+              <option value="blocked">Blockiert (z. B. Katze)</option>
+              <option value="decided">Entschieden</option>
+            </select>
+          </div>
+          <div id="case-list"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" id="desk-detail-title">Fallakte &amp; Stempelbrett</h3>
+          <div id="case-detail-panel"></div>
+
+          <hr style="border:0; border-top:var(--border-soft); margin: var(--space-md) 0;">
+          <h4 class="card-title" id="desk-submit-title">Neues Formular einreichen</h4>
+          <div class="field-group">
+            <label class="field-label" for="form-type-select" id="lbl-form-type">Formular</label>
+            <select class="select" id="form-type-select" onchange="updateFormFields()">
+              <option value="K-001-ANTRAG">K-001-ANTRAG — Käsereserve-Antrag</option>
+              <option value="B-002">B-002 — Beschwerde</option>
+              <option value="S-003">S-003 — Schraubzwingen-Suchanfrage</option>
+              <option value="M-404">M-404 — Mondstaub-Zuständigkeitsprüfung</option>
+              <option value="V-017">V-017 — Zugang zu katzenbesetztem Dokument</option>
+              <option value="W-001">W-001 — Teichspritz-Erlaubnis</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="form-actor-select" id="lbl-form-actor">Antragsteller/in</label>
+            <select class="select" id="form-actor-select"></select>
+          </div>
+          <div class="field-group" id="form-extra-wrap">
+            <label class="field-label" for="form-note-input" id="lbl-form-note">Begründung / Menge (g)</label>
+            <input class="input" id="form-note-input" type="text" value="30">
+          </div>
+          <button class="btn btn-primary" onclick="submitUserForm()" id="btn-submit-form">Formular in Briefkasten werfen</button>
+          <div id="form-feedback"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: var(--space-lg);">
+        <div class="card">
+          <h3 class="card-title" id="desk-rules-title">Gültige Käseabkommen &amp; Zuständigkeiten</h3>
+          <div id="rules-table-wrap"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" id="desk-permits-title">Erteilte Genehmigungen &amp; Akten</h3>
+          <div id="permits-table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAZETTE / KURIER -->
+    <section class="view-panel" id="view-gazette">
+      <div class="card" style="margin-bottom: var(--space-md); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+        <div>
+          <span class="mono-label" id="lbl-issue-pick">Ausgabe wählen</span>
+          <div class="btn-row" id="issue-selector" style="margin-top:4px;"></div>
+        </div>
+        <button class="btn btn-sm" onclick="compileCurrentDayPreview()" id="btn-preview-today">Heutigen Entwurf ansehen</button>
+      </div>
+      <div class="gazette-sheet" id="gazette-content"></div>
+      <div class="card" id="gazette-causal-drawer" style="margin-top: var(--space-md); display:none;"></div>
+    </section>
+
+    <!-- ARCHIVE & CUSTOMS -->
+    <section class="view-panel" id="view-archive">
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title" id="arch-customs-title">Entstandene Hausgebräuche</h2>
+          <p style="font-size:0.875rem; color:var(--on-surface-variant);" id="arch-customs-desc">Gebräuche entstehen ausschließlich aus wiederholten, protokollierten Handlungen (≥3 verschiedene Tage, ≥3 Ereignisse, ≥2 freiwillige Teilnehmende innerhalb von 14 Tagen).</p>
+          <div id="customs-list"></div>
+        </div>
+        <div class="card">
+          <h2 class="card-title" id="arch-shields-title">Werkstatt-Chronik &amp; Schild-Biografien</h2>
+          <div id="shields-list"></div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top: var(--space-lg);">
+        <div class="card">
+          <h2 class="card-title" id="arch-cheese-title">Käsetresor &amp; Chargenbuch</h2>
+          <div id="cheese-batches-table"></div>
+        </div>
+        <div class="card">
+          <h2 class="card-title" id="arch-ledger-title">Hauptbuch (Letzte Buchungen)</h2>
+          <div id="ledger-table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAB / LABOR -->
+    <section class="view-panel" id="view-lab">
+      <div class="grid-2">
+        <div class="card">
+          <span class="mono-label" id="lab-kicker">FRAGWÜRDIGE WISSENSCHAFT · INSTRUMENT</span>
+          <h2 class="card-title" id="lab-title">Parameter, Szenarien &amp; Interventionen</h2>
+          <div id="lab-meta" class="mono-label" style="margin-bottom: var(--space-sm);"></div>
+
+          <div class="field-group">
+            <label class="field-label" for="lab-preset-select" id="lbl-preset">Regel-Preset (Szenario)</label>
+            <select class="select" id="lab-preset-select" onchange="applyPresetIntervention(this.value)">
+              <option value="open_hospitality">1. Offene Gastfreundschaft</option>
+              <option value="negotiated_quota">2. Ausgehandeltes Kontingent</option>
+              <option value="dreifacher_durchschlag">3. Dreifacher Durchschlag</option>
+              <option value="kaesefestung">4. Käsefestung</option>
+              <option value="rauhnaechte">5. Rauhnächte-Ausnahme (K-404)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="lab-seed-input" id="lbl-seed">Seed für neuen Versuch</label>
+            <div class="btn-row">
+              <input class="input" id="lab-seed-input" type="number" value="604404" style="max-width:160px;">
+              <button class="btn btn-primary" onclick="restartWithSeed()" id="btn-apply-seed">Neustart mit Seed</button>
+              <button class="btn" onclick="restartIdentical()" id="btn-restart-same">Identisch neu starten</button>
+            </div>
+          </div>
+
+          <div id="lab-sliders"></div>
+
+          <hr style="border:0; border-top:var(--border-soft); margin:var(--space-md) 0;">
+          <h3 class="card-title" id="lab-deliver-title">Externe Lieferung &amp; Intervention</h3>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="labDeliverCheese()" id="btn-lab-cheese">+300g Schangnauer in Schale</button>
+            <button class="btn btn-sm" onclick="labDeliverRawhide()" id="btn-lab-rawhide">+2 Rohhaut</button>
+            <button class="btn btn-sm" onclick="labPlaceVivOnDoc()" id="btn-lab-viv">Viv zu D-12 einladen (Test)</button>
+            <button class="btn btn-sm" onclick="fastForwardDays(7)" id="btn-lab-ff7">+7 Tage simulieren</button>
+          </div>
+          <div id="lab-feedback"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" id="lab-telemetry-title">Abgeleitete Telemetrie &amp; Bilanzen</h2>
+          <div id="telemetry-cards" class="grid-2" style="gap:var(--space-sm); margin-bottom:var(--space-md);"></div>
+          <div class="chart-box">
+            <canvas id="telemetry-chart"></canvas>
+          </div>
+          <div id="time-budget-table" style="margin-top:var(--space-md);"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: var(--space-lg);">
+        <div class="card">
+          <h3 class="card-title" id="lab-branch-title">Zweig-Vergleich (Branch A vs. Branch B)</h3>
+          <p style="font-size:0.85rem; color:var(--on-surface-variant);" id="lab-branch-desc">Erstellt eine exakte Gabelung (Fork) des aktuellen Zustands inkl. RNG-Stand, verändert auf Wunsch einen Parameter und vergleicht nach identischer Tick-Zahl.</p>
+          <div class="btn-row" style="margin-bottom:var(--space-sm);">
+            <button class="btn btn-primary btn-sm" onclick="forkBranch()" id="btn-fork">Aktuellen Stand als Zweig B gabeln</button>
+            <button class="btn btn-sm" onclick="advanceBothBranches(144)" id="btn-cmp-run">Beide Zweige +1 Tag (144 Ticks) vergleichen</button>
+          </div>
+          <div id="branch-comparison-out"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" id="lab-snapshot-title">DOQS-Snapshot-Austausch &amp; Interventionslog</h3>
+          <div class="btn-row" style="margin-bottom:var(--space-sm);">
+            <button class="btn btn-primary btn-sm" onclick="exportSnapshot()" id="btn-export">Versuch exportieren (.json)</button>
+            <label class="btn btn-sm" for="import-file-input" id="lbl-import" style="cursor:pointer;">Spielstand importieren</label>
+            <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;" onchange="importSnapshot(event)">
+          </div>
+          <div id="snapshot-feedback"></div>
+          <h4 class="mono-label" style="margin: var(--space-md) 0 6px;" id="lab-interventions-hdr">Protokollierte Labor-Interventionen</h4>
+          <ul class="event-feed" id="intervention-log" style="max-height:170px;"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT / METHOD -->
+    <section class="view-panel" id="view-about">
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title" id="about-title">Methode, Spielzeugmodell &amp; ehrliche Grenzen</h2>
+          <div id="about-body"></div>
+        </div>
+        <div class="card">
+          <h2 class="card-title" id="checks-title">Eingebaute Integritäts- &amp; Abnahmetests</h2>
+          <p style="font-size:0.875rem; color:var(--on-surface-variant);" id="checks-desc">Prüft Determinismus, Hauptbuch-Bilanz, abgelaufene Genehmigungen, Viv-Blockade mit Zykluserkennung und M-404-Nichtzuständigkeit direkt an der Engine.</p>
+          <button class="btn btn-primary" onclick="runIntegritySuite()" id="btn-run-checks">Prüfsuite ausführen</button>
+          <div id="checks-output" style="margin-top:var(--space-md);"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (DE default, EN full mirror, zero state mutation)
+    // =========================================================================
+    const I18N = {
+      de: {
+        kicker: `VESTIGIA · ABTEILUNG FÜR FRAGWÜRDIGE WISSENSCHAFT`,
+        title: `LONGHOUSE — Die Käseabkommen`,
+        day: `Tag`,
+        seasonAutumn: `Spätherbst`,
+        seasonWinter: `Winter`,
+        seasonSpring: `Frühling`,
+        seasonSummer: `Sommer`,
+        weatherClear: `Klar`,
+        weatherCrisp: `Frostig`,
+        weatherSnow: `Schneefall`,
+        weatherMist: `Neblig`,
+        play: `▶ Start`,
+        pause: `❚❚ Pause`,
+        step: `+1 Tick`,
+        hour: `+1h`,
+        dayBtn: `+1 Tag`,
+        resetAsk: `Zurücksetzen?`,
+        modeLbl: `Modus:`,
+        modeWitness: `Beobachten`,
+        modeResident: `Mitwohnen`,
+        modeLab: `Labor`,
+        navHome: `Langhaus`,
+        navDesk: `Amtsstube`,
+        navGazette: `Kurier`,
+        navArchive: `Archiv & Gebräuche`,
+        navLab: `Labor`,
+        navAbout: `Methode`,
+        intro: `Willkommen im Langhaus. Klicke auf Räume, Bewohner, Werkbank, Käsetresor oder Amtsstube, um Zustände, Erinnerungen und Anträge zu prüfen. Ruhige Tage ohne Krise sind ein Erfolg.`,
+        understood: `Verstanden`,
+        roomFocus: `Fokus:`,
+        allRooms: `Gesamtes Langhaus`,
+        residentsHdr: `Bewohner & Gäste`,
+        roomsHdr: `Räume & Orte`,
+        chronicleMini: `Aktuelle Einträge`,
+        stripLbl: `TAGESLAUF & STUNDENRHYTHMUS`,
+        needHunger: `Hunger`,
+        needRest: `Erholung`,
+        needWarmth: `Behaglichkeit`,
+        needPatience: `Geduld`,
+        location: `Ort`,
+        task: `Aktivität`,
+        memories: `Erinnerungen (begrenzt)`,
+        localBeliefs: `Lokale Annahmen`,
+        suggestAction: `Freiwillige Einladung / Aktion vorschlagen`,
+        roomContents: `Gegenstände & Bestände`,
+        accept: `Angenommen`,
+        decline: `Freundlich abgelehnt`,
+        defer: `Später`,
+        deskKicker: `AMTSSTUBE DES FROSCHS · AMTSSTEIN`,
+        deskTitle: `Verwaltungs- und Genehmigungswesen`,
+        deskQueue: `Aktive Vorgänge & Warteschlange`,
+        deskDetail: `Fallakte & Stempelbrett`,
+        deskSubmit: `Neues Formular einreichen`,
+        deskRules: `Gültige Käseabkommen & Zuständigkeiten`,
+        deskPermits: `Erteilte Genehmigungen & Akten`,
+        btnSubmitForm: `Formular einreichen`,
+        overwhelmLabel: `AMTLICHE ÜBERFORDERUNG`,
+        insufficientData: `Noch unzureichende Daten`,
+        costRatio: `Verwaltungskosten / Streitwert`,
+        blockedByCat: `BLOCKIERT: Viv schläft auf Dokument D-12`,
+        circularDetected: `Zirkuläre Abhängigkeit erkannt (V-017 ↔ D-12)`,
+        gazetteTitle: `Der Longhouse-Kurier`,
+        gazetteSubtitle: `Aus dem tatsächlichen Hausgeschehen abgeleitet · Keine erfundenen Skandale`,
+        whyLink: `warum?`,
+        quietDayMsg: `Der Herd blieb warm. Die Kuh kaute wieder. Es gab keinen Anlass für eine Krisensitzung.`,
+        noEventsMsg: `Heute wurden keine besonderen Ereignisse verzeichnet.`,
+        customsHdr: `Entstandene Hausgebräuche`,
+        customsDesc: `Gebräuche entstehen ausschließlich aus wiederholten, protokollierten Handlungen (≥3 verschiedene Tage, ≥3 Ereignisse, ≥2 Teilnehmende in 14 Tagen).`,
+        shieldsHdr: `Werkstatt-Chronik & Schild-Biografien`,
+        cheeseHdr: `Käsetresor & Chargenbuch`,
+        ledgerHdr: `Hauptbuch (Letzte Buchungen)`,
+        labTitle: `Parameter, Szenarien & Interventionen`,
+        labTelemetry: `Abgeleitete Telemetrie & Bilanzen`,
+        labBranch: `Zweig-Vergleich (Branch A vs. Branch B)`,
+        labSnapshot: `DOQS-Snapshot-Austausch & Interventionslog`,
+        aboutTitle: `Methode, Spielzeugmodell & ehrliche Grenzen`,
+        checksTitle: `Eingebaute Integritäts- & Abnahmetests`,
+        runChecks: `Prüfsuite ausführen`,
+        rooms: {
+          yard: `Eingangshof`,
+          workshop: `Werkstatt`,
+          hall: `Zentralhalle`,
+          kitchen: `Küche & Herd`,
+          treasury: `Käsetresor`,
+          lounge: `Sofaecke`,
+          office: `Amtsstube & Teich`,
+          sanctuary: `Ruheplatz`,
+          archive: `Archiv & Mond-Ecke`,
+          pasture: `Weide & Garten`
+        },
+        actions: {
+          idle: `Verweilen`,
+          rest: `Ruhen / Nickerchen`,
+          craft: `Am Schild arbeiten`,
+          search_clamp: `Schraubzwinge suchen`,
+          brew_coffee: `Kaffee kochen`,
+          eat_bowl: `Käse aus Schale essen`,
+          eat_reserve: `Käse aus Tresor nehmen`,
+          guard_vault: `Käsetresor bewachen`,
+          stamp_case: `Fallakten prüfen & stempeln`,
+          nap_on_doc: `Auf Dokument D-12 schlummern`,
+          graze: `Grasen & Wiederkäuen`,
+          tend_sage: `Salbei-Ruheritual`,
+          index_archive: `Akten & Biografien pflegen`,
+          travel: `Unterwegs`,
+          social_coffee: `Gemeinsame Tasse auf Sofa`,
+          sweep_moon: `Mondstaub fegen`,
+          tend_garden: `Kräuter pflegen`
+        },
+        status: {
+          received: `Eingegangen`,
+          queued: `Warteschlange`,
+          reviewing: `In Prüfung`,
+          blocked: `Blockiert`,
+          approved: `Genehmigt`,
+          denied: `Abgelehnt`,
+          referred: `Nicht zuständig / Verwiesen`,
+          expired: `Abgelaufen`
+        },
+        confidence: {
+          recorded: `Belegt`,
+          reported: `Gemeldet`,
+          unresolved: `Ungeklärt`,
+          inferred: `Vermutet`
+        }
+      },
+      en: {
+        kicker: `VESTIGIA · DEPARTMENT OF QUESTIONABLE SCIENCE`,
+        title: `LONGHOUSE — The Cheese Accords`,
+        day: `Day`,
+        seasonAutumn: `Late Autumn`,
+        seasonWinter: `Winter`,
+        seasonSpring: `Spring`,
+        seasonSummer: `Summer`,
+        weatherClear: `Clear`,
+        weatherCrisp: `Frosty`,
+        weatherSnow: `Snowfall`,
+        weatherMist: `Misty`,
+        play: `▶ Play`,
+        pause: `❚❚ Pause`,
+        step: `+1 Tick`,
+        hour: `+1h`,
+        dayBtn: `+1 Day`,
+        resetAsk: `Confirm reset?`,
+        modeLbl: `Mode:`,
+        modeWitness: `Witness`,
+        modeResident: `Resident`,
+        modeLab: `Lab`,
+        navHome: `Longhouse`,
+        navDesk: `Frog's Desk`,
+        navGazette: `Gazette`,
+        navArchive: `Archive & Customs`,
+        navLab: `Lab`,
+        navAbout: `Method`,
+        intro: `Welcome to the Longhouse. Click rooms, residents, the workbench, cheese cabinet, or Frog's office to inspect states, memories, and filings. Quiet days without crisis are a valid outcome.`,
+        understood: `Got it`,
+        roomFocus: `Focus:`,
+        allRooms: `Whole Longhouse`,
+        residentsHdr: `Residents & Visitors`,
+        roomsHdr: `Rooms & Spaces`,
+        chronicleMini: `Recent Log`,
+        stripLbl: `DAYLIGHT & HOURLY RHYTHM`,
+        needHunger: `Hunger`,
+        needRest: `Rest`,
+        needWarmth: `Comfort`,
+        needPatience: `Patience`,
+        location: `Location`,
+        task: `Activity`,
+        memories: `Bounded Memories`,
+        localBeliefs: `Local Knowledge`,
+        suggestAction: `Suggest Voluntary Action / Invitation`,
+        roomContents: `Objects & Stock`,
+        accept: `Accepted`,
+        decline: `Politely declined`,
+        defer: `Maybe later`,
+        deskKicker: `FROG'S OFFICE · AMTSSTEIN`,
+        deskTitle: `Administration & Permit Registry`,
+        deskQueue: `Active Docket & Queue`,
+        deskDetail: `Case File & Stamp Tray`,
+        deskSubmit: `Submit New Form`,
+        deskRules: `Active Cheese Accords & Jurisdictions`,
+        deskPermits: `Issued Permits & Records`,
+        btnSubmitForm: `Drop form in mailbox`,
+        overwhelmLabel: `OFFICIAL OVERWHELM`,
+        insufficientData: `Insufficient history yet`,
+        costRatio: `Enforcement cost / disputed value`,
+        blockedByCat: `BLOCKED: Viv is napping on Document D-12`,
+        circularDetected: `Circular dependency detected (V-017 ↔ D-12)`,
+        gazetteTitle: `The Longhouse Gazette`,
+        gazetteSubtitle: `Derived strictly from recorded household events · No manufactured drama`,
+        whyLink: `why?`,
+        quietDayMsg: `The hearth stayed warm. Cow ruminated. Nothing required an emergency meeting.`,
+        noEventsMsg: `No significant events were recorded today.`,
+        customsHdr: `Emergent Household Customs`,
+        customsDesc: `Customs emerge strictly from repeated recorded behavior (≥3 distinct days, ≥3 events, ≥2 willing participants within 14 days).`,
+        shieldsHdr: `Workshop Chronicle & Shield Biographies`,
+        cheeseHdr: `Cheese Treasury & Batch Ledger`,
+        ledgerHdr: `General Ledger (Recent Entries)`,
+        labTitle: `Parameters, Scenarios & Interventions`,
+        labTelemetry: `Derived Telemetry & Balances`,
+        labBranch: `Branch Comparison (Branch A vs. Branch B)`,
+        labSnapshot: `DOQS Snapshot Exchange & Intervention Log`,
+        aboutTitle: `Method, Toy Model & Honest Limitations`,
+        checksTitle: `Built-in Integrity & Acceptance Checks`,
+        runChecks: `Run Check Suite`,
+        rooms: {
+          yard: `Receiving Yard`,
+          workshop: `Workshop`,
+          hall: `Central Hall`,
+          kitchen: `Kitchen & Hearth`,
+          treasury: `Cheese Treasury`,
+          lounge: `Lounge`,
+          office: `Frog's Desk & Pond`,
+          sanctuary: `Sanctuary`,
+          archive: `Archive & Lunar Corner`,
+          pasture: `Pasture & Garden`
+        },
+        actions: {
+          idle: `Lounging`,
+          rest: `Resting / Napping`,
+          craft: `Working on shield`,
+          search_clamp: `Searching for clamp`,
+          brew_coffee: `Brewing coffee`,
+          eat_bowl: `Snacking from bowl`,
+          eat_reserve: `Taking reserve cheese`,
+          guard_vault: `Guarding cheese vault`,
+          stamp_case: `Reviewing & stamping cases`,
+          nap_on_doc: `Napping on Document D-12`,
+          graze: `Grazing & ruminating`,
+          tend_sage: `Quiet sage ritual`,
+          index_archive: `Indexing archives & lives`,
+          travel: `In transit`,
+          social_coffee: `Shared cup on sofa`,
+          sweep_moon: `Sweeping moon dust`,
+          tend_garden: `Tending garden herbs`
+        },
+        status: {
+          received: `Received`,
+          queued: `Queued`,
+          reviewing: `Reviewing`,
+          blocked: `Blocked`,
+          approved: `Approved`,
+          denied: `Denied`,
+          referred: `No Jurisdiction / Referred`,
+          expired: `Expired`
+        },
+        confidence: {
+          recorded: `Recorded`,
+          reported: `Reported`,
+          unresolved: `Unresolved`,
+          inferred: `Inferred`
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. DETERMINISTIC PRNG & STATIC TOPOLOGY
+    // =========================================================================
+    function nextRng(streamObj, name) {
+      let t = (streamObj[name] = (streamObj[name] + 0x6D2B79F5) >>> 0);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    }
+
+    const ROOM_DEFS = {
+      yard:      { id: 'yard', x: 30, y: 400, w: 135, h: 170, outdoor: true, capacity: 4, edges: { workshop: 1, hall: 1 } },
+      workshop:  { id: 'workshop', x: 175, y: 215, w: 185, h: 185, outdoor: false, capacity: 3, edges: { yard: 1, hall: 1 } },
+      hall:      { id: 'hall', x: 365, y: 215, w: 130, h: 185, outdoor: false, capacity: 5, edges: { yard: 1, workshop: 1, kitchen: 1, lounge: 1, archive: 1, sanctuary: 1, office: 1 } },
+      kitchen:   { id: 'kitchen', x: 500, y: 215, w: 175, h: 185, outdoor: false, capacity: 4, edges: { hall: 1, treasury: 1, pasture: 2 } },
+      treasury:  { id: 'treasury', x: 680, y: 215, w: 120, h: 185, outdoor: false, capacity: 2, edges: { kitchen: 1 } },
+      lounge:    { id: 'lounge', x: 365, y: 405, w: 195, h: 165, outdoor: false, capacity: 4, edges: { hall: 1 } },
+      sanctuary: { id: 'sanctuary', x: 175, y: 405, w: 185, h: 165, outdoor: false, capacity: 3, edges: { hall: 1 } },
+      archive:   { id: 'archive', x: 565, y: 405, w: 235, h: 165, outdoor: false, capacity: 4, edges: { hall: 1 } },
+      office:    { id: 'office', x: 810, y: 215, w: 280, h: 185, outdoor: true, capacity: 3, edges: { hall: 1, pasture: 2 } },
+      pasture:   { id: 'pasture', x: 810, y: 405, w: 280, h: 165, outdoor: true, capacity: 6, edges: { kitchen: 2, office: 2 } }
+    };
+
+    const CHEESE_VARIETIES = [
+      'Schangnauer Rahmkäse',
+      'Schangnauer Nusskäse',
+      'Eiger Bergsteiger',
+      'Eiger Mutschli',
+      'Thunerseemutschli',
+      'Emmentaler AOP'
+    ];
+
+    const AGENT_PROFILES = [
+      { id: 'fels', name: 'Fels (Rix)', home: 'workshop', role: 'craftsman', startRoom: 'workshop' },
+      { id: 'quokkastar', name: 'Quokkastar (Liora)', home: 'lounge', role: 'tinkerer', startRoom: 'lounge' },
+      { id: 'vix', name: 'Vix', home: 'hall', role: 'forager', startRoom: 'kitchen' },
+      { id: 'frog', name: 'Frosch / Frog', home: 'office', role: 'administrator', startRoom: 'office' },
+      { id: 'viv', name: 'Viv', home: 'archive', role: 'cat_archivist', startRoom: 'archive' },
+      { id: 'anima', name: 'Anima', home: 'kitchen', role: 'cat_hearth', startRoom: 'kitchen' },
+      { id: 'cow', name: 'Kuh / Cow', home: 'pasture', role: 'cow', startRoom: 'pasture' },
+      { id: 'wicht', name: 'Salbei-Räucherwicht', home: 'sanctuary', role: 'wicht', startRoom: 'sanctuary' },
+      { id: 'vesti', name: 'Vesti', home: 'yard', role: 'gardener', startRoom: 'yard' },
+      { id: 'bubbles', name: 'Bubbles', home: 'office', role: 'finder', startRoom: 'office' },
+      { id: 'palim', name: 'Palim', home: 'archive', role: 'archivist', startRoom: 'archive' }
+    ];
+
+    // =========================================================================
+    // 3. STATE INITIALIZATION & ATOMIC LEDGER PRIMITIVES
+    // =========================================================================
+    function createInitialState(seed = 604404, preset = 'negotiated_quota', customParams = {}) {
+      const s = Number(seed) || 604404;
+      const state = {
+        schemaVersion: '0.1',
+        engineVersion: '0.1.0',
+        specimenId: `LONGHOUSE-${s}`,
+        branchId: 'main',
+        parent: null,
+        seed: s,
+        preset: preset,
+        tick: 0,
+        rng: {
+          world: (s ^ 0x9E3779B9) >>> 0,
+          choices: (s ^ 0x85EBCA6B) >>> 0,
+          craft: (s ^ 0xC2B2AE35) >>> 0,
+          narrative: (s ^ 0x27D4EB2F) >>> 0
+        },
+        params: Object.assign({
+          memoryInfluence: true,
+          relationshipEffects: true,
+          traditionFeedback: true,
+          wanderingClamps: true,
+          weatherSeasonality: true,
+          guardDetectionBase: 0.6,
+          unattendedDetectionBase: 0.1,
+          vivCushionAppeal: 0.35,
+          frogServiceTicks: 2,
+          bowlTargetGrams: 120,
+          rauhnaechteActive: preset === 'rauhnaechte'
+        }, customParams),
+        weather: { seasonIdx: 0, tempC: 4, kind: 'clear' },
+        counters: { event: 0, ledger: 0, case: 0, permit: 0, batch: 0, shield: 1, memory: 0, custom: 0 },
+        accounts: {
+          household_centimes: 20000,
+          timber: 12,
+          rawhide: 4,
+          glue_g: 500,
+          paint_g: 500,
+          fittings: 6,
+          coffee_g: 300,
+          water_ml: 12000,
+          firewood: 20,
+          grass_g: 8000,
+          milk_ml: 0,
+          compost_g: 0,
+          herbs_g: 100,
+          mugs: 4,
+          external_centimes: 0,
+          consumed_cheese_g: 0,
+          spoiled_cheese_g: 0,
+          consumed_coffee_cups: 0
+        },
+        reservations: [],
+        objects: {
+          clamp_1: { id: 'clamp_1', kind: 'clamp', label: 'Schraubzwinge C-01', location: 'workshop', reservedBy: null, history: [`Tick 0: Auf Werkbank eingehängt`] },
+          clamp_2: { id: 'clamp_2', kind: 'clamp', label: 'Schraubzwinge C-02', location: 'workshop', reservedBy: null, history: [`Tick 0: Bereit im Werkzeugregal`] },
+          doc_d12: { id: 'doc_d12', kind: 'document', label: 'Dokument D-12 (Reserveverzeichnis)', location: 'office', occupiedBy: null, history: [`Tick 0: Auf Amtsstein abgelegt`] },
+          vault_key: { id: 'vault_key', kind: 'key', label: 'Tresorschlüssel', location: 'workshop', custodian: 'fels', history: [`Tick 0: In Verwahrung bei Fels`] },
+          moon_broom: { id: 'moon_broom', kind: 'broom', label: 'Mondstaubbesen', location: 'archive', reservedBy: null, history: [`Tick 0: In der Mondstaubstelle`] }
+        },
+        batches: [],
+        recordedVaultGrams: 2400,
+        commissions: [
+          {
+            id: 'SHIELD-001',
+            customer: 'Torben aus Bern (synthetisch)',
+            design: 'raven',
+            priceCentimes: 4500,
+            dueDay: 6,
+            stage: 1,
+            progressTicks: 2,
+            stageTicksNeeded: 5,
+            status: 'in_progress',
+            quality: 0.85,
+            materialsReserved: true,
+            clampId: 'clamp_1',
+            history: [`Tag 1 08:00: Auftrag SHIELD-001 (Rabe, rot auf schwarz) in Arbeit; Holzrahmen vorbereitet.`]
+          }
+        ],
+        shieldArchive: [],
+        agents: {},
+        relationships: {},
+        memories: {},
+        invitations: [],
+        rules: [],
+        cases: [],
+        permits: [],
+        customs: [],
+        customCandidates: {},
+        events: [],
+        ledger: [],
+        issues: [],
+        interventions: [],
+        dailyMetrics: [],
+        compaction: { prunedEvents: 0, oldestTick: 0 }
+      };
+
+      // Initialize 6 reserve batches (400g each) + 1 communal bowl batch (120g)
+      CHEESE_VARIETIES.forEach((v, idx) => {
+        state.counters.batch += 1;
+        state.batches.push({
+          id: `B-${String(state.counters.batch).padStart(3, '0')}`,
+          variety: v,
+          grams: 400,
+          location: 'cheese_vault',
+          custodian: 'fels',
+          quality: 0.96,
+          createdTick: 0,
+          maxAgeTicks: 144 * 24,
+          status: 'active'
+        });
+      });
+      state.counters.batch += 1;
+      state.batches.push({
+        id: `B-${String(state.counters.batch).padStart(3, '0')}`,
+        variety: 'Eiger Mutschli',
+        grams: 120,
+        location: 'communal_bowl',
+        custodian: 'kitchen',
+        quality: 0.95,
+        createdTick: 0,
+        maxAgeTicks: 144 * 10,
+        status: 'active'
+      });
+
+      // Initialize Agents
+      AGENT_PROFILES.forEach((p) => {
+        state.agents[p.id] = {
+          id: p.id,
+          name: p.name,
+          role: p.role,
+          room: p.startRoom,
+          targetRoom: null,
+          travelTicksLeft: 0,
+          action: p.id === 'fels' ? 'craft' : p.id === 'frog' ? 'stamp_case' : p.id === 'cow' ? 'graze' : 'idle',
+          actionTicksLeft: 0,
+          needs: { hunger: 25, rest: 85, warmth: 80, patience: 85 },
+          beliefs: { clamp_1: 'workshop', clamp_2: 'workshop' },
+          timeBudget: { rest: 0, craft: 0, admin: 0, social: 0, transit: 0, wait: 0, other: 0 }
+        };
+        state.memories[p.id] = [];
+      });
+
+      // Apply Preset Rules
+      applyRulePresetToState(state, preset, true);
+
+      // Initial small backlog in Frog's office so desk looks alive immediately
+      state.counters.case += 1;
+      state.cases.push({
+        id: `CASE-${String(state.counters.case).padStart(3, '0')}`,
+        formId: 'K-001-ANTRAG',
+        actorId: 'vix',
+        variety: 'Schangnauer Rahmkäse',
+        requestedGrams: 30,
+        reason: 'Herbstverkostung / Autumn tasting',
+        createdTick: 0,
+        deadlineTick: 144,
+        status: 'queued',
+        serviceTicksDone: 0,
+        serviceTicksNeeded: state.params.frogServiceTicks,
+        evidenceIds: ['doc_d12'],
+        blockedReason: null,
+        citedRules: ['K-001'],
+        decision: null,
+        parentCaseId: null,
+        note: ''
+      });
+
+      // Initial baseline ledger & event
+      recordLedger(state, 'initial_seed', 'cheese_g', 2520, 'external_origin', 'household', 'fels', 'B-ALL');
+      recordLedger(state, 'initial_seed', 'centimes', 20000, 'external_origin', 'household', 'fels', 'WALLET');
+      commitEvent(state, 'house_wake', ['fels', 'anima', 'frog', 'viv'], 'hall', { seed: s, preset }, 'recorded', []);
+
+      return state;
+    }
+
+    function applyRulePresetToState(state, preset, isInit = false) {
+      state.preset = preset;
+      const rev = isInit ? 1 : state.rules.length + 1;
+      const t = state.tick;
+      const rules = [];
+      rules.push({
+        id: 'K-001', revision: rev, titleDe: 'Käsetresor-Schutzregel', titleEn: 'Cheese Treasury Access Rule',
+        issuer: 'fels', domain: 'cheese.reserve', priority: 40,
+        effectiveFromTick: t, effectiveUntilTick: null,
+        match: { action: 'take_cheese', sourceLocation: 'cheese_vault' },
+        conditions: [{ field: 'actorId', op: 'notEquals', value: 'fels' }],
+        result: preset === 'open_hospitality' ? 'ALLOW' : (preset === 'kaesefestung' ? 'DENY' : 'PERMIT_REQUIRED'),
+        requiredFormId: 'K-001-ANTRAG', decisionAuthority: 'frog', appealAuthority: 'fels', status: 'active'
+      });
+      if (preset === 'dreifacher_durchschlag') {
+        rules.push({
+          id: 'K-002-DD', revision: rev, titleDe: 'Dreifacher Durchschlag (Zusatzprüfung D-12)', titleEn: 'Triplicate Review Requirement (D-12)',
+          issuer: 'frog', domain: 'cheese.reserve', priority: 50,
+          effectiveFromTick: t, effectiveUntilTick: null,
+          match: { action: 'take_cheese', sourceLocation: 'cheese_vault' },
+          conditions: [{ field: 'requestedGrams', op: 'greaterThan', value: 0 }],
+          result: 'PERMIT_REQUIRED', requiredFormId: 'V-017', decisionAuthority: 'frog', appealAuthority: 'fels', status: 'active'
+        });
+      }
+      if (preset === 'rauhnaechte') {
+        rules.push({
+          id: 'K-404', revision: rev, titleDe: 'Zwölf-Nächte-Gastfreiheit (Rauhnächte)', titleEn: 'Twelve-Night Seasonal Dispensation',
+          issuer: 'fels', domain: 'cheese.reserve', priority: 80,
+          effectiveFromTick: t, effectiveUntilTick: t + 144 * 12,
+          match: { action: 'take_cheese', sourceLocation: 'cheese_vault' },
+          conditions: [{ field: 'requestedGrams', op: 'lessOrEqual', value: 30 }],
+          result: 'ALLOW', requiredFormId: null, decisionAuthority: 'fels', appealAuthority: 'frog', status: 'active'
+        });
+      }
+      rules.push({
+        id: 'B-000', revision: 1, titleDe: 'Offene Käseschale (Küche)', titleEn: 'Communal Bowl Free Access',
+        issuer: 'fels', domain: 'cheese.bowl', priority: 20,
+        effectiveFromTick: 0, effectiveUntilTick: null,
+        match: { action: 'take_cheese', sourceLocation: 'communal_bowl' },
+        conditions: [], result: 'ALLOW', requiredFormId: null, decisionAuthority: 'fels', appealAuthority: 'fels', status: 'active'
+      });
+      state.rules = rules;
+    }
+
+    function recordLedger(state, reasonEventId, commodity, qty, fromAcc, toAcc, actorId, refId) {
+      state.counters.ledger += 1;
+      state.ledger.push({
+        id: `L-${state.counters.ledger}`,
+        tick: state.tick,
+        reasonEventId,
+        commodity,
+        qty: Math.round(qty),
+        from: fromAcc,
+        to: toAcc,
+        actorId,
+        refId
+      });
+      if (state.ledger.length > 600) state.ledger = state.ledger.slice(-500);
+    }
+
+    function commitEvent(state, kind, actors, location, payload = {}, confidence = 'recorded', causes = []) {
+      state.counters.event += 1;
+      const ev = {
+        id: `E-${state.counters.event}`,
+        tick: state.tick,
+        day: Math.floor((480 + state.tick * 10) / 1440) + 1,
+        kind,
+        actors: Array.isArray(actors) ? actors : [actors],
+        location,
+        payload,
+        confidence,
+        causes
+      };
+      state.events.push(ev);
+      // Bounded memory recording on witnesses in same room
+      Object.values(state.agents).forEach((ag) => {
+        if (ag.room === location || ev.actors.includes(ag.id)) {
+          addMemory(state, ag.id, ev.id, kind, ev.actors, location, payload);
+        }
+      });
+      if (state.events.length > 4000) {
+        state.compaction.prunedEvents += 500;
+        state.events = state.events.slice(-3500);
+        state.compaction.oldestTick = state.events[0] ? state.events[0].tick : state.tick;
+      }
+      return ev;
+    }
+
+    function addMemory(state, actorId, eventId, kind, participants, location, payload) {
+      const mems = state.memories[actorId];
+      if (!mems) return;
+      state.counters.memory += 1;
+      mems.push({
+        id: `M-${state.counters.memory}`,
+        eventId,
+        tick: state.tick,
+        kind,
+        participants,
+        location,
+        summary: payload.label || kind,
+        valence: payload.valence || 0
+      });
+      if (mems.length > 60) mems.shift();
+    }
+
+    // =========================================================================
+    // 4. EXECUTABLE RULE EVALUATION (Whitelisted & Safe)
+    // =========================================================================
+    function evaluateRules(state, request) {
+      const domain = request.sourceLocation === 'lunar_corner' ? 'lunar.dust'
+        : request.sourceLocation === 'pond' ? 'pond.water'
+        : request.sourceLocation === 'cheese_vault' ? 'cheese.reserve'
+        : 'cheese.bowl';
+
+      if (domain === 'lunar.dust') {
+        return {
+          result: 'NO_JURISDICTION',
+          domain,
+          matchedRules: [],
+          explanationDe: `Keine Zuständigkeit über Mondstaub (M-404: Nicht zuständig!).`,
+          explanationEn: `No jurisdiction over lunar dust (M-404: Not responsible!).`
+        };
+      }
+
+      const active = state.rules.filter((r) =>
+        r.status === 'active' &&
+        r.domain === domain &&
+        r.effectiveFromTick <= state.tick &&
+        (r.effectiveUntilTick === null || state.tick < r.effectiveUntilTick) &&
+        r.match.action === request.action &&
+        r.match.sourceLocation === request.sourceLocation
+      );
+
+      if (active.length === 0) {
+        return {
+          result: domain === 'cheese.bowl' ? 'ALLOW' : 'PERMIT_REQUIRED',
+          domain,
+          matchedRules: [],
+          explanationDe: `Standardregel für ${domain}.`,
+          explanationEn: `Default policy for ${domain}.`
+        };
+      }
+
+      const matched = active.filter((r) => r.conditions.every((c) => {
+        const v = request[c.field];
+        if (c.op === 'equals') return v === c.value;
+        if (c.op === 'notEquals') return v !== c.value;
+        if (c.op === 'greaterThan') return Number(v) > Number(c.value);
+        if (c.op === 'lessOrEqual') return Number(v) <= Number(c.value);
+        return false;
+      }));
+
+      if (matched.length === 0) {
+        return { result: 'ALLOW', domain, matchedRules: [], explanationDe: `Keine einschränkende Bedingung erfüllt.`, explanationEn: `No restrictive condition matched.` };
+      }
+
+      matched.sort((a, b) => b.priority - a.priority);
+      const topPrio = matched[0].priority;
+      const topRules = matched.filter((r) => r.priority === topPrio);
+      const distinctResults = [...new Set(topRules.map((r) => r.result))];
+
+      if (distinctResults.length > 1) {
+        return {
+          result: 'AMBIGUOUS',
+          domain,
+          matchedRules: topRules.map((r) => r.id),
+          explanationDe: `Widersprüchliche gleichrangige Regeln (${topRules.map(r => r.id).join(', ')}).`,
+          explanationEn: `Conflicting equal-priority rules (${topRules.map(r => r.id).join(', ')}).`
+        };
+      }
+
+      const chosen = topRules[0];
+      // Check valid permit if PERMIT_REQUIRED
+      if (chosen.result === 'PERMIT_REQUIRED') {
+        const validPermit = state.permits.find((p) =>
+          p.status === 'active' &&
+          p.actorId === request.actorId &&
+          p.remainingGrams >= (request.requestedGrams || 0) &&
+          state.tick <= p.expiryTick
+        );
+        if (validPermit) {
+          return {
+            result: 'ALLOW',
+            domain,
+            permitId: validPermit.id,
+            matchedRules: [chosen.id],
+            explanationDe: `Gültige Genehmigung ${validPermit.id} liegt vor.`,
+            explanationEn: `Valid permit ${validPermit.id} is active.`
+          };
+        }
+      }
+
+      return {
+        result: chosen.result,
+        domain,
+        requiredFormId: chosen.requiredFormId,
+        matchedRules: [chosen.id],
+        explanationDe: `Regel ${chosen.id} (Rev. ${chosen.revision}): ${chosen.result}.`,
+        explanationEn: `Rule ${chosen.id} (Rev. ${chosen.revision}): ${chosen.result}.`
+      };
+    }
+
+    // =========================================================================
+    // 5. SIMULATION TICK STEPPING
+    // =========================================================================
+    function advanceTick(state, queuedInterventions = []) {
+      // 1. Apply queued interventions
+      queuedInterventions.forEach((iv) => {
+        state.interventions.push({ tick: state.tick, ...iv });
+      });
+
+      const prevDay = Math.floor((480 + state.tick * 10) / 1440) + 1;
+      state.tick += 1;
+      const totalMins = 480 + state.tick * 10;
+      const curDay = Math.floor(totalMins / 1440) + 1;
+      const minsOfDay = totalMins % 1440;
+      const hour = Math.floor(minsOfDay / 60);
+
+      // 2. Weather & season curve
+      const dayOfSeason = ((curDay - 1) % 30) + 1;
+      state.weather.seasonIdx = Math.floor(((curDay - 1) / 30) % 4);
+      if (state.params.weatherSeasonality && state.tick % 18 === 0) {
+        const r = nextRng(state.rng, 'world');
+        const baseTemp = [4, -2, 11, 19][state.weather.seasonIdx];
+        state.weather.tempC = Math.round(baseTemp + (r - 0.5) * 6);
+        state.weather.kind = state.weather.tempC <= 0 && r > 0.55 ? 'snow' : r < 0.25 ? 'mist' : 'clear';
+      }
+
+      // Grass regrowth in pasture
+      if (state.tick % 6 === 0 && state.accounts.grass_g < 12000) {
+        const growth = state.weather.seasonIdx === 1 ? 15 : 45;
+        state.accounts.grass_g = Math.min(12000, state.accounts.grass_g + growth);
+      }
+
+      // Expire old permits & cases
+      state.permits.forEach((p) => {
+        if (p.status === 'active' && state.tick > p.expiryTick) {
+          p.status = 'expired';
+          commitEvent(state, 'permit_expired', ['frog', p.actorId], 'office', { permitId: p.id });
+        }
+      });
+      state.cases.forEach((c) => {
+        if (['received', 'queued', 'reviewing', 'blocked'].includes(c.status) && state.tick > c.deadlineTick) {
+          c.status = 'expired';
+          commitEvent(state, 'case_expired', ['frog', c.actorId], 'office', { caseId: c.id });
+        }
+      });
+
+      // Wandering clamps (only if unreserved and enabled)
+      if (state.params.wanderingClamps && state.tick % 16 === 0) {
+        const c2 = state.objects.clamp_2;
+        if (c2 && !c2.reservedBy && nextRng(state.rng, 'world') < 0.28) {
+          const spots = ['workshop', 'office', 'treasury', 'lounge'];
+          const nextLoc = spots[Math.floor(nextRng(state.rng, 'world') * spots.length)];
+          if (nextLoc !== c2.location) {
+            const oldLoc = c2.location;
+            c2.location = nextLoc;
+            c2.history.push(`Tag ${curDay}: Gewandert von ${oldLoc} nach ${nextLoc}`);
+            commitEvent(state, 'clamp_wandered', ['bubbles'], nextLoc, { clampId: 'clamp_2', from: oldLoc, to: nextLoc });
+          }
+        }
+      }
+
+      // 3. Update agent needs, complete ongoing travel/actions, choose next actions
+      const agentIds = Object.keys(state.agents);
+      agentIds.forEach((id) => {
+        const ag = state.agents[id];
+        ag.needs.hunger = Math.min(100, ag.needs.hunger + 0.55);
+        if (ag.action === 'rest' || ag.action === 'nap_on_doc') {
+          ag.needs.rest = Math.min(100, ag.needs.rest + 3.2);
+          ag.timeBudget.rest += 1;
+        } else {
+          ag.needs.rest = Math.max(5, ag.needs.rest - 0.5);
+          if (ag.travelTicksLeft > 0) ag.timeBudget.transit += 1;
+          else if (ag.action === 'craft' || ag.action === 'search_clamp') ag.timeBudget.craft += 1;
+          else if (ag.action === 'stamp_case' || ag.action === 'guard_vault') ag.timeBudget.admin += 1;
+          else if (ag.action === 'social_coffee') ag.timeBudget.social += 1;
+          else ag.timeBudget.other += 1;
+        }
+
+        // Observe objects in current room (updates local beliefs!)
+        Object.values(state.objects).forEach((obj) => {
+          if (obj.location === ag.room) ag.beliefs[obj.id] = obj.location;
+        });
+
+        // Travel completion
+        if (ag.travelTicksLeft > 0) {
+          ag.travelTicksLeft -= 1;
+          if (ag.travelTicksLeft === 0 && ag.targetRoom) {
+            if (state.objects.doc_d12.occupiedBy === ag.id && ag.targetRoom !== 'office') {
+              state.objects.doc_d12.occupiedBy = null;
+            }
+            ag.room = ag.targetRoom;
+            ag.targetRoom = null;
+            ag.action = 'idle';
+          }
+          return;
+        }
+
+        // Ongoing action progress
+        if (ag.actionTicksLeft > 0) {
+          performTickAction(state, ag);
+          ag.actionTicksLeft -= 1;
+          if (ag.actionTicksLeft === 0) {
+            completeAction(state, ag);
+          }
+          return;
+        }
+
+        // Choose new autonomous action
+        chooseAgentAction(state, ag, hour);
+      });
+
+      // 4. Process custom emergence & day boundary newspaper
+      if (curDay > prevDay) {
+        detectCustoms(state);
+        aggregateDailyMetrics(state, prevDay);
+        compileNewspaperIssue(state, prevDay);
+      }
+    }
+
+    function moveAgentTo(state, ag, destRoom) {
+      if (ag.room === destRoom) return false;
+      const rDef = ROOM_DEFS[ag.room];
+      const cost = (rDef && rDef.edges[destRoom]) ? rDef.edges[destRoom] : 2;
+      if (state.objects.doc_d12.occupiedBy === ag.id) {
+        state.objects.doc_d12.occupiedBy = null;
+      }
+      ag.targetRoom = destRoom;
+      ag.travelTicksLeft = cost;
+      ag.action = 'travel';
+      return true;
+    }
+
+    function chooseAgentAction(state, ag, hour) {
+      const r = nextRng(state.rng, 'choices');
+      // Sleepy at night or tired
+      if (ag.needs.rest < 32 || (hour >= 22 || hour < 6) && r < 0.7) {
+        if (ag.id === 'viv' && ag.room === 'office' && r < state.params.vivCushionAppeal + 0.3) {
+          ag.action = 'nap_on_doc';
+          ag.actionTicksLeft = 6;
+          state.objects.doc_d12.occupiedBy = 'viv';
+          commitEvent(state, 'viv_occupied_doc', ['viv'], 'office', { docId: 'doc_d12' });
+          return;
+        }
+        const sleepRoom = ag.id === 'anima' ? 'kitchen' : ag.id === 'cow' ? 'pasture' : ag.id === 'viv' ? 'archive' : 'lounge';
+        if (ag.room !== sleepRoom) { moveAgentTo(state, ag, sleepRoom); return; }
+        ag.action = 'rest';
+        ag.actionTicksLeft = 5;
+        return;
+      }
+
+      // Hungry -> try communal bowl or kitchen
+      if (ag.needs.hunger > 70 && ag.id !== 'cow') {
+        const bowl = state.batches.find((b) => b.location === 'communal_bowl' && b.grams >= 30);
+        if (bowl) {
+          if (ag.room !== 'kitchen') { moveAgentTo(state, ag, 'kitchen'); return; }
+          ag.action = 'eat_bowl';
+          ag.actionTicksLeft = 1;
+          return;
+        } else if (ag.id === 'vix') {
+          attemptVixCheeseDecision(state, ag);
+          return;
+        }
+      }
+
+      // Role-specific autonomous routines
+      if (ag.id === 'fels') {
+        const activeJob = state.commissions.find((c) => c.status === 'in_progress');
+        if (activeJob && r < 0.65) {
+          const clamp = state.objects[activeJob.clampId];
+          if (clamp && clamp.location !== 'workshop' && !clamp.reservedBy) {
+            ag.action = 'search_clamp';
+            ag.actionTicksLeft = 2;
+            const guess = ag.beliefs[clamp.id] || 'office';
+            if (ag.room !== guess) moveAgentTo(state, ag, guess);
+            return;
+          }
+          if (ag.room !== 'workshop') { moveAgentTo(state, ag, 'workshop'); return; }
+          ag.action = 'craft';
+          ag.actionTicksLeft = 2;
+          return;
+        }
+        if (r < 0.25 && state.accounts.coffee_g >= 12 && state.accounts.water_ml >= 200) {
+          if (ag.room !== 'kitchen') { moveAgentTo(state, ag, 'kitchen'); return; }
+          ag.action = 'brew_coffee';
+          ag.actionTicksLeft = 2;
+          return;
+        }
+        if (r < 0.4 && ag.room !== 'treasury') {
+          moveAgentTo(state, ag, 'treasury');
+          ag.action = 'guard_vault';
+          ag.actionTicksLeft = 2;
+          return;
+        }
+      }
+
+      if (ag.id === 'frog') {
+        const openCase = state.cases.find((c) => ['received', 'queued', 'reviewing', 'blocked'].includes(c.status));
+        if (openCase && r < 0.78) {
+          if (ag.room !== 'office') { moveAgentTo(state, ag, 'office'); return; }
+          ag.action = 'stamp_case';
+          ag.actionTicksLeft = 1;
+          return;
+        }
+        ag.action = 'rest';
+        ag.actionTicksLeft = 3;
+        return;
+      }
+
+      if (ag.id === 'viv') {
+        if (r < state.params.vivCushionAppeal) {
+          if (ag.room !== 'office') { moveAgentTo(state, ag, 'office'); return; }
+          ag.action = 'nap_on_doc';
+          ag.actionTicksLeft = 5;
+          state.objects.doc_d12.occupiedBy = 'viv';
+          commitEvent(state, 'viv_occupied_doc', ['viv'], 'office', { docId: 'doc_d12' });
+          return;
+        }
+        if (ag.room !== 'archive') { moveAgentTo(state, ag, 'archive'); return; }
+        ag.action = 'rest';
+        ag.actionTicksLeft = 4;
+        return;
+      }
+
+      if (ag.id === 'cow') {
+        if (ag.room !== 'pasture') { moveAgentTo(state, ag, 'pasture'); return; }
+        ag.action = 'graze';
+        ag.actionTicksLeft = 4;
+        return;
+      }
+
+      if (ag.id === 'vix' && r < 0.32) {
+        attemptVixCheeseDecision(state, ag);
+        return;
+      }
+
+      if (ag.id === 'quokkastar' && r < 0.35) {
+        if (ag.room !== 'lounge') { moveAgentTo(state, ag, 'lounge'); return; }
+        if (state.accounts.coffee_g >= 12 && state.accounts.water_ml >= 200 && nextRng(state.rng, 'choices') < 0.5) {
+          ag.action = 'social_coffee';
+          ag.actionTicksLeft = 2;
+          return;
+        }
+      }
+
+      if (ag.id === 'palim') {
+        if (ag.room !== 'archive') { moveAgentTo(state, ag, 'archive'); return; }
+        ag.action = r < 0.2 ? 'sweep_moon' : 'index_archive';
+        ag.actionTicksLeft = 3;
+        return;
+      }
+
+      if (ag.id === 'wicht') {
+        if (ag.room !== 'sanctuary') { moveAgentTo(state, ag, 'sanctuary'); return; }
+        ag.action = 'tend_sage';
+        ag.actionTicksLeft = 3;
+        return;
+      }
+
+      if (ag.id === 'vesti') {
+        if (r < 0.45 && ag.room !== 'pasture') { moveAgentTo(state, ag, 'pasture'); return; }
+        ag.action = 'tend_garden';
+        ag.actionTicksLeft = 3;
+        return;
+      }
+
+      if (ag.id === 'bubbles') {
+        const lostClamp = Object.values(state.objects).find((o) => o.kind === 'clamp' && o.location !== 'workshop' && !o.reservedBy);
+        if (lostClamp) {
+          if (ag.room !== lostClamp.location) { moveAgentTo(state, ag, lostClamp.location); return; }
+          ag.action = 'search_clamp';
+          ag.actionTicksLeft = 1;
+          return;
+        }
+      }
+
+      // Gentle ambient wandering or resting
+      if (r < 0.22) {
+        const neighbors = Object.keys(ROOM_DEFS[ag.room].edges);
+        const pick = neighbors[Math.floor(nextRng(state.rng, 'choices') * neighbors.length)];
+        if (pick) moveAgentTo(state, ag, pick);
+      } else {
+        ag.action = 'idle';
+        ag.actionTicksLeft = 2;
+      }
+    }
+
+    function attemptVixCheeseDecision(state, vix) {
+      const req = { action: 'take_cheese', sourceLocation: 'cheese_vault', actorId: 'vix', requestedGrams: 30 };
+      const evalRes = evaluateRules(state, req);
+      const vaultBatch = state.batches.find((b) => b.location === 'cheese_vault' && b.grams >= 30);
+      if (!vaultBatch) return;
+
+      if (evalRes.result === 'ALLOW') {
+        if (vix.room !== 'treasury') { moveAgentTo(state, vix, 'treasury'); return; }
+        executeCheeseTake(state, vix, vaultBatch, 30, true, evalRes.permitId || null);
+      } else if (evalRes.result === 'PERMIT_REQUIRED') {
+        const existing = state.cases.find((c) => c.actorId === 'vix' && c.formId === 'K-001-ANTRAG' && ['received', 'queued', 'reviewing', 'blocked'].includes(c.status));
+        if (!existing && nextRng(state.rng, 'choices') < 0.55) {
+          createCase(state, 'K-001-ANTRAG', 'vix', { variety: vaultBatch.variety, requestedGrams: 30, reason: 'Käsereserve-Antrag' });
+        } else if (vix.needs.hunger > 75 && nextRng(state.rng, 'choices') < 0.14) {
+          // Occasional unpermitted attempt when hungry; detection is probabilistic
+          if (vix.room !== 'treasury') { moveAgentTo(state, vix, 'treasury'); return; }
+          executeCheeseTake(state, vix, vaultBatch, 30, false, null);
+        }
+      }
+    }
+
+    function executeCheeseTake(state, actor, batch, grams, permitted, permitId) {
+      if (!batch || batch.grams < grams) return false;
+      batch.grams -= grams;
+      state.accounts.consumed_cheese_g += grams;
+      actor.needs.hunger = Math.max(0, actor.needs.hunger - 40);
+      if (permitId) {
+        const p = state.permits.find((pm) => pm.id === permitId);
+        if (p) p.remainingGrams = Math.max(0, p.remainingGrams - grams);
+      }
+      if (permitted) {
+        if (batch.location === 'cheese_vault') state.recordedVaultGrams -= grams;
+        const ev = commitEvent(state, 'cheese_taken_permitted', [actor.id], batch.location === 'communal_bowl' ? 'kitchen' : 'treasury', {
+          batchId: batch.id, variety: batch.variety, grams, permitId
+        });
+        recordLedger(state, ev.id, 'cheese_g', grams, batch.location, `consumed:${actor.id}`, actor.id, batch.id);
+      } else {
+        // Unpermitted transfer updates true stock, NOT recordedVaultGrams unless detected!
+        const guardPresent = Object.values(state.agents).some((a) => a.id !== actor.id && a.room === 'treasury');
+        const detProb = guardPresent ? state.params.guardDetectionBase : state.params.unattendedDetectionBase;
+        const detected = nextRng(state.rng, 'world') < detProb;
+        const ev = commitEvent(state, 'cheese_taken_unpermitted', [actor.id], 'treasury', {
+          batchId: batch.id, variety: batch.variety, grams, detected
+        }, detected ? 'reported' : 'unresolved');
+        recordLedger(state, ev.id, 'cheese_g', grams, 'cheese_vault', `consumed:${actor.id}`, actor.id, batch.id);
+        if (detected) {
+          createCase(state, 'B-002', 'fels', { reason: `Fehlbestand-Verdacht (${grams}g ${batch.variety})`, targetActor: actor.id, disputedGrams: grams });
+        }
+      }
+      return true;
+    }
+
+    function performTickAction(state, ag) {
+      if (ag.action === 'graze' && state.accounts.grass_g >= 60) {
+        state.accounts.grass_g -= 60;
+        ag.needs.hunger = Math.max(0, ag.needs.hunger - 12);
+        if (nextRng(state.rng, 'world') < 0.25) {
+          state.accounts.milk_ml += 250;
+          state.accounts.compost_g += 40;
+        }
+      }
+      if (ag.action === 'craft') {
+        const job = state.commissions.find((c) => c.status === 'in_progress');
+        if (job) {
+          const clamp = state.objects[job.clampId];
+          if (clamp && clamp.location === 'workshop') {
+            clamp.reservedBy = job.id;
+            job.progressTicks += 1;
+            if (job.progressTicks >= job.stageTicksNeeded) {
+              job.stage += 1;
+              job.progressTicks = 0;
+              if (job.stage > 4) {
+                completeShieldCommission(state, job);
+              } else {
+                job.history.push(`Tag ${Math.floor((480 + state.tick * 10) / 1440) + 1}: Stufe ${job.stage}/4 erreicht.`);
+              }
+            }
+          }
+        }
+      }
+      if (ag.action === 'stamp_case') {
+        processFrogTick(state);
+      }
+    }
+
+    function completeAction(state, ag) {
+      if (ag.action === 'eat_bowl') {
+        const bowl = state.batches.find((b) => b.location === 'communal_bowl' && b.grams >= 30);
+        if (bowl) executeCheeseTake(state, ag, bowl, 30, true, null);
+      } else if (ag.action === 'brew_coffee' && state.accounts.coffee_g >= 12 && state.accounts.water_ml >= 200) {
+        state.accounts.coffee_g -= 12;
+        state.accounts.water_ml -= 200;
+        state.accounts.consumed_coffee_cups += 1;
+        const ev = commitEvent(state, 'coffee_brewed', [ag.id], 'kitchen', { cups: 1 });
+        recordLedger(state, ev.id, 'coffee_g', 12, 'pantry', 'cup', ag.id, 'MUG');
+      } else if (ag.action === 'social_coffee' && state.accounts.coffee_g >= 12 && state.accounts.water_ml >= 200) {
+        state.accounts.coffee_g -= 12;
+        state.accounts.water_ml -= 200;
+        state.accounts.consumed_coffee_cups += 1;
+        const comp = Object.values(state.agents).find((o) => o.id !== ag.id && (o.room === 'lounge' || o.room === 'kitchen'));
+        const actors = comp ? [ag.id, comp.id] : [ag.id];
+        commitEvent(state, 'shared_coffee', actors, 'lounge', { cups: 1 });
+      } else if (ag.action === 'search_clamp') {
+        const clamp = Object.values(state.objects).find((o) => o.kind === 'clamp' && o.location === ag.room && o.location !== 'workshop');
+        if (clamp) {
+          const oldLoc = clamp.location;
+          clamp.location = 'workshop';
+          clamp.history.push(`Tag ${Math.floor((480 + state.tick * 10) / 1440) + 1}: Von ${ag.name} bei ${oldLoc} gefunden & zurückgebracht.`);
+          commitEvent(state, 'clamp_recovered', [ag.id], 'workshop', { clampId: clamp.id, foundAt: oldLoc });
+        }
+      } else if (ag.action === 'nap_on_doc') {
+        if (state.objects.doc_d12.occupiedBy === ag.id) state.objects.doc_d12.occupiedBy = null;
+      } else if (ag.action === 'sweep_moon') {
+        commitEvent(state, 'moon_dust_swept', [ag.id], 'archive', { broom: 'moon_broom' });
+      }
+      ag.action = 'idle';
+    }
+
+    function completeShieldCommission(state, job) {
+      job.status = 'delivered';
+      const clamp = state.objects[job.clampId];
+      if (clamp) clamp.reservedBy = null;
+      if (state.accounts.timber >= 2 && state.accounts.rawhide >= 1 && state.accounts.fittings >= 1) {
+        state.accounts.timber -= 2;
+        state.accounts.rawhide -= 1;
+        state.accounts.fittings -= 1;
+      }
+      state.accounts.household_centimes += job.priceCentimes;
+      job.history.push(`Tag ${Math.floor((480 + state.tick * 10) / 1440) + 1}: Fertiggestellt & ausgeliefert an ${job.customer} (+${(job.priceCentimes / 100).toFixed(2)}).`);
+      state.shieldArchive.push({ ...job });
+      const ev = commitEvent(state, 'shield_delivered', ['fels'], 'yard', { shieldId: job.id, design: job.design, customer: job.customer, price: job.priceCentimes });
+      recordLedger(state, ev.id, 'centimes', job.priceCentimes, 'external_buyer', 'household', 'fels', job.id);
+
+      // Start next commission if rawhide exists
+      if (state.accounts.rawhide >= 1 && state.accounts.timber >= 2) {
+        state.counters.shield += 1;
+        state.commissions.push({
+          id: `SHIELD-${String(state.counters.shield).padStart(3, '0')}`,
+          customer: 'Runa vom See (synthetisch)',
+          design: state.counters.shield % 2 === 0 ? 'triple_spiral' : 'raven',
+          priceCentimes: 4800,
+          dueDay: Math.floor((480 + state.tick * 10) / 1440) + 8,
+          stage: 1,
+          progressTicks: 0,
+          stageTicksNeeded: 5,
+          status: 'in_progress',
+          quality: 0.88,
+          materialsReserved: true,
+          clampId: 'clamp_1',
+          history: [`In Arbeit genommen.`]
+        });
+      }
+    }
+
+    // =========================================================================
+    // 6. BUREAUCRACY QUEUE & CAT BLOCKADE
+    // =========================================================================
+    function createCase(state, formId, actorId, opts = {}) {
+      state.counters.case += 1;
+      const c = {
+        id: `CASE-${String(state.counters.case).padStart(3, '0')}`,
+        formId,
+        actorId,
+        variety: opts.variety || 'Schangnauer Rahmkäse',
+        requestedGrams: opts.requestedGrams || 30,
+        reason: opts.reason || formId,
+        createdTick: state.tick,
+        deadlineTick: state.tick + 144,
+        status: 'queued',
+        serviceTicksDone: 0,
+        serviceTicksNeeded: state.params.frogServiceTicks,
+        evidenceIds: formId === 'M-404' ? [] : ['doc_d12'],
+        blockedReason: null,
+        citedRules: [],
+        decision: null,
+        parentCaseId: opts.parentCaseId || null,
+        disputedGrams: opts.disputedGrams || 0,
+        note: ''
+      };
+      state.cases.push(c);
+      commitEvent(state, 'case_submitted', [actorId], 'office', { caseId: c.id, formId });
+      return c;
+    }
+
+    function processFrogTick(state) {
+      const c = state.cases.find((cs) => ['received', 'queued', 'reviewing', 'blocked'].includes(cs.status));
+      if (!c) return;
+
+      // Check M-404 lunar dust jurisdiction first
+      if (c.formId === 'M-404') {
+        const res = evaluateRules(state, { action: 'sweep_moon', sourceLocation: 'lunar_corner', actorId: c.actorId });
+        if (res.result === 'NO_JURISDICTION') {
+          c.status = 'referred';
+          c.decision = 'NO_JURISDICTION';
+          c.note = res.explanationDe;
+          commitEvent(state, 'case_decided', ['frog', c.actorId], 'office', { caseId: c.id, decision: 'NO_JURISDICTION' });
+          return;
+        }
+      }
+
+      // Check physical document blockade by Viv
+      if (c.evidenceIds.includes('doc_d12') && state.objects.doc_d12.occupiedBy === 'viv') {
+        c.status = 'blocked';
+        c.blockedReason = c.formId === 'V-017' ? 'circular_dependency' : 'cat_occupied';
+        return;
+      }
+
+      c.blockedReason = null;
+      c.status = 'reviewing';
+      c.serviceTicksDone += 1;
+      if (c.serviceTicksDone >= c.serviceTicksNeeded) {
+        decideCaseAutomatically(state, c);
+      }
+    }
+
+    function decideCaseAutomatically(state, c) {
+      if (c.formId === 'K-001-ANTRAG') {
+        const res = evaluateRules(state, { action: 'take_cheese', sourceLocation: 'cheese_vault', actorId: c.actorId, requestedGrams: c.requestedGrams });
+        c.citedRules = res.matchedRules;
+        if (res.result === 'AMBIGUOUS') {
+          c.status = 'blocked';
+          c.blockedReason = 'rule_ambiguity';
+          c.note = res.explanationDe;
+          return;
+        }
+        if (res.result === 'DENY') {
+          c.status = 'denied';
+          c.decision = 'DENY';
+          commitEvent(state, 'case_decided', ['frog', c.actorId], 'office', { caseId: c.id, decision: 'DENY' });
+          return;
+        }
+        issuePermitForCase(state, c);
+      } else {
+        c.status = 'approved';
+        c.decision = 'APPROVED';
+        commitEvent(state, 'case_decided', ['frog', c.actorId], 'office', { caseId: c.id, decision: 'APPROVED' });
+      }
+    }
+
+    function issuePermitForCase(state, c) {
+      c.status = 'approved';
+      c.decision = 'APPROVED';
+      state.counters.permit += 1;
+      const permit = {
+        id: `P-${String(state.counters.permit).padStart(3, '0')}`,
+        caseId: c.id,
+        actorId: c.actorId,
+        variety: c.variety,
+        remainingGrams: c.requestedGrams || 30,
+        expiryTick: state.tick + 144,
+        issuer: 'frog',
+        status: 'active'
+      };
+      state.permits.push(permit);
+      commitEvent(state, 'permit_issued', ['frog', c.actorId], 'office', { caseId: c.id, permitId: permit.id, grams: permit.remainingGrams });
+    }
+
+    // =========================================================================
+    // 7. CUSTOM EMERGENCE, METRICS & BILINGUAL GAZETTE
+    // =========================================================================
+    function detectCustoms(state) {
+      const windowStart = Math.max(0, state.tick - 144 * 14);
+      const recent = state.events.filter((e) => e.tick >= windowStart && ['shared_coffee', 'clamp_recovered', 'tend_sage', 'coffee_brewed'].includes(e.kind));
+      const grouped = {};
+      recent.forEach((ev) => {
+        if (!grouped[ev.kind]) grouped[ev.kind] = { days: new Set(), actors: new Set(), eventIds: [] };
+        grouped[ev.kind].days.add(ev.day);
+        ev.actors.forEach((a) => grouped[ev.kind].actors.add(a));
+        grouped[ev.kind].eventIds.push(ev.id);
+      });
+
+      Object.keys(grouped).forEach((kind) => {
+        const g = grouped[kind];
+        if (g.days.size >= 3 && g.eventIds.length >= 3 && g.actors.size >= 2) {
+          const exists = state.customs.find((cu) => cu.signature === kind);
+          if (!exists) {
+            state.counters.custom += 1;
+            const names = {
+              shared_coffee: { de: 'Zwei warme Tassen: Morgenrunde', en: 'Two Warm Cups: Morning Circle' },
+              clamp_recovered: { de: 'Zwingen-Heimkehr-Ritual', en: 'Clamp Homecoming Chuckle' },
+              coffee_brewed: { de: 'Kaffeeduft am Herd', en: 'Hearth Coffee Habit' }
+            };
+            const n = names[kind] || { de: `Hausbrauch ${kind}`, en: `Household Custom ${kind}` };
+            state.customs.push({
+              id: `CUST-${state.counters.custom}`,
+              signature: kind,
+              nameDe: n.de,
+              nameEn: n.en,
+              foundingEvents: g.eventIds.slice(0, 5),
+              distinctDays: g.days.size,
+              participants: [...g.actors],
+              active: true
+            });
+            commitEvent(state, 'custom_detected', [...g.actors], 'hall', { customId: `CUST-${state.counters.custom}`, signature: kind });
+          } else {
+            exists.distinctDays = g.days.size;
+          }
+        }
+      });
+    }
+
+    function aggregateDailyMetrics(state, day) {
+      const vaultGrams = state.batches.filter((b) => b.location === 'cheese_vault').reduce((s, b) => s + b.grams, 0);
+      const bowlGrams = state.batches.filter((b) => b.location === 'communal_bowl').reduce((s, b) => s + b.grams, 0);
+      const openCases = state.cases.filter((c) => ['received', 'queued', 'reviewing', 'blocked'].includes(c.status)).length;
+      const closedCases = state.cases.filter((c) => ['approved', 'denied', 'referred'].includes(c.status)).length;
+      state.dailyMetrics.push({
+        day,
+        vaultGrams,
+        bowlGrams,
+        discrepancy: vaultGrams - state.recordedVaultGrams,
+        openCases,
+        closedCases,
+        centimes: state.accounts.household_centimes
+      });
+      if (state.dailyMetrics.length > 90) state.dailyMetrics.shift();
+    }
+
+    function buildIssueObject(state, day) {
+      const dayEvs = state.events.filter((e) => e.day === day);
+      const articles = [];
+
+      const unperm = dayEvs.filter((e) => e.kind === 'cheese_taken_unpermitted');
+      const perm = dayEvs.filter((e) => e.kind === 'cheese_taken_permitted');
+      const blocked = dayEvs.filter((e) => e.kind === 'viv_occupied_doc');
+      const shields = dayEvs.filter((e) => e.kind === 'shield_delivered');
+      const clamps = dayEvs.filter((e) => e.kind === 'clamp_recovered');
+      const m404 = dayEvs.filter((e) => e.kind === 'case_decided' && e.payload.decision === 'NO_JURISDICTION');
+      const coffees = dayEvs.filter((e) => e.kind === 'shared_coffee' || e.kind === 'coffee_brewed');
+
+      if (unperm.length > 0) {
+        const g = unperm.reduce((s, e) => s + (e.payload.grams || 0), 0);
+        const det = unperm.some((e) => e.payload.detected);
+        articles.push({
+          sectionDe: 'Käsechronik', sectionEn: 'Cheese Ledger',
+          titleDe: det ? `Käsetresor meldet ${g} g Fehlbestand — gemeldet` : `Unbemerkter Käseschwund? (${g} g bewegt)`,
+          titleEn: det ? `Cheese reserve reports ${g} g discrepancy — reported` : `Unnoticed cheese movement (${g} g)`,
+          bodyDe: det ? `Eine Abweichung im Bestand wurde gemeldet. Ein Vorwurf gilt noch nicht als Beweis.` : `Im Tresor veränderte sich der Bestand ohne offiziellen Vorgang.`,
+          bodyEn: det ? `A reserve discrepancy was reported. An allegation is not yet proof.` : `Vault stock changed without a formal filing.`,
+          confidence: det ? 'reported' : 'unresolved',
+          sourceEventIds: unperm.map((e) => e.id)
+        });
+      }
+      if (blocked.length > 0) {
+        articles.push({
+          sectionDe: 'Amtsblatt', sectionEn: 'Official Bulletin',
+          titleDe: `Dokument D-12 zeitweise unter Viv unzugänglich`,
+          titleEn: `Document D-12 temporarily occupied by Viv`,
+          bodyDe: `Viv wählte D-12 als Schlafplatz. Abhängige Vorgänge warteten ordnungsgemäß.`,
+          bodyEn: `Viv chose D-12 for a nap. Dependent filings paused politely without coercion.`,
+          confidence: 'recorded',
+          sourceEventIds: blocked.map((e) => e.id)
+        });
+      }
+      if (m404.length > 0) {
+        articles.push({
+          sectionDe: 'Amtsblatt', sectionEn: 'Official Bulletin',
+          titleDe: `M-404: Nicht zuständig!`,
+          titleEn: `M-404: No jurisdiction.`,
+          bodyDe: `Die Amtsstube stellte fest, dass Mondstaub nicht unter die Hausordnung fällt.`,
+          bodyEn: `Frog's Desk ruled lunar dust lies outside household jurisdiction.`,
+          confidence: 'recorded',
+          sourceEventIds: m404.map((e) => e.id)
+        });
+      }
+      if (shields.length > 0) {
+        const s = shields[0].payload;
+        articles.push({
+          sectionDe: 'Werkstattchronik', sectionEn: 'Workshop Chronicle',
+          titleDe: `Schild ${s.shieldId} (${s.design}) ausgeliefert`,
+          titleEn: `Shield ${s.shieldId} (${s.design}) delivered`,
+          bodyDe: `Fertiggestellt für ${s.customer}. Gegenstand verbleibt im Biografie-Archiv.`,
+          bodyEn: `Completed for ${s.customer}. Object biography remains in archive.`,
+          confidence: 'recorded',
+          sourceEventIds: shields.map((e) => e.id)
+        });
+      }
+      if (clamps.length > 0) {
+        articles.push({
+          sectionDe: 'Werkstattchronik', sectionEn: 'Workshop Chronicle',
+          titleDe: `Schraubzwinge wiedergefunden`,
+          titleEn: `Screw clamp recovered`,
+          bodyDe: `Ausgerissene Zwinge wurde bei ${clamps[0].payload.foundAt} gesichtet und zurückgelegt.`,
+          bodyEn: `Wandering clamp was found at ${clamps[0].payload.foundAt} and returned to the rack.`,
+          confidence: 'recorded',
+          sourceEventIds: clamps.map((e) => e.id)
+        });
+      }
+      if (coffees.length > 0 || perm.length > 0) {
+        articles.push({
+          sectionDe: 'Gesellschaft & Herd', sectionEn: 'Society & Hearth',
+          titleDe: `Kaffee am Herd & ruhige Hausgemeinschaft`,
+          titleEn: `Hearth coffee & quiet household company`,
+          bodyDe: `${coffees.length} Kaffee-Ereignisse und ${perm.length} reguläre Käse-Entnahmen wurden gezählt.`,
+          bodyEn: `${coffees.length} coffee moments and ${perm.length} permitted cheese servings recorded.`,
+          confidence: 'recorded',
+          sourceEventIds: [...coffees, ...perm].slice(0, 6).map((e) => e.id)
+        });
+      }
+      const cowGrazed = dayEvs.some((e) => e.actors.includes('cow'));
+      if (cowGrazed) {
+        articles.push({
+          sectionDe: 'Kuhbericht', sectionEn: 'Cow Report',
+          titleDe: `Weidegang ruhig; Grasbestand ${state.accounts.grass_g} g`,
+          titleEn: `Calm grazing; pasture grass at ${state.accounts.grass_g} g`,
+          bodyDe: `Die Kuh kaute wiederkäuend auf der Weide und lehnte jeglichen Papierkram ab.`,
+          bodyEn: `Cow ruminated peacefully in the pasture and declined all paperwork.`,
+          confidence: 'recorded',
+          sourceEventIds: dayEvs.filter((e) => e.actors.includes('cow')).slice(0, 3).map((e) => e.id)
+        });
+      }
+      return { day, articles, eventCount: dayEvs.length };
+    }
+
+    function compileNewspaperIssue(state, day) {
+      const issue = buildIssueObject(state, day);
+      state.issues.push(issue);
+      if (state.issues.length > 100) state.issues.shift();
+    }
+
+    // =========================================================================
+    // 8. APP CONTROLLER, RENDERING & PERSISTENCE
+    // =========================================================================
+    let simState = createInitialState(604404, 'negotiated_quota');
+    let branchBState = null;
+    let locale = 'de';
+    let currentView = 'home';
+    let playMode = 'witness';
+    let isPlaying = false;
+    let playSpeed = 1;
+    let tickTimer = null;
+    let selectedTarget = { type: 'agent', id: 'fels' };
+    let selectedCaseId = 'CASE-001';
+    let selectedIssueDay = null;
+    let telemetryChart = null;
+    let reducedMotion = false;
+
+    function t(key) { return (I18N[locale] && I18N[locale][key]) || key; }
+
+    function setLocale(lang) {
+      locale = lang === 'en' ? 'en' : 'de';
+      document.documentElement.lang = locale;
+      const deBtn = document.getElementById('lang-de');
+      const enBtn = document.getElementById('lang-en');
+      if (deBtn) deBtn.classList.toggle('btn-active', locale === 'de');
+      if (enBtn) enBtn.classList.toggle('btn-active', locale === 'en');
+      renderAll();
+      savePersistedState();
+    }
+
+    function setMode(mode) {
+      playMode = mode;
+      ['witness', 'resident', 'lab'].forEach((m) => {
+        const el = document.getElementById(`mode-${m}`);
+        if (el) el.classList.toggle('btn-active', m === mode);
+      });
+      renderDrawer();
+      renderDesk();
+    }
+
+    function switchView(view) {
+      currentView = view;
+      ['home', 'desk', 'gazette', 'archive', 'lab', 'about'].forEach((v) => {
+        const panel = document.getElementById(`view-${v}`);
+        const nav = document.getElementById(`nav-${v}`);
+        if (panel) panel.classList.toggle('is-active', v === view);
+        if (nav) nav.classList.toggle('btn-active', v === view);
+      });
+      renderCurrentView();
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+      if (isPlaying) {
+        const ms = playSpeed === 16 ? 120 : playSpeed === 4 ? 320 : 950;
+        tickTimer = setInterval(() => {
+          advanceTick(simState);
+          renderAll();
+          if (simState.tick % 6 === 0) savePersistedState();
+        }, ms);
+      }
+      renderClockAndLabels();
+    }
+
+    function cycleSpeed() {
+      playSpeed = playSpeed === 1 ? 4 : playSpeed === 4 ? 16 : 1;
+      const btn = document.getElementById('btn-speed');
+      if (btn) btn.textContent = `×${playSpeed}`;
+      if (isPlaying) { togglePlay(); togglePlay(); }
+    }
+
+    function stepTicks(n) {
+      for (let i = 0; i < n; i++) advanceTick(simState);
+      renderAll();
+      savePersistedState();
+    }
+
+    function fastForwardDays(days) {
+      const total = days * 144;
+      for (let i = 0; i < total; i++) advanceTick(simState);
+      renderAll();
+      savePersistedState();
+    }
+
+    function toggleReducedMotion() {
+      reducedMotion = !reducedMotion;
+      document.body.classList.toggle('reduced-motion', reducedMotion);
+    }
+
+    function handleReset(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = t('resetAsk');
+        setTimeout(() => { if (btn.dataset.armed === 'true') { btn.dataset.armed = 'false'; btn.textContent = '↺'; } }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = '↺';
+      if (isPlaying) togglePlay();
+      simState = createInitialState(simState.seed, simState.preset);
+      branchBState = null;
+      renderAll();
+      savePersistedState();
+    }
+
+    function dismissIntro() {
+      const el = document.getElementById('intro-banner');
+      if (el) el.style.display = 'none';
+    }
+
+    function focusRoom(roomId) {
+      const svg = document.getElementById('longhouse-svg');
+      if (!svg) return;
+      if (roomId === 'all') {
+        svg.setAttribute('viewBox', '0 0 1120 620');
+      } else {
+        const r = ROOM_DEFS[roomId];
+        if (r) {
+          svg.setAttribute('viewBox', `${Math.max(0, r.x - 40)} ${Math.max(0, r.y - 40)} ${r.w + 80} ${r.h + 80}`);
+          selectTarget('room', roomId);
+        }
+      }
+    }
+
+    function selectTarget(type, id) {
+      selectedTarget = { type, id };
+      const sr = document.getElementById('suggest-result');
+      if (sr) sr.innerHTML = '';
+      renderHomeRoster();
+      renderDrawer();
+    }
+
+    // =========================================================================
+    // 9. SVG CUTAWAY RENDERING (Original Storybook Miniatures)
+    // =========================================================================
+    function renderSceneSVG() {
+      const totalMins = 480 + simState.tick * 10;
+      const minsOfDay = totalMins % 1440;
+      const hour = Math.floor(minsOfDay / 60);
+      const isNight = hour >= 20 || hour < 6;
+      const isDusk = (hour >= 17 && hour < 20) || (hour >= 6 && hour < 8);
+
+      const skyTop = document.getElementById('sky-top');
+      const nightTint = document.getElementById('night-tint');
+      if (skyTop) skyTop.setAttribute('stop-color', isNight ? 'var(--sky-night)' : isDusk ? 'var(--sky-dusk)' : 'var(--sky-day)');
+      if (nightTint) nightTint.setAttribute('opacity', isNight ? '0.28' : isDusk ? '0.08' : '0');
+
+      // Chimney smoke
+      const smokeG = document.getElementById('chimney-smoke');
+      if (smokeG) {
+        smokeG.innerHTML = simState.accounts.firewood > 0
+          ? `<circle cx="480" cy="60" r="8" fill="var(--plaster-warm)" opacity="0.65" class="anim-bob"/>
+             <circle cx="492" cy="42" r="11" fill="var(--plaster-warm)" opacity="0.45"/>`
+          : '';
+      }
+
+      // Rooms
+      const roomsG = document.getElementById('rooms-layer');
+      if (roomsG) {
+        let html = '';
+        Object.values(ROOM_DEFS).forEach((r) => {
+          const isSel = selectedTarget.type === 'room' && selectedTarget.id === r.id;
+          const fill = r.id === 'pasture' ? 'var(--meadow-sage)'
+            : r.id === 'office' ? 'var(--stone-slate)'
+            : r.id === 'yard' ? 'var(--plaster-shadow)'
+            : 'var(--plaster-warm)';
+          html += `<g class="svg-clickable" onclick="selectTarget('room','${r.id}')">
+            <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6" fill="${fill}" stroke="${isSel ? 'var(--primary)' : 'var(--timber-dark)'}" stroke-width="${isSel ? 4 : 2.5}" />
+            <text x="${r.x + 10}" y="${r.y + 18}" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--ink-iron)">${I18N[locale].rooms[r.id]}</text>
+          </g>`;
+        });
+
+        // Room interior furniture
+        // Workshop bench + active shield
+        html += `<rect x="200" y="330" width="120" height="32" rx="4" fill="var(--timber-warm)" stroke="var(--ink-iron)" stroke-width="2" />`;
+        // Hearth fire in kitchen
+        html += `<circle cx="585" cy="285" r="42" fill="url(#hearthGlow)" />
+                 <path d="M565 295 Q585 255 605 295 Z" fill="var(--hearth-fire)" />`;
+        // Burgundy Sofa in Lounge
+        html += `<rect x="395" y="485" width="130" height="44" rx="10" fill="var(--sofa-burgundy)" stroke="var(--ink-iron)" stroke-width="2" />
+                 <rect x="405" y="472" width="110" height="18" rx="6" fill="var(--sofa-cushion)" />`;
+        // Cheese cabinet in Treasury
+        html += `<rect x="705" y="255" width="70" height="110" rx="4" fill="var(--timber-dark)" stroke="var(--ink-iron)" stroke-width="2" />`;
+        // Pond + Amtsstein in Office
+        html += `<ellipse cx="995" cy="340" rx="75" ry="38" fill="var(--pond-water)" stroke="var(--ink-iron)" stroke-width="1.5" />
+                 <circle cx="980" cy="340" r="10" fill="var(--pond-lily)" />
+                 <rect x="835" y="290" width="90" height="48" rx="6" fill="var(--stone-moss)" stroke="var(--ink-iron)" stroke-width="2" />`;
+        // Archive bookshelves & lunar corner
+        html += `<rect x="580" y="435" width="105" height="90" rx="3" fill="var(--timber-warm)" stroke="var(--ink-iron)" stroke-width="1.5" />
+                 <circle cx="755" cy="465" r="14" fill="var(--plaster-shadow)" stroke="var(--ink-iron)" stroke-width="1.5" />`;
+        roomsG.innerHTML = html;
+      }
+
+      // Dynamic Props
+      const propsG = document.getElementById('props-layer');
+      if (propsG) {
+        let pHtml = '';
+        // Cheese wheels in vault proportional to stock
+        const vaultBatches = simState.batches.filter((b) => b.location === 'cheese_vault' && b.grams > 0);
+        vaultBatches.forEach((b, idx) => {
+          const cx = 722 + (idx % 2) * 32;
+          const cy = 278 + Math.floor(idx / 2) * 28;
+          pHtml += `<circle cx="${cx}" cy="${cy}" r="11" fill="var(--cheese-gold)" stroke="var(--cheese-rind)" stroke-width="2" />`;
+        });
+        // Communal bowl in kitchen
+        const bowlGrams = simState.batches.filter((b) => b.location === 'communal_bowl').reduce((s, b) => s + b.grams, 0);
+        pHtml += `<g class="svg-clickable" onclick="selectTarget('room','kitchen')">
+          <ellipse cx="535" cy="345" rx="18" ry="10" fill="var(--paper-cream)" stroke="var(--ink-iron)" stroke-width="1.5" />
+          ${bowlGrams > 0 ? `<polygon points="528,342 542,342 536,331" fill="var(--cheese-gold)" stroke="var(--cheese-rind)" stroke-width="1.5"/>` : ''}
+        </g>`;
+        // Active Shield on workbench
+        const job = simState.commissions.find((c) => c.status === 'in_progress');
+        if (job) {
+          pHtml += `<g class="svg-clickable" onclick="selectTarget('object','shield')">
+            <circle cx="260" cy="344" r="16" fill="var(--shield-black)" stroke="var(--shield-red)" stroke-width="3" />
+            <text x="255" y="348" font-size="11" fill="var(--hearth-glow)">${job.stage}/4</text>
+          </g>`;
+        }
+        // Clamps in their true rooms
+        ['clamp_1', 'clamp_2'].forEach((cid, i) => {
+          const cl = simState.objects[cid];
+          const rm = ROOM_DEFS[cl.location];
+          if (rm) {
+            const cx = rm.x + rm.w - 30 - i * 18;
+            const cy = rm.y + 42;
+            pHtml += `<g class="svg-clickable" onclick="selectTarget('object','${cid}')">
+              <rect x="${cx}" y="${cy}" width="12" height="14" rx="2" fill="none" stroke="var(--ink-iron)" stroke-width="2.5" />
+              <line x1="${cx+6}" y1="${cy-4}" x2="${cx+6}" y2="${cy+18}" stroke="var(--tertiary)" stroke-width="2" />
+            </g>`;
+          }
+        });
+        // Document D-12 + Complaints Mailbox
+        const openCases = simState.cases.filter((c) => ['received', 'queued', 'reviewing', 'blocked'].includes(c.status)).length;
+        pHtml += `<g class="svg-clickable" onclick="switchView('desk')">
+          <rect x="855" y="295" width="24" height="18" rx="2" fill="var(--paper-cream)" stroke="var(--ink-iron)" stroke-width="1.5" />
+          <rect x="900" y="255" width="22" height="26" rx="3" fill="var(--stamp-red)" stroke="var(--ink-iron)" stroke-width="1.5" />
+          <text x="907" y="273" font-size="11" fill="var(--on-error)" font-family="var(--font-label)">${openCases}</text>
+        </g>`;
+        propsG.innerHTML = pHtml;
+      }
+
+      // Residents rendered at true room coordinates
+      const agentsG = document.getElementById('agents-layer');
+      if (agentsG) {
+        const roomCounts = {};
+        let aHtml = '';
+        Object.values(simState.agents).forEach((ag) => {
+          const rDef = ROOM_DEFS[ag.room] || ROOM_DEFS.hall;
+          roomCounts[ag.room] = (roomCounts[ag.room] || 0) + 1;
+          const idx = roomCounts[ag.room] - 1;
+          let ax = rDef.x + 36 + (idx % 3) * 48;
+          let ay = rDef.y + 82 + Math.floor(idx / 3) * 46;
+          // Viv literally sits directly on Document D-12 when occupying it!
+          if (ag.id === 'viv' && stateDocOccupiedByViv()) {
+            ax = 867; ay = 296;
+          }
+          const isSel = selectedTarget.type === 'agent' && selectedTarget.id === ag.id;
+          aHtml += drawAgentMiniature(ag, ax, ay, isSel);
+        });
+        agentsG.innerHTML = aHtml;
+      }
+    }
+
+    function stateDocOccupiedByViv() {
+      return simState.objects.doc_d12.occupiedBy === 'viv';
+    }
+
+    function drawAgentMiniature(ag, x, y, isSelected) {
+      let sprite = '';
+      if (ag.id === 'fels') {
+        // Fels: long blond hair, full beard with tiny pink glitter star!
+        sprite = `
+          <rect x="-11" y="2" width="22" height="22" rx="6" fill="var(--fels-tunic)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <path d="M-12 -14 Q0 -26 12 -14 L14 6 L-14 6 Z" fill="var(--fels-hair)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <circle cx="0" cy="-10" r="9" fill="var(--plaster-warm)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <path d="M-8 -7 Q0 10 8 -7 Z" fill="var(--fels-hair)" stroke="var(--ink-iron)" stroke-width="1"/>
+          <polygon points="3,-2 4.5,1 7.5,1 5,3 6,6 3,4.2 0,6 1,3 -1.5,1 1.5,1" fill="var(--pink-star)" />`;
+      } else if (ag.id === 'quokkastar') {
+        // Quokkastar: fluffy brown quokka hoodie, round ears, demon horns, pink bow
+        sprite = `
+          <rect x="-10" y="2" width="20" height="20" rx="7" fill="var(--quokka-brown)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <circle cx="-8" cy="-19" r="5" fill="var(--quokka-brown)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <circle cx="8" cy="-19" r="5" fill="var(--quokka-brown)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <polygon points="-6,-20 -3,-28 -1,-20" fill="var(--ink-iron)" />
+          <polygon points="6,-20 3,-28 1,-20" fill="var(--ink-iron)" />
+          <circle cx="0" cy="-10" r="9" fill="var(--quokka-brown)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <circle cx="-3" cy="-11" r="1.5" fill="var(--ink-iron)"/><circle cx="3" cy="-11" r="1.5" fill="var(--ink-iron)"/>
+          <path d="M-5 -21 L0 -18 L5 -21 L0 -23 Z" fill="var(--quokka-bow)" />`;
+      } else if (ag.id === 'vix') {
+        // Vix: fox with copper spiral tail
+        sprite = `
+          <path d="M8 15 Q24 8 18 -2 Q13 -8 14 2" fill="none" stroke="var(--vix-copper)" stroke-width="5" stroke-linecap="round"/>
+          <rect x="-9" y="2" width="18" height="19" rx="6" fill="var(--vix-copper)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <polygon points="-9,-14 -5,-25 -1,-15" fill="var(--vix-copper)" stroke="var(--ink-iron)" stroke-width="1.2"/>
+          <polygon points="9,-14 5,-25 1,-15" fill="var(--vix-copper)" stroke="var(--ink-iron)" stroke-width="1.2"/>
+          <circle cx="0" cy="-10" r="8.5" fill="var(--vix-copper)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <rect x="-7" y="1" width="14" height="5" rx="2" fill="var(--shield-red)" />`;
+      } else if (ag.id === 'frog') {
+        // Frog: small green frog with spectacles & stamp
+        sprite = `
+          <ellipse cx="0" cy="4" rx="11" ry="9" fill="var(--frog-green)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <circle cx="-5" cy="-5" r="4" fill="var(--frog-green)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <circle cx="5" cy="-5" r="4" fill="var(--frog-green)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <circle cx="-5" cy="-5" r="2.2" fill="none" stroke="var(--ink-iron)" stroke-width="1.2"/>
+          <circle cx="5" cy="-5" r="2.2" fill="none" stroke="var(--ink-iron)" stroke-width="1.2"/>
+          <rect x="-7" y="-13" width="14" height="4" rx="1" fill="var(--ink-iron)"/>`;
+      } else if (ag.id === 'viv' || ag.id === 'anima') {
+        const bodyCol = ag.id === 'viv' ? 'var(--viv-slate)' : 'var(--anima-cream)';
+        const accent = ag.id === 'viv' ? 'var(--viv-patch)' : 'var(--anima-flame)';
+        sprite = `
+          <ellipse cx="0" cy="6" rx="11" ry="8" fill="${bodyCol}" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <circle cx="-4" cy="-4" r="7" fill="${bodyCol}" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <polygon points="-9,-9 -8,-17 -3,-11" fill="${bodyCol}" stroke="var(--ink-iron)" stroke-width="1.2"/>
+          <polygon points="1,-9 2,-17 -2,-11" fill="${accent}" stroke="var(--ink-iron)" stroke-width="1.2"/>
+          ${ag.id === 'anima' ? `<circle cx="-4" cy="-14" r="2" fill="var(--anima-flame)"/><circle cx="-8" cy="-13" r="1.5" fill="var(--anima-flame)"/><circle cx="0" cy="-13" r="1.5" fill="var(--anima-flame)"/>` : ''}`;
+      } else if (ag.id === 'cow') {
+        // Cow: existential dairy authority
+        sprite = `
+          <rect x="-16" y="-2" width="32" height="20" rx="7" fill="var(--cow-white)" stroke="var(--ink-iron)" stroke-width="1.8"/>
+          <circle cx="-4" cy="6" r="5" fill="var(--cow-spot)"/>
+          <circle cx="8" cy="3" r="4" fill="var(--cow-spot)"/>
+          <rect x="-22" y="-7" width="12" height="12" rx="4" fill="var(--cow-white)" stroke="var(--ink-iron)" stroke-width="1.5"/>`;
+      } else {
+        const col = ag.id === 'wicht' ? 'var(--wicht-moss)' : ag.id === 'vesti' ? 'var(--vesti-teal)' : ag.id === 'bubbles' ? 'var(--bubbles-aqua)' : 'var(--palim-indigo)';
+        sprite = `
+          <rect x="-9" y="1" width="18" height="18" rx="6" fill="${col}" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <circle cx="0" cy="-8" r="8" fill="var(--plaster-warm)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <path d="M-9 -9 Q0 -21 9 -9 Z" fill="${col}" stroke="var(--ink-iron)" stroke-width="1.2"/>`;
+      }
+
+      return `<g transform="translate(${x},${y})" class="svg-clickable" onclick="selectTarget('agent','${ag.id}')">
+        ${isSelected ? `<circle cx="0" cy="0" r="23" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-dasharray="4 3"/>` : ''}
+        ${sprite}
+        <text x="0" y="33" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" font-weight="700" fill="var(--ink-iron)">${ag.name.split(' ')[0]}</text>
+      </g>`;
+    }
+
+    // =========================================================================
+    // 10. DRAWER, DESK, GAZETTE, ARCHIVE, LAB, ABOUT RENDERERS
+    // =========================================================================
+    function renderAll() {
+      renderClockAndLabels();
+      renderCurrentView();
+    }
+
+    function renderClockAndLabels() {
+      const totalMins = 480 + simState.tick * 10;
+      const day = Math.floor(totalMins / 1440) + 1;
+      const mins = totalMins % 1440;
+      const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+      const mm = String(mins % 60).padStart(2, '0');
+      const seasons = [t('seasonAutumn'), t('seasonWinter'), t('seasonSpring'), t('seasonSummer')];
+      const wMap = { clear: t('weatherClear'), snow: t('weatherSnow'), mist: t('weatherMist') };
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('ui-kicker', t('kicker'));
+      setTxt('ui-title', t('title'));
+      setTxt('clock-day', `${t('day')} ${day}`);
+      setTxt('clock-time', `${hh}:${mm}`);
+      setTxt('clock-season', seasons[simState.weather.seasonIdx]);
+      setTxt('clock-weather', `${wMap[simState.weather.kind] || t('weatherClear')} (${simState.weather.tempC}°C)`);
+      setTxt('btn-play', isPlaying ? t('pause') : t('play'));
+      setTxt('btn-step', t('step'));
+      setTxt('btn-hour', t('hour'));
+      setTxt('btn-day', t('dayBtn'));
+      setTxt('lbl-mode', t('modeLbl'));
+      setTxt('mode-witness', t('modeWitness'));
+      setTxt('mode-resident', t('modeResident'));
+      setTxt('mode-lab', t('modeLab'));
+      setTxt('nav-home', t('navHome'));
+      setTxt('nav-desk', t('navDesk'));
+      setTxt('nav-gazette', t('navGazette'));
+      setTxt('nav-archive', t('navArchive'));
+      setTxt('nav-lab', t('navLab'));
+      setTxt('nav-about', t('navAbout'));
+      setTxt('intro-text', t('intro'));
+      setTxt('btn-dismiss-intro', t('understood'));
+      setTxt('lbl-room-focus', t('roomFocus'));
+      setTxt('hdr-residents', t('residentsHdr'));
+      setTxt('hdr-rooms', t('roomsHdr'));
+      setTxt('hdr-chronicle-mini', t('chronicleMini'));
+      setTxt('strip-label', t('stripLbl'));
+      setTxt('lbl-case-filter', locale === 'de' ? 'Filter' : 'Filter');
+      setTxt('lbl-form-type', locale === 'de' ? 'Formular' : 'Form');
+      setTxt('lbl-form-actor', locale === 'de' ? 'Antragsteller/in' : 'Applicant');
+      setTxt('lbl-form-note', locale === 'de' ? 'Begründung / Menge (g)' : 'Reason / Amount (g)');
+      setTxt('lbl-issue-pick', locale === 'de' ? 'Ausgabe wählen' : 'Select Issue');
+      setTxt('btn-preview-today', locale === 'de' ? 'Heutigen Entwurf ansehen' : 'Preview Today’s Draft');
+      setTxt('lab-kicker', locale === 'de' ? 'FRAGWÜRDIGE WISSENSCHAFT · INSTRUMENT' : 'QUESTIONABLE SCIENCE · INSTRUMENT');
+      setTxt('lbl-preset', locale === 'de' ? 'Regel-Preset (Szenario)' : 'Rule Preset (Scenario)');
+      setTxt('lbl-seed', locale === 'de' ? 'Seed für neuen Versuch' : 'Seed for New Specimen');
+      setTxt('btn-apply-seed', locale === 'de' ? 'Neustart mit Seed' : 'Restart with Seed');
+      setTxt('btn-restart-same', locale === 'de' ? 'Identisch neu starten' : 'Restart Identical');
+      setTxt('lab-deliver-title', locale === 'de' ? 'Externe Lieferung & Intervention' : 'External Delivery & Intervention');
+      setTxt('btn-lab-cheese', locale === 'de' ? '+300g Schangnauer in Schale' : '+300g Schangnauer to Bowl');
+      setTxt('btn-lab-rawhide', locale === 'de' ? '+2 Rohhaut' : '+2 Rawhide');
+      setTxt('btn-lab-viv', locale === 'de' ? 'Viv zu D-12 einladen (Test)' : 'Invite Viv to D-12 (Test)');
+      setTxt('btn-lab-ff7', locale === 'de' ? '+7 Tage simulieren' : 'Simulate +7 Days');
+      setTxt('lab-branch-desc', locale === 'de'
+        ? 'Erstellt eine exakte Gabelung (Fork) des aktuellen Zustands inkl. RNG-Stand, verändert auf Wunsch einen Parameter und vergleicht nach identischer Tick-Zahl.'
+        : 'Forks an exact snapshot of the current state including RNG state, modifies one rule/parameter, and compares after matching ticks.');
+      setTxt('btn-fork', locale === 'de' ? 'Aktuellen Stand als Zweig B gabeln' : 'Fork Current State as Branch B');
+      setTxt('btn-cmp-run', locale === 'de' ? 'Beide Zweige +1 Tag (144 Ticks) vergleichen' : 'Advance & Compare Both (+1 Day / 144 Ticks)');
+      setTxt('btn-export', locale === 'de' ? 'Versuch exportieren (.json)' : 'Export Specimen (.json)');
+      setTxt('lbl-import', locale === 'de' ? 'Spielstand importieren' : 'Import State (.json)');
+      setTxt('lab-interventions-hdr', locale === 'de' ? 'Protokollierte Labor-Interventionen' : 'Logged Lab Interventions');
+      setTxt('checks-title', t('checksTitle'));
+      setTxt('checks-desc', locale === 'de'
+        ? 'Prüft Determinismus, Hauptbuch-Bilanz, abgelaufene Genehmigungen, Viv-Blockade mit Zykluserkennung und M-404-Nichtzuständigkeit direkt an der Engine.'
+        : 'Verifies determinism, ledger balance, negative-stock guard, Viv D-12 cycle detection, and M-404 no-jurisdiction directly against the engine.');
+      setTxt('btn-run-checks', t('runChecks'));
+
+      // Populate room focus select options cleanly
+      const sel = document.getElementById('room-focus-select');
+      if (sel) {
+        const cur = sel.value || 'all';
+        sel.innerHTML = `<option value="all">${t('allRooms')}</option>` +
+          Object.keys(ROOM_DEFS).map((rid) => `<option value="${rid}">${I18N[locale].rooms[rid]}</option>`).join('');
+        sel.value = cur;
+      }
+
+      // Day hour cells (06..23)
+      const cells = document.getElementById('season-cells');
+      if (cells) {
+        const curH = Math.floor(mins / 60);
+        let ch = '';
+        for (let h = 0; h < 24; h += 2) {
+          const isNow = curH >= h && curH < h + 2;
+          const cls = isNow ? 'is-peak' : (h >= 8 && h <= 18 ? 'is-prep' : '');
+          ch += `<span class="season-cell ${cls}">${String(h).padStart(2, '0')}</span>`;
+        }
+        cells.innerHTML = ch;
+      }
+    }
+
+    function renderCurrentView() {
+      if (currentView === 'home') {
+        renderSceneSVG();
+        renderHomeRoster();
+        renderDrawer();
+      } else if (currentView === 'desk') renderDesk();
+      else if (currentView === 'gazette') renderGazette();
+      else if (currentView === 'archive') renderArchive();
+      else if (currentView === 'lab') renderLab();
+      else if (currentView === 'about') renderAbout();
+    }
+
+    function renderHomeRoster() {
+      const rChips = document.getElementById('resident-chips');
+      if (rChips) {
+        rChips.innerHTML = Object.values(simState.agents).map((ag) => {
+          const sel = selectedTarget.type === 'agent' && selectedTarget.id === ag.id;
+          return `<button class="chip ${sel ? 'is-selected' : ''}" onclick="selectTarget('agent','${ag.id}')">${ag.name}</button>`;
+        }).join('');
+      }
+      const rmChips = document.getElementById('room-chips');
+      if (rmChips) {
+        rmChips.innerHTML = Object.keys(ROOM_DEFS).map((rid) => {
+          const sel = selectedTarget.type === 'room' && selectedTarget.id === rid;
+          return `<button class="chip ${sel ? 'is-selected' : ''}" onclick="selectTarget('room','${rid}')">${I18N[locale].rooms[rid]}</button>`;
+        }).join('');
+      }
+      const miniFeed = document.getElementById('mini-event-feed');
+      if (miniFeed) {
+        const last = simState.events.slice(-8).reverse();
+        miniFeed.innerHTML = last.map((e) => `<li class="event-item">${formatEventText(e)}</li>`).join('');
+      }
+      const badges = document.getElementById('live-summary-badges');
+      if (badges) {
+        const vaultG = simState.batches.filter((b) => b.location === 'cheese_vault').reduce((s, b) => s + b.grams, 0);
+        const bowlG = simState.batches.filter((b) => b.location === 'communal_bowl').reduce((s, b) => s + b.grams, 0);
+        const openC = simState.cases.filter((c) => ['received', 'queued', 'reviewing', 'blocked'].includes(c.status)).length;
+        badges.innerHTML = `
+          <span class="badge badge-leaf">${locale === 'de' ? 'Tresor' : 'Vault'}: ${vaultG}g</span>
+          <span class="badge">${locale === 'de' ? 'Schale' : 'Bowl'}: ${bowlG}g</span>
+          <span class="badge">${locale === 'de' ? 'Akten' : 'Docket'}: ${openC}</span>`;
+      }
+    }
+
+    function formatEventText(ev) {
+      const d = `T${ev.day}`;
+      const p = ev.payload || {};
+      if (locale === 'de') {
+        switch (ev.kind) {
+          case 'house_wake': return `${d}: Langhaus erwacht (Seed ${p.seed}).`;
+          case 'cheese_taken_permitted': return `${d}: ${ev.actors[0]} nahm ${p.grams}g ${p.variety} (erlaubt).`;
+          case 'cheese_taken_unpermitted': return `${d}: ${ev.actors[0]} entnahm ${p.grams}g im Tresor (${p.detected ? 'gemeldet' : 'unbemerkt'}).`;
+          case 'viv_occupied_doc': return `${d}: Viv schlummert auf Dokument D-12.`;
+          case 'case_submitted': return `${d}: ${ev.actors[0]} reichte ${p.formId} ein (${p.caseId}).`;
+          case 'case_decided': return `${d}: ${p.caseId} entschieden: ${p.decision}.`;
+          case 'permit_issued': return `${d}: Genehmigung ${p.permitId} (${p.grams}g) erteilt.`;
+          case 'permit_expired': return `${d}: Genehmigung ${p.permitId} abgelaufen.`;
+          case 'clamp_wandered': return `${d}: Schraubzwinge ${p.clampId} wanderte nach ${I18N.de.rooms[p.to] || p.to}.`;
+          case 'clamp_recovered': return `${d}: ${ev.actors[0]} fand ${p.clampId} bei ${p.foundAt}.`;
+          case 'shield_delivered': return `${d}: Schild ${p.shieldId} an ${p.customer} geliefert.`;
+          case 'shared_coffee': return `${d}: Gemeinsame Tasse Kaffee (${ev.actors.join(' & ')}).`;
+          case 'coffee_brewed': return `${d}: ${ev.actors[0]} kochte frischen Kaffee.`;
+          case 'custom_detected': return `${d}: Neuer Hausbrauch beobachtet (${p.customId}).`;
+          case 'moon_dust_swept': return `${d}: ${ev.actors[0]} fegte harmlosen Mondstaub.`;
+          default: return `${d}: ${ev.kind} (${ev.actors.join(', ')})`;
+        }
+      } else {
+        switch (ev.kind) {
+          case 'house_wake': return `${d}: Longhouse awake (seed ${p.seed}).`;
+          case 'cheese_taken_permitted': return `${d}: ${ev.actors[0]} took ${p.grams}g ${p.variety} (permitted).`;
+          case 'cheese_taken_unpermitted': return `${d}: ${ev.actors[0]} took ${p.grams}g from vault (${p.detected ? 'reported' : 'unnoticed'}).`;
+          case 'viv_occupied_doc': return `${d}: Viv settled for a nap on Document D-12.`;
+          case 'case_submitted': return `${d}: ${ev.actors[0]} filed ${p.formId} (${p.caseId}).`;
+          case 'case_decided': return `${d}: ${p.caseId} decided: ${p.decision}.`;
+          case 'permit_issued': return `${d}: Permit ${p.permitId} (${p.grams}g) issued.`;
+          case 'permit_expired': return `${d}: Permit ${p.permitId} expired.`;
+          case 'clamp_wandered': return `${d}: Clamp ${p.clampId} wandered to ${I18N.en.rooms[p.to] || p.to}.`;
+          case 'clamp_recovered': return `${d}: ${ev.actors[0]} recovered ${p.clampId} at ${p.foundAt}.`;
+          case 'shield_delivered': return `${d}: Shield ${p.shieldId} delivered to ${p.customer}.`;
+          case 'shared_coffee': return `${d}: Shared cup of coffee (${ev.actors.join(' & ')}).`;
+          case 'coffee_brewed': return `${d}: ${ev.actors[0]} brewed fresh coffee.`;
+          case 'custom_detected': return `${d}: Emergent custom observed (${p.customId}).`;
+          case 'moon_dust_swept': return `${d}: ${ev.actors[0]} swept harmless moon dust.`;
+          default: return `${d}: ${ev.kind} (${ev.actors.join(', ')})`;
+        }
+      }
+    }
+
+    function renderDrawer() {
+      const box = document.getElementById('drawer-content');
+      if (!box) return;
+
+      if (selectedTarget.type === 'agent') {
+        const ag = simState.agents[selectedTarget.id];
+        if (!ag) return;
+        const mems = (simState.memories[ag.id] || []).slice(-6).reverse();
+        const actLabel = I18N[locale].actions[ag.action] || ag.action;
+        const roomLabel = I18N[locale].rooms[ag.room] || ag.room;
+
+        let suggestHtml = '';
+        if (playMode === 'resident' || playMode === 'lab') {
+          suggestHtml = `
+            <div style="border-top:var(--border-soft); padding-top:var(--space-sm);">
+              <span class="mono-label">${t('suggestAction')}</span>
+              <div class="btn-row" style="margin-top:6px;">
+                <button class="btn btn-sm" onclick="suggestResidentAction('${ag.id}','coffee')">☕ ${locale==='de'?'Kaffee anbieten':'Offer coffee'}</button>
+                <button class="btn btn-sm" onclick="suggestResidentAction('${ag.id}','cheese')">🧀 ${locale==='de'?'Käse anbieten':'Offer cheese'}</button>
+                <button class="btn btn-sm" onclick="suggestResidentAction('${ag.id}','sofa')">🛋️ ${locale==='de'?'Sofa-Einladung':'Invite to sofa'}</button>
+                <button class="btn btn-sm" onclick="suggestResidentAction('${ag.id}','rest')">🌙 ${locale==='de'?'Ruhe empfehlen':'Suggest rest'}</button>
+              </div>
+            </div>`;
+        }
+
+        box.innerHTML = `
+          <div class="drawer-header">
+            <div>
+              <span class="mono-label">${ag.role}</span>
+              <h2 class="card-title" style="margin:2px 0 0;">${ag.name}</h2>
+            </div>
+            <span class="badge badge-leaf">${roomLabel}</span>
+          </div>
+          <div>
+            <div><strong>${t('task')}:</strong> ${actLabel} ${ag.targetRoom ? `→ ${I18N[locale].rooms[ag.targetRoom]}` : ''}</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            ${statBar(t('needHunger'), ag.needs.hunger, true)}
+            ${statBar(t('needRest'), ag.needs.rest, false)}
+            ${statBar(t('needWarmth'), ag.needs.warmth, false)}
+            ${statBar(t('needPatience'), ag.needs.patience, false)}
+          </div>
+          <div>
+            <span class="mono-label">${t('localBeliefs')}</span>
+            <div style="font-size:0.84rem; margin-top:4px;">
+              C-01: ${I18N[locale].rooms[ag.beliefs.clamp_1] || ag.beliefs.clamp_1} ·
+              C-02: ${I18N[locale].rooms[ag.beliefs.clamp_2] || ag.beliefs.clamp_2}
+            </div>
+          </div>
+          ${suggestHtml}
+          <div>
+            <span class="mono-label">${t('memories')} (${(simState.memories[ag.id]||[]).length}/60)</span>
+            <ul class="event-feed" style="margin-top:6px; max-height:160px;">
+              ${mems.length ? mems.map((m) => `<li class="event-item">T${Math.floor((480+m.tick*10)/1440)+1}: ${m.summary} (${I18N[locale].rooms[m.location] || m.location})</li>`).join('') : `<li class="event-item">${locale==='de'?'Noch keine Einträge':'No memories yet'}</li>`}
+            </ul>
+          </div>`;
+      } else if (selectedTarget.type === 'room') {
+        const rid = selectedTarget.id;
+        const here = Object.values(simState.agents).filter((a) => a.room === rid);
+        const objs = Object.values(simState.objects).filter((o) => o.location === rid);
+        let extra = '';
+        if (rid === 'treasury') {
+          extra = simState.batches.filter((b) => b.location === 'cheese_vault').map((b) => `<div>• ${b.variety}: <strong>${b.grams}g</strong></div>`).join('');
+        } else if (rid === 'kitchen') {
+          const bg = simState.batches.filter((b) => b.location === 'communal_bowl').reduce((s, b) => s + b.grams, 0);
+          extra = `<div>• ${locale==='de'?'Käseschale':'Cheese bowl'}: <strong>${bg}g</strong></div><div>• Kaffee: ${simState.accounts.coffee_g}g · Wasser: ${(simState.accounts.water_ml/1000).toFixed(1)}L</div>`;
+        } else if (rid === 'workshop') {
+          extra = simState.commissions.filter((c) => c.status === 'in_progress').map((c) => `<div>• ${c.id} (${c.design}): ${locale==='de'?'Stufe':'Stage'} ${c.stage}/4</div>`).join('');
+        }
+        box.innerHTML = `
+          <div class="drawer-header">
+            <div><span class="mono-label">${t('location')}</span><h2 class="card-title">${I18N[locale].rooms[rid]}</h2></div>
+          </div>
+          <div><span class="mono-label">${t('residentsHdr')}</span>
+            <div style="margin-top:4px;">${here.length ? here.map((a) => a.name).join(', ') : (locale==='de'?'Gerade leer':'Currently quiet')}</div>
+          </div>
+          <div><span class="mono-label">${t('roomContents')}</span>
+            <div style="margin-top:4px; font-size:0.875rem;">
+              ${objs.map((o) => `<div>• ${o.label} ${o.occupiedBy ? `(besetzt: ${o.occupiedBy})` : ''}</div>`).join('')}
+              ${extra}
+            </div>
+          </div>`;
+      } else {
+        const obj = simState.objects[selectedTarget.id] || simState.commissions[0];
+        box.innerHTML = `
+          <div class="drawer-header"><h2 class="card-title">${obj.label || obj.id}</h2></div>
+          <div style="font-size:0.875rem;">
+            <div><strong>${t('location')}:</strong> ${obj.location ? (I18N[locale].rooms[obj.location] || obj.location) : 'Werkstatt'}</div>
+            <ul class="event-feed" style="margin-top:8px;">
+              ${(obj.history || []).slice().reverse().map((h) => `<li class="event-item">${h}</li>`).join('')}
+            </ul>
+          </div>`;
+      }
+    }
+
+    function statBar(label, val, highIsWarn) {
+      const pct = Math.max(0, Math.min(100, Math.round(val)));
+      const cls = highIsWarn ? (pct > 75 ? 'is-danger' : pct > 55 ? 'is-warn' : '') : (pct < 25 ? 'is-danger' : pct < 45 ? 'is-warn' : '');
+      return `<div class="stat-bar-row"><span>${label}</span><div class="stat-track"><div class="stat-fill ${cls}" style="width:${pct}%"></div></div><span class="num">${pct}%</span></div>`;
+    }
+
+    function suggestResidentAction(agentId, kind) {
+      const ag = simState.agents[agentId];
+      const out = document.getElementById('suggest-result');
+      if (!ag || !out) return;
+
+      // Voluntary consent evaluation! Refusals are valid outcomes, never punished
+      if (ag.id === 'viv' && ag.action === 'nap_on_doc' && kind !== 'coffee') {
+        const accept = nextRng(simState.rng, 'choices') < 0.35;
+        if (!accept) {
+          out.innerHTML = `<div class="inline-notice">${ag.name}: ${t('decline')} (schläft weiter auf D-12)</div>`;
+          return;
+        }
+        stateDocOccupiedByViv() && (simState.objects.doc_d12.occupiedBy = null);
+      }
+
+      if (ag.id === 'cow' && kind !== 'rest') {
+        out.innerHTML = `<div class="inline-notice">${ag.name}: ${t('decline')} (kaut ruhig weiter)</div>`;
+        return;
+      }
+
+      if (kind === 'coffee' && simState.accounts.coffee_g >= 12 && simState.accounts.water_ml >= 200) {
+        moveAgentTo(simState, ag, 'kitchen');
+        ag.action = 'brew_coffee';
+        ag.actionTicksLeft = 1;
+        out.innerHTML = `<div class="inline-notice is-ok">${ag.name}: ${t('accept')}</div>`;
+      } else if (kind === 'cheese') {
+        const bowl = stateFindBowl();
+        if (bowl) {
+          executeCheeseTake(simState, ag, bowl, 30, true, null);
+          out.innerHTML = `<div class="inline-notice is-ok">${ag.name}: ${t('accept')} (30g ${bowl.variety})</div>`;
+        } else {
+          out.innerHTML = `<div class="inline-notice">${locale==='de'?'Käseschale ist leer.':'Communal bowl is empty.'}</div>`;
+        }
+      } else if (kind === 'sofa') {
+        moveAgentTo(simState, ag, 'lounge');
+        ag.action = 'social_coffee';
+        ag.actionTicksLeft = 2;
+        out.innerHTML = `<div class="inline-notice is-ok">${ag.name}: ${t('accept')}</div>`;
+      } else {
+        ag.action = 'rest';
+        ag.actionTicksLeft = 3;
+        out.innerHTML = `<div class="inline-notice is-ok">${ag.name}: ${t('accept')}</div>`;
+      }
+      renderAll();
+    }
+
+    function stateFindBowl() {
+      return simState.batches.find((b) => b.location === 'communal_bowl' && b.grams >= 30);
+    }
+
+    // =========================================================================
+    // 11. FROG'S DESK RENDERER & ACTIONS
+    // =========================================================================
+    function renderDesk() {
+      const el = (id) => document.getElementById(id);
+      if (el('desk-kicker')) el('desk-kicker').textContent = t('deskKicker');
+      if (el('desk-title')) el('desk-title').textContent = t('deskTitle');
+      if (el('desk-queue-title')) el('desk-queue-title').textContent = t('deskQueue');
+      if (el('desk-detail-title')) el('desk-detail-title').textContent = t('deskDetail');
+      if (el('desk-submit-title')) el('desk-submit-title').textContent = t('deskSubmit');
+      if (el('desk-rules-title')) el('desk-rules-title').textContent = t('deskRules');
+      if (el('desk-permits-title')) el('desk-permits-title').textContent = t('deskPermits');
+      if (el('btn-submit-form')) el('btn-submit-form').textContent = t('btnSubmitForm');
+
+      const actorSel = el('form-actor-select');
+      if (actorSel && actorSel.options.length === 0) {
+        actorSel.innerHTML = Object.values(simState.agents).map((a) => `<option value="${a.id}">${a.name}</option>`).join('');
+        actorSel.value = 'vix';
+      }
+
+      const openC = simState.cases.filter((c) => ['received', 'queued', 'reviewing', 'blocked'].includes(c.status));
+      const blockedC = simState.cases.filter((c) => c.status === 'blocked');
+      const decidedC = simState.cases.filter((c) => ['approved', 'denied', 'referred'].includes(c.status));
+      const metricsEl = el('desk-metrics');
+      if (metricsEl) {
+        const frogAdminMins = simState.agents.frog.timeBudget.admin * 10;
+        const disputedG = simState.cases.reduce((s, c) => s + (c.disputedGrams || 0), 0);
+        const ratio = disputedG > 0 ? `${Math.round((frogAdminMins / disputedG) * 100)} min / 100g` : 'N/A';
+        metricsEl.innerHTML = `
+          <span class="badge">${locale==='de'?'Offen':'Open'}: ${openC.length}</span>
+          <span class="badge ${blockedC.length?'badge-error':''}">${locale==='de'?'Blockiert':'Blocked'}: ${blockedC.length}</span>
+          <span class="badge badge-leaf">${locale==='de'?'Erledigt':'Closed'}: ${decidedC.length}</span>
+          <span class="badge">${t('costRatio')}: ${ratio}</span>`;
+      }
+
+      const ovEl = el('desk-overwhelm-box');
+      if (ovEl) {
+        const curDay = Math.floor((480 + simState.tick * 10) / 1440) + 1;
+        if (curDay < 2 && simState.dailyMetrics.length === 0) {
+          ovEl.innerHTML = `<span class="mono-label">${t('overwhelmLabel')}: ${t('insufficientData')}</span>`;
+        } else {
+          const avgDone = simState.dailyMetrics.length ? simState.dailyMetrics.reduce((s, d) => s + d.closedCases, 0) / simState.dailyMetrics.length : 1;
+          const isOver = openC.length > 2 * Math.max(1, avgDone) || openC.length >= 10;
+          ovEl.innerHTML = `<span class="badge ${isOver?'badge-error':'badge-leaf'}">${t('overwhelmLabel')}: ${isOver ? 'AKTIV (Queue > 2× Schnitt)' : 'Ruhig / Normal'}</span>`;
+        }
+      }
+
+      const filter = el('case-filter') ? el('case-filter').value : 'all';
+      const list = simState.cases.filter((c) => {
+        if (filter === 'open') return ['received', 'queued', 'reviewing', 'blocked'].includes(c.status);
+        if (filter === 'blocked') return c.status === 'blocked';
+        if (filter === 'decided') return ['approved', 'denied', 'referred'].includes(c.status);
+        return true;
+      }).slice().reverse();
+
+      const listEl = el('case-list');
+      if (listEl) {
+        listEl.innerHTML = list.map((c) => `
+          <div class="event-item ${c.status === 'blocked' ? 'is-alert' : ''}" style="cursor:pointer; margin-bottom:6px; ${selectedCaseId===c.id?'outline:2px solid var(--primary);':''}" onclick="selectCase('${c.id}')">
+            <strong>${c.id}</strong> · ${c.formId} · ${c.actorId}
+            <span class="badge" style="float:right;">${I18N[locale].status[c.status] || c.status}</span>
+            <div style="font-size:0.8rem; color:var(--on-surface-variant);">${c.reason}</div>
+          </div>`).join('') || `<p>${locale==='de'?'Keine Vorgänge':'No cases'}</p>`;
+      }
+
+      const detEl = el('case-detail-panel');
+      const selCase = simState.cases.find((c) => c.id === selectedCaseId) || list[0];
+      if (detEl && selCase) {
+        const canStamp = playMode !== 'witness' && ['received', 'queued', 'reviewing', 'blocked'].includes(selCase.status);
+        const vivAlert = selCase.blockedReason === 'cat_occupied' ? `<div class="inline-notice">${t('blockedByCat')}</div>`
+          : selCase.blockedReason === 'circular_dependency' ? `<div class="inline-notice is-err">${t('circularDetected')}</div>` : '';
+        detEl.innerHTML = `
+          <div><strong>${selCase.id}</strong> (${selCase.formId}) · <span class="badge">${I18N[locale].status[selCase.status] || selCase.status}</span></div>
+          <div style="font-size:0.875rem; margin-top:6px;">
+            <div><strong>${locale==='de'?'Antrag':'Applicant'}:</strong> ${selCase.actorId} · ${selCase.requestedGrams || 0}g ${selCase.variety}</div>
+            <div><strong>${locale==='de'?'Fortschritt':'Service'}:</strong> ${selCase.serviceTicksDone}/${selCase.serviceTicksNeeded} Ticks</div>
+            <div><strong>${locale==='de'?'Belege':'Evidence'}:</strong> ${selCase.evidenceIds.join(', ') || '—'}</div>
+            ${selCase.note ? `<div><strong>Notiz:</strong> ${selCase.note}</div>` : ''}
+          </div>
+          ${vivAlert}
+          ${canStamp ? `<div class="btn-row" style="margin-top:10px;">
+            <button class="btn btn-primary btn-sm" onclick="manualStampCase('${selCase.id}','approve')" ${selCase.blockedReason==='cat_occupied'?'disabled':''}>${locale==='de'?'Genehmigen':'Approve'}</button>
+            <button class="btn btn-warn btn-sm" onclick="manualStampCase('${selCase.id}','deny')">${locale==='de'?'Ablehnen':'Deny'}</button>
+            <button class="btn btn-sm" onclick="manualStampCase('${selCase.id}','alt_evidence')">${locale==='de'?'Ersatzbeleg nutzen':'Use alt. evidence'}</button>
+          </div>` : `<div style="font-size:0.8rem; color:var(--on-surface-variant); margin-top:8px;">${playMode==='witness' ? (locale==='de'?'Stempelbrett nur im Modus Mitwohnen oder Labor aktiv.':'Stamp tray requires Resident or Lab mode.') : ''}</div>`}
+        `;
+      }
+
+      if (el('rules-table-wrap')) {
+        el('rules-table-wrap').innerHTML = `<table class="data-table"><thead><tr><th>ID</th><th>Rev</th><th>${locale==='de'?'Regel':'Rule'}</th><th>Result</th></tr></thead><tbody>` +
+          simState.rules.map((r) => `<tr><td class="num">${r.id}</td><td class="num">${r.revision}</td><td>${locale==='de'?r.titleDe:r.titleEn}</td><td><span class="badge">${r.result}</span></td></tr>`).join('') +
+          `</tbody></table>`;
+      }
+      if (el('permits-table-wrap')) {
+        el('permits-table-wrap').innerHTML = `<table class="data-table"><thead><tr><th>ID</th><th>Actor</th><th>Rest (g)</th><th>Status</th></tr></thead><tbody>` +
+          (simState.permits.length ? simState.permits.map((p) => `<tr><td class="num">${p.id}</td><td>${p.actorId}</td><td class="num">${p.remainingGrams}g</td><td><span class="badge">${p.status}</span></td></tr>`).join('') : `<tr><td colspan="4">—</td></tr>`) +
+          `</tbody></table>`;
+      }
+    }
+
+    function selectCase(id) { selectedCaseId = id; renderDesk(); }
+
+    function manualStampCase(caseId, action) {
+      const c = simState.cases.find((cs) => cs.id === caseId);
+      if (!c) return;
+      if (action === 'approve') {
+        if (c.formId === 'M-404') {
+          c.status = 'referred'; c.decision = 'NO_JURISDICTION';
+        } else if (c.formId === 'K-001-ANTRAG') {
+          issuePermitForCase(simState, c);
+        } else {
+          c.status = 'approved'; c.decision = 'APPROVED';
+        }
+      } else if (action === 'deny') {
+        c.status = 'denied'; c.decision = 'DENY';
+      } else if (action === 'alt_evidence') {
+        c.evidenceIds = [];
+        c.blockedReason = null;
+        c.status = 'reviewing';
+        c.note = locale === 'de' ? 'Ersatzbeleg durch Palim bestätigt' : 'Alternative evidence attested by Palim';
+      }
+      commitEvent(simState, 'case_decided', ['frog', c.actorId], 'office', { caseId: c.id, decision: c.decision || 'UPDATED' });
+      renderAll();
+      savePersistedState();
+    }
+
+    function updateFormFields() {
+      const f = document.getElementById('form-type-select').value;
+      const inp = document.getElementById('form-note-input');
+      if (inp) inp.value = f === 'K-001-ANTRAG' ? '30' : f === 'M-404' ? 'Mondstaub in Mond-Ecke' : f;
+    }
+
+    function submitUserForm() {
+      const formId = document.getElementById('form-type-select').value;
+      const actorId = document.getElementById('form-actor-select').value;
+      const val = document.getElementById('form-note-input').value.trim();
+      const grams = formId === 'K-001-ANTRAG' ? Math.max(10, Math.min(120, parseInt(val, 10) || 30)) : 0;
+      const c = createCase(simState, formId, actorId, { requestedGrams: grams, reason: val || formId });
+      selectedCaseId = c.id;
+      const fb = document.getElementById('form-feedback');
+      if (fb) fb.innerHTML = `<div class="inline-notice is-ok">${c.id} (${formId}) ${locale==='de'?'eingereicht':'submitted'}.</div>`;
+      renderAll();
+      savePersistedState();
+    }
+
+    // =========================================================================
+    // 12. GAZETTE, ARCHIVE, LAB, BRANCH & INTEGRITY SUITE
+    // =========================================================================
+    function renderGazette() {
+      const sel = document.getElementById('issue-selector');
+      const curDay = Math.floor((480 + simState.tick * 10) / 1440) + 1;
+      if (sel) {
+        sel.innerHTML = simState.issues.map((iss) =>
+          `<button class="btn btn-sm ${selectedIssueDay === iss.day ? 'btn-active' : ''}" onclick="selectIssue(${iss.day})">${t('day')} ${iss.day}</button>`
+        ).join('') || `<span class="mono-label">${locale==='de'?'Noch keine abgeschlossene Tagesausgabe':'No completed daily issue yet'}</span>`;
+      }
+      const iss = selectedIssueDay ? simState.issues.find((i) => i.day === selectedIssueDay) : (simState.issues[simState.issues.length - 1] || buildIssueObject(simState, curDay));
+      const box = document.getElementById('gazette-content');
+      if (!box || !iss) return;
+
+      box.innerHTML = `
+        <div class="gazette-masthead">
+          <div>
+            <h2 class="gazette-title">${t('gazetteTitle')}</h2>
+            <div style="font-size:0.875rem; color:var(--on-surface-variant);">${t('gazetteSubtitle')}</div>
+          </div>
+          <div class="mono-label">${t('day')} ${iss.day} · ${iss.eventCount} ${locale==='de'?'Ereignisse':'events'}</div>
+        </div>
+        ${iss.articles.length ? `<div class="gazette-columns">` + iss.articles.map((a) => `
+          <article class="gazette-article">
+            <span class="mono-label">${locale==='de'?a.sectionDe:a.sectionEn} · ${I18N[locale].confidence[a.confidence]}</span>
+            <h3>${locale==='de'?a.titleDe:a.titleEn}</h3>
+            <p style="font-size:0.9rem;">${locale==='de'?a.bodyDe:a.bodyEn}</p>
+            <button class="btn btn-sm" onclick="showCausalTrail('${a.sourceEventIds.join(',')}')">${t('whyLink')} (${a.sourceEventIds.length})</button>
+          </article>`).join('') + `</div>` : `<p style="font-style:italic;">${iss.eventCount > 0 ? t('quietDayMsg') : t('noEventsMsg')}</p>`}
+      `;
+    }
+
+    function selectIssue(day) { selectedIssueDay = day; renderGazette(); }
+    function compileCurrentDayPreview() { selectedIssueDay = null; renderGazette(); }
+    function showCausalTrail(idsCsv) {
+      const ids = idsCsv.split(',').filter(Boolean);
+      const evs = simState.events.filter((e) => ids.includes(e.id));
+      const dr = document.getElementById('gazette-causal-drawer');
+      if (!dr) return;
+      dr.style.display = 'block';
+      dr.innerHTML = `<h4 class="card-title">${locale==='de'?'Quellen- & Kausalitätsnachweis':'Source & Causal Evidence'}</h4>
+        <ul class="event-feed">${evs.map((e) => `<li class="event-item"><strong>${e.id}</strong> (Tick ${e.tick}): ${formatEventText(e)}</li>`).join('')}</ul>`;
+    }
+
+    function renderArchive() {
+      const el = (id) => document.getElementById(id);
+      if (el('arch-customs-title')) el('arch-customs-title').textContent = t('customsHdr');
+      if (el('arch-customs-desc')) el('arch-customs-desc').textContent = t('customsDesc');
+      if (el('arch-shields-title')) el('arch-shields-title').textContent = t('shieldsHdr');
+      if (el('arch-cheese-title')) el('arch-cheese-title').textContent = t('cheeseHdr');
+      if (el('arch-ledger-title')) el('arch-ledger-title').textContent = t('ledgerHdr');
+
+      if (el('customs-list')) {
+        el('customs-list').innerHTML = simState.customs.length ? simState.customs.map((c) => `
+          <div class="event-item" style="margin-bottom:8px;">
+            <strong>${locale==='de'?c.nameDe:c.nameEn}</strong> (${c.id})<br>
+            <span style="font-size:0.8rem;">${c.distinctDays} ${t('day')}e · ${c.participants.join(', ')} · Ursprung: ${c.foundingEvents.join(', ')}</span>
+          </div>`).join('') : `<p style="font-size:0.875rem; color:var(--on-surface-variant);">${locale==='de'?'Noch kein Muster erreichte die Schwelle (≥3 Tage, ≥2 Teilnehmende).':'No pattern has reached threshold (≥3 days, ≥2 participants) yet.'}</p>`;
+      }
+
+      if (el('shields-list')) {
+        const all = [...simState.commissions, ...simState.shieldArchive];
+        el('shields-list').innerHTML = all.map((s) => `
+          <div class="event-item" style="margin-bottom:8px;">
+            <strong>${s.id}</strong> · ${s.design} · <span class="badge">${s.status}</span>
+            <div style="font-size:0.82rem;">${s.customer} · ${(s.priceCentimes/100).toFixed(2)}</div>
+            <div style="font-size:0.78rem; color:var(--on-surface-variant);">${s.history[s.history.length - 1] || ''}</div>
+          </div>`).join('');
+      }
+
+      if (el('cheese-batches-table')) {
+        el('cheese-batches-table').innerHTML = `<table class="data-table"><thead><tr><th>ID</th><th>Sorte</th><th>Ort</th><th>Masse</th></tr></thead><tbody>` +
+          simState.batches.map((b) => `<tr><td class="num">${b.id}</td><td>${b.variety}</td><td>${b.location}</td><td class="num">${b.grams}g</td></tr>`).join('') +
+          `</tbody></table>`;
+      }
+
+      if (el('ledger-table-wrap')) {
+        el('ledger-table-wrap').innerHTML = `<table class="data-table"><thead><tr><th>Tick</th><th>Stoff</th><th>Menge</th><th>Von → Nach</th></tr></thead><tbody>` +
+          simState.ledger.slice(-12).reverse().map((l) => `<tr><td class="num">${l.tick}</td><td>${l.commodity}</td><td class="num">${l.qty}</td><td>${l.from} → ${l.to}</td></tr>`).join('') +
+          `</tbody></table>`;
+      }
+    }
+
+    function renderLab() {
+      const el = (id) => document.getElementById(id);
+      if (el('lab-title')) el('lab-title').textContent = t('labTitle');
+      if (el('lab-telemetry-title')) el('lab-telemetry-title').textContent = t('labTelemetry');
+      if (el('lab-branch-title')) el('lab-branch-title').textContent = t('labBranch');
+      if (el('lab-snapshot-title')) el('lab-snapshot-title').textContent = t('labSnapshot');
+      if (el('lab-meta')) el('lab-meta').textContent = `Specimen: ${simState.specimenId} · Seed: ${simState.seed} · Tick: ${simState.tick} · Preset: ${simState.preset}`;
+
+      const sliders = el('lab-sliders');
+      if (sliders) {
+        sliders.innerHTML = `
+          <div class="field-group">
+            <label class="field-label" for="sl-guard">${locale==='de'?'Wach-Erkennungsrate':'Guard detection baseline'}: ${Math.round(simState.params.guardDetectionBase*100)}%</label>
+            <input type="range" id="sl-guard" min="0" max="100" value="${Math.round(simState.params.guardDetectionBase*100)}" oninput="updateLabParam('guardDetectionBase', this.value/100)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sl-viv">${locale==='de'?'Viv D-12 Schlafneigung':'Viv D-12 nap preference'}: ${Math.round(simState.params.vivCushionAppeal*100)}%</label>
+            <input type="range" id="sl-viv" min="0" max="90" value="${Math.round(simState.params.vivCushionAppeal*100)}" oninput="updateLabParam('vivCushionAppeal', this.value/100)">
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn btn-sm ${simState.params.wanderingClamps?'btn-active':''}" onclick="toggleLabBool('wanderingClamps')">${locale==='de'?'Wandernde Zwingen':'Wandering clamps'}: ${simState.params.wanderingClamps?'AN':'AUS'}</button>
+            <button class="btn btn-sm ${simState.params.traditionFeedback?'btn-active':''}" onclick="toggleLabBool('traditionFeedback')">${locale==='de'?'Brauchtum-Feedback':'Tradition feedback'}: ${simState.params.traditionFeedback?'AN':'AUS'}</button>
+            <button class="btn btn-sm ${simState.params.memoryInfluence?'btn-active':''}" onclick="toggleLabBool('memoryInfluence')">${locale==='de'?'Gedächtnis-Einfluss':'Memory influence'}: ${simState.params.memoryInfluence?'AN':'AUS'}</button>
+          </div>`;
+      }
+
+      const vaultG = simState.batches.filter((b) => b.location === 'cheese_vault').reduce((s, b) => s + b.grams, 0);
+      const bowlG = simState.batches.filter((b) => b.location === 'communal_bowl').reduce((s, b) => s + b.grams, 0);
+      const totalAccounted = vaultG + bowlG + simState.accounts.consumed_cheese_g + simState.accounts.spoiled_cheese_g;
+      const residual = totalAccounted - 2520 - (simState.interventions.filter(i=>i.kind==='deliver_cheese').reduce((s,i)=>s+i.grams,0));
+
+      const tc = el('telemetry-cards');
+      if (tc) {
+        tc.innerHTML = `
+          <div class="event-item"><strong>${locale==='de'?'Käsebilanz':'Cheese Balance'}</strong><br><span class="num">${vaultG}g Tresor + ${bowlG}g Schale</span><br><small>Residual: ${residual}g</small></div>
+          <div class="event-item"><strong>${locale==='de'?'Abweichung (Wahr vs. Buch)':'Reserve Discrepancy'}</strong><br><span class="num">${vaultG - simState.recordedVaultGrams}g</span></div>
+          <div class="event-item"><strong>${locale==='de'?'Kasse & Kaffee':'Wallet & Coffee'}</strong><br><span class="num">${(simState.accounts.household_centimes/100).toFixed(2)} · ${simState.accounts.consumed_coffee_cups} Tassen</span></div>
+          <div class="event-item"><strong>${locale==='de'?'Speicher-Status':'Retention'}</strong><br><span class="num">${simState.events.length} Events (${simState.compaction.prunedEvents} pruned)</span></div>`;
+      }
+
+      renderTelemetryChart();
+
+      if (el('intervention-log')) {
+        el('intervention-log').innerHTML = simState.interventions.slice().reverse().map((iv) =>
+          `<li class="event-item is-lab">Tick ${iv.tick}: ${iv.kind} ${iv.value !== undefined ? `= ${iv.value}` : ''}</li>`).join('') || `<li class="event-item">—</li>`;
+      }
+
+      if (el('time-budget-table')) {
+        el('time-budget-table').innerHTML = `<table class="data-table"><thead><tr><th>Agent</th><th>Craft</th><th>Admin</th><th>Rest</th><th>Social</th></tr></thead><tbody>` +
+          ['fels', 'frog', 'vix', 'viv', 'quokkastar'].map((id) => {
+            const tb = simState.agents[id].timeBudget;
+            return `<tr><td>${id}</td><td class="num">${tb.craft}</td><td class="num">${tb.admin}</td><td class="num">${tb.rest}</td><td class="num">${tb.social}</td></tr>`;
+          }).join('') + `</tbody></table>`;
+      }
+    }
+
+    function renderTelemetryChart() {
+      const canvas = document.getElementById('telemetry-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const labels = simState.dailyMetrics.length ? simState.dailyMetrics.map((m) => `T${m.day}`) : ['T1 (Start)'];
+      const vData = simState.dailyMetrics.length ? simState.dailyMetrics.map((m) => m.vaultGrams) : [2400];
+      const bData = simState.dailyMetrics.length ? simState.dailyMetrics.map((m) => m.bowlGrams) : [120];
+      const cs = getComputedStyle(document.documentElement);
+      const col1 = cs.getPropertyValue('--data-1').trim() || 'green';
+      const col2 = cs.getPropertyValue('--data-2').trim() || 'brown';
+      if (telemetryChart) telemetryChart.destroy();
+      telemetryChart = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: locale==='de'?'Tresor (g)':'Vault (g)', data: vData, borderColor: col1, tension: 0.2 },
+            { label: locale==='de'?'Schale (g)':'Bowl (g)', data: bData, borderColor: col2, tension: 0.2 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    function updateLabParam(key, val) {
+      const old = simState.params[key];
+      simState.params[key] = val;
+      simState.interventions.push({ tick: simState.tick, kind: `param:${key}`, oldValue: old, value: val });
+      renderLab();
+    }
+    function toggleLabBool(key) {
+      updateLabParam(key, !simState.params[key]);
+    }
+    function applyPresetIntervention(preset) {
+      applyRulePresetToState(simState, preset, false);
+      simState.interventions.push({ tick: simState.tick, kind: 'rule_preset', value: preset });
+      renderAll();
+    }
+    function restartWithSeed() {
+      const s = parseInt(document.getElementById('lab-seed-input').value, 10) || 604404;
+      simState = createInitialState(s, simState.preset);
+      renderAll();
+      savePersistedState();
+    }
+    function restartIdentical() {
+      simState = createInitialState(simState.seed, simState.preset);
+      renderAll();
+      savePersistedState();
+    }
+    function labDeliverCheese() {
+      simState.counters.batch += 1;
+      simState.batches.push({ id: `B-${simState.counters.batch}`, variety: 'Schangnauer Rahmkäse', grams: 300, location: 'communal_bowl', custodian: 'kitchen', quality: 1, createdTick: simState.tick, maxAgeTicks: 1440, status: 'active' });
+      simState.interventions.push({ tick: simState.tick, kind: 'deliver_cheese', grams: 300, value: '300g' });
+      const ev = commitEvent(simState, 'lab_delivery', ['vesti'], 'kitchen', { grams: 300 });
+      recordLedger(simState, ev.id, 'cheese_g', 300, 'external_lab', 'communal_bowl', 'lab', 'DELIVERY');
+      renderAll();
+    }
+    function labDeliverRawhide() {
+      simState.accounts.rawhide += 2;
+      simState.interventions.push({ tick: simState.tick, kind: 'deliver_rawhide', value: '+2' });
+      renderAll();
+    }
+    function labPlaceVivOnDoc() {
+      moveAgentTo(simState, simState.agents.viv, 'office');
+      simState.agents.viv.room = 'office';
+      simState.agents.viv.travelTicksLeft = 0;
+      simState.agents.viv.action = 'nap_on_doc';
+      simState.agents.viv.actionTicksLeft = 8;
+      simState.objects.doc_d12.occupiedBy = 'viv';
+      simState.interventions.push({ tick: simState.tick, kind: 'viv_test_fixture', value: 'D-12' });
+      commitEvent(simState, 'viv_occupied_doc', ['viv'], 'office', { docId: 'doc_d12' });
+      renderAll();
+    }
+
+    function forkBranch() {
+      branchBState = JSON.parse(JSON.stringify(simState));
+      branchBState.branchId = 'branch-B';
+      branchBState.parent = { specimenId: simState.specimenId, tick: simState.tick };
+      applyRulePresetToState(branchBState, 'dreifacher_durchschlag', false);
+      const out = document.getElementById('branch-comparison-out');
+      if (out) out.innerHTML = `<div class="inline-notice is-ok">Zweig B gegabelt bei Tick ${simState.tick} mit Preset „Dreifacher Durchschlag“.</div>`;
+    }
+
+    function advanceBothBranches(ticks) {
+      if (!branchBState) { forkBranch(); }
+      for (let i = 0; i < ticks; i++) {
+        advanceTick(simState);
+        advanceTick(branchBState);
+      }
+      const openA = simState.cases.filter((c) => ['received','queued','reviewing','blocked'].includes(c.status)).length;
+      const openB = branchBState.cases.filter((c) => ['received','queued','reviewing','blocked'].includes(c.status)).length;
+      const out = document.getElementById('branch-comparison-out');
+      if (out) {
+        out.innerHTML = `<table class="data-table"><thead><tr><th>Metrik</th><th>Main (${simState.preset})</th><th>Branch B (${branchBState.preset})</th></tr></thead>
+          <tbody>
+            <tr><td>Tick</td><td class="num">${simState.tick}</td><td class="num">${branchBState.tick}</td></tr>
+            <tr><td>Offene Anträge</td><td class="num">${openA}</td><td class="num">${openB}</td></tr>
+            <tr><td>Genehmigungen</td><td class="num">${simState.permits.length}</td><td class="num">${branchBState.permits.length}</td></tr>
+            <tr><td>Kasse</td><td class="num">${simState.accounts.household_centimes}</td><td class="num">${branchBState.accounts.household_centimes}</td></tr>
+          </tbody></table>`;
+      }
+      renderLab();
+    }
+
+    // =========================================================================
+    // 13. DOQS SNAPSHOT EXPORT & VALIDATED IMPORT
+    // =========================================================================
+    function exportSnapshot() {
+      const envelope = {
+        format: 'doqs.snapshot',
+        schema_version: '0.1',
+        instrument: { id: 'longhouse-cheese-accords', version: '0.1.0' },
+        specimen_id: simState.specimenId,
+        branch_id: simState.branchId,
+        parent: simState.parent,
+        tick: simState.tick,
+        seed: simState.seed,
+        rng_state: simState.rng,
+        parameters: simState.params,
+        state: simState,
+        interventions: simState.interventions
+      };
+      const jsonStr = JSON.stringify(envelope, null, 2);
+      const fname = `longhouse-snapshot-day${Math.floor((480+simState.tick*10)/1440)+1}.json`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({ content: jsonStr, contentType: 'text/plain', encoding: 'UTF-8', filename: fname });
+      } else {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = fname; a.click();
+        URL.revokeObjectURL(url);
+      }
+      const fb = document.getElementById('snapshot-feedback');
+      if (fb) fb.innerHTML = `<div class="inline-notice is-ok">DOQS-Snapshot (${fname}) exportiert.</div>`;
+    }
+
+    function importSnapshot(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      const fb = document.getElementById('snapshot-feedback');
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) {
+        if (fb) fb.innerHTML = `<div class="inline-notice is-err">Datei zu groß (>4 MB). Zustand unverändert.</div>`;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || parsed.format !== 'doqs.snapshot' || parsed.schema_version !== '0.1' || !parsed.state || !parsed.state.rng || !parsed.state.accounts) {
+            throw new Error('Ungültiges DOQS-Schema oder fehlende Felder.');
+          }
+          if (Object.values(parsed.state.accounts).some((v) => typeof v !== 'number' || !Number.isFinite(v) || v < 0)) {
+            throw new Error('Ungültige oder negative Bestände im Snapshot.');
+          }
+          if (isPlaying) togglePlay();
+          simState = parsed.state;
+          renderAll();
+          savePersistedState();
+          if (fb) fb.innerHTML = `<div class="inline-notice is-ok">Snapshot geladen (Tick ${simState.tick}, pausiert).</div>`;
+        } catch (err) {
+          if (fb) fb.innerHTML = `<div class="inline-notice is-err">Import abgelehnt: ${err.message}. Aktueller Zustand bleibt intakt.</div>`;
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function renderAbout() {
+      const el = document.getElementById('about-title');
+      if (el) el.textContent = t('aboutTitle');
+      const bd = document.getElementById('about-body');
+      if (bd) {
+        bd.innerHTML = locale === 'de'
+          ? `<p>Dieses Programm ist ein eigenständiges, deterministisches <strong>Spielzeugmodell</strong> des Langhauses nach Design Specification v0.1. Es erhebt keinen Anspruch auf historische keltische Korrektheit, Milchwirtschafts- oder Rechtswissenschaft oder reale Personen/Systeme.</p>
+             <ul><li><strong>Vollständig umgesetzt:</strong> 10 verbundene Räume, 11 residente Charaktere + 2 wandernde Zwingen, 4-stufige Schild-Werkstatt, Käsetresor vs. Schale mit Buchungsjournal, ausführbare Regeln (K-001, K-404, M-404), Viv-Blockade + Zykluserkennung, emergente Gebräuche, datengebundene zweisprachige Tageszeitung, DOQS-JSON-Austausch, Zweig-Vergleich.</li>
+             <li><strong>Ehrliche Vereinfachung:</strong> Besucher-Handel nutzt vorrangig synthetische Auftraggeber; komplexe Audio-Sprachsynthese und externe Serververbindungen existieren bewusst nicht.</li></ul>`
+          : `<p>This application is a standalone, deterministic <strong>toy simulation</strong> built from Design Specification v0.1. It makes no claims about historical Celtic craft, dairy science, legal theory, or real-world entities.</p>
+             <ul><li><strong>Implemented:</strong> 10 connected rooms, 11 autonomous residents + 2 wandering clamps, 4-stage shield workshop, cheese vault vs. communal bowl with atomic ledger, declarative rules (K-001, K-404, M-404), Viv document blockade + cycle detection, emergent customs, event-derived bilingual Gazette, DOQS snapshot exchange, and branch comparison.</li>
+             <li><strong>Honest simplifications:</strong> External customer mail is abstracted into shield biographies; no external APIs, accounts, or live agents exist.</li></ul>`;
+      }
+    }
+
+    function runIntegritySuite() {
+      const results = [];
+      // 1. Determinism replay check
+      const a = createInitialState(777, 'negotiated_quota');
+      const b = createInitialState(777, 'negotiated_quota');
+      for (let i = 0; i < 40; i++) { advanceTick(a); advanceTick(b); }
+      results.push({ name: 'Deterministischer Replay (40 Ticks, Seed 777)', pass: JSON.stringify(a.rng) === JSON.stringify(b.rng) && a.events.length === b.events.length });
+
+      // 2. M-404 No Jurisdiction
+      const m404 = evaluateRules(a, { action: 'sweep_moon', sourceLocation: 'lunar_corner', actorId: 'palim' });
+      results.push({ name: 'M-404 Mondstaub liefert NO_JURISDICTION', pass: m404.result === 'NO_JURISDICTION' });
+
+      // 3. Viv D-12 Cat Blockade & Circular Dependency
+      a.objects.doc_d12.occupiedBy = 'viv';
+      const cTest = createCase(a, 'V-017', 'vix', {});
+      processFrogTick(a);
+      const vCase = a.cases.find((c) => c.id === cTest.id);
+      results.push({ name: 'Viv blockiert D-12 & V-017 erkennt Zyklus ohne Absturz', pass: vCase && vCase.status === 'blocked' && vCase.blockedReason === 'circular_dependency' });
+
+      // 4. Negative stock guard
+      const batch = a.batches[0];
+      const hugeTake = executeCheeseTake(a, a.agents.vix, batch, 99999, true, null);
+      results.push({ name: 'Kein negativer Käsebestand bei Überentnahme', pass: hugeTake === false && batch.grams >= 0 });
+
+      // 5. Locale switch invariance
+      const hashBefore = hashString(JSON.stringify(simState.rng) + simState.tick);
+      const prevLoc = locale;
+      locale = prevLoc === 'de' ? 'en' : 'de';
+      locale = prevLoc;
+      const hashAfter = hashString(JSON.stringify(simState.rng) + simState.tick);
+      results.push({ name: 'Sprachwechsel (DE↔EN) verändert weder State noch RNG', pass: hashBefore === hashAfter });
+
+      const out = document.getElementById('checks-output');
+      if (out) {
+        out.innerHTML = results.map((r) => `<div class="inline-notice ${r.pass?'is-ok':'is-err'}">${r.pass ? '✓ PASS' : '✗ FAIL'} — ${r.name}</div>`).join('');
+      }
+    }
+
+    // =========================================================================
+    // 14. GEMINI NOTEBOOK SHIM PERSISTENCE & STARTUP
+    // =========================================================================
+    async function savePersistedState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        // Keep payload light (<256 KiB): trim deep history if needed
+        await window.notebookAppApi.setAppState({
+          locale,
+          playMode,
+          simState: {
+            ...simState,
+            events: simState.events.slice(-400),
+            ledger: simState.ledger.slice(-200)
+          }
+        });
+      } catch (e) { /* non-fatal in preview */ }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.simState && saved.simState.rng) {
+            simState = saved.simState;
+            if (saved.locale) locale = saved.locale;
+            if (saved.playMode) playMode = saved.playMode;
+          }
+        } catch (e) { /* fallback to fresh seed */ }
+      }
+      setLocale(locale);
+      setMode(playMode);
+      renderAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

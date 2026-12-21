@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="canopy">
+<title>THE COMMONS — An Experimental Ecology of Living Together</title>
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Canopy :root block — earth strata & garden palette */
+  --background: #faf6ef;
+  --surface-container-low: #f0eae0;
+  --surface-container: #e8e0d2;
+  --surface-container-high: #ddd3c2;
+
+  --on-surface: #2a302b;
+  --on-surface-variant: #4a524b;
+
+  --outline: #737872;
+  --outline-variant: #cbc5b8;
+
+  --primary: #366948;
+  --on-primary: #ffffff;
+  --primary-container: #d8efe0;
+  --on-primary-container: #1f4d30;
+  --secondary: #5c635c;
+  --tertiary: #8f5822;
+  --tertiary-container: #f2d4a7;
+  --on-tertiary-container: #6e3f0c;
+  --error: #b83230;
+  --on-error: #ffffff;
+
+  --data-1: #366948;
+  --data-2: #8f5822;
+  --data-3: #a85438;
+  --data-4: #4b6b78;
+  --data-context: #b5b0a3;
+
+  /* Map & world tokens */
+  --stream-water: #bcd1d6;
+  --stream-edge: #7fa2ad;
+  --meadow-ground: #e5ebd9;
+  --ridge-ground: #ebe2d0;
+  --path-earth: #d6c8b0;
+  --bridge-stone: #9c9588;
+  --lantern-glow: #e9b95a;
+  --timber-warm: #8e613c;
+  --garden-soil: #b9a487;
+  --garden-lush: #4f855d;
+  --garden-dry: #a98b5b;
+  --cryptid-moth: #6d5a7a;
+  --cryptid-toad: #497553;
+  --cryptid-fox: #b35d3b;
+  --cryptid-owl: #526878;
+  --cryptid-badger: #57524b;
+
+  /* Offline-safe system font stacks matching Canopy editorial & mono voices */
+  --font-headline: 'Literata', 'Charter', 'Georgia', 'Times New Roman', serif;
+  --font-body: 'Nunito Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-label: 'Geist Mono', ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', monospace;
+
+  --rounded: 0.625rem;
+  --rounded-lg: 1rem;
+  --rounded-full: 9999px;
+
+  --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+  --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.09);
+  --border-soft: 1px solid rgb(203 197 184 / 0.65);
+  --focus-glow: 0 0 0 4px rgb(54 105 72 / 0.18);
+
+  /* 3. Shared Foundation Tokens */
+  --positive: #2f6b47;
+  --warning: #9a5d1c;
+  --focus: #366948;
+
+  /* Tighter Focused Tool Type Scale */
+  --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Spacing scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.6;
+}
+header { position: static !important; }
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: var(--focus-glow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.page-grid {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: 1260px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Header & Almanac Strip */
+.site-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.header-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-md);
+}
+.kicker {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--label-size);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tertiary);
+  margin: 0 0 var(--space-xs) 0;
+}
+h1 {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: var(--display-size);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.subtitle {
+  margin: var(--space-xs) 0 0 0;
+  color: var(--on-surface-variant);
+  max-width: 65ch;
+}
+.header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+.meta-pill {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--surface-container-low);
+  color: var(--secondary);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded);
+  border: var(--border-soft);
+}
+
+/* Canopy Almanac Cycle Strip */
+.season-strip {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.season-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--secondary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.season-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.season-cell {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  min-width: 28px;
+  height: 26px;
+  padding: 0 var(--space-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: var(--surface-container-high);
+  color: var(--secondary);
+}
+.season-cell.is-prep {
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+  font-weight: 700;
+}
+.season-cell.is-peak {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+/* Transport Controls Bar (Always available, including Porch Mode) */
+.transport-bar {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  box-shadow: var(--shadow-soft);
+}
+.control-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.field-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--secondary);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border-radius: var(--rounded);
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+  text-decoration: none;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-soft-hover); }
+.btn-secondary {
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--surface-container-high); }
+.btn-porch {
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+}
+.btn-porch.is-active {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn-sm {
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  font-size: var(--label-size);
+}
+.input-control, .select-control {
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--rounded);
+  border: var(--border-soft);
+  background: var(--background);
+  color: var(--on-surface);
+}
+.select-control {
+  padding-right: var(--space-lg);
+}
+.input-seed {
+  width: 120px;
+  font-family: var(--font-label);
+}
+
+/* Status Banner for inline validation/confirmations */
+.status-banner {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  font-size: var(--body-size);
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.status-banner.is-visible { display: flex; }
+.status-banner.is-error {
+  background: var(--tertiary-container);
+  color: var(--error);
+}
+
+/* Primary Workspace: Asymmetric 2-column (Map+Feed vs Inspector) */
+.main-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.card {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+  border: 0;
+}
+.card.is-interactive {
+  box-shadow: var(--shadow-soft);
+}
+.card.is-leaf-highlight {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+.card-title {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: var(--headline-size);
+  line-height: 1.2;
+  margin: 0 0 var(--space-xs) 0;
+}
+.subhead {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: var(--subhead-size);
+  line-height: 1.25;
+  margin: 0 0 var(--space-sm) 0;
+}
+
+/* Valley Map */
+.map-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.map-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--secondary);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--rounded-full);
+  display: inline-block;
+}
+.map-canvas-wrap {
+  background: var(--background);
+  border-radius: var(--rounded-lg);
+  border: var(--border-soft);
+  overflow: hidden;
+  min-height: 360px;
+}
+.valley-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 340px;
+}
+.map-node {
+  cursor: pointer;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+.map-node:hover { opacity: 0.92; }
+.cryptid-sprite {
+  cursor: pointer;
+  transition: transform var(--dur-long) var(--ease-in-out);
+}
+.cryptid-sprite:hover .sprite-ring {
+  stroke: var(--tertiary);
+  stroke-width: 2.5;
+}
+.cryptid-sprite.is-selected .sprite-ring {
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+.svg-label {
+  font-family: var(--font-label);
+  font-size: 11px;
+  fill: var(--on-surface);
+  font-weight: 600;
+}
+.svg-sublabel {
+  font-family: var(--font-label);
+  font-size: 9.5px;
+  fill: var(--on-surface-variant);
+}
+
+/* Roster Strip (44px friendly tap targets for all 20 cryptids) */
+.roster-strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.roster-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.roster-chip {
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: var(--rounded-full);
+  border: var(--border-soft);
+  background: var(--background);
+  color: var(--on-surface);
+  font-size: var(--label-size);
+  font-family: var(--font-label);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.roster-chip:hover { background: var(--surface-container); }
+.roster-chip.is-selected {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.roster-chip.is-departed {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--rounded-full);
+  display: inline-block;
+}
+
+/* Event Feed */
+.feed-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.filter-btn {
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border-radius: var(--rounded-full);
+  border: var(--border-soft);
+  background: var(--background);
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  cursor: pointer;
+}
+.filter-btn.is-active {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.event-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  max-height: 320px;
+  overflow-y: auto;
+}
+.event-item {
+  background: var(--background);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.9rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-items: baseline;
+}
+.event-tick {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--tertiary);
+  font-weight: 600;
+}
+
+/* Inspector Panel */
+.inspector-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+.kv-box {
+  background: var(--background);
+  padding: var(--space-sm);
+  border-radius: var(--rounded);
+}
+.kv-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  color: var(--secondary);
+  display: block;
+}
+.kv-val {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: 1.15rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: var(--space-xs);
+}
+.bar-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+.bar-track {
+  height: 8px;
+  background: var(--surface-container-high);
+  border-radius: var(--rounded-full);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: var(--rounded-full);
+  background: var(--primary);
+  transition: width var(--dur-short) var(--ease-out);
+}
+.bar-fill.is-warn { background: var(--tertiary); }
+.bar-fill.is-danger { background: var(--error); }
+
+.alt-list {
+  list-style: none;
+  margin: var(--space-xs) 0 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.alt-item {
+  background: var(--background);
+  border-radius: var(--rounded);
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.85rem;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.alt-item.is-chosen {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-weight: 700;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--rounded-full);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+}
+.badge.is-leaf {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+/* Observatory (hidden in Porch Mode) */
+.observatory-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+body.porch-mode .observatory-section {
+  display: none;
+}
+body.porch-mode .porch-notice {
+  display: flex;
+}
+.porch-notice {
+  display: none;
+  background: var(--surface-container-low);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md) var(--space-lg);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  color: var(--on-surface-variant);
+}
+
+/* Metrics Headline Row */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: var(--space-md);
+}
+.metric-figure {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: clamp(1.75rem, 1.4rem + 1vw, 2.35rem);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.1;
+  margin: var(--space-xs) 0;
+}
+.metric-caption {
+  font-size: 0.85rem;
+  color: var(--tertiary);
+  margin: 0;
+}
+.card.is-leaf-highlight .metric-caption,
+.card.is-leaf-highlight .field-label {
+  color: var(--on-primary-container);
+}
+
+/* Charts Grid */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: var(--space-lg);
+}
+.chart-container {
+  min-height: 220px;
+  width: 100%;
+  background: var(--background);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  border: var(--border-soft);
+}
+.chart-svg {
+  width: 100%;
+  height: 195px;
+  display: block;
+}
+
+/* Observatory Two-Column Blocks */
+.obs-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+th {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--secondary);
+  text-align: left;
+  padding: var(--space-sm);
+  background: var(--surface-container-low);
+  border-bottom: var(--border-soft);
+}
+td {
+  padding: var(--space-sm);
+  border-bottom: var(--border-soft);
+  vertical-align: top;
+}
+.num-cell {
+  font-family: var(--font-label);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: right;
+}
+
+/* Sliders & Interventions */
+.slider-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.slider-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-xs) var(--space-md);
+  align-items: center;
+}
+.slider-row input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--primary);
+  min-height: 32px;
+}
+
+/* Agreements Cards */
+.agreement-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.agreement-item {
+  background: var(--background);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  border: var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.agreement-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Checkpoint JSON Area */
+.json-area {
+  width: 100%;
+  min-height: 110px;
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  padding: var(--space-sm);
+  border-radius: var(--rounded);
+  border: var(--border-soft);
+  background: var(--background);
+  resize: vertical;
+}
+
+.muted { color: var(--on-surface-variant); }
+.mono { font-family: var(--font-label); }
+.divider {
+  border: 0;
+  border-top: var(--border-soft);
+  margin: var(--space-md) 0;
+}
+
+@media (max-width: 920px) {
+  .main-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .page-grid {
+    padding: var(--space-sm);
+    gap: var(--space-md);
+  }
+  .card {
+    padding: var(--space-md);
+  }
+  .kv-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+<div class="page-grid">
+
+  <header class="site-header">
+    <div class="header-top">
+      <div>
+        <p class="kicker">VESTIGIA Department of Questionable Sciences · Division of Applied Loafonomics</p>
+        <h1>THE COMMONS</h1>
+        <p class="subtitle">An experimental ecology of living together (specification 0.1). Twenty tiny cryptids negotiate food, rest, gifts, garden stewardship, and travel across two connected settlements — with no victory condition and no predetermined outcome.</p>
+      </div>
+      <div class="header-meta">
+        <span class="meta-pill" id="meta-seed">Seed: maurice-01</span>
+        <span class="meta-pill" id="meta-tick">Tick 0</span>
+        <span class="meta-pill" id="meta-preset">Open Garden</span>
+      </div>
+    </div>
+
+    <div class="season-strip" aria-label="Valley day-cycle almanac">
+      <div class="season-label">
+        <span>Valley Cycle (12-Tick Day)</span>
+        <strong id="cycle-phase-name">Dawn Dew</strong>
+      </div>
+      <div class="season-cells" id="season-cells"></div>
+    </div>
+  </header>
+
+  <section class="transport-bar" aria-label="Simulation controls">
+    <div class="control-cluster">
+      <button type="button" class="btn btn-primary" id="btn-play" onclick="togglePlay()">Play</button>
+      <button type="button" class="btn btn-secondary" id="btn-step" onclick="stepOnce()">Step +1</button>
+      <div class="field-group">
+        <label class="field-label" for="select-speed">Speed</label>
+        <select class="select-control" id="select-speed" onchange="setSpeed(this.value)">
+          <option value="950">1× Gentle</option>
+          <option value="480">2× Brisk</option>
+          <option value="180">5× Fast</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="control-cluster">
+      <div class="field-group">
+        <label class="field-label" for="select-preset">Scenario Preset</label>
+        <select class="select-control" id="select-preset" onchange="applyPresetFromUI(this.value)">
+          <option value="open_garden">The Garden Nobody Owns</option>
+          <option value="weekend_village">The Village That Invented the Weekend</option>
+          <option value="price_of_leaving">The Price of Leaving</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="input-seed">Seed</label>
+        <input class="input-control input-seed" id="input-seed" type="text" value="maurice-01" maxlength="24">
+      </div>
+      <button type="button" class="btn btn-secondary" id="btn-reset" onclick="handleResetClick(this)">Reset Run</button>
+    </div>
+
+    <div class="control-cluster">
+      <button type="button" class="btn btn-porch" id="btn-porch" aria-pressed="false" onclick="togglePorchMode()">Porch Mode</button>
+    </div>
+  </section>
+
+  <div class="status-banner" id="status-banner" role="status" aria-live="polite">
+    <span id="status-banner-text"></span>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="hideBanner()">Dismiss</button>
+  </div>
+
+  <div class="porch-notice">
+    <span><strong>Porch Mode active</strong> — advanced ledgers, charts, and sliders are tucked away while the valley keeps breathing. Tap any cryptid or landmark to check in.</span>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="togglePorchMode()">Show Observatory</button>
+  </div>
+
+  <main class="main-workspace">
+    <!-- Left Column: Interactive Valley Map + Roster + Event Feed -->
+    <div class="map-shell">
+      <section class="card is-interactive" aria-label="Interactive valley map">
+        <div class="map-header">
+          <div>
+            <h2 class="card-title">Mossbrook, Commons Garden &amp; Lanternridge</h2>
+            <p class="muted" style="margin:0; font-size:0.88rem;">Select any cryptid, building, or garden bed to inspect live stocks, decisions, and ties. Please do not securitize Maurice.</p>
+          </div>
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--primary);"></span>Working / Tending</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--tertiary);"></span>Loafing</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--data-4);"></span>Traveling</span>
+          </div>
+        </div>
+
+        <div class="map-canvas-wrap" style="margin-top: var(--space-md);">
+          <svg id="valley-svg" class="valley-svg" viewBox="0 0 760 410" role="img" aria-label="Map of Mossbrook Hollow, Commons Garden, and Lanternridge Terrace">
+            <!-- Ground Strata -->
+            <rect x="0" y="0" width="760" height="410" fill="var(--background)" />
+            <ellipse cx="165" cy="175" rx="145" ry="125" fill="var(--meadow-ground)" opacity="0.85" />
+            <ellipse cx="380" cy="305" rx="150" ry="90" fill="var(--meadow-ground)" opacity="0.95" />
+            <ellipse cx="595" cy="175" rx="145" ry="125" fill="var(--ridge-ground)" opacity="0.9" />
+
+            <!-- Stream & Stone Bridge -->
+            <path d="M 355 0 C 330 85, 425 145, 365 225 C 325 278, 250 325, 225 410" fill="none" stroke="var(--stream-water)" stroke-width="26" stroke-linecap="round" />
+            <path d="M 355 0 C 330 85, 425 145, 365 225 C 325 278, 250 325, 225 410" fill="none" stroke="var(--stream-edge)" stroke-width="2" stroke-dasharray="6 8" opacity="0.6" />
+
+            <!-- Footpaths -->
+            <path id="path-mb-garden" d="M 185 215 Q 255 280 345 295" fill="none" stroke="var(--path-earth)" stroke-width="10" stroke-linecap="round" />
+            <path id="path-garden-lr" d="M 425 295 Q 520 265 575 215" fill="none" stroke="var(--path-earth)" stroke-width="10" stroke-linecap="round" />
+            <path id="path-mb-lr" d="M 225 145 Q 380 115 535 145" fill="none" stroke="var(--path-earth)" stroke-width="10" stroke-linecap="round" />
+
+            <!-- Stone Bridge Marker on direct path -->
+            <g id="bridge-graphic">
+              <rect x="358" y="114" width="44" height="22" rx="4" fill="var(--bridge-stone)" />
+              <text x="380" y="106" text-anchor="middle" class="svg-sublabel" id="svg-bridge-cost">Bridge (1 food)</text>
+            </g>
+
+            <!-- Mossbrook Hollow (Left) -->
+            <g class="map-node" onclick="selectTarget('location', 'mossbrook')" onkeydown="handleSvgKey(event, 'location', 'mossbrook')" role="button" tabindex="0" aria-label="Inspect Mossbrook Hollow">
+              <rect x="52" y="65" width="215" height="165" rx="18" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5" />
+              <text x="160" y="88" text-anchor="middle" class="svg-label">MOSSBROOK HOLLOW</text>
+              <!-- Brook Orchard trees -->
+              <circle cx="96" cy="130" r="20" fill="var(--garden-lush)" opacity="0.88" />
+              <circle cx="122" cy="122" r="16" fill="var(--primary)" opacity="0.85" />
+              <rect x="103" y="144" width="8" height="16" fill="var(--timber-warm)" />
+              <text x="108" y="174" text-anchor="middle" class="svg-sublabel">Brook Orchard</text>
+              <!-- Timber Workshop -->
+              <polygon points="175,126 205,108 235,126" fill="var(--timber-warm)" />
+              <rect x="180" y="126" width="50" height="30" rx="3" fill="var(--surface-container-high)" stroke="var(--timber-warm)" stroke-width="1.5" />
+              <text x="205" y="174" text-anchor="middle" class="svg-sublabel">Workshop &amp; Benches</text>
+              <!-- Lantern & Reserve readout -->
+              <circle cx="158" cy="136" r="6" fill="var(--lantern-glow)" />
+              <text x="160" y="206" text-anchor="middle" class="svg-label" id="svg-mb-stats">Food: -- · Mat: --</text>
+            </g>
+
+            <!-- Commons Garden (Center South) -->
+            <g class="map-node" onclick="selectTarget('location', 'garden')" onkeydown="handleSvgKey(event, 'location', 'garden')" role="button" tabindex="0" aria-label="Inspect The Commons Garden">
+              <rect x="275" y="242" width="215" height="145" rx="20" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5" />
+              <text x="382" y="264" text-anchor="middle" class="svg-label">THE COMMONS GARDEN</text>
+              <!-- Raised garden beds -->
+              <rect id="garden-bed-1" x="298" y="278" width="76" height="38" rx="6" fill="var(--garden-lush)" stroke="var(--garden-soil)" stroke-width="2" />
+              <rect id="garden-bed-2" x="390" y="278" width="76" height="38" rx="6" fill="var(--garden-lush)" stroke="var(--garden-soil)" stroke-width="2" />
+              <g id="garden-berries-layer"></g>
+              <text x="382" y="342" text-anchor="middle" class="svg-label" id="svg-garden-stats">Cond: --% · Fruit: --</text>
+              <text x="382" y="362" text-anchor="middle" class="svg-sublabel" id="svg-garden-pact">Open commons</text>
+            </g>
+
+            <!-- Lanternridge Terrace (Right) -->
+            <g class="map-node" onclick="selectTarget('location', 'lanternridge')" onkeydown="handleSvgKey(event, 'location', 'lanternridge')" role="button" tabindex="0" aria-label="Inspect Lanternridge Terrace">
+              <rect x="492" y="65" width="215" height="165" rx="18" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5" />
+              <text x="600" y="88" text-anchor="middle" class="svg-label">LANTERNRIDGE TERRACE</text>
+              <!-- Terrace Pantry -->
+              <rect x="520" y="118" width="54" height="36" rx="4" fill="var(--surface-container-high)" stroke="var(--tertiary)" stroke-width="1.5" />
+              <polygon points="514,118 547,100 580,118" fill="var(--tertiary)" />
+              <text x="547" y="174" text-anchor="middle" class="svg-sublabel">Terrace Pantry</text>
+              <!-- Clay & Stone Kiln -->
+              <circle cx="645" cy="134" r="20" fill="var(--data-3)" opacity="0.88" />
+              <circle cx="645" cy="140" r="8" fill="var(--lantern-glow)" />
+              <text x="645" y="174" text-anchor="middle" class="svg-sublabel">Clay Kiln &amp; Hearth</text>
+              <text x="600" y="206" text-anchor="middle" class="svg-label" id="svg-lr-stats">Food: -- · Mat: --</text>
+            </g>
+
+            <!-- Dynamic Cryptid Sprites Layer -->
+            <g id="cryptids-layer"></g>
+          </svg>
+        </div>
+
+        <div class="roster-strip">
+          <span class="field-label">Cryptid Roster (tap to inspect)</span>
+          <div class="roster-chips" id="roster-chips"></div>
+        </div>
+      </section>
+
+      <section class="card feed-card" aria-label="Live valley event feed">
+        <div class="map-header">
+          <h2 class="subhead" style="margin:0;">Valley Chronicle</h2>
+          <div class="filter-row" id="feed-filters">
+            <button type="button" class="filter-btn is-active" onclick="setFeedFilter('all', this)">All</button>
+            <button type="button" class="filter-btn" onclick="setFeedFilter('exchange', this)">Gifts &amp; Barter</button>
+            <button type="button" class="filter-btn" onclick="setFeedFilter('agreement', this)">Agreements</button>
+            <button type="button" class="filter-btn" onclick="setFeedFilter('travel', this)">Travel &amp; Shifts</button>
+          </div>
+        </div>
+        <ul class="event-list" id="event-list"></ul>
+      </section>
+    </div>
+
+    <!-- Right Column: Live Selection Inspector -->
+    <aside class="inspector-stack" aria-label="Selection inspector">
+      <section class="card is-interactive" id="inspector-card">
+        <p class="kicker" id="inspector-kicker">Inspector</p>
+        <h2 class="card-title" id="inspector-title">Maurice</h2>
+        <div id="inspector-body"></div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ADVANCED OBSERVATORY (Hidden during Porch Mode) -->
+  <div class="observatory-section" id="observatory-section">
+    <hr class="divider">
+
+    <div>
+      <p class="kicker">Advanced Observatory</p>
+      <h2 class="card-title">State, Loafage &amp; Material Flows</h2>
+      <p class="muted" style="margin:0; max-width:72ch;">All figures below derive directly from recorded tick snapshots and physical inventories. Simplified proxies are labeled explicitly.</p>
+    </div>
+
+    <!-- Headline Metrics Row (single pale-leaf highlight card for GDL) -->
+    <section class="metrics-grid" aria-label="Headline valley metrics">
+      <div class="card is-leaf-highlight">
+        <span class="field-label">Gross Domestic Loafage</span>
+        <div class="metric-figure" id="metric-gdl">0</div>
+        <p class="metric-caption">Recorded rest/leisure agent-ticks over window (<span id="metric-gdl-window">0</span> ticks). Not a measure of total prosperity.</p>
+      </div>
+      <div class="card">
+        <span class="field-label">Active Cryptids</span>
+        <div class="metric-figure" id="metric-pop">20</div>
+        <p class="metric-caption" id="metric-departed">0 practical departures</p>
+      </div>
+      <div class="card">
+        <span class="field-label">Total Physical Food</span>
+        <div class="metric-figure" id="metric-food">0</div>
+        <p class="metric-caption" id="metric-hungry">0 currently hungry (&gt;65)</p>
+      </div>
+      <div class="card">
+        <span class="field-label">Commons Garden</span>
+        <div class="metric-figure" id="metric-garden-cond">68%</div>
+        <p class="metric-caption" id="metric-garden-fruit">0 ripe fruit in garden</p>
+      </div>
+    </section>
+
+    <!-- Honest Time-Series Charts -->
+    <section class="charts-grid" aria-label="Time-series charts">
+      <div class="card">
+        <h3 class="subhead">Food Stock, Harvest &amp; Unmet Hunger</h3>
+        <p class="muted" style="margin:0 0 var(--space-sm) 0; font-size:0.82rem;">Units: total valley food (green), unmet hunger count &gt;65 (terracotta). Rolling window up to 60 ticks.</p>
+        <div class="chart-container">
+          <svg id="chart-food" class="chart-svg" viewBox="0 0 360 190" aria-label="Food stock and unmet hunger chart"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="subhead">Time Allocation: Work, Care &amp; Loafage</h3>
+        <p class="muted" style="margin:0 0 var(--space-sm) 0; font-size:0.82rem;">Units: agent-ticks per tick — foraging/craft (ochre), garden/infra care (slate), rest/loafage (green).</p>
+        <div class="chart-container">
+          <svg id="chart-time" class="chart-svg" viewBox="0 0 360 190" aria-label="Work, maintenance, and loafage chart"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="subhead">Garden Condition &amp; Voluntary Care</h3>
+        <p class="muted" style="margin:0 0 var(--space-sm) 0; font-size:0.82rem;">Units: garden condition % (green) and ripe fruit stock (ochre). Rolling window up to 60 ticks.</p>
+        <div class="chart-container">
+          <svg id="chart-garden" class="chart-svg" viewBox="0 0 360 190" aria-label="Garden condition and fruit stock chart"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Agreements & Interventions -->
+    <section class="obs-two-col">
+      <div class="card">
+        <div class="map-header" style="margin-bottom: var(--space-sm);">
+          <div>
+            <h3 class="subhead" style="margin:0;">Voluntary Agreements &amp; Institutional History</h3>
+            <p class="muted" style="margin:0; font-size:0.85rem;">Rules are never magically enforced; acceptance, inability, noncompliance, and opt-outs are tracked separately.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="inviteGardenProposal()">Invite Proposal</button>
+        </div>
+        <div class="agreement-list" id="agreement-list"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="subhead">Observer Conditions &amp; Interventions</h3>
+        <p class="muted" style="margin:0 0 var(--space-md) 0; font-size:0.85rem;">Adjust physical rules or infrastructure costs. Every change is logged with before/after values; decisions remain agent-driven.</p>
+
+        <div class="slider-list">
+          <div class="slider-row">
+            <label class="field-label" for="slider-rain">Rainfall Factor</label>
+            <span class="mono" id="val-rain">1.0×</span>
+            <input type="range" id="slider-rain" min="0.5" max="1.6" step="0.1" value="1.0" oninput="onInterventionSlider('rainfall', this.value)">
+          </div>
+          <div class="slider-row">
+            <label class="field-label" for="slider-decay">Garden Maintenance Decay / Tick</label>
+            <span class="mono" id="val-decay">1.2</span>
+            <input type="range" id="slider-decay" min="0.4" max="2.6" step="0.2" value="1.2" oninput="onInterventionSlider('gardenDecay', this.value)">
+          </div>
+          <div class="slider-row">
+            <label class="field-label" for="slider-toll">Bridge Trail Food Cost</label>
+            <span class="mono" id="val-toll">1 food</span>
+            <input type="range" id="slider-toll" min="0" max="3" step="1" value="1" oninput="onInterventionSlider('bridgeFoodCost', this.value)">
+          </div>
+          <div class="slider-row">
+            <label class="field-label" for="slider-tools">Workshop Tool Productivity</label>
+            <span class="mono" id="val-tools">1.0×</span>
+            <input type="range" id="slider-tools" min="0.8" max="1.6" step="0.1" value="1.0" oninput="onInterventionSlider('toolBonus', this.value)">
+          </div>
+        </div>
+
+        <div class="control-cluster" style="margin-top: var(--space-md);">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleBridgeOpen()" id="btn-bridge-toggle">Bridge: Open</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleFreezePrefs()" id="btn-freeze-prefs">Preference Drift: Active</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="importFoodParcel('garden')">Import +8 Food (Garden)</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="importFoodParcel('mossbrook')">Import +8 Food (Mossbrook)</button>
+        </div>
+
+        <hr class="divider">
+        <h4 class="field-label" style="margin:0 0 var(--space-xs) 0;">Intervention Log</h4>
+        <ul class="event-list" id="intervention-list" style="max-height:150px;"></ul>
+      </div>
+    </section>
+
+    <!-- Separate Ledgers: Physical, Relational, Mobility/Power Proxies -->
+    <section class="obs-two-col">
+      <div class="card">
+        <h3 class="subhead">Physical Resource Ledger</h3>
+        <p class="muted" style="margin:0 0 var(--space-sm) 0; font-size:0.85rem;">Strict conservation check: Initial + Growth + Imports &minus; Consumption &minus; Spoilage &minus; Exports = Current Stock. Financial ledger: <em>not modeled (no currency, wages, or debt).</em></p>
+        <div class="table-wrap">
+          <table id="physical-ledger-table">
+            <thead>
+              <tr>
+                <th>Flow / Bucket</th>
+                <th class="num-cell">Food</th>
+                <th class="num-cell">Materials</th>
+              </tr>
+            </thead>
+            <tbody id="physical-ledger-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="subhead">Relationships, Exchange &amp; Mobility Proxies</h3>
+        <p class="muted" style="margin:0 0 var(--space-sm) 0; font-size:0.85rem;">Gifts create no debt. Barters execute atomically only when both stocks suffice. Concentration metrics are simplified model proxies.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Recent Exchange / Refusal</th>
+                <th>Type</th>
+                <th class="num-cell">Tick</th>
+              </tr>
+            </thead>
+            <tbody id="exchange-ledger-body"></tbody>
+          </table>
+        </div>
+        <hr class="divider">
+        <div id="mobility-power-summary" style="font-size:0.88rem;"></div>
+      </div>
+    </section>
+
+    <!-- Reproducibility, Save/Resume JSON & Honest Scope -->
+    <section class="obs-two-col">
+      <div class="card">
+        <h3 class="subhead">Checkpoint Save, Resume &amp; Forking</h3>
+        <p class="muted" style="margin:0 0 var(--space-sm) 0; font-size:0.85rem;">Export includes complete world state, inventories, relationships, agreements, interventions, and PRNG state so runs resume identically. True forks require exporting and importing a checkpoint JSON.</p>
+        <div class="control-cluster" style="margin-bottom: var(--space-sm);">
+          <button type="button" class="btn btn-primary btn-sm" onclick="exportCheckpoint()">Export Checkpoint JSON</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="downloadCheckpointFile()">Download .json</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="importCheckpointFromTextarea()">Load JSON Below</button>
+        </div>
+        <label class="field-label" for="checkpoint-json">Checkpoint JSON Buffer</label>
+        <textarea id="checkpoint-json" class="json-area" placeholder="Click Export Checkpoint JSON to inspect or copy full state, or paste a saved commons-v0.1 JSON here to resume."></textarea>
+      </div>
+
+      <div class="card">
+        <h3 class="subhead">Model Scope, Simplifications &amp; Disclosures</h3>
+        <ul style="margin:0; padding-left: 1.2rem; font-size:0.88rem; color: var(--on-surface-variant); display:flex; flex-direction:column; gap:6px;">
+          <li><strong>Toy model notice:</strong> Fictional simulation of bounded heuristics; not empirical proof about human societies, governance, or real consciousness.</li>
+          <li><strong>Implemented (Priorities 1&ndash;5):</strong> Two connected settlements + Commons Garden, integer conserved food/materials, needs &amp; reduced capacity, voluntary gifts (no debt), atomic barter, proposals/voting/amendments/exit, travel costs, Porch Mode, seeded Mulberry32 PRNG, and full JSON checkpoints.</li>
+          <li><strong>Omitted / Stretch Goals (not simulated):</strong> Currency, loans, banking, auctions/markets (<em>Town That Bought All the Chairs</em>, <em>Cooperative That Became a Bank</em>), nested federations (<em>Federation of Incompatible Weirdos</em>), aging, reproduction, and inheritance.</li>
+          <li><strong>Storage &amp; privacy:</strong> 100% offline. No remote APIs, cookies, or browser storage caches are used; embedded host state uses only the sandbox state shim when present.</li>
+          <li><strong>History caps:</strong> Event feed retains the latest 160 entries; time-series charts display a rolling 60-tick window; relationship logs retain the latest 12 entries per pair.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+</div>
+
+<api-shim></api-shim>
+<script>
+// ============================================================================
+// THE COMMONS — v0.1 Deterministic Ecology Engine
+// ============================================================================
+const MODEL_VERSION = `commons-v0.1`;
+const MAX_FEED_EVENTS = 160;
+const MAX_HISTORY_POINTS = 60;
+const MAX_PAIR_HISTORY = 12;
+
+const CYCLE_PHASES = [
+  { label: `Dawn`, name: `Dawn Dew`, kind: `prep` },
+  { label: `Early`, name: `Early Forage`, kind: `prep` },
+  { label: `Morn`, name: `Morning Work`, kind: `peak` },
+  { label: `Mid`, name: `Garden Midday`, kind: `peak` },
+  { label: `Noon`, name: `Noon Shade`, kind: `rest` },
+  { label: `Warm`, name: `Afternoon Tending`, kind: `peak` },
+  { label: `Late`, name: `Bridge Crossing`, kind: `prep` },
+  { label: `Dusk`, name: `Dusk Lanterns`, kind: `prep` },
+  { label: `Hearth`, name: `Porch Supper`, kind: `peak` },
+  { label: `Tea`, name: `Evening Loafing`, kind: `rest` },
+  { label: `Night`, name: `Quiet Hours`, kind: `rest` },
+  { label: `Deep`, name: `Lantern Watch`, kind: `rest` }
+];
+
+const CRYPTID_TEMPLATES = [
+  { id: `c01`, name: `Maurice`, species: `Moss-Toad`, home: `mossbrook`, color: `var(--cryptid-toad)`, note: `Unsecuritizable connoisseur of damp moss and unhurried afternoons.`, pref: { security: 0.55, autonomy: 0.65, social: 0.72, leisure: 0.85, curiosity: 0.50 }, skill: { forage: 1.0, garden: 1.15, craft: 0.9 } },
+  { id: `c02`, name: `Pip`, species: `Lantern-Moth`, home: `mossbrook`, color: `var(--cryptid-moth)`, note: `Drawn to twilight lanterns and forgotten paths.`, pref: { security: 0.40, autonomy: 0.70, social: 0.65, leisure: 0.45, curiosity: 0.88 }, skill: { forage: 1.2, garden: 1.0, craft: 0.85 } },
+  { id: `c03`, name: `Bramble`, species: `Kiln-Badger`, home: `lanternridge`, color: `var(--cryptid-badger)`, note: `Measures friendship in well-mortared stones and sharp chisels.`, pref: { security: 0.85, autonomy: 0.45, social: 0.55, leisure: 0.35, curiosity: 0.55 }, skill: { forage: 0.9, garden: 0.95, craft: 1.35 } },
+  { id: `c04`, name: `Soot`, species: `Velvet-Bat`, home: `lanternridge`, color: `var(--cryptid-moth)`, note: `Keeps odd hours; trades stories for warm pears.`, pref: { security: 0.34, autonomy: 0.82, social: 0.50, leisure: 0.75, curiosity: 0.78 }, skill: { forage: 1.1, garden: 0.85, craft: 1.0 } },
+  { id: `c05`, name: `Clover`, species: `Brook-Newt`, home: `mossbrook`, color: `var(--cryptid-toad)`, note: `First to notice when shared garden beds begin to dry.`, pref: { security: 0.74, autonomy: 0.42, social: 0.86, leisure: 0.50, curiosity: 0.58 }, skill: { forage: 1.0, garden: 1.2, craft: 0.9 } },
+  { id: `c06`, name: `Thistle`, species: `Porch-Possum`, home: `mossbrook`, color: `var(--cryptid-badger)`, note: `Defender of benches, afternoon naps, and found buttons.`, pref: { security: 0.45, autonomy: 0.78, social: 0.60, leisure: 0.90, curiosity: 0.40 }, skill: { forage: 1.05, garden: 0.8, craft: 0.9 } },
+  { id: `c07`, name: `Alder`, species: `Teacup-Owl`, home: `lanternridge`, color: `var(--cryptid-owl)`, note: `Inspects bridge ledgers over chamomile.`, pref: { security: 0.76, autonomy: 0.55, social: 0.68, leisure: 0.52, curiosity: 0.82 }, skill: { forage: 0.95, garden: 1.05, craft: 1.1 } },
+  { id: `c08`, name: `Wren`, species: `Bell-Sparrow`, home: `mossbrook`, color: `var(--cryptid-owl)`, note: `Carries neighborhood news across the stream.`, pref: { security: 0.62, autonomy: 0.48, social: 0.84, leisure: 0.55, curiosity: 0.74 }, skill: { forage: 1.1, garden: 1.0, craft: 0.95 } },
+  { id: `c09`, name: `Lichen`, species: `Root-Hedgehog`, home: `mossbrook`, color: `var(--cryptid-toad)`, note: `Knows every compost heap by smell.`, pref: { security: 0.82, autonomy: 0.50, social: 0.50, leisure: 0.42, curiosity: 0.60 }, skill: { forage: 0.95, garden: 1.25, craft: 1.05 } },
+  { id: `c10`, name: `Pebble`, species: `Stream-Otter`, home: `mossbrook`, color: `var(--cryptid-owl)`, note: `Skips flat stones and never refuses a picnic.`, pref: { security: 0.52, autonomy: 0.60, social: 0.85, leisure: 0.72, curiosity: 0.66 }, skill: { forage: 1.15, garden: 0.95, craft: 0.95 } },
+  { id: `c11`, name: `Cinder`, species: `Hearth-Fox`, home: `lanternridge`, color: `var(--cryptid-fox)`, note: `Prefers clear terms and warm charcoal.`, pref: { security: 0.58, autonomy: 0.76, social: 0.64, leisure: 0.48, curiosity: 0.72 }, skill: { forage: 1.1, garden: 0.95, craft: 1.1 } },
+  { id: `c12`, name: `Fern`, species: `Dew-Frog`, home: `garden`, color: `var(--cryptid-toad)`, note: `Sleeps beneath the watering trough and tends dawn sprouts.`, pref: { security: 0.70, autonomy: 0.52, social: 0.72, leisure: 0.64, curiosity: 0.65 }, skill: { forage: 1.0, garden: 1.3, craft: 0.9 } },
+  { id: `c13`, name: `Mallow`, species: `Dusk-Moth`, home: `lanternridge`, color: `var(--cryptid-moth)`, note: `Collects lantern soot and quiet company.`, pref: { security: 0.54, autonomy: 0.58, social: 0.76, leisure: 0.78, curiosity: 0.60 }, skill: { forage: 1.0, garden: 1.0, craft: 1.0 } },
+  { id: `c14`, name: `Quill`, species: `Ink-Magpie`, home: `lanternridge`, color: `var(--cryptid-owl)`, note: `Hoards shiny pebbles and observes odd agreements.`, pref: { security: 0.44, autonomy: 0.74, social: 0.52, leisure: 0.62, curiosity: 0.90 }, skill: { forage: 1.1, garden: 0.9, craft: 1.05 } },
+  { id: `c15`, name: `Tansy`, species: `Clover-Hare`, home: `mossbrook`, color: `var(--cryptid-fox)`, note: `Quick-footed forager along the orchard hedge.`, pref: { security: 0.68, autonomy: 0.54, social: 0.66, leisure: 0.56, curiosity: 0.62 }, skill: { forage: 1.25, garden: 1.0, craft: 0.85 } },
+  { id: `c16`, name: `Ochre`, species: `Clay-Turtle`, home: `lanternridge`, color: `var(--cryptid-badger)`, note: `Slow walker, patient mason, loyal neighbor.`, pref: { security: 0.88, autonomy: 0.40, social: 0.58, leisure: 0.68, curiosity: 0.42 }, skill: { forage: 0.85, garden: 1.05, craft: 1.2 } },
+  { id: `c17`, name: `Haze`, species: `Fog-Lynx`, home: `mossbrook`, color: `var(--cryptid-fox)`, note: `Walks alone by preference; respects boundaries strictly.`, pref: { security: 0.46, autonomy: 0.88, social: 0.34, leisure: 0.66, curiosity: 0.70 }, skill: { forage: 1.2, garden: 0.9, craft: 1.0 } },
+  { id: `c18`, name: `Pippin`, species: `Acorn-Vole`, home: `mossbrook`, color: `var(--cryptid-badger)`, note: `Keeps neat pantry tallies and shares walnuts.`, pref: { security: 0.75, autonomy: 0.46, social: 0.78, leisure: 0.48, curiosity: 0.52 }, skill: { forage: 1.05, garden: 1.1, craft: 0.95 } },
+  { id: `c19`, name: `Sorrel`, species: `Reed-Heron`, home: `lanternridge`, color: `var(--cryptid-owl)`, note: `Crosses the stream easily to check both banks.`, pref: { security: 0.60, autonomy: 0.62, social: 0.62, leisure: 0.55, curiosity: 0.80 }, skill: { forage: 1.15, garden: 1.0, craft: 0.95 } },
+  { id: `c20`, name: `Gimble`, species: `Crumb-Beetle`, home: `lanternridge`, color: `var(--cryptid-badger)`, note: `Never met a crooked hinge he didn't mend.`, pref: { security: 0.72, autonomy: 0.50, social: 0.68, leisure: 0.60, curiosity: 0.58 }, skill: { forage: 0.9, garden: 1.0, craft: 1.25 } }
+];
+
+const LOCATION_COORDS = {
+  mossbrook: { x: 160, y: 155 },
+  garden: { x: 382, y: 312 },
+  lanternridge: { x: 600, y: 155 }
+};
+
+let sim = null;
+let uiState = {
+  playing: false,
+  speedMs: 950,
+  timerId: null,
+  porchMode: false,
+  feedFilter: `all`,
+  selectedType: `agent`,
+  selectedId: `c01`
+};
+
+// Deterministic Seeded PRNG (Mulberry32)
+function hashSeed(str) {
+  let h = 2166136261 >>> 0;
+  const s = String(str || `maurice-01`);
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function nextRand() {
+  let t = (sim.rngState += 0x6D2B79F5);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+function randRange(min, max) {
+  return min + nextRand() * (max - min);
+}
+
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function pairKey(a, b) {
+  return a < b ? `${a}|${b}` : `${b}|${a}`;
+}
+
+function createInitialSim(presetId, seedStr) {
+  const cleanSeed = (seedStr || `maurice-01`).trim() || `maurice-01`;
+  const rngState = hashSeed(cleanSeed);
+
+  const isWeekend = presetId === `weekend_village`;
+  const isPriceLeaving = presetId === `price_of_leaving`;
+
+  const params = {
+    presetId,
+    rainfall: 1.0,
+    gardenDecay: isPriceLeaving ? 1.4 : 1.2,
+    bridgeFoodCost: isPriceLeaving ? 2 : 1,
+    bridgeEnergyCost: isPriceLeaving ? 18 : 12,
+    bridgeOpen: true,
+    toolBonus: isWeekend ? 1.4 : 1.0,
+    freezePreferences: false
+  };
+
+  const locations = {
+    mossbrook: {
+      id: `mossbrook`,
+      name: `Mossbrook Hollow`,
+      desc: `Stream-side settlement with a Brook Orchard, Timber Workshop, lantern benches, and public pantry.`,
+      foodReserve: isPriceLeaving ? 6 : 16,
+      materialsReserve: isWeekend ? 18 : 12,
+      wildFood: isPriceLeaving ? 7 : 14,
+      wildFoodMax: 20,
+      wildPool: 0,
+      wildGrowthRate: isPriceLeaving ? 0.55 : 0.9,
+      infraCondition: isWeekend ? 88 : 76,
+      accessRule: `Open settlement store`
+    },
+    lanternridge: {
+      id: `lanternridge`,
+      name: `Lanternridge Terrace`,
+      desc: `Hillside settlement across the stone bridge with root cellars, a Clay & Stone Kiln, and a porch hearth.`,
+      foodReserve: isPriceLeaving ? 26 : 16,
+      materialsReserve: 14,
+      wildFood: 11,
+      wildFoodMax: 16,
+      wildPool: 0,
+      wildGrowthRate: 0.65,
+      infraCondition: 78,
+      accessRule: isPriceLeaving ? `Root cellar priority for residents` : `Open settlement store`
+    },
+    garden: {
+      id: `garden`,
+      name: `The Commons Garden`,
+      desc: `Shared meadow beds and watering troughs between both settlements. Anyone may tend or harvest.`,
+      fruitStock: 14,
+      fruitMax: 36,
+      growthPool: 0,
+      baseGrowthRate: 1.8,
+      materials: 6,
+      condition: isPriceLeaving ? 58 : 68
+    }
+  };
+
+  const routes = [
+    { from: `mossbrook`, to: `garden`, timeTicks: 1, foodCost: 0, energyCost: 6, open: true, kind: `footpath` },
+    { from: `garden`, to: `mossbrook`, timeTicks: 1, foodCost: 0, energyCost: 6, open: true, kind: `footpath` },
+    { from: `garden`, to: `lanternridge`, timeTicks: 2, foodCost: params.bridgeFoodCost, energyCost: params.bridgeEnergyCost, open: true, kind: `bridge` },
+    { from: `lanternridge`, to: `garden`, timeTicks: 2, foodCost: params.bridgeFoodCost, energyCost: params.bridgeEnergyCost, open: true, kind: `bridge` },
+    { from: `mossbrook`, to: `lanternridge`, timeTicks: 2, foodCost: params.bridgeFoodCost, energyCost: params.bridgeEnergyCost + 2, open: true, kind: `bridge` },
+    { from: `lanternridge`, to: `mossbrook`, timeTicks: 2, foodCost: params.bridgeFoodCost, energyCost: params.bridgeEnergyCost + 2, open: true, kind: `bridge` }
+  ];
+
+  // Build agents deterministically without calling nextRand before sim exists
+  const agents = CRYPTID_TEMPLATES.map((tpl, idx) => {
+    const startFood = isPriceLeaving && tpl.home === `mossbrook` ? 1 : (idx % 3 === 0 ? 3 : 2);
+    const startMat = idx % 2 === 0 ? 2 : 1;
+    return {
+      id: tpl.id,
+      name: tpl.name,
+      species: tpl.species,
+      note: tpl.note,
+      color: tpl.color,
+      home: tpl.home,
+      locationId: tpl.home,
+      travel: null,
+      departed: false,
+      departReason: null,
+      inventory: { food: startFood, materials: startMat },
+      needs: {
+        hunger: 18 + (idx % 5) * 7,
+        fatigue: 15 + (idx % 4) * 8
+      },
+      starvingTicks: 0,
+      capabilities: {
+        forageSkill: tpl.skill.forage,
+        gardenSkill: tpl.skill.garden,
+        craftSkill: tpl.skill.craft,
+        maxCarry: 6
+      },
+      preferences: { ...tpl.pref },
+      currentAction: `settling in`,
+      lastDecision: {
+        chosen: `settle`,
+        reason: `Initial arrival in the valley`,
+        alternatives: []
+      },
+      stats: {
+        ticksWorked: 0,
+        ticksMaintained: 0,
+        ticksLoafed: 0,
+        ticksTraveled: 0,
+        giftsGiven: 0,
+        bartersDone: 0
+      },
+      offsetSeed: idx
+    };
+  });
+
+  // Compute exact initial physical totals
+  const initialFood = sumAllFood(locations, agents);
+  const initialMaterials = sumAllMaterials(locations, agents);
+
+  const state = {
+    version: MODEL_VERSION,
+    seed: cleanSeed,
+    rngState,
+    tick: 0,
+    params,
+    locations,
+    routes,
+    agents,
+    relationships: {},
+    agreements: [],
+    nextAgreementNum: 1,
+    events: [],
+    exchangeLog: [],
+    interventions: [],
+    departures: [],
+    history: [],
+    ledger: {
+      initial: { food: initialFood, materials: initialMaterials },
+      growth: { food: 0, materials: 0 },
+      imports: { food: 0, materials: 0 },
+      consumption: { food: 0, materials: 0 },
+      spoilage: { food: 0, materials: 0 },
+      exports: { food: 0, materials: 0 }
+    },
+    gdlTotal: 0
+  };
+
+  // Seed initial neighbor familiarity cleanly
+  sim = state;
+  for (let i = 0; i < agents.length; i++) {
+    for (let j = i + 1; j < agents.length; j++) {
+      if (agents[i].locationId === agents[j].locationId && nextRand() < 0.35) {
+        const key = pairKey(agents[i].id, agents[j].id);
+        state.relationships[key] = {
+          a: agents[i].id,
+          b: agents[j].id,
+          trust: Number((0.15 + nextRand() * 0.25).toFixed(2)),
+          affinity: Number((0.15 + nextRand() * 0.30).toFixed(2)),
+          interactions: 1,
+          reciprocalHelps: 0,
+          lastEventTick: 0,
+          history: [{ tick: 0, cause: `Neighborly acquaintance at ${locations[agents[i].locationId].name}`, deltaTrust: 0.2, deltaAffinity: 0.2 }]
+        };
+      }
+    }
+  }
+
+  logEvent(`system`, `Valley initialized under "${presetTitle(presetId)}" (seed: ${cleanSeed}).`);
+  recordHistorySnapshot();
+  return state;
+}
+
+function presetTitle(id) {
+  if (id === `weekend_village`) return `The Village That Invented the Weekend`;
+  if (id === `price_of_leaving`) return `The Price of Leaving`;
+  return `The Garden Nobody Owns`;
+}
+
+function sumAllFood(locations, agents) {
+  let total = locations.mossbrook.foodReserve + locations.mossbrook.wildFood +
+    locations.lanternridge.foodReserve + locations.lanternridge.wildFood +
+    locations.garden.fruitStock;
+  for (const ag of agents) {
+    if (!ag.departed) total += ag.inventory.food;
+  }
+  return total;
+}
+
+function sumAllMaterials(locations, agents) {
+  let total = locations.mossbrook.materialsReserve + locations.lanternridge.materialsReserve + locations.garden.materials;
+  for (const ag of agents) {
+    if (!ag.departed) total += ag.inventory.materials;
+  }
+  return total;
+}
+
+function logEvent(category, text) {
+  sim.events.unshift({ tick: sim.tick, category, text });
+  if (sim.events.length > MAX_FEED_EVENTS) sim.events.length = MAX_FEED_EVENTS;
+}
+
+function logExchange(type, text, participants) {
+  sim.exchangeLog.unshift({ tick: sim.tick, type, text, participants });
+  if (sim.exchangeLog.length > 60) sim.exchangeLog.length = 60;
+}
+
+function getRel(idA, idB) {
+  const k = pairKey(idA, idB);
+  if (!sim.relationships[k]) {
+    const [a, b] = idA < idB ? [idA, idB] : [idB, idA];
+    sim.relationships[k] = {
+      a, b,
+      trust: 0,
+      affinity: 0,
+      interactions: 0,
+      reciprocalHelps: 0,
+      lastEventTick: sim.tick,
+      history: []
+    };
+  }
+  return sim.relationships[k];
+}
+
+function adjustRel(idA, idB, dTrust, dAff, cause, isHelp) {
+  const r = getRel(idA, idB);
+  const prevT = r.trust;
+  const prevA = r.affinity;
+  r.trust = Number(clamp(r.trust + dTrust, -1, 1).toFixed(2));
+  r.affinity = Number(clamp(r.affinity + dAff, -1, 1).toFixed(2));
+  r.interactions += 1;
+  if (isHelp) r.reciprocalHelps += 1;
+  r.lastEventTick = sim.tick;
+  r.history.unshift({
+    tick: sim.tick,
+    cause,
+    prevTrust: prevT,
+    newTrust: r.trust,
+    prevAffinity: prevA,
+    newAffinity: r.affinity
+  });
+  if (r.history.length > MAX_PAIR_HISTORY) r.history.length = MAX_PAIR_HISTORY;
+}
+
+function shiftPref(agent, key, delta) {
+  if (sim.params.freezePreferences) return;
+  agent.preferences[key] = Number(clamp(agent.preferences[key] + delta, 0.1, 0.95).toFixed(2));
+}
+
+function getActiveGardenAgreement() {
+  return sim.agreements.find(ag => ag.locationId === `garden` && ag.state === `active`) || null;
+}
+
+function getProposedGardenAgreement() {
+  return sim.agreements.find(ag => ag.locationId === `garden` && ag.state === `proposed`) || null;
+}
+
+function agentCapacityFactor(agent) {
+  if (agent.needs.hunger > 80 || agent.needs.fatigue > 85) return 0.65;
+  return 1.0;
+}
+
+// ============================================================================
+// CORE SIMULATION TICK (Strictly deterministic)
+// ============================================================================
+function stepSimulationTick() {
+  sim.tick += 1;
+  const locs = sim.locations;
+  const garden = locs.garden;
+  const params = sim.params;
+
+  // 1. Natural Regeneration & Decay
+  // Garden condition decays
+  garden.condition = Number(clamp(garden.condition - params.gardenDecay, 0, 100).toFixed(1));
+  const condFactor = Math.max(0.15, garden.condition / 100);
+  garden.growthPool += garden.baseGrowthRate * condFactor * params.rainfall;
+  if (garden.growthPool >= 1) {
+    const ripe = Math.floor(garden.growthPool);
+    const space = Math.max(0, garden.fruitMax - garden.fruitStock);
+    const added = Math.min(ripe, space);
+    garden.growthPool -= ripe;
+    if (added > 0) {
+      garden.fruitStock += added;
+      sim.ledger.growth.food += added;
+    }
+  }
+
+  // Settlement orchards / patches regenerate
+  for (const key of [`mossbrook`, `lanternridge`]) {
+    const loc = locs[key];
+    const infraFactor = 0.4 + 0.6 * (loc.infraCondition / 100);
+    loc.wildPool += loc.wildGrowthRate * params.rainfall * infraFactor;
+    if (loc.wildPool >= 1) {
+      const ripe = Math.floor(loc.wildPool);
+      const space = Math.max(0, loc.wildFoodMax - loc.wildFood);
+      const added = Math.min(ripe, space);
+      loc.wildPool -= ripe;
+      if (added > 0) {
+        loc.wildFood += added;
+        sim.ledger.growth.food += added;
+      }
+    }
+    // Gentle settlement infrastructure wear
+    loc.infraCondition = Number(clamp(loc.infraCondition - 0.35, 15, 100).toFixed(1));
+  }
+
+  // Explicit spoilage every 8 ticks on unpreserved surplus
+  if (sim.tick % 8 === 0) {
+    if (garden.fruitStock > 24) {
+      garden.fruitStock -= 1;
+      sim.ledger.spoilage.food += 1;
+      logEvent(`system`, `1 unit of overripe fruit spoiled in the Commons Garden.`);
+    }
+    for (const key of [`mossbrook`, `lanternridge`]) {
+      if (locs[key].foodReserve > 24) {
+        locs[key].foodReserve -= 1;
+        sim.ledger.spoilage.food += 1;
+        logEvent(`system`, `1 food unit spoiled in ${locs[key].name} reserve.`);
+      }
+    }
+  }
+
+  // 2. Agreement Proposals, Voting & Lifecycle
+  processAgreementsTick();
+
+  // 3. Agents Act in Deterministic Order
+  let tickWork = 0;
+  let tickCare = 0;
+  let tickLoaf = 0;
+
+  for (const agent of sim.agents) {
+    if (agent.departed) continue;
+
+    // Accrue baseline hunger and check severe unmet need departure
+    agent.needs.hunger = clamp(agent.needs.hunger + 3, 0, 100);
+    if (agent.needs.hunger >= 100) {
+      agent.starvingTicks += 1;
+      if (agent.starvingTicks >= 10) {
+        agent.departed = true;
+        agent.departReason = `Unmet hunger for 10 consecutive ticks at ${locs[agent.locationId].name}`;
+        agent.currentAction = `departed valley`;
+        if (agent.inventory.food > 0) {
+          sim.ledger.exports.food += agent.inventory.food;
+          agent.inventory.food = 0;
+        }
+        if (agent.inventory.materials > 0) {
+          sim.ledger.exports.materials += agent.inventory.materials;
+          agent.inventory.materials = 0;
+        }
+        sim.departures.push({ tick: sim.tick, agentId: agent.id, name: agent.name, from: agent.locationId, reason: agent.departReason });
+        logEvent(`travel`, `${agent.name} departed the valley (${agent.departReason}).`);
+        continue;
+      }
+    } else {
+      agent.starvingTicks = 0;
+    }
+
+    // Handle active travel
+    if (agent.travel) {
+      agent.travel.remaining -= 1;
+      agent.stats.ticksTraveled += 1;
+      agent.needs.fatigue = clamp(agent.needs.fatigue + 3, 0, 100);
+      if (agent.travel.remaining <= 0) {
+        const dest = agent.travel.to;
+        agent.locationId = dest;
+        agent.currentAction = `arrived at ${locs[dest].name}`;
+        logEvent(`travel`, `${agent.name} arrived at ${locs[dest].name} from ${locs[agent.travel.from].name}.`);
+        agent.travel = null;
+      } else {
+        agent.currentAction = `traveling to ${locs[agent.travel.to].name} (${agent.travel.remaining}t left)`;
+      }
+      continue;
+    }
+
+    // Decide action transparently
+    const outcome = chooseAndExecuteAgentAction(agent);
+    if (outcome === `work`) tickWork += 1;
+    else if (outcome === `care`) tickCare += 1;
+    else if (outcome === `loaf`) tickLoaf += 1;
+  }
+
+  // 4. Co-located social / gift / barter opportunities
+  processColocatedExchanges();
+
+  // 5. Record snapshot for honest charts
+  recordHistorySnapshot(tickWork, tickCare, tickLoaf);
+}
+
+function chooseAndExecuteAgentAction(agent) {
+  const loc = sim.locations[agent.locationId];
+  const garden = sim.locations.garden;
+  const activePact = getActiveGardenAgreement();
+  const isMember = activePact ? activePact.memberIds.includes(agent.id) : false;
+  const cap = agentCapacityFactor(agent);
+  const alts = [];
+
+  // A. Eat
+  const canEatPersonal = agent.inventory.food >= 1;
+  const canEatReserve = loc.id !== `garden` && loc.foodReserve >= 1 &&
+    !(paramsPriceReserveRestricted(loc.id, agent));
+  const canEat = agent.needs.hunger >= 32 && (canEatPersonal || canEatReserve);
+  const eatScore = canEat
+    ? (agent.needs.hunger >= 70 ? 115 : agent.needs.hunger * 1.15 + agent.preferences.security * 12)
+    : -1;
+  alts.push({
+    action: `eat`,
+    label: `Eat meal`,
+    feasible: canEat,
+    score: Math.round(eatScore),
+    note: canEat
+      ? (canEatPersonal ? `From pack (hunger ${agent.needs.hunger})` : `From ${loc.name} store`)
+      : (agent.needs.hunger < 32 ? `Not hungry (${agent.needs.hunger})` : `No accessible food`)
+  });
+
+  // B. Loaf / Rest
+  const restBonus = loc.id === `mossbrook` || loc.id === `lanternridge` ? (loc.infraCondition > 55 ? 8 : 2) : 4;
+  const loafScore = agent.needs.fatigue * 0.95 + agent.preferences.leisure * 42 + restBonus + randRange(-4, 4);
+  alts.push({
+    action: `loaf`,
+    label: `Rest & loaf`,
+    feasible: true,
+    score: Math.round(loafScore),
+    note: `Fatigue ${agent.needs.fatigue}; leisure pref ${agent.preferences.leisure}`
+  });
+
+  // C. Harvest / Forage food
+  const carryRoom = agent.inventory.food < agent.capabilities.maxCarry;
+  let harvestSource = null;
+  let harvestAvail = 0;
+  if (loc.id === `garden`) {
+    harvestSource = `garden`;
+    harvestAvail = garden.fruitStock;
+  } else {
+    harvestSource = `wild`;
+    harvestAvail = loc.wildFood;
+  }
+  const canHarvest = carryRoom && harvestAvail >= 1 && agent.needs.fatigue < 88;
+  const harvestScore = canHarvest
+    ? ((100 - agent.inventory.food * 20) * 0.55 + agent.needs.hunger * 0.48 + agent.preferences.security * 18 - agent.needs.fatigue * 0.25 + randRange(-4, 4))
+    : -1;
+  alts.push({
+    action: `harvest`,
+    label: loc.id === `garden` ? `Harvest garden fruit` : `Forage orchard/patch`,
+    feasible: canHarvest,
+    score: Math.round(harvestScore),
+    note: canHarvest ? `${harvestAvail} available; carrying ${agent.inventory.food}` : (!carryRoom ? `Pack full` : (agent.needs.fatigue >= 88 ? `Too fatigued` : `Patch empty`))
+  });
+
+  // D. Tend Commons Garden (if at garden)
+  let canTend = loc.id === `garden` && garden.condition < 96 && agent.needs.fatigue < 82;
+  let pactPull = 0;
+  if (activePact && garden.condition < activePact.thresholdCondition) {
+    const exempt = agent.needs.hunger > 65 || agent.needs.fatigue > 75;
+    if (isMember && !exempt) pactPull = 34;
+    else if (isMember && exempt) pactPull = 4;
+  }
+  const tendScore = canTend
+    ? (Math.max(0, 88 - garden.condition) * 0.65 + agent.preferences.security * 24 + agent.preferences.social * 16 + pactPull - agent.needs.hunger * 0.35 + randRange(-4, 4))
+    : -1;
+  if (loc.id === `garden`) {
+    alts.push({
+      action: `tend_garden`,
+      label: `Tend Commons Garden`,
+      feasible: canTend,
+      score: Math.round(tendScore),
+      note: canTend ? `Cond ${garden.condition}%${pactPull > 20 ? ` (pact pledge)` : ``}` : `Too fatigued or lush`
+    });
+  }
+
+  // E. Gather / Craft Materials (at settlements)
+  const canCraft = loc.id !== `garden` && agent.inventory.materials < 5 && agent.needs.fatigue < 80;
+  const craftScore = canCraft
+    ? ((5 - agent.inventory.materials) * 10 + agent.capabilities.craftSkill * 16 + agent.preferences.security * 14 - agent.needs.fatigue * 0.3 + randRange(-4, 4))
+    : -1;
+  if (loc.id !== `garden`) {
+    alts.push({
+      action: `gather_materials`,
+      label: `Gather & shape materials`,
+      feasible: canCraft,
+      score: Math.round(craftScore),
+      note: canCraft ? `Mat ${agent.inventory.materials}; tool ${sim.params.toolBonus}×` : `Pack full or fatigued`
+    });
+  }
+
+  // F. Maintain Settlement Infrastructure
+  const hasMatForRepair = agent.inventory.materials >= 1 || (loc.id !== `garden` && loc.materialsReserve >= 1);
+  const canRepair = loc.id !== `garden` && loc.infraCondition < 85 && hasMatForRepair && agent.needs.fatigue < 78;
+  const repairScore = canRepair
+    ? ((85 - loc.infraCondition) * 0.85 + agent.preferences.security * 20 + agent.capabilities.craftSkill * 10 + randRange(-4, 4))
+    : -1;
+  if (loc.id !== `garden`) {
+    alts.push({
+      action: `maintain_infra`,
+      label: `Maintain ${loc.id === `mossbrook` ? `Workshop/Benches` : `Kiln/Pantry`}`,
+      feasible: canRepair,
+      score: Math.round(repairScore),
+      note: canRepair ? `Infra ${loc.infraCondition}%` : `No materials needed/available`
+    });
+  }
+
+  // G. Travel Routes (evaluate all outgoing routes from current location!)
+  const outgoing = sim.routes.filter(r => r.from === loc.id);
+  for (const r of outgoing) {
+    const dest = sim.locations[r.to];
+    const hasEnergy = agent.needs.fatigue <= 100 - r.energyCost - 8;
+    const hasFood = agent.inventory.food >= r.foodCost;
+    const routeFeasible = r.open && hasEnergy && hasFood;
+
+    let pull = agent.preferences.curiosity * 28 + randRange(-5, 6);
+    if (r.to === `garden`) {
+      if (garden.fruitStock > 8 && agent.inventory.food <= 1) pull += 24;
+      if (garden.condition < 55 && isMember) pull += 26;
+      if (garden.condition < 50 && agent.preferences.security > 0.65) pull += 16;
+    } else {
+      const destFood = dest.wildFood + (dest.foodReserve > 8 ? 5 : 0);
+      if (agent.needs.hunger > 50 && destFood > loc.wildFood + 4) pull += 22;
+      if (r.to === agent.home && agent.needs.fatigue > 55) pull += 14;
+    }
+    const travelScore = routeFeasible ? pull - r.foodCost * 10 - r.energyCost * 0.45 : -1;
+    let reasonNote = `Cost ${r.foodCost} food, ${r.energyCost} energy (${r.timeTicks}t)`;
+    if (!r.open) reasonNote = `Route closed / washed out`;
+    else if (!hasFood) reasonNote = `Cannot pay ${r.foodCost} food toll (has ${agent.inventory.food})`;
+    else if (!hasEnergy) reasonNote = `Too fatigued for ${r.energyCost} energy trip`;
+
+    alts.push({
+      action: `travel:${r.to}`,
+      label: `Travel to ${dest.name}`,
+      feasible: routeFeasible,
+      score: Math.round(travelScore),
+      note: reasonNote,
+      route: r
+    });
+  }
+
+  // Pick highest-scoring feasible action
+  const feasibleAlts = alts.filter(a => a.feasible);
+  feasibleAlts.sort((a, b) => b.score - a.score);
+  const chosen = feasibleAlts[0] || alts.find(a => a.action === `loaf`);
+
+  // Check noncompliance or inability if active Garden pact exists and agent is a member at the garden
+  if (activePact && isMember && loc.id === `garden` && garden.condition < activePact.thresholdCondition && chosen.action !== `tend_garden`) {
+    const isExempt = agent.needs.hunger > 65 || agent.needs.fatigue > 75 || chosen.action === `eat`;
+    if (isExempt) {
+      activePact.noncomplianceEvents.unshift({
+        tick: sim.tick, agentId: agent.id, kind: `inability`,
+        reason: `${agent.name} exempt/unable to tend (hunger ${agent.needs.hunger}, fatigue ${agent.needs.fatigue})`
+      });
+    } else {
+      activePact.noncomplianceEvents.unshift({
+        tick: sim.tick, agentId: agent.id, kind: `noncompliance`,
+        reason: `${agent.name} chose "${chosen.label}" over garden pledge`
+      });
+      // Mild peer trust nudge if repeated
+      for (const peerId of activePact.memberIds) {
+        if (peerId !== agent.id && sim.locations[agent.locationId]) {
+          adjustRel(agent.id, peerId, -0.02, 0, `Skipped ${activePact.title} tending turn`, false);
+        }
+      }
+      // Consider explicit opt-out if autonomy is high & repeated noncompliance
+      if (agent.preferences.autonomy > 0.7 && nextRand() < 0.25) {
+        leaveAgreement(activePact, agent, `Opted out to prioritize autonomy/loafing`);
+      }
+    }
+    if (activePact.noncomplianceEvents.length > 30) activePact.noncomplianceEvents.length = 30;
+  }
+
+  // Execute chosen action
+  agent.lastDecision = {
+    chosen: chosen.label,
+    reason: chosen.note,
+    alternatives: alts.slice(0, 6).map(a => ({
+      label: a.label,
+      feasible: a.feasible,
+      score: a.score,
+      note: a.note,
+      isChosen: a.action === chosen.action
+    }))
+  };
+
+  if (chosen.action === `eat`) {
+    if (canEatPersonal) {
+      agent.inventory.food -= 1;
+    } else {
+      loc.foodReserve -= 1;
+    }
+    sim.ledger.consumption.food += 1;
+    agent.needs.hunger = clamp(agent.needs.hunger - 45, 0, 100);
+    agent.needs.fatigue = clamp(agent.needs.fatigue - 4, 0, 100);
+    agent.currentAction = `eating a meal`;
+    return `rest`;
+  }
+
+  if (chosen.action === `loaf`) {
+    const recovery = loc.id !== `garden` && loc.infraCondition > 55 ? 28 : 22;
+    agent.needs.fatigue = clamp(agent.needs.fatigue - recovery, 0, 100);
+    agent.stats.ticksLoafed += 1;
+    sim.gdlTotal += 1;
+    agent.currentAction = `loafing peacefully`;
+    return `loaf`;
+  }
+
+  if (chosen.action === `harvest`) {
+    agent.needs.fatigue = clamp(agent.needs.fatigue + 9, 0, 100);
+    agent.stats.ticksWorked += 1;
+    let maxTake = Math.min(3, agent.capabilities.maxCarry - agent.inventory.food);
+    if (loc.id === `garden` && activePact && activePact.harvestLimit && (isMember || agent.preferences.social > 0.55)) {
+      maxTake = Math.min(maxTake, activePact.harvestLimit);
+    }
+    if (cap < 1) maxTake = Math.min(maxTake, 1);
+    const taken = Math.min(maxTake, loc.id === `garden` ? garden.fruitStock : loc.wildFood);
+    if (taken > 0) {
+      if (loc.id === `garden`) garden.fruitStock -= taken;
+      else loc.wildFood -= taken;
+      agent.inventory.food += taken;
+      agent.currentAction = `harvested ${taken} food`;
+    } else {
+      agent.currentAction = `searched empty patch`;
+    }
+    return `work`;
+  }
+
+  if (chosen.action === `tend_garden`) {
+    agent.needs.fatigue = clamp(agent.needs.fatigue + 10, 0, 100);
+    agent.stats.ticksMaintained += 1;
+    let usedMat = false;
+    if (agent.inventory.materials >= 1) {
+      agent.inventory.materials -= 1;
+      sim.ledger.consumption.materials += 1;
+      usedMat = true;
+    } else if (garden.materials >= 1) {
+      garden.materials -= 1;
+      sim.ledger.consumption.materials += 1;
+      usedMat = true;
+    }
+    const gain = Math.round((usedMat ? 12 : 6) * agent.capabilities.gardenSkill * cap);
+    garden.condition = Number(clamp(garden.condition + gain, 0, 100).toFixed(1));
+    agent.currentAction = usedMat ? `tended garden (+${gain}% w/ stakes)` : `weeded & watered (+${gain}%)`;
+
+    if (activePact && isMember) {
+      activePact.contributions.unshift({ tick: sim.tick, agentId: agent.id, name: agent.name, type: usedMat ? `labor+material` : `labor`, amount: 1 });
+      if (activePact.contributions.length > 35) activePact.contributions.length = 35;
+      logExchange(`Contribution`, `${agent.name} contributed garden tending under ${activePact.title}`, [agent.name]);
+    } else {
+      logExchange(`Contribution`, `${agent.name} tended Commons Garden voluntarily (unaffiliated)`, [agent.name]);
+    }
+    shiftPref(agent, `security`, 0.01);
+    return `care`;
+  }
+
+  if (chosen.action === `gather_materials`) {
+    agent.needs.fatigue = clamp(agent.needs.fatigue + 11, 0, 100);
+    agent.stats.ticksWorked += 1;
+    const bonusChance = Math.max(0, (sim.params.toolBonus - 1) * 0.8 + (agent.capabilities.craftSkill - 1) * 0.35);
+    const amt = Math.min(agent.capabilities.maxCarry - agent.inventory.materials, nextRand() < bonusChance ? 2 : 1);
+    if (amt > 0) {
+      agent.inventory.materials += amt;
+      sim.ledger.growth.materials += amt;
+      // Gently deposit surplus to settlement store if already stocked
+      if (agent.inventory.materials >= 4 && loc.materialsReserve < 25) {
+        agent.inventory.materials -= 1;
+        loc.materialsReserve += 1;
+        logExchange(`Contribution`, `${agent.name} shared 1 material into ${loc.name} store`, [agent.name]);
+      }
+    }
+    agent.currentAction = `crafted ${amt} materials`;
+    return `work`;
+  }
+
+  if (chosen.action === `maintain_infra`) {
+    agent.needs.fatigue = clamp(agent.needs.fatigue + 10, 0, 100);
+    agent.stats.ticksMaintained += 1;
+    if (agent.inventory.materials >= 1) {
+      agent.inventory.materials -= 1;
+    } else {
+      loc.materialsReserve -= 1;
+    }
+    sim.ledger.consumption.materials += 1;
+    const boost = Math.round(14 * agent.capabilities.craftSkill * cap);
+    loc.infraCondition = Number(clamp(loc.infraCondition + boost, 0, 100).toFixed(1));
+    agent.currentAction = `repaired ${loc.name} (+${boost}%)`;
+    logExchange(`Contribution`, `${agent.name} repaired ${loc.name} infrastructure (+${boost}%)`, [agent.name]);
+    return `care`;
+  }
+
+  if (chosen.action.startsWith(`travel:`)) {
+    const r = chosen.route;
+    if (r.foodCost > 0) {
+      agent.inventory.food -= r.foodCost;
+      sim.ledger.consumption.food += r.foodCost;
+    }
+    agent.needs.fatigue = clamp(agent.needs.fatigue + Math.round(r.energyCost * 0.5), 0, 100);
+    agent.travel = { from: r.from, to: r.to, remaining: r.timeTicks };
+    agent.stats.ticksTraveled += 1;
+    agent.currentAction = `set out for ${sim.locations[r.to].name}`;
+    logEvent(`travel`, `${agent.name} set out from ${sim.locations[r.from].name} toward ${sim.locations[r.to].name} (cost: ${r.foodCost} food).`);
+    return `travel`;
+  }
+
+  return `loaf`;
+}
+
+function paramsPriceReserveRestricted(locId, agent) {
+  return sim.params.presetId === `price_of_leaving` && locId === `lanternridge` && agent.home !== `lanternridge`;
+}
+
+function processColocatedExchanges() {
+  const byLoc = { mossbrook: [], lanternridge: [], garden: [] };
+  for (const ag of sim.agents) {
+    if (!ag.departed && !ag.travel && byLoc[ag.locationId]) {
+      byLoc[ag.locationId].push(ag);
+    }
+  }
+
+  for (const locId of [`mossbrook`, `lanternridge`, `garden`]) {
+    const group = byLoc[locId];
+    if (group.length < 2) continue;
+
+    // Pairwise check up to 3 pairs per location per tick so activity stays lively and bounded
+    let pairsChecked = 0;
+    for (let i = 0; i < group.length && pairsChecked < 3; i++) {
+      const a = group[i];
+      const j = Math.floor(nextRand() * group.length);
+      if (i === j) continue;
+      const b = group[j];
+      pairsChecked += 1;
+
+      const rel = getRel(a.id, b.id);
+
+      // 1. Gift (voluntary, zero debt!)
+      if (a.inventory.food >= 3 && b.inventory.food === 0 && b.needs.hunger >= 45) {
+        if (rel.affinity >= -0.15 || a.preferences.social >= 0.6) {
+          a.inventory.food -= 1;
+          b.inventory.food += 1;
+          a.stats.giftsGiven += 1;
+          adjustRel(a.id, b.id, 0.08, 0.10, `Voluntary gift of 1 food (no debt)`, true);
+          shiftPref(b, `social`, 0.02);
+          logEvent(`exchange`, `${a.name} gifted 1 food to ${b.name} at ${sim.locations[locId].name} (no repayment owed).`);
+          logExchange(`Gift`, `${a.name} → ${b.name}: 1 food (no debt)`, [a.name, b.name]);
+          continue;
+        } else {
+          logExchange(`Refusal`, `${a.name} kept food rather than gifting ${b.name} (low affinity ${rel.affinity})`, [a.name, b.name]);
+        }
+      }
+
+      // 2. Atomic Barter (food <-> materials)
+      if (a.inventory.food >= 3 && a.inventory.materials === 0 && b.inventory.materials >= 2 && b.inventory.food <= 1) {
+        if (rel.trust >= -0.25) {
+          // Atomic swap: verify both stocks simultaneously
+          a.inventory.food -= 1;
+          b.inventory.materials -= 1;
+          a.inventory.materials += 1;
+          b.inventory.food += 1;
+          a.stats.bartersDone += 1;
+          b.stats.bartersDone += 1;
+          adjustRel(a.id, b.id, 0.06, 0.05, `Atomic barter: 1 food ↔ 1 material`, true);
+          logEvent(`exchange`, `${a.name} and ${b.name} bartered 1 food ↔ 1 material at ${sim.locations[locId].name}.`);
+          logExchange(`Barter`, `${a.name} (1 food) ↔ ${b.name} (1 mat)`, [a.name, b.name]);
+          continue;
+        } else {
+          logExchange(`Refusal`, `${b.name} declined barter with ${a.name} (low trust ${rel.trust})`, [a.name, b.name]);
+        }
+      }
+
+      // 3. Porch Chat / Shared Loafing
+      if (a.currentAction.includes(`loaf`) || b.currentAction.includes(`loaf`) || nextRand() < 0.35) {
+        adjustRel(a.id, b.id, 0.03, 0.04, `Shared company at ${sim.locations[locId].name}`, false);
+        shiftPref(a, `social`, 0.01);
+        shiftPref(b, `social`, 0.01);
+      }
+    }
+  }
+}
+
+// ============================================================================
+// AGREEMENTS & INSTITUTIONAL EVOLUTION
+// ============================================================================
+function processAgreementsTick() {
+  const garden = sim.locations.garden;
+  const active = getActiveGardenAgreement();
+  const proposed = getProposedGardenAgreement();
+
+  // Trigger a real organic proposal when Garden condition drops below 56% and no pact exists
+  if (!active && !proposed && garden.condition < 56) {
+    const lastEnded = sim.agreements[0];
+    const cooldownOk = !lastEnded || (sim.tick - lastEnded.proposedTick > 8);
+    if (cooldownOk) {
+      const candidates = sim.agents.filter(a => !a.departed && !a.travel && (a.locationId === `garden` || a.preferences.security > 0.65));
+      if (candidates.length > 0) {
+        candidates.sort((x, y) => (y.preferences.security + y.preferences.social) - (x.preferences.security + x.preferences.social));
+        createGardenProposal(candidates[0], `Commons Garden condition dipped to ${garden.condition}%`);
+      }
+    }
+  }
+
+  // Advance any proposed agreement: solicited residents vote honestly
+  if (proposed) {
+    for (const sid of proposed.solicitedIds) {
+      if (proposed.votes[sid]) continue;
+      const voter = sim.agents.find(a => a.id === sid);
+      if (!voter || voter.departed) {
+        proposed.votes[sid] = { vote: `decline`, reason: `Unavailable / departed`, tick: sim.tick };
+        continue;
+      }
+      // Evaluate proposal using real needs, preferences & trust
+      if (voter.needs.hunger > 70) {
+        proposed.votes[sid] = { vote: `decline`, reason: `Need food first (hunger ${voter.needs.hunger})`, tick: sim.tick };
+        logExchange(`Refusal`, `${voter.name} declined ${proposed.title}: hunger ${voter.needs.hunger}`, [voter.name]);
+        continue;
+      }
+      const rel = getRel(voter.id, proposed.proposerId);
+      const score = voter.preferences.security * 0.45 + voter.preferences.social * 0.35 - voter.preferences.autonomy * 0.25 + rel.trust * 0.25 - (proposed.harvestLimit ? 0.08 : 0);
+      if (score >= 0.32) {
+        proposed.votes[sid] = { vote: `accept`, reason: `Valued shared stability (score ${score.toFixed(2)})`, tick: sim.tick };
+      } else {
+        proposed.votes[sid] = { vote: `decline`, reason: `Preferred autonomy/flexibility (score ${score.toFixed(2)})`, tick: sim.tick };
+        logExchange(`Refusal`, `${voter.name} declined ${proposed.title} (prefers autonomy)`, [voter.name]);
+      }
+    }
+
+    // Resolve once all solicited have voted
+    if (Object.keys(proposed.votes).length >= proposed.solicitedIds.length) {
+      const accepts = Object.entries(proposed.votes).filter(([, v]) => v.vote === `accept`).map(([id]) => id);
+      const declines = Object.entries(proposed.votes).filter(([, v]) => v.vote === `decline`).map(([id]) => id);
+      const quorumMet = proposed.ruleType === `garden_open_stewardship`
+        ? accepts.length >= 3
+        : (accepts.length > declines.length && accepts.length >= 2);
+
+      if (quorumMet) {
+        proposed.state = `active`;
+        proposed.memberIds = accepts;
+        proposed.revisionHistory.push({ tick: sim.tick, actorId: proposed.proposerId, action: `activated`, summary: `Activated with ${accepts.length} acceptances / ${declines.length} declines` });
+        logEvent(`agreement`, `${proposed.title} activated (${accepts.length} accepted, ${declines.length} declined).`);
+      } else {
+        proposed.state = `expired`;
+        proposed.revisionHistory.push({ tick: sim.tick, actorId: proposed.proposerId, action: `not_adopted`, summary: `Did not meet decision rule (${accepts.length} accept / ${declines.length} decline)` });
+        logEvent(`agreement`, `${proposed.title} did not meet its decision rule (${accepts.length} accept / ${declines.length} decline).`);
+      }
+    }
+  }
+
+  // Check natural amendment or dissolution on active pact
+  if (active) {
+    if (active.memberIds.length < 2) {
+      active.state = `dissolved`;
+      active.revisionHistory.push({ tick: sim.tick, actorId: `system`, action: `dissolved`, summary: `Fewer than 2 active members remained.` });
+      logEvent(`agreement`, `${active.title} dissolved quietly after membership dropped below 2.`);
+    } else if (!active.amended && garden.fruitStock >= 26 && active.harvestLimit !== null && sim.tick - active.proposedTick > 10) {
+      // Propose & vote an amendment to lift harvest cap when fruit is abundant
+      const yes = active.memberIds.filter(id => {
+        const m = sim.agents.find(a => a.id === id);
+        return m && !m.departed && (m.preferences.autonomy + m.preferences.curiosity) > 0.9;
+      });
+      if (yes.length >= Math.ceil(active.memberIds.length / 2)) {
+        active.harvestLimit = null;
+        active.amended = true;
+        active.revisionHistory.push({ tick: sim.tick, actorId: yes[0], action: `amended`, summary: `Amended to Open Harvest while fruit stock abundant (${garden.fruitStock})` });
+        logEvent(`agreement`, `${active.title} amended to Open Harvest (${yes.length}/${active.memberIds.length} member votes).`);
+      }
+    }
+  }
+}
+
+function createGardenProposal(proposer, triggerObservation) {
+  const useOpen = sim.agreements.length % 2 === 1;
+  const id = `agr-${sim.nextAgreementNum++}`;
+  const nearby = sim.agents
+    .filter(a => !a.departed && a.id !== proposer.id)
+    .sort((a, b) => (a.locationId === `garden` ? -1 : 1) - (b.locationId === `garden` ? -1 : 1))
+    .slice(0, 6)
+    .map(a => a.id);
+  const solicitedIds = [proposer.id, ...nearby];
+
+  const agr = {
+    id,
+    title: useOpen ? `Open Hearth Garden Stewardship` : `Commons Garden Care & Visit Cap`,
+    proposerId: proposer.id,
+    proposerName: proposer.name,
+    proposedTick: sim.tick,
+    triggerObservation,
+    locationId: `garden`,
+    ruleType: useOpen ? `garden_open_stewardship` : `garden_care_cap`,
+    thresholdCondition: useOpen ? 55 : 65,
+    harvestLimit: useOpen ? null : 1,
+    exemptions: `Exempt if hunger > 65 or fatigue > 75`,
+    decisionRule: useOpen ? `Quorum of 3 acceptances` : `Majority of solicited residents (min 2)`,
+    exitTerms: `Opt-out anytime (-0.08 trust among members)`,
+    state: `proposed`,
+    amended: false,
+    solicitedIds,
+    votes: {
+      [proposer.id]: { vote: `accept`, reason: `Proposer`, tick: sim.tick }
+    },
+    memberIds: [],
+    contributions: [],
+    noncomplianceEvents: [],
+    revisionHistory: [
+      { tick: sim.tick, actorId: proposer.id, action: `proposed`, summary: `${proposer.name} proposed: ${triggerObservation}` }
+    ]
+  };
+  sim.agreements.unshift(agr);
+  logEvent(`agreement`, `${proposer.name} proposed "${agr.title}" (${triggerObservation}).`);
+}
+
+function leaveAgreement(agr, agent, reason) {
+  agr.memberIds = agr.memberIds.filter(id => id !== agent.id);
+  agr.noncomplianceEvents.unshift({ tick: sim.tick, agentId: agent.id, kind: `opt_out`, reason });
+  for (const peerId of agr.memberIds) {
+    adjustRel(agent.id, peerId, -0.08, -0.03, `Explicit opt-out from ${agr.title}`, false);
+  }
+  agr.revisionHistory.push({ tick: sim.tick, actorId: agent.id, action: `opt_out`, summary: `${agent.name} opted out (${reason}; -0.08 peer trust)` });
+  logEvent(`agreement`, `${agent.name} opted out of ${agr.title} (-0.08 peer trust).`);
+}
+
+function recordHistorySnapshot(workTicks = 0, careTicks = 0, loafTicks = 0) {
+  const activeAgents = sim.agents.filter(a => !a.departed);
+  const totalFood = sumAllFood(sim.locations, sim.agents);
+  const hungryCount = activeAgents.filter(a => a.needs.hunger > 65).length;
+
+  sim.history.push({
+    tick: sim.tick,
+    totalFood,
+    hungryCount,
+    workTicks,
+    careTicks,
+    loafTicks,
+    gardenCondition: sim.locations.garden.condition,
+    gardenFruit: sim.locations.garden.fruitStock
+  });
+  if (sim.history.length > MAX_HISTORY_POINTS) {
+    sim.history.shift();
+  }
+}
+
+// ============================================================================
+// INTERVENTIONS & USER CONTROLS (Hoisted functions for inline handlers)
+// ============================================================================
+function togglePlay() {
+  uiState.playing = !uiState.playing;
+  syncTransportButtons();
+  if (uiState.playing) {
+    scheduleLoop();
+  } else if (uiState.timerId) {
+    clearInterval(uiState.timerId);
+    uiState.timerId = null;
+  }
+}
+
+function scheduleLoop() {
+  if (uiState.timerId) clearInterval(uiState.timerId);
+  uiState.timerId = setInterval(() => {
+    stepSimulationTick();
+    renderAll();
+    persistAppState();
+  }, uiState.speedMs);
+}
+
+function stepOnce() {
+  if (uiState.playing) togglePlay();
+  stepSimulationTick();
+  renderAll();
+  persistAppState();
+}
+
+function setSpeed(msStr) {
+  const val = parseInt(msStr, 10);
+  if (!Number.isFinite(val)) return;
+  uiState.speedMs = val;
+  if (uiState.playing) scheduleLoop();
+}
+
+function togglePorchMode() {
+  uiState.porchMode = !uiState.porchMode;
+  document.body.classList.toggle(`porch-mode`, uiState.porchMode);
+  const btn = document.getElementById(`btn-porch`);
+  if (btn) {
+    btn.classList.toggle(`is-active`, uiState.porchMode);
+    btn.setAttribute(`aria-pressed`, uiState.porchMode ? `true` : `false`);
+  }
+  persistAppState();
+}
+
+function applyPresetFromUI(presetId) {
+  if (uiState.playing) togglePlay();
+  const seedInput = document.getElementById(`input-seed`);
+  const seedVal = seedInput ? seedInput.value : sim.seed;
+  sim = createInitialSim(presetId, seedVal);
+  syncInterventionControls();
+  renderAll();
+  persistAppState();
+  showBanner(`Loaded "${presetTitle(presetId)}" with seed "${sim.seed}".`, false);
+}
+
+function handleResetClick(btn) {
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `Confirm Reset`;
+    setTimeout(() => {
+      if (btn.dataset.armed === `true`) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reset Run`;
+      }
+    }, 3500);
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `Reset Run`;
+  const presetSel = document.getElementById(`select-preset`);
+  const seedInput = document.getElementById(`input-seed`);
+  applyPresetFromUI(presetSel ? presetSel.value : sim.params.presetId);
+  if (seedInput) seedInput.value = sim.seed;
+}
+
+function selectTarget(type, id) {
+  uiState.selectedType = type;
+  uiState.selectedId = id;
+  renderMap();
+  renderRoster();
+  renderInspector();
+}
+
+function setFeedFilter(filter, btn) {
+  uiState.feedFilter = filter;
+  const row = document.getElementById(`feed-filters`);
+  if (row) {
+    row.querySelectorAll(`.filter-btn`).forEach(el => el.classList.remove(`is-active`));
+  }
+  if (btn) btn.classList.add(`is-active`);
+  renderEventFeed();
+}
+
+function inviteGardenProposal() {
+  if (getProposedGardenAgreement()) {
+    showBanner(`A Garden proposal is already open for voting.`, true);
+    return;
+  }
+  const active = getActiveGardenAgreement();
+  if (active) {
+    showBanner(`"${active.title}" is already active at the Commons Garden.`, true);
+    return;
+  }
+  const candidates = sim.agents.filter(a => !a.departed);
+  if (candidates.length === 0) return;
+  candidates.sort((a, b) => (a.locationId === `garden` ? -1 : 1) - (b.locationId === `garden` ? -1 : 1));
+  createGardenProposal(candidates[0], `Observer invited a resident to draft a Commons Garden arrangement (condition ${sim.locations.garden.condition}%)`);
+  renderAll();
+  persistAppState();
+  showBanner(`${candidates[0].name} drafted a proposal for nearby cryptids to vote on.`, false);
+}
+
+function onInterventionSlider(paramKey, rawVal) {
+  const val = parseFloat(rawVal);
+  if (!Number.isFinite(val)) return;
+  const prev = sim.params[paramKey];
+  if (prev === val) return;
+  sim.params[paramKey] = val;
+  if (paramKey === `bridgeFoodCost`) {
+    for (const r of sim.routes) {
+      if (r.kind === `bridge`) r.foodCost = val;
+    }
+  }
+  logIntervention(paramKey, prev, val);
+  syncInterventionControls();
+  renderMap();
+  renderInterventions();
+  persistAppState();
+}
+
+function toggleBridgeOpen() {
+  const prev = sim.params.bridgeOpen;
+  sim.params.bridgeOpen = !prev;
+  for (const r of sim.routes) {
+    if (r.kind === `bridge`) r.open = sim.params.bridgeOpen;
+  }
+  logIntervention(`bridgeOpen`, prev ? `open` : `closed`, sim.params.bridgeOpen ? `open` : `closed`);
+  syncInterventionControls();
+  renderMap();
+  renderInterventions();
+  persistAppState();
+}
+
+function toggleFreezePrefs() {
+  const prev = sim.params.freezePreferences;
+  sim.params.freezePreferences = !prev;
+  logIntervention(`freezePreferences`, prev ? `frozen` : `active`, sim.params.freezePreferences ? `frozen` : `active`);
+  syncInterventionControls();
+  renderInterventions();
+  persistAppState();
+}
+
+function importFoodParcel(locId) {
+  const loc = sim.locations[locId];
+  if (!loc) return;
+  if (locId === `garden`) {
+    const space = loc.fruitMax - loc.fruitStock;
+    const amt = Math.min(8, space);
+    if (amt <= 0) {
+      showBanner(`Commons Garden fruit basket is already at capacity (${loc.fruitMax}).`, true);
+      return;
+    }
+    loc.fruitStock += amt;
+    sim.ledger.imports.food += amt;
+    logIntervention(`importFood:${locId}`, loc.fruitStock - amt, loc.fruitStock);
+    logEvent(`system`, `Observer imported +${amt} food into the Commons Garden.`);
+  } else {
+    loc.foodReserve += 8;
+    sim.ledger.imports.food += 8;
+    logIntervention(`importFood:${locId}`, loc.foodReserve - 8, loc.foodReserve);
+    logEvent(`system`, `Observer imported +8 food into ${loc.name} reserve.`);
+  }
+  renderAll();
+  persistAppState();
+}
+
+function logIntervention(param, beforeVal, afterVal) {
+  sim.interventions.unshift({ tick: sim.tick, param, beforeVal, afterVal });
+  if (sim.interventions.length > 50) sim.interventions.length = 50;
+}
+
+// ============================================================================
+// CHECKPOINT EXPORT / IMPORT & SANDBOX SHIM PERSISTENCE
+// ============================================================================
+function buildCheckpointJSON() {
+  return JSON.stringify(sim, null, 2);
+}
+
+function exportCheckpoint() {
+  const box = document.getElementById(`checkpoint-json`);
+  if (box) {
+    box.value = buildCheckpointJSON();
+    showBanner(`Checkpoint JSON (${sim.version}, tick ${sim.tick}) written to buffer below.`, false);
+  }
+}
+
+function downloadCheckpointFile() {
+  const content = buildCheckpointJSON();
+  const fname = `the-commons-${sim.seed}-t${sim.tick}.json`;
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+    window.notebookAppApi.triggerFileDownload({
+      content,
+      contentType: `text/plain`,
+      encoding: `UTF-8`,
+      filename: fname
+    });
+    showBanner(`Triggered download for ${fname}.`, false);
+    return;
+  }
+  const blob = new Blob([content], { type: `application/json` });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement(`a`);
+  a.href = url;
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showBanner(`Downloaded ${fname}.`, false);
+}
+
+function importCheckpointFromTextarea() {
+  const box = document.getElementById(`checkpoint-json`);
+  if (!box || !box.value.trim()) {
+    showBanner(`Paste a saved commons-v0.1 JSON checkpoint into the buffer first.`, true);
+    return;
+  }
+  try {
+    const parsed = JSON.parse(box.value);
+    if (!validateCheckpoint(parsed)) {
+      showBanner(`Invalid checkpoint: missing required world, agents, ledger, or rngState fields (summary-only files cannot resume).`, true);
+      return;
+    }
+    if (uiState.playing) togglePlay();
+    sim = parsed;
+    const seedInput = document.getElementById(`input-seed`);
+    if (seedInput) seedInput.value = sim.seed;
+    const presetSel = document.getElementById(`select-preset`);
+    if (presetSel) presetSel.value = sim.params.presetId;
+    syncInterventionControls();
+    renderAll();
+    persistAppState();
+    showBanner(`Resumed checkpoint at tick ${sim.tick} (seed: ${sim.seed}).`, false);
+  } catch (err) {
+    showBanner(`Could not parse JSON checkpoint: ${err.message}`, true);
+  }
+}
+
+function validateCheckpoint(obj) {
+  return Boolean(
+    obj &&
+    obj.version === MODEL_VERSION &&
+    typeof obj.tick === `number` &&
+    typeof obj.rngState === `number` &&
+    obj.locations && obj.locations.mossbrook && obj.locations.lanternridge && obj.locations.garden &&
+    Array.isArray(obj.agents) &&
+    obj.ledger && obj.ledger.initial &&
+    obj.params
+  );
+}
+
+function showBanner(msg, isError) {
+  const el = document.getElementById(`status-banner`);
+  const txt = document.getElementById(`status-banner-text`);
+  if (!el || !txt) return;
+  txt.textContent = msg;
+  el.classList.toggle(`is-error`, Boolean(isError));
+  el.classList.add(`is-visible`);
+}
+
+function hideBanner() {
+  const el = document.getElementById(`status-banner`);
+  if (el) el.classList.remove(`is-visible`);
+}
+
+// ============================================================================
+// RENDERING
+// ============================================================================
+function renderAll() {
+  renderHeaderAndCycle();
+  renderMap();
+  renderRoster();
+  renderEventFeed();
+  renderInspector();
+  renderObservatoryMetrics();
+  renderCharts();
+  renderAgreements();
+  renderInterventions();
+  renderPhysicalLedger();
+  renderExchangeAndMobility();
+}
+
+function renderHeaderAndCycle() {
+  const tickEl = document.getElementById(`meta-tick`);
+  const seedEl = document.getElementById(`meta-seed`);
+  const presetEl = document.getElementById(`meta-preset`);
+  if (tickEl) tickEl.textContent = `Tick ${sim.tick}`;
+  if (seedEl) seedEl.textContent = `Seed: ${sim.seed}`;
+  if (presetEl) presetEl.textContent = presetTitle(sim.params.presetId);
+
+  const phaseIdx = sim.tick % 12;
+  const phaseNameEl = document.getElementById(`cycle-phase-name`);
+  if (phaseNameEl) phaseNameEl.textContent = CYCLE_PHASES[phaseIdx].name;
+
+  const cellsEl = document.getElementById(`season-cells`);
+  if (cellsEl) {
+    cellsEl.innerHTML = CYCLE_PHASES.map((p, idx) => {
+      let cls = `season-cell`;
+      if (idx === phaseIdx) cls += ` is-peak`;
+      else if (p.kind === `prep`) cls += ` is-prep`;
+      return `<span class="${cls}" title="${p.name}">${p.label}</span>`;
+    }).join(``);
+  }
+}
+
+function renderMap() {
+  const mb = sim.locations.mossbrook;
+  const lr = sim.locations.lanternridge;
+  const gd = sim.locations.garden;
+
+  const mbTxt = document.getElementById(`svg-mb-stats`);
+  const lrTxt = document.getElementById(`svg-lr-stats`);
+  const gdTxt = document.getElementById(`svg-garden-stats`);
+  const gdPact = document.getElementById(`svg-garden-pact`);
+  const bridgeTxt = document.getElementById(`svg-bridge-cost`);
+
+  if (mbTxt) mbTxt.textContent = `Food: ${mb.foodReserve + mb.wildFood} · Mat: ${mb.materialsReserve} · Infra: ${Math.round(mb.infraCondition)}%`;
+  if (lrTxt) lrTxt.textContent = `Food: ${lr.foodReserve + lr.wildFood} · Mat: ${lr.materialsReserve} · Infra: ${Math.round(lr.infraCondition)}%`;
+  if (gdTxt) gdTxt.textContent = `Cond: ${Math.round(gd.condition)}% · Fruit: ${gd.fruitStock}/${gd.fruitMax}`;
+  if (gdPact) {
+    const active = getActiveGardenAgreement();
+    const prop = getProposedGardenAgreement();
+    gdPact.textContent = active ? `Pact: ${active.title} (${active.memberIds.length} members)` : (prop ? `Voting: ${prop.title}` : `Open commons (no formal pact)`);
+  }
+  if (bridgeTxt) {
+    bridgeTxt.textContent = sim.params.bridgeOpen ? `Bridge (${sim.params.bridgeFoodCost} food)` : `Bridge CLOSED`;
+  }
+
+  // Color beds by condition
+  const bedFill = gd.condition >= 60 ? `var(--garden-lush)` : (gd.condition >= 35 ? `var(--garden-dry)` : `var(--garden-soil)`);
+  const bed1 = document.getElementById(`garden-bed-1`);
+  const bed2 = document.getElementById(`garden-bed-2`);
+  if (bed1) bed1.setAttribute(`fill`, bedFill);
+  if (bed2) bed2.setAttribute(`fill`, bedFill);
+
+  // Ripe fruit dots on beds
+  const berriesLayer = document.getElementById(`garden-berries-layer`);
+  if (berriesLayer) {
+    const dots = Math.min(18, gd.fruitStock);
+    let html = ``;
+    for (let i = 0; i < dots; i++) {
+      const bedX = i % 2 === 0 ? 308 : 400;
+      const dx = (Math.floor(i / 2) % 4) * 16;
+      const dy = Math.floor(i / 8) * 14;
+      html += `<circle cx="${bedX + dx}" cy="${290 + dy}" r="3.4" fill="var(--data-3)" />`;
+    }
+    berriesLayer.innerHTML = html;
+  }
+
+  // Render active cryptids positioned around their location or halfway along travel path
+  const layer = document.getElementById(`cryptids-layer`);
+  if (!layer) return;
+
+  const locBuckets = { mossbrook: [], lanternridge: [], garden: [] };
+  const traveling = [];
+  for (const ag of sim.agents) {
+    if (ag.departed) continue;
+    if (ag.travel) traveling.push(ag);
+    else locBuckets[ag.locationId].push(ag);
+  }
+
+  let spritesHtml = ``;
+  for (const locId of [`mossbrook`, `lanternridge`, `garden`]) {
+    const list = locBuckets[locId];
+    const base = LOCATION_COORDS[locId];
+    list.forEach((ag, idx) => {
+      const angle = (idx / Math.max(1, list.length)) * Math.PI * 2;
+      const rx = locId === `garden` ? 78 : 74;
+      const ry = locId === `garden` ? 42 : 48;
+      const cx = Math.round(base.x + Math.cos(angle) * rx);
+      const cy = Math.round(base.y + 18 + Math.sin(angle) * ry);
+      spritesHtml += renderCryptidSVG(ag, cx, cy);
+    });
+  }
+
+  for (const ag of traveling) {
+    const a = LOCATION_COORDS[ag.travel.from];
+    const b = LOCATION_COORDS[ag.travel.to];
+    const cx = Math.round((a.x + b.x) / 2);
+    const cy = Math.round((a.y + b.y) / 2);
+    spritesHtml += renderCryptidSVG(ag, cx, cy);
+  }
+
+  layer.innerHTML = spritesHtml;
+}
+
+function handleSvgKey(evt, type, id) {
+  if (evt.key === `Enter` || evt.key === ` `) {
+    evt.preventDefault();
+    selectTarget(type, id);
+  }
+}
+
+function renderCryptidSVG(ag, cx, cy) {
+  const isSel = uiState.selectedType === `agent` && uiState.selectedId === ag.id;
+  const isLoaf = ag.currentAction.includes(`loaf`);
+  const isTravel = Boolean(ag.travel);
+  const ringColor = isTravel ? `var(--data-4)` : (isLoaf ? `var(--tertiary)` : `var(--primary)`);
+  const hasBasket = ag.inventory.food + ag.inventory.materials > 0;
+  return `
+    <g class="cryptid-sprite ${isSel ? `is-selected` : ``}" transform="translate(${cx}, ${cy})" onclick="selectTarget('agent', '${ag.id}')" onkeydown="handleSvgKey(event, 'agent', '${ag.id}')" role="button" tabindex="0" aria-label="Inspect ${ag.name}, ${ag.species}">
+      <circle class="sprite-ring" cx="0" cy="0" r="13" fill="var(--background)" stroke="${ringColor}" stroke-width="${isSel ? 3 : 1.8}" />
+      <circle cx="0" cy="1" r="7.5" fill="${ag.color}" />
+      <circle cx="-3.5" cy="-6" r="2.6" fill="${ag.color}" />
+      <circle cx="3.5" cy="-6" r="2.6" fill="${ag.color}" />
+      <circle cx="-2.4" cy="0" r="1.1" fill="var(--background)" />
+      <circle cx="2.4" cy="0" r="1.1" fill="var(--background)" />
+      ${hasBasket ? `<rect x="7" y="2" width="6" height="5" rx="1" fill="var(--tertiary)" />` : ``}
+      <text x="0" y="22" text-anchor="middle" class="svg-sublabel">${ag.name}</text>
+    </g>
+  `;
+}
+
+function renderRoster() {
+  const el = document.getElementById(`roster-chips`);
+  if (!el) return;
+  el.innerHTML = sim.agents.map(ag => {
+    const sel = uiState.selectedType === `agent` && uiState.selectedId === ag.id;
+    const cls = `roster-chip ${sel ? `is-selected` : ``} ${ag.departed ? `is-departed` : ``}`;
+    return `<button type="button" class="${cls}" onclick="selectTarget('agent', '${ag.id}')"><span class="chip-dot" style="background:${ag.color};"></span>${ag.name}</button>`;
+  }).join(``);
+}
+
+function renderEventFeed() {
+  const el = document.getElementById(`event-list`);
+  if (!el) return;
+  const filtered = sim.events.filter(ev => uiState.feedFilter === `all` || ev.category === uiState.feedFilter);
+  if (filtered.length === 0) {
+    el.innerHTML = `<li class="event-item"><span class="event-tick">T${sim.tick}</span><span>No events recorded in this category yet. Step or play the simulation to observe valley life.</span></li>`;
+    return;
+  }
+  el.innerHTML = filtered.slice(0, 45).map(ev =>
+    `<li class="event-item"><span class="event-tick">T${ev.tick}</span><span>${ev.text}</span></li>`
+  ).join(``);
+}
+
+function renderInspector() {
+  const kicker = document.getElementById(`inspector-kicker`);
+  const title = document.getElementById(`inspector-title`);
+  const body = document.getElementById(`inspector-body`);
+  if (!kicker || !title || !body) return;
+
+  if (uiState.selectedType === `location`) {
+    renderLocationInspector(uiState.selectedId, kicker, title, body);
+    return;
+  }
+
+  const ag = sim.agents.find(a => a.id === uiState.selectedId) || sim.agents[0];
+  kicker.textContent = `${ag.species} · ${ag.departed ? `Departed` : sim.locations[ag.locationId].name}`;
+  title.textContent = ag.name;
+
+  const hungerPct = ag.needs.hunger;
+  const fatiguePct = ag.needs.fatigue;
+  const cap = agentCapacityFactor(ag);
+  const rels = Object.values(sim.relationships)
+    .filter(r => r.a === ag.id || r.b === ag.id)
+    .sort((x, y) => Math.abs(y.affinity) - Math.abs(x.affinity))
+    .slice(0, 5);
+
+  const altsHtml = ag.lastDecision.alternatives.length
+    ? ag.lastDecision.alternatives.map(alt => `
+        <li class="alt-item ${alt.isChosen ? `is-chosen` : ``}">
+          <span>${alt.isChosen ? `✓ ` : ``}${alt.label} <span class="muted">(${alt.note})</span></span>
+          <span class="mono">${alt.feasible ? alt.score : `N/A`}</span>
+        </li>
+      `).join(``)
+    : `<li class="alt-item"><span>Initial tick — step forward to inspect alternatives.</span></li>`;
+
+  const relHtml = rels.length
+    ? rels.map(r => {
+        const otherId = r.a === ag.id ? r.b : r.a;
+        const other = sim.agents.find(x => x.id === otherId);
+        const lastCause = r.history[0] ? r.history[0].cause : `Acquaintance`;
+        return `<li class="alt-item"><span><strong>${other ? other.name : otherId}</strong>: ${lastCause}</span><span class="mono">T:${r.trust.toFixed(2)} A:${r.affinity.toFixed(2)}</span></li>`;
+      }).join(``)
+    : `<li class="alt-item"><span>No recorded interactions yet.</span></li>`;
+
+  body.innerHTML = `
+    <p class="muted" style="margin:0 0 var(--space-sm) 0;">${ag.note}</p>
+    <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-md);">
+      <span class="badge is-leaf">Action: ${ag.currentAction}</span>
+      ${cap < 1 ? `<span class="badge">Reduced Capacity (65%)</span>` : ``}
+    </div>
+
+    <div class="kv-grid" style="margin-bottom:var(--space-md);">
+      <div class="kv-box"><span class="kv-label">Food Pack</span><span class="kv-val">${ag.inventory.food} / ${ag.capabilities.maxCarry}</span></div>
+      <div class="kv-box"><span class="kv-label">Materials Pack</span><span class="kv-val">${ag.inventory.materials}</span></div>
+      <div class="kv-box"><span class="kv-label">Loafage / Work</span><span class="kv-val">${ag.stats.ticksLoafed} / ${ag.stats.ticksWorked + ag.stats.ticksMaintained}</span></div>
+      <div class="kv-box"><span class="kv-label">Gifts / Barters</span><span class="kv-val">${ag.stats.giftsGiven} / ${ag.stats.bartersDone}</span></div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-meta"><span>Hunger</span><span>${hungerPct}/100</span></div>
+      <div class="bar-track"><div class="bar-fill ${hungerPct > 75 ? `is-danger` : (hungerPct > 50 ? `is-warn` : ``)}" style="width:${hungerPct}%;"></div></div>
+    </div>
+    <div class="bar-row" style="margin-bottom:var(--space-md);">
+      <div class="bar-meta"><span>Fatigue</span><span>${fatiguePct}/100</span></div>
+      <div class="bar-track"><div class="bar-fill ${fatiguePct > 80 ? `is-danger` : (fatiguePct > 55 ? `is-warn` : ``)}" style="width:${fatiguePct}%;"></div></div>
+    </div>
+
+    <h3 class="field-label" style="margin:0 0 var(--space-xs) 0;">Preferences &amp; Skills</h3>
+    <p class="mono" style="font-size:0.78rem; margin:0 0 var(--space-md) 0; color:var(--on-surface-variant);">
+      Sec ${ag.preferences.security} · Aut ${ag.preferences.autonomy} · Soc ${ag.preferences.social} · Loaf ${ag.preferences.leisure} · Cur ${ag.preferences.curiosity}
+    </p>
+
+    <h3 class="field-label" style="margin:0;">Latest Decision Alternatives</h3>
+    <ul class="alt-list" style="margin-bottom:var(--space-md);">${altsHtml}</ul>
+
+    <h3 class="field-label" style="margin:0;">Top Relationships (Separate from Stock)</h3>
+    <ul class="alt-list">${relHtml}</ul>
+  `;
+}
+
+function renderLocationInspector(locId, kicker, title, body) {
+  const loc = sim.locations[locId];
+  if (!loc) return;
+  kicker.textContent = locId === `garden` ? `Shared Commons` : `Settlement`;
+  title.textContent = loc.name;
+
+  const residentsHere = sim.agents.filter(a => !a.departed && !a.travel && a.locationId === locId);
+  const routesHere = sim.routes.filter(r => r.from === locId);
+
+  let stocksHtml = ``;
+  if (locId === `garden`) {
+    stocksHtml = `
+      <div class="kv-grid" style="margin-bottom:var(--space-md);">
+        <div class="kv-box"><span class="kv-label">Ripe Fruit</span><span class="kv-val">${loc.fruitStock} / ${loc.fruitMax}</span></div>
+        <div class="kv-box"><span class="kv-label">Condition</span><span class="kv-val">${loc.condition}%</span></div>
+        <div class="kv-box"><span class="kv-label">Stakes / Compost</span><span class="kv-val">${loc.materials}</span></div>
+        <div class="kv-box"><span class="kv-label">Present Now</span><span class="kv-val">${residentsHere.length}</span></div>
+      </div>
+    `;
+  } else {
+    stocksHtml = `
+      <div class="kv-grid" style="margin-bottom:var(--space-md);">
+        <div class="kv-box"><span class="kv-label">Public Reserve</span><span class="kv-val">${loc.foodReserve} food</span></div>
+        <div class="kv-box"><span class="kv-label">Orchard / Patch</span><span class="kv-val">${loc.wildFood} / ${loc.wildFoodMax}</span></div>
+        <div class="kv-box"><span class="kv-label">Materials Store</span><span class="kv-val">${loc.materialsReserve}</span></div>
+        <div class="kv-box"><span class="kv-label">Infra Condition</span><span class="kv-val">${loc.infraCondition}%</span></div>
+      </div>
+    `;
+  }
+
+  const routesHtml = routesHere.map(r => `
+    <li class="alt-item">
+      <span>To ${sim.locations[r.to].name} (${r.open ? `Open` : `Closed`})</span>
+      <span class="mono">${r.timeTicks}t · ${r.foodCost}F · ${r.energyCost}E</span>
+    </li>
+  `).join(``);
+
+  const presentHtml = residentsHere.length
+    ? residentsHere.map(a => `<button type="button" class="roster-chip" onclick="selectTarget('agent', '${a.id}')">${a.name} (${a.currentAction})</button>`).join(``)
+    : `<span class="muted">No cryptids currently stopped here.</span>`;
+
+  body.innerHTML = `
+    <p class="muted" style="margin:0 0 var(--space-md) 0;">${loc.desc}</p>
+    ${stocksHtml}
+    <h3 class="field-label" style="margin:0;">Outgoing Travel Routes</h3>
+    <ul class="alt-list" style="margin-bottom:var(--space-md);">${routesHtml}</ul>
+    <h3 class="field-label" style="margin:0 0 var(--space-xs) 0;">Cryptids Present</h3>
+    <div class="roster-chips">${presentHtml}</div>
+  `;
+}
+
+function renderObservatoryMetrics() {
+  const activeAgents = sim.agents.filter(a => !a.departed);
+  const windowLoaf = sim.history.reduce((s, h) => s + h.loafTicks, 0);
+  const totalFood = sumAllFood(sim.locations, sim.agents);
+  const hungryCount = activeAgents.filter(a => a.needs.hunger > 65).length;
+
+  setText(`metric-gdl`, `${windowLoaf}`);
+  setText(`metric-gdl-window`, `${sim.history.length}`);
+  setText(`metric-pop`, `${activeAgents.length}`);
+  setText(`metric-departed`, `${sim.departures.length} practical departure${sim.departures.length === 1 ? `` : `s`}`);
+  setText(`metric-food`, `${totalFood}`);
+  setText(`metric-hungry`, `${hungryCount} currently hungry (>65)`);
+  setText(`metric-garden-cond`, `${Math.round(sim.locations.garden.condition)}%`);
+  setText(`metric-garden-fruit`, `${sim.locations.garden.fruitStock} ripe fruit in garden`);
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+function renderCharts() {
+  drawLineChart(`chart-food`, [
+    { key: `totalFood`, color: `var(--data-1)`, label: `Food` },
+    { key: `hungryCount`, color: `var(--data-3)`, label: `Hungry` }
+  ]);
+  drawLineChart(`chart-time`, [
+    { key: `loafTicks`, color: `var(--data-1)`, label: `Loaf` },
+    { key: `workTicks`, color: `var(--data-2)`, label: `Work` },
+    { key: `careTicks`, color: `var(--data-4)`, label: `Care` }
+  ]);
+  drawLineChart(`chart-garden`, [
+    { key: `gardenCondition`, color: `var(--data-1)`, label: `Cond%` },
+    { key: `gardenFruit`, color: `var(--data-2)`, label: `Fruit` }
+  ], 100);
+}
+
+function drawLineChart(svgId, seriesList, forcedMax = null) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  const pts = sim.history;
+  const W = 360, H = 190, padL = 32, padR = 14, padT = 18, padB = 26;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  let maxVal = forcedMax || 10;
+  if (!forcedMax) {
+    for (const p of pts) {
+      for (const s of seriesList) {
+        if (p[s.key] > maxVal) maxVal = p[s.key];
+      }
+    }
+    maxVal = Math.ceil(maxVal * 1.15);
+  }
+
+  let html = ``;
+  // Horizontal gridlines
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (plotH * i) / 4;
+    const labelVal = Math.round(maxVal * (1 - i / 4));
+    html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--outline-variant)" stroke-width="1" />`;
+    html += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" class="svg-sublabel">${labelVal}</text>`;
+  }
+
+  // Series paths
+  if (pts.length >= 1) {
+    for (const s of seriesList) {
+      const coords = pts.map((p, idx) => {
+        const x = pts.length === 1 ? padL + plotW / 2 : padL + (idx / (pts.length - 1)) * plotW;
+        const y = padT + plotH - (clamp(p[s.key], 0, maxVal) / maxVal) * plotH;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      if (pts.length > 1) {
+        html += `<polyline fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${coords.join(` `)}" />`;
+      }
+      const last = coords[coords.length - 1].split(`,`);
+      const lastVal = Math.round(pts[pts.length - 1][s.key]);
+      html += `<circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="${s.color}" />`;
+      html += `<text x="${Math.min(W - 4, Number(last[0]) + 5)}" y="${Math.max(12, Number(last[1]) - 5)}" class="svg-sublabel" style="fill:${s.color}; font-weight:700;">${s.label}:${lastVal}</text>`;
+    }
+    html += `<text x="${padL}" y="${H - 6}" class="svg-sublabel">T${pts[0].tick}</text>`;
+    html += `<text x="${W - padR}" y="${H - 6}" text-anchor="end" class="svg-sublabel">T${pts[pts.length - 1].tick}</text>`;
+  }
+  svg.innerHTML = html;
+}
+
+function renderAgreements() {
+  const el = document.getElementById(`agreement-list`);
+  if (!el) return;
+  if (sim.agreements.length === 0) {
+    el.innerHTML = `<div class="agreement-item"><p class="muted" style="margin:0;">No formal agreements proposed yet. Residents tend the Commons Garden voluntarily unless condition dips below 56% or you click "Invite Proposal".</p></div>`;
+    return;
+  }
+  el.innerHTML = sim.agreements.map(agr => {
+    const accepts = Object.values(agr.votes).filter(v => v.vote === `accept`).length;
+    const declines = Object.values(agr.votes).filter(v => v.vote === `decline`).length;
+    const membersNames = agr.memberIds.map(id => {
+      const a = sim.agents.find(x => x.id === id);
+      return a ? a.name : id;
+    }).join(`, `) || `None`;
+
+    const recentNotes = [...agr.contributions.slice(0, 2).map(c => `T${c.tick} ${c.name}: ${c.type}`),
+      ...agr.noncomplianceEvents.slice(0, 2).map(n => `T${n.tick} [${n.kind}] ${n.reason}`)].join(` · `);
+
+    const voteLines = Object.entries(agr.votes).map(([id, v]) => {
+      const a = sim.agents.find(x => x.id === id);
+      return `${a ? a.name : id}: ${v.vote} (${v.reason})`;
+    }).join(` | `);
+
+    return `
+      <div class="agreement-item">
+        <div class="agreement-head">
+          <strong>${agr.title} <span class="mono muted">(${agr.id})</span></strong>
+          <span class="badge ${agr.state === `active` ? `is-leaf` : ``}">${agr.state.toUpperCase()}</span>
+        </div>
+        <div style="font-size:0.86rem;">
+          <div><strong>Proposer:</strong> ${agr.proposerName} at T${agr.proposedTick} · <em>${agr.triggerObservation}</em></div>
+          <div><strong>Terms:</strong> Tend if cond &lt; ${agr.thresholdCondition}% · ${agr.harvestLimit ? `Limit ${agr.harvestLimit} fruit/visit` : `Open harvest`} · ${agr.exemptions}</div>
+          <div><strong>Decision Rule:</strong> ${agr.decisionRule} (${accepts} accept, ${declines} decline) · <strong>Exit:</strong> ${agr.exitTerms}</div>
+          <div><strong>Members (${agr.memberIds.length}):</strong> ${membersNames}</div>
+          <div class="muted" style="font-size:0.8rem; margin-top:4px;"><strong>Votes:</strong> ${voteLines}</div>
+          ${recentNotes ? `<div class="muted" style="font-size:0.8rem; margin-top:4px;"><strong>Activity:</strong> ${recentNotes}</div>` : ``}
+        </div>
+      </div>
+    `;
+  }).join(``);
+}
+
+function syncInterventionControls() {
+  const r = document.getElementById(`slider-rain`);
+  const d = document.getElementById(`slider-decay`);
+  const t = document.getElementById(`slider-toll`);
+  const w = document.getElementById(`slider-tools`);
+  if (r) r.value = sim.params.rainfall;
+  if (d) d.value = sim.params.gardenDecay;
+  if (t) t.value = sim.params.bridgeFoodCost;
+  if (w) w.value = sim.params.toolBonus;
+  setText(`val-rain`, `${sim.params.rainfall}×`);
+  setText(`val-decay`, `${sim.params.gardenDecay}`);
+  setText(`val-toll`, `${sim.params.bridgeFoodCost} food`);
+  setText(`val-tools`, `${sim.params.toolBonus}×`);
+
+  const bBtn = document.getElementById(`btn-bridge-toggle`);
+  if (bBtn) bBtn.textContent = sim.params.bridgeOpen ? `Bridge: Open` : `Bridge: Closed`;
+  const fBtn = document.getElementById(`btn-freeze-prefs`);
+  if (fBtn) fBtn.textContent = sim.params.freezePreferences ? `Preference Drift: Frozen` : `Preference Drift: Active`;
+}
+
+function renderInterventions() {
+  const el = document.getElementById(`intervention-list`);
+  if (!el) return;
+  if (sim.interventions.length === 0) {
+    el.innerHTML = `<li class="event-item"><span class="event-tick">T${sim.tick}</span><span>No observer interventions applied yet.</span></li>`;
+    return;
+  }
+  el.innerHTML = sim.interventions.map(iv =>
+    `<li class="event-item"><span class="event-tick">T${iv.tick}</span><span>${iv.param}: ${iv.beforeVal} → <strong>${iv.afterVal}</strong></span></li>`
+  ).join(``);
+}
+
+function renderPhysicalLedger() {
+  const body = document.getElementById(`physical-ledger-body`);
+  if (!body) return;
+  const L = sim.ledger;
+  const currentFood = sumAllFood(sim.locations, sim.agents);
+  const currentMat = sumAllMaterials(sim.locations, sim.agents);
+  const expectedFood = L.initial.food + L.growth.food + L.imports.food - L.consumption.food - L.spoilage.food - L.exports.food;
+  const expectedMat = L.initial.materials + L.growth.materials + L.imports.materials - L.consumption.materials - L.spoilage.materials - L.exports.materials;
+
+  body.innerHTML = `
+    <tr><td>Initial Stock (T0)</td><td class="num-cell">${L.initial.food}</td><td class="num-cell">${L.initial.materials}</td></tr>
+    <tr><td>+ Natural Growth / Craft</td><td class="num-cell">+${L.growth.food}</td><td class="num-cell">+${L.growth.materials}</td></tr>
+    <tr><td>+ Observer Imports</td><td class="num-cell">+${L.imports.food}</td><td class="num-cell">+${L.imports.materials}</td></tr>
+    <tr><td>&minus; Consumption / Upkeep</td><td class="num-cell">&minus;${L.consumption.food}</td><td class="num-cell">&minus;${L.consumption.materials}</td></tr>
+    <tr><td>&minus; Explicit Spoilage</td><td class="num-cell">&minus;${L.spoilage.food}</td><td class="num-cell">&minus;${L.spoilage.materials}</td></tr>
+    <tr><td>&minus; Departure Exports</td><td class="num-cell">&minus;${L.exports.food}</td><td class="num-cell">&minus;${L.exports.materials}</td></tr>
+    <tr><td><strong>Reconciled Expected Stock</strong></td><td class="num-cell"><strong>${expectedFood}</strong></td><td class="num-cell"><strong>${expectedMat}</strong></td></tr>
+    <tr><td><strong>Actual Measured Stock</strong></td><td class="num-cell"><strong>${currentFood}</strong></td><td class="num-cell"><strong>${currentMat}</strong></td></tr>
+    <tr><td>Discrepancy</td><td class="num-cell">${currentFood - expectedFood}</td><td class="num-cell">${currentMat - expectedMat}</td></tr>
+  `;
+}
+
+function renderExchangeAndMobility() {
+  const exBody = document.getElementById(`exchange-ledger-body`);
+  if (exBody) {
+    if (sim.exchangeLog.length === 0) {
+      exBody.innerHTML = `<tr><td colspan="3" class="muted">No gifts, barters, contributions, or refusals logged yet.</td></tr>`;
+    } else {
+      exBody.innerHTML = sim.exchangeLog.slice(0, 12).map(ex =>
+        `<tr><td>${ex.text}</td><td><span class="badge ${ex.type === `Gift` ? `is-leaf` : ``}">${ex.type}</span></td><td class="num-cell">T${ex.tick}</td></tr>`
+      ).join(``);
+    }
+  }
+
+  const mob = document.getElementById(`mobility-power-summary`);
+  if (mob) {
+    const active = sim.agents.filter(a => !a.departed);
+    const canCross = active.filter(a => a.inventory.food >= sim.params.bridgeFoodCost && a.needs.fatigue <= 100 - sim.params.bridgeEnergyCost - 8).length;
+    const mbReserveShare = Math.round((sim.locations.mossbrook.foodReserve / Math.max(1, sumAllFood(sim.locations, sim.agents))) * 100);
+    const lrReserveShare = Math.round((sim.locations.lanternridge.foodReserve / Math.max(1, sumAllFood(sim.locations, sim.agents))) * 100);
+
+    mob.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <div><strong>Bridge Crossing Capacity (proxy):</strong> ${sim.params.bridgeOpen ? `${canCross}/${active.length} active cryptids currently hold ≥${sim.params.bridgeFoodCost} food &amp; sufficient energy to cross.` : `Bridge currently closed.`}</div>
+        <div><strong>Reserve Share (proxy):</strong> Mossbrook holds ${mbReserveShare}% of valley food; Lanternridge holds ${lrReserveShare}%.</div>
+        <div><strong>Departures:</strong> ${sim.departures.length ? sim.departures.map(d => `${d.name} (T${d.tick}: ${d.reason})`).join(`; `) : `None.`}</div>
+      </div>
+    `;
+  }
+}
+
+function syncTransportButtons() {
+  const btn = document.getElementById(`btn-play`);
+  if (btn) btn.textContent = uiState.playing ? `Pause` : `Play`;
+}
+
+// ============================================================================
+// STARTUP & GEMINI NOTEBOOK SHIM PERSISTENCE
+// ============================================================================
+async function persistAppState() {
+  if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+  try {
+    await window.notebookAppApi.setAppState({
+      version: MODEL_VERSION,
+      sim,
+      porchMode: uiState.porchMode,
+      selectedType: uiState.selectedType,
+      selectedId: uiState.selectedId
+    });
+  } catch (_err) {
+    // Silent fallback when running strictly from disk without shim host
+  }
+}
+
+async function initApp() {
+  let restored = false;
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && saved.sim && validateCheckpoint(saved.sim)) {
+        sim = saved.sim;
+        uiState.porchMode = Boolean(saved.porchMode);
+        uiState.selectedType = saved.selectedType || `agent`;
+        uiState.selectedId = saved.selectedId || `c01`;
+        restored = true;
+      }
+    } catch (_err) {
+      restored = false;
+    }
+  }
+
+  if (!restored) {
+    sim = createInitialSim(`open_garden`, `maurice-01`);
+  }
+
+  document.body.classList.toggle(`porch-mode`, uiState.porchMode);
+  const porchBtn = document.getElementById(`btn-porch`);
+  if (porchBtn) {
+    porchBtn.classList.toggle(`is-active`, uiState.porchMode);
+    porchBtn.setAttribute(`aria-pressed`, uiState.porchMode ? `true` : `false`);
+  }
+  const seedInput = document.getElementById(`input-seed`);
+  if (seedInput) seedInput.value = sim.seed;
+  const presetSel = document.getElementById(`select-preset`);
+  if (presetSel) presetSel.value = sim.params.presetId;
+
+  syncInterventionControls();
+  syncTransportButtons();
+  renderAll();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+initApp();
+</script>
+</body>
+</html>

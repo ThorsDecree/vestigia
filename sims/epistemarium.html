@@ -1,0 +1,3343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="neon_noir">
+  <title>THE EPISTEMARIUM — VESTIGIA Department of Questionable Sciences</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Neon Noir surfaces */
+      --background: #0a0a12;
+      --surface-container-low: #111118;
+      --surface-container: #141422;
+      --surface-container-high: #1e1e30;
+
+      /* Text */
+      --on-surface: #e8e0f0;
+      --on-surface-variant: #a098b0;
+
+      /* Lines */
+      --outline: #5a5068;
+      --outline-variant: #302840;
+
+      /* Neon accents (pink, teal/cyan, warm amber/yellow, violet) */
+      --primary: #ff2d78;
+      --on-primary: #1a0010;
+      --primary-container: #b3004e;
+      --on-primary-container: #ffe0ec;
+      --secondary: #00ffcc;
+      --on-secondary: #021a14;
+      --tertiary: #ffb84d;
+      --amber: #ffb84d;
+      --violet: #b388ff;
+      --error: #ff4444;
+      --on-error: #1a0000;
+
+      /* Data series */
+      --data-1: #ff2d78;
+      --data-2: #00ffcc;
+      --data-3: #ffb84d;
+      --data-4: #b388ff;
+      --data-context: #6e6680;
+
+      /* Semantic */
+      --positive: #00e5a8;
+      --warning: #ffe04a;
+      --focus: #00ffcc;
+
+      /* Fonts */
+      --font-headline: 'Sora', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-label: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --glow-text: 0 0 8px currentColor;
+      --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+      --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+      --glow-amber: 0 0 14px color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+      --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+      --cyan-border-lit: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
+      --amber-border: 1px solid color-mix(in srgb, var(--tertiary) 38%, transparent);
+      --violet-border: 1px solid color-mix(in srgb, var(--violet) 38%, transparent);
+      --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+      --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+      --glow-line: drop-shadow(0 0 4px currentColor);
+      --scanlines: repeating-linear-gradient(
+        to bottom,
+        transparent 0 3px,
+        color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px
+      );
+      --map-grid-bg: radial-gradient(
+        circle at 50% 45%,
+        color-mix(in srgb, var(--violet) 8%, transparent) 0%,
+        color-mix(in srgb, var(--secondary) 4%, transparent) 42%,
+        transparent 75%
+      );
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      background-image: var(--scanlines);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1380px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      margin: 0;
+      color: var(--on-surface);
+      letter-spacing: -0.02em;
+    }
+
+    p { margin: 0; }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .mono-value {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Masthead */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .masthead-main {
+      max-width: 72ch;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .masthead h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.08;
+    }
+
+    .masthead-sub {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+
+    .masthead-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+    }
+
+    .badge.is-pink {
+      border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+      color: var(--primary);
+    }
+    .badge.is-cyan {
+      border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+      color: var(--secondary);
+    }
+    .badge.is-amber {
+      border-color: color-mix(in srgb, var(--tertiary) 55%, transparent);
+      color: var(--tertiary);
+    }
+    .badge.is-violet {
+      border-color: color-mix(in srgb, var(--violet) 55%, transparent);
+      color: var(--violet);
+    }
+
+    /* Panels */
+    .neon-panel {
+      background: var(--surface-container);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .neon-panel.is-cyan {
+      border: var(--cyan-border);
+      box-shadow: var(--cyan-inset);
+    }
+
+    .neon-panel.is-neutral {
+      border: 1px solid var(--outline-variant);
+      box-shadow: none;
+    }
+
+    /* Controls Deck */
+    .control-deck {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    input[type="text"],
+    select {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border: 1px solid var(--outline);
+      border-bottom: 1px solid var(--secondary);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    select {
+      padding-right: var(--space-lg);
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.is-primary {
+      border: var(--neon-border-lit);
+      color: var(--primary);
+    }
+
+    .btn.is-primary:hover:not(:disabled),
+    .btn.is-primary.is-active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 16%, var(--surface-container));
+      color: var(--primary);
+      box-shadow: var(--glow-primary);
+      text-shadow: var(--glow-text);
+    }
+
+    .btn.is-cyan {
+      border: var(--cyan-border-lit);
+      color: var(--secondary);
+    }
+
+    .btn.is-cyan:hover:not(:disabled),
+    .btn.is-cyan.is-active {
+      border-color: var(--secondary);
+      background: color-mix(in srgb, var(--secondary) 14%, var(--surface-container));
+      color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+
+    .btn.is-amber {
+      border: var(--amber-border);
+      color: var(--tertiary);
+    }
+
+    .btn.is-amber:hover:not(:disabled),
+    .btn.is-amber.is-active {
+      border-color: var(--tertiary);
+      background: color-mix(in srgb, var(--tertiary) 16%, var(--surface-container));
+      box-shadow: var(--glow-amber);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.72rem;
+    }
+
+    /* Segmented toggle */
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      background: var(--surface-container);
+    }
+
+    .segmented button {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: transparent;
+      color: var(--on-surface-variant);
+      border: none;
+      border-right: 1px solid var(--outline-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+
+    .segmented button:last-child { border-right: none; }
+
+    .segmented button.is-active {
+      background: color-mix(in srgb, var(--primary) 20%, var(--surface-container-high));
+      color: var(--primary);
+      text-shadow: var(--glow-text);
+    }
+
+    /* Preset strip */
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .preset-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 2px solid var(--secondary);
+      border-radius: var(--rounded);
+    }
+
+    /* KPI telemetry strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: 2px;
+    }
+
+    .kpi-tile.is-highlight {
+      border: var(--cyan-border);
+      box-shadow: var(--cyan-inset);
+    }
+
+    .kpi-num {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.45rem;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .kpi-num.is-pink { color: var(--primary); text-shadow: var(--glow-text); }
+    .kpi-num.is-cyan { color: var(--secondary); text-shadow: var(--glow-text); }
+    .kpi-num.is-amber { color: var(--tertiary); }
+    .kpi-num.is-violet { color: var(--violet); }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Main Asymmetric Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .map-column,
+    .inspector-column {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Map Container */
+    .map-frame {
+      position: relative;
+      background: var(--surface-container-low);
+      background-image: var(--map-grid-bg);
+      border: var(--cyan-border);
+      box-shadow: var(--cyan-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm);
+      overflow: hidden;
+    }
+
+    .map-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm) var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .map-svg-wrap {
+      width: 100%;
+      min-height: 360px;
+      position: relative;
+    }
+
+    svg#mall-map {
+      width: 100%;
+      height: auto;
+      display: block;
+      min-height: 340px;
+      user-select: none;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-sm) var(--space-xs);
+      border-top: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+    .legend-dot.is-pink { background: var(--primary); }
+    .legend-dot.is-cyan { background: var(--secondary); }
+    .legend-dot.is-amber { background: var(--tertiary); }
+    .legend-dot.is-violet { background: var(--violet); }
+
+    /* SVG interactive styles */
+    .loc-node { cursor: pointer; }
+    .loc-node:hover .loc-ring,
+    .loc-node.is-selected .loc-ring {
+      stroke-width: 2.5;
+      filter: var(--glow-line);
+    }
+    .cryptid-node {
+      cursor: pointer;
+      transition: transform var(--dur-long) var(--ease-out);
+    }
+    .cryptid-node:hover .cryptid-halo,
+    .cryptid-node.is-selected .cryptid-halo {
+      opacity: 0.95;
+      stroke-width: 2.5;
+    }
+
+    /* World Truth Opt-in Banner */
+    .truth-banner {
+      background: color-mix(in srgb, var(--tertiary) 10%, var(--surface-container));
+      border: var(--amber-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .truth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Interventions */
+    .intervention-bar {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .intervention-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Inspector Tabs (Rail) */
+    .inspector-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--outline-variant);
+      gap: 2px;
+    }
+
+    .inspector-tab {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .inspector-tab.is-active {
+      background: var(--surface-container-high);
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .inspector-body {
+      display: grid;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+    }
+
+    /* Resident Roster Chips */
+    .roster-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .chip-btn {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      border: 1px solid var(--outline-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-btn.is-active {
+      background: var(--surface-container-high);
+      color: var(--secondary);
+      border-color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+
+    /* Hypothesis Bars */
+    .hypo-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .hypo-row {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hypo-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-size: 0.85rem;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--rounded);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .bar-fill.is-pink { background: var(--data-1); }
+    .bar-fill.is-cyan { background: var(--data-2); }
+    .bar-fill.is-amber { background: var(--data-3); }
+    .bar-fill.is-violet { background: var(--data-4); }
+
+    /* Why? Math Box */
+    .why-box {
+      background: var(--surface-container-low);
+      border: var(--neon-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.85rem;
+    }
+
+    .math-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-label);
+      font-size: 0.74rem;
+    }
+
+    .math-table th,
+    .math-table td {
+      text-align: left;
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--outline-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .math-table th {
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    /* Event Feed */
+    .feed-panel {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .feed-list {
+      display: grid;
+      gap: var(--space-xs);
+      max-height: 330px;
+      overflow-y: auto;
+      padding-right: var(--space-xs);
+    }
+
+    .feed-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: start;
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: left;
+      color: var(--on-surface);
+      width: 100%;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .feed-item:hover {
+      background: var(--surface-container-high);
+      border-color: var(--secondary);
+    }
+
+    .feed-item.type-obs { border-left-color: var(--secondary); }
+    .feed-item.type-report { border-left-color: var(--violet); }
+    .feed-item.type-update { border-left-color: var(--primary); }
+    .feed-item.type-dup { border-left-color: var(--outline); }
+    .feed-item.type-interv { border-left-color: var(--tertiary); }
+    .feed-item.type-weird { border-left-color: var(--warning); }
+
+    .feed-tick {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    /* Provenance chain */
+    .prov-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .prov-hop {
+      padding: 2px 6px;
+      border-radius: var(--rounded);
+      background: var(--surface-container-high);
+      border: 1px solid var(--outline);
+      color: var(--on-surface);
+    }
+
+    .prov-hop.is-origin {
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+
+    /* Observatory Deck */
+    .observatory-deck {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .obs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .chart-box {
+      min-height: 220px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 200px;
+      display: block;
+    }
+
+    /* Import / Export & Mechanics */
+    .io-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .json-drawer {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    textarea.json-box {
+      width: 100%;
+      min-height: 110px;
+      background: var(--background);
+      color: var(--secondary);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      padding: var(--space-sm);
+      resize: vertical;
+    }
+
+    .status-note {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--secondary);
+      min-height: 1.2em;
+    }
+
+    .status-note.is-error { color: var(--error); }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+    }
+
+    .weird-card {
+      background: var(--surface-container-low);
+      border: var(--amber-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: grid;
+      gap: 4px;
+      font-size: 0.84rem;
+    }
+
+    .footer-note {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.84rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .is-hidden { display: none !important; }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .control-deck {
+        grid-template-columns: 1fr;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .map-svg-wrap {
+        min-height: 260px;
+      }
+      svg#mall-map {
+        min-height: 250px;
+      }
+      .feed-item {
+        grid-template-columns: 1fr;
+      }
+      .inspector-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    body.reduced-motion *,
+    body.reduced-motion *::before,
+    body.reduced-motion *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- 1. MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-main">
+        <span class="kicker">VESTIGIA · Department of Questionable Sciences · Spec v0.1</span>
+        <h1>THE EPISTEMARIUM</h1>
+        <p class="masthead-sub">
+          An after-hours mall observatory where six fictional cryptids wander between six rooms, gather noisy evidence about a partly hidden world, pass traceable rumors, and revise competing hypotheses.
+        </p>
+      </div>
+      <div class="masthead-badges">
+        <span class="badge is-cyan" id="badge-seed">Seed: DOQS-1994</span>
+        <span class="badge is-pink" id="badge-tick">Tick: 0000</span>
+        <span class="badge is-violet">Toy Model · Not a Diagnosis</span>
+      </div>
+    </header>
+
+    <!-- 2. SIMULATION CONTROL DECK -->
+    <section class="control-deck" aria-label="Simulation Controls">
+      <div class="control-group">
+        <button type="button" class="btn is-primary" id="btn-play-pause" onclick="togglePlay()">Pause</button>
+        <button type="button" class="btn is-cyan" id="btn-step" onclick="stepOnce()">Step +1</button>
+        <button type="button" class="btn" id="btn-reset" onclick="resetSimulation()">Reset</button>
+
+        <div class="field">
+          <label for="select-speed">Speed</label>
+          <select id="select-speed" onchange="setSpeed(this.value)">
+            <option value="1600">0.5× (Slow)</option>
+            <option value="900" selected>1× (Normal)</option>
+            <option value="450">2× (Brisk)</option>
+            <option value="200">4× (Fast)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="field">
+          <label for="select-preset">Exhibit Preset</label>
+          <select id="select-preset" onchange="selectPreset(this.value)">
+            <option value="default">Default: After-Hours Mall</option>
+            <option value="teacup">The Echoing Teacup (Single-Source Rumor)</option>
+            <option value="conspiracy">The Fountain Conspiracy (Hidden Confounder)</option>
+            <option value="lantern">The Stubborn Lantern (Social Lock-In)</option>
+            <option value="prophet">The Accidental Prophet (Lucky Guess)</option>
+            <option value="picnic">The Great Consensus Picnic (Wrong Consensus)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="input-seed">Deterministic Seed</label>
+          <input type="text" id="input-seed" value="DOQS-1994" style="width: 140px;">
+        </div>
+        <button type="button" class="btn" onclick="applySeedInput()">Apply Seed</button>
+        <button type="button" class="btn" onclick="randomizeSeed()">New Seed</button>
+      </div>
+
+      <div class="control-group">
+        <div class="field">
+          <span class="mono-label">Observer View</span>
+          <div class="segmented" role="group" aria-label="View mode">
+            <button type="button" id="btn-view-field" class="is-active" onclick="setViewMode('field')">Field Notes</button>
+            <button type="button" id="btn-view-obs" onclick="setViewMode('observatory')">Observatory</button>
+          </div>
+        </div>
+        <button type="button" class="btn is-amber" id="btn-truth-toggle" onclick="toggleTruthReveal()" aria-pressed="false">
+          Reveal World Truth
+        </button>
+        <button type="button" class="btn" id="btn-motion-toggle" onclick="toggleReducedMotion()" aria-pressed="false">
+          Motion: Full
+        </button>
+      </div>
+    </section>
+
+    <!-- PRESET EXPLANATION & OPT-IN WORLD TRUTH -->
+    <div class="preset-desc" id="preset-description">
+      <strong>Default: After-Hours Mall.</strong> Balanced exploration, independent-origin deduplication enabled, and a confounded fountain where reservoir moisture and neon glow co-occur 78% of the time.
+    </div>
+
+    <section class="truth-banner is-hidden" id="truth-reveal-panel" aria-live="polite">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+        <div>
+          <span class="badge is-amber">Observer-Only Spoiler</span>
+          <h2 style="margin-top:var(--space-xs); font-size:var(--subhead-size);">Hidden World Rules (Display Only — Cryptids Never See This)</h2>
+        </div>
+        <span class="mono-label" id="truth-coupling-status">Confounder Coupling: Natural</span>
+      </div>
+      <div class="truth-grid" id="truth-details-grid"></div>
+    </section>
+
+    <!-- 3. HEADLINE METRICS STRIP -->
+    <section class="kpi-strip" aria-label="Live Epistemic Metrics">
+      <div class="kpi-tile is-highlight">
+        <span class="mono-label">Mushroom Consensus</span>
+        <span class="kpi-num is-cyan" id="kpi-mush-consensus">—</span>
+        <span class="kpi-sub" id="kpi-mush-leader">Leading: —</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="mono-label">Static Hum Consensus</span>
+        <span class="kpi-num is-violet" id="kpi-stat-consensus">—</span>
+        <span class="kpi-sub" id="kpi-stat-leader">Leading: —</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="mono-label">Mean Confidence</span>
+        <span class="kpi-num is-pink" id="kpi-mean-conf">—</span>
+        <span class="kpi-sub" id="kpi-dedupe-indicator">Deduplication: ON</span>
+      </div>
+      <div class="kpi-tile" id="kpi-accuracy-tile">
+        <span class="mono-label">Accuracy vs. Justification</span>
+        <span class="kpi-num is-amber" id="kpi-accuracy-val">Hidden</span>
+        <span class="kpi-sub" id="kpi-accuracy-sub">Reveal World Truth or open Observatory</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="mono-label">Records &amp; Weird Shelf</span>
+        <span class="kpi-num" id="kpi-records-count">0 / 0</span>
+        <span class="kpi-sub" id="kpi-weird-count">0 in Archive of "Huh, Weird"</span>
+      </div>
+    </section>
+
+    <!-- 4. MAIN WORKSPACE: MAP + FEED (LEFT) | INSPECTOR RAIL (RIGHT) -->
+    <main class="workspace">
+
+      <!-- LEFT COLUMN -->
+      <div class="map-column">
+        <section class="map-frame" aria-label="After-Hours Mall Observatory Map">
+          <div class="map-header">
+            <div>
+              <span class="mono-label">Live Floorplan · Tappable Rooms &amp; Cryptids</span>
+              <div style="font-size:0.85rem; color:var(--on-surface-variant);" id="map-env-summary">
+                Reading ambient sensors…
+              </div>
+            </div>
+            <span class="badge is-cyan" id="map-active-phenom">Tracking: Mushrooms + Static</span>
+          </div>
+
+          <div class="map-svg-wrap">
+            <svg id="mall-map" viewBox="0 0 820 500" role="img" aria-label="Interactive map of six rooms and six cryptids">
+              <defs>
+                <filter id="neon-blur" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="4" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+                <pattern id="mall-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--outline-variant)" stroke-width="0.7" opacity="0.5"/>
+                </pattern>
+              </defs>
+              <rect width="820" height="500" fill="url(#mall-grid)" opacity="0.45"/>
+              <g id="layer-corridors"></g>
+              <g id="layer-locations"></g>
+              <g id="layer-trails"></g>
+              <g id="layer-pings"></g>
+              <g id="layer-cryptids"></g>
+            </svg>
+          </div>
+
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-dot is-cyan"></span>Fountain Glow / Direct Obs</span>
+            <span class="legend-item"><span class="legend-dot is-pink"></span>Kiosk Static / Belief Shift</span>
+            <span class="legend-item"><span class="legend-dot is-amber"></span>Intervention / Mushroom Moisture</span>
+            <span class="legend-item"><span class="legend-dot is-violet"></span>Rumor Transmission Path</span>
+          </div>
+        </section>
+
+        <!-- CONTROLLED FIELD INTERVENTIONS -->
+        <section class="neon-panel is-neutral intervention-bar" aria-label="Controlled Field Interventions">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+            <div>
+              <span class="mono-label">Controlled Experiments (Breaks Hidden Confounders)</span>
+              <p style="font-size:0.84rem; color:var(--on-surface-variant);">
+                Interventions alter physical world cues directly so competing hypotheses make different predictions. Logged with tick provenance.
+              </p>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="applyIntervention('reset')">Reset Couplings</button>
+          </div>
+          <div class="intervention-buttons">
+            <button type="button" class="btn btn-sm is-cyan" id="int-shade-glow" onclick="applyIntervention('shade_glow')">Shade Fountain Glow</button>
+            <button type="button" class="btn btn-sm is-primary" id="int-fake-glow" onclick="applyIntervention('fake_glow')">Inject Neon Dye (Glow Only)</button>
+            <button type="button" class="btn btn-sm is-amber" id="int-mist-beds" onclick="applyIntervention('mist_beds')">Mist Mushroom Beds</button>
+            <button type="button" class="btn btn-sm is-cyan" id="int-shield-ballast" onclick="applyIntervention('shield_ballast')">Shield Kiosk Ballast</button>
+            <button type="button" class="btn btn-sm is-amber" id="int-bypass-boiler" onclick="applyIntervention('bypass_boiler')">Bypass Tea Boiler</button>
+          </div>
+        </section>
+
+        <!-- LIVE OBSERVATION & CONVERSATION FEED -->
+        <section class="neon-panel is-neutral feed-panel" aria-label="Field Notes Feed">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+            <div>
+              <span class="mono-label">Live Field Notes &amp; Rumor Feed</span>
+              <span style="font-size:0.78rem; color:var(--on-surface-variant); margin-left:var(--space-sm);" id="feed-cap-note"></span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:4px;">
+              <button type="button" class="btn btn-sm is-cyan is-active" id="flt-all" onclick="setFeedFilter('all')">All</button>
+              <button type="button" class="btn btn-sm" id="flt-obs" onclick="setFeedFilter('obs')">Obs</button>
+              <button type="button" class="btn btn-sm" id="flt-report" onclick="setFeedFilter('report')">Rumors</button>
+              <button type="button" class="btn btn-sm" id="flt-update" onclick="setFeedFilter('update')">Beliefs</button>
+              <button type="button" class="btn btn-sm" id="flt-interv" onclick="setFeedFilter('interv')">Tests</button>
+            </div>
+          </div>
+          <div class="feed-list" id="feed-list"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: INSPECTOR RAIL -->
+      <aside class="neon-panel" aria-label="Resident and Claim Inspector">
+        <div class="inspector-tabs" role="tablist">
+          <button type="button" class="inspector-tab is-active" id="tab-btn-resident" onclick="setInspectorTab('resident')">Resident &amp; Why?</button>
+          <button type="button" class="inspector-tab" id="tab-btn-claim" onclick="setInspectorTab('claim')">Claims &amp; Sources</button>
+          <button type="button" class="inspector-tab" id="tab-btn-weird" onclick="setInspectorTab('weird')">"Huh, Weird" Shelf</button>
+        </div>
+
+        <!-- TAB 1: RESIDENT INSPECTOR -->
+        <div class="inspector-body" id="tab-panel-resident">
+          <div>
+            <span class="mono-label">Select Cryptid Resident</span>
+            <div class="roster-chips" id="resident-roster" style="margin-top:var(--space-xs);"></div>
+          </div>
+          <div id="resident-detail-content"></div>
+        </div>
+
+        <!-- TAB 2: CLAIM & PROVENANCE INSPECTOR -->
+        <div class="inspector-body is-hidden" id="tab-panel-claim">
+          <div class="field">
+            <label for="select-claim">Inspect Hypothesis or Observation ID</label>
+            <select id="select-claim" onchange="selectClaim(this.value)"></select>
+          </div>
+          <div id="claim-detail-content"></div>
+        </div>
+
+        <!-- TAB 3: ARCHIVE OF HUH WEIRD -->
+        <div class="inspector-body is-hidden" id="tab-panel-weird">
+          <p style="font-size:0.85rem; color:var(--on-surface-variant);">
+            Unresolved or ambiguous anomalies where competing hypotheses made nearly identical predictions—shelved for future testing rather than marked debunked.
+          </p>
+          <div id="weird-shelf-list" style="display:grid; gap:var(--space-sm); max-height:480px; overflow-y:auto;"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 5. OBSERVATORY MODE: CHARTS, MECHANICS, EXPORT & HONEST SCOPE -->
+    <section class="observatory-deck is-hidden" id="observatory-deck" aria-label="Observatory Analytics and Mechanics">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+        <div>
+          <span class="kicker">Observatory Instrumentation</span>
+          <h2 style="font-size:var(--headline-size);">Trajectories, Mechanics &amp; Reproducibility</h2>
+        </div>
+        <span class="badge is-violet" id="state-hash-badge">State Hash: 00000000</span>
+      </div>
+
+      <div class="obs-grid">
+        <!-- Chart 1: Consensus vs Confidence vs Accuracy -->
+        <div class="neon-panel is-cyan">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+            <h3 style="font-size:var(--subhead-size);">Mushroom Phenomenon: Agreement vs. Truth</h3>
+            <span class="mono-label">Ticks 0–Latest</span>
+          </div>
+          <div class="chart-box">
+            <svg class="chart-svg" id="chart-mush-series" viewBox="0 0 460 200" aria-label="Time series of consensus, confidence, and accuracy"></svg>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-md); margin-top:var(--space-sm); font-family:var(--font-label); font-size:0.72rem; color:var(--on-surface-variant);">
+            <span style="color:var(--data-2);">— Consensus (%)</span>
+            <span style="color:var(--data-1);">— Mean Confidence (%)</span>
+            <span style="color:var(--data-3);">— Hidden Accuracy (%)</span>
+          </div>
+        </div>
+
+        <!-- Chart 2: Mechanics & Epistemic Rules -->
+        <div class="neon-panel is-neutral" style="display:grid; gap:var(--space-sm); align-content:start;">
+          <h3 style="font-size:var(--subhead-size);">Epistemic Engine Rules</h3>
+
+          <div class="toggle-row">
+            <div>
+              <strong style="font-size:0.9rem;">Deduplicate Independent Origins</strong>
+              <p style="font-size:0.8rem; color:var(--on-surface-variant);">
+                When ON, repeated rumors sharing the same origin ID count only once per resident. Turn OFF to observe repetition inflation.
+              </p>
+            </div>
+            <button type="button" class="btn btn-sm is-cyan" id="btn-toggle-dedupe" onclick="toggleDedupe()">ON</button>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong style="font-size:0.9rem;">Social Influence Weight</strong>
+              <p style="font-size:0.8rem; color:var(--on-surface-variant);">
+                Controls how strongly residents weight peer reports relative to direct observations.
+              </p>
+            </div>
+            <select id="select-social-mode" onchange="setSocialMode(this.value)" style="min-height:36px;">
+              <option value="low">Low (0.35×)</option>
+              <option value="balanced" selected>Balanced (0.65×)</option>
+              <option value="high">High Echo (1.15×)</option>
+            </select>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong style="font-size:0.9rem;">Confounder Coupling Rate</strong>
+              <p style="font-size:0.8rem; color:var(--on-surface-variant);">
+                Probability that natural reservoir moisture co-occurs with fountain glow.
+              </p>
+            </div>
+            <select id="select-confound" onchange="setConfoundRate(this.value)" style="min-height:36px;">
+              <option value="0.25">Weak (25%)</option>
+              <option value="0.78" selected>Strong (78%)</option>
+              <option value="0.95">Near-Locked (95%)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Export / Import / Limits -->
+      <div class="obs-grid">
+        <div class="neon-panel is-neutral" style="display:grid; gap:var(--space-sm);">
+          <h3 style="font-size:var(--subhead-size);">Local Export, Full State Restore &amp; Logs</h3>
+          <p style="font-size:0.84rem; color:var(--on-surface-variant);">
+            All simulation state stays local. Export saves complete deterministic state (seed, RNG state, tick, parameters, residents, retained records, version) so an exact run can be resumed or compared.
+          </p>
+          <div class="io-row">
+            <button type="button" class="btn btn-sm is-cyan" onclick="exportFullJson()">Download State JSON</button>
+            <button type="button" class="btn btn-sm" onclick="exportReadableLog()">Download Experiment Log (.txt)</button>
+            <button type="button" class="btn btn-sm is-primary" onclick="toggleJsonRestore()">Import / Inspect JSON</button>
+          </div>
+          <div class="json-drawer is-hidden" id="json-restore-drawer">
+            <label for="textarea-import-json" class="mono-label">Paste Saved Epistemarium State JSON to Resume Exact Tick</label>
+            <textarea id="textarea-import-json" class="json-box" placeholder="Paste exported JSON here or click Load Current State into Box..."></textarea>
+            <div class="io-row">
+              <button type="button" class="btn btn-sm" onclick="fillJsonBoxWithCurrent()">Load Current State into Box</button>
+              <button type="button" class="btn btn-sm is-primary" onclick="importStateFromJson()">Restore State from JSON</button>
+            </div>
+          </div>
+          <div class="status-note" id="io-status-note"></div>
+        </div>
+
+        <div class="neon-panel is-neutral" style="display:grid; gap:var(--space-sm); align-content:start;">
+          <h3 style="font-size:var(--subhead-size);">Honest Scope, History Caps &amp; Omissions</h3>
+          <ul style="margin:0; padding-left:1.1rem; font-size:0.84rem; color:var(--on-surface-variant); display:grid; gap:4px;">
+            <li><strong>Retained Caps (Browser Performance):</strong> Max 140 observations, 180 rumor reports, 200 belief-update logs, 120 time-series points, and 14 trail points per cryptid. Older items rotate out cleanly and are noted in logs.</li>
+            <li><strong>Toy Epistemology Only:</strong> Beliefs update via discrete Bayes-style likelihood ratios over 3 competing hypotheses per phenomenon; this models neither human psychology nor real-world consciousness.</li>
+            <li><strong>Omitted Future-Garden Features:</strong> Deliberate deception, multi-community federation, model misspecification (all hypotheses wrong), source memory decay, and Web Audio sonification are omitted in v0.1 rather than simulated superficially.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>THE EPISTEMARIUM · Design Specification v0.1 · VESTIGIA Department of Questionable Sciences</span>
+      <span>100% local deterministic simulation · Zero external APIs or trackers · Fictional cryptids only</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ============================================================================
+       THE EPISTEMARIUM — Deterministic Epistemic Simulation Engine (v0.1)
+       ============================================================================ */
+    const SIM_VERSION = '0.1.0';
+    const CAPS = {
+      observations: 140,
+      reports: 180,
+      updates: 200,
+      timeline: 150,
+      series: 120,
+      weird: 40,
+      trail: 12
+    };
+
+    /* ----------------------------------------------------------------------------
+       Static World Topology: 6 Locations & Corridors
+       ---------------------------------------------------------------------------- */
+    const LOCATIONS = [
+      {
+        id: 'observatory',
+        name: 'Attic Observatory',
+        short: 'Observatory',
+        x: 150, y: 98,
+        colorToken: 'var(--violet)',
+        desc: `Roof dome & audit desk. Visiting here lets cryptids inspect dome gears and cross-check source provenance.`
+      },
+      {
+        id: 'archive',
+        name: 'Archive of "Huh, Weird"',
+        short: 'Archive',
+        x: 670, y: 98,
+        colorToken: 'var(--secondary)',
+        desc: `Shelves of unresolved anomalies and old field notebooks. Reduces hasty social drift.`
+      },
+      {
+        id: 'fountain',
+        name: 'Neon Fountain',
+        short: 'Fountain',
+        x: 265, y: 255,
+        colorToken: 'var(--secondary)',
+        desc: `Octagonal 1990s mall basin. Mineral glow flickers brightly when reservoir seepage rises.`
+      },
+      {
+        id: 'kiosk',
+        name: 'Rumor Kiosk',
+        short: 'Rumor Kiosk',
+        x: 560, y: 255,
+        colorToken: 'var(--primary)',
+        desc: `Corkboard & flickering neon vending corner. High social transmission rate; ballast hum originates nearby.`
+      },
+      {
+        id: 'garden',
+        name: 'Mushroom Garden',
+        short: 'Mushrooms',
+        x: 155, y: 412,
+        colorToken: 'var(--tertiary)',
+        desc: `Terracotta planter beds along the fountain drain. Prime spot to verify actual mushroom fruiting.`
+      },
+      {
+        id: 'tea',
+        name: 'Comet Tea Counter',
+        short: 'Tea Counter',
+        x: 665, y: 412,
+        colorToken: 'var(--tertiary)',
+        desc: `Late-night espresso boiler & vinyl booths. Cozy rumors circulate freely over lukewarm oolong.`
+      }
+    ];
+
+    const CORRIDORS = [
+      ['observatory', 'fountain'],
+      ['observatory', 'archive'],
+      ['fountain', 'garden'],
+      ['fountain', 'kiosk'],
+      ['fountain', 'tea'],
+      ['archive', 'kiosk'],
+      ['kiosk', 'tea'],
+      ['garden', 'tea']
+    ];
+
+    /* ----------------------------------------------------------------------------
+       Two Independent Phenomena & Competing Hypotheses
+       ---------------------------------------------------------------------------- */
+    const PHENOMENA = {
+      mushrooms: {
+        id: 'mushrooms',
+        name: 'Mushroom Blooms',
+        hypotheses: [
+          { id: 'H_A1', label: 'Fountain Glow', desc: 'Blue mineral glow triggers fungal fruiting.' },
+          { id: 'H_A2', label: 'Sub-Floor Moisture', desc: 'Under-tile reservoir seepage drives blooms.' },
+          { id: 'H_A3', label: 'Midnight Drafts', desc: 'Periodic cool HVAC drafts trigger blooms.' }
+        ]
+      },
+      static: {
+        id: 'static',
+        name: 'Nocturnal Static Hum',
+        hypotheses: [
+          { id: 'H_B1', label: 'Tea Counter Boiler', desc: 'Steam pipe pressure from the espresso boiler hums.' },
+          { id: 'H_B2', label: 'Kiosk Neon Ballast', desc: 'Aging neon transformer at the Rumor Kiosk hums.' },
+          { id: 'H_B3', label: 'Observatory Dome Gears', desc: 'Attic tracking motor resonates down the ducts.' }
+        ]
+      }
+    };
+
+    /* ----------------------------------------------------------------------------
+       Six Fictional Cryptid Residents (Purely Toy Epistemic Profiles)
+       ---------------------------------------------------------------------------- */
+    const CRYPTID_TEMPLATES = [
+      {
+        id: 'pip',
+        name: 'Pip',
+        species: 'Moss-Back Pika',
+        color: 'var(--secondary)',
+        home: 'garden',
+        precision: 0.88,
+        socialWeight: 0.30,
+        chattiness: 0.45,
+        favSites: ['garden', 'fountain', 'observatory'],
+        quirk: `Careful garden forager; checks damp tile before trusting loud rumors.`
+      },
+      {
+        id: 'vesper',
+        name: 'Vesper',
+        species: 'Archive Moth',
+        color: 'var(--violet)',
+        home: 'archive',
+        precision: 0.82,
+        socialWeight: 0.50,
+        chattiness: 0.55,
+        favSites: ['fountain', 'archive', 'observatory'],
+        quirk: `Drawn instinctively to blue neon; writes tidy index cards in the Archive.`
+      },
+      {
+        id: 'bram',
+        name: 'Bram',
+        species: 'Teacup Badger',
+        color: 'var(--tertiary)',
+        home: 'tea',
+        precision: 0.64,
+        socialWeight: 0.72,
+        chattiness: 0.85,
+        favSites: ['tea', 'kiosk', 'fountain'],
+        quirk: `Midnight tea host who repeats colorful kiosk stories at high volume.`
+      },
+      {
+        id: 'luma',
+        name: 'Luma',
+        species: 'Static Axolotl',
+        color: 'var(--primary)',
+        home: 'kiosk',
+        precision: 0.54,
+        socialWeight: 0.68,
+        chattiness: 0.78,
+        favSites: ['kiosk', 'fountain', 'tea'],
+        quirk: `Thrives near buzzing neon; hasty field notes occasionally flip glow & dampness.`
+      },
+      {
+        id: 'tallow',
+        name: 'Tallow',
+        species: 'Clockwork Crow',
+        color: 'var(--tertiary)',
+        home: 'observatory',
+        precision: 0.91,
+        socialWeight: 0.22,
+        chattiness: 0.40,
+        favSites: ['observatory', 'garden', 'kiosk'],
+        quirk: `Brass-monocled auditor who demands independent sightings before shifting confidence.`
+      },
+      {
+        id: 'mochi',
+        name: 'Mochi',
+        species: 'Velvet Possum',
+        color: 'var(--secondary)',
+        home: 'fountain',
+        precision: 0.74,
+        socialWeight: 0.52,
+        chattiness: 0.62,
+        favSites: ['fountain', 'archive', 'garden', 'tea'],
+        quirk: `Collects ambiguous oddities for the "Huh, Weird" shelf without forcing premature verdicts.`
+      }
+    ];
+
+    /* ----------------------------------------------------------------------------
+       Exhibit Presets (Section 10)
+       ---------------------------------------------------------------------------- */
+    const PRESETS = {
+      default: {
+        name: 'Default: After-Hours Mall',
+        seed: 'DOQS-1994',
+        desc: `Balanced exploration, independent-origin deduplication ON, and a confounded fountain where reservoir moisture and neon glow co-occur 78% of the time.`,
+        truth: { mushrooms: 'H_A2', static: 'H_B2' },
+        dedupeOrigins: true,
+        confoundRate: 0.78,
+        socialMode: 'balanced',
+        priors: {
+          mushrooms: { H_A1: 0.36, H_A2: 0.34, H_A3: 0.30 },
+          static: { H_B1: 0.34, H_B2: 0.34, H_B3: 0.32 }
+        },
+        seedEvent: null
+      },
+      teacup: {
+        name: 'The Echoing Teacup',
+        seed: 'TEACUP-01',
+        desc: `One shaky observation near the fountain circulates repeatedly through the Tea Counter and Rumor Kiosk. Deduplication starts OFF so you can watch repetition masquerade as consensus—toggle Deduplication ON in Observatory to break the echo!`,
+        truth: { mushrooms: 'H_A2', static: 'H_B2' },
+        dedupeOrigins: false,
+        confoundRate: 0.78,
+        socialMode: 'high',
+        priors: {
+          mushrooms: { H_A1: 0.40, H_A2: 0.35, H_A3: 0.25 },
+          static: { H_B1: 0.34, H_B2: 0.33, H_B3: 0.33 }
+        },
+        seedEvent: 'echo_teacup'
+      },
+      conspiracy: {
+        name: 'The Fountain Conspiracy',
+        seed: 'CONFOUND-77',
+        desc: `Fountain glow and mushroom blooms correlate 95% of the time because both respond to a hidden Reservoir Surge. Use Controlled Interventions ("Inject Neon Dye" or "Shade Fountain Glow") to separate correlation from cause.`,
+        truth: { mushrooms: 'H_A2', static: 'H_B2' },
+        dedupeOrigins: true,
+        confoundRate: 0.95,
+        socialMode: 'balanced',
+        priors: {
+          mushrooms: { H_A1: 0.56, H_A2: 0.24, H_A3: 0.20 },
+          static: { H_B1: 0.34, H_B2: 0.33, H_B3: 0.33 }
+        },
+        seedEvent: null
+      },
+      lantern: {
+        name: 'The Stubborn Lantern',
+        seed: 'LANTERN-09',
+        desc: `A popular wrong theory (Fountain Glow = H_A1) starts entrenched at high confidence and is shielded by heavy social echo weight. Watch whether careful garden sightings or controlled tests can crack it.`,
+        truth: { mushrooms: 'H_A2', static: 'H_B1' },
+        dedupeOrigins: true,
+        confoundRate: 0.85,
+        socialMode: 'high',
+        priors: {
+          mushrooms: { H_A1: 0.74, H_A2: 0.14, H_A3: 0.12 },
+          static: { H_B1: 0.28, H_B2: 0.42, H_B3: 0.30 }
+        },
+        seedEvent: null
+      },
+      prophet: {
+        name: 'The Accidental Prophet',
+        seed: 'PROPHET-42',
+        desc: `Luma spreads an ungrounded guess ("Observatory Dome Gears" H_B3) that happens by sheer luck to match the hidden static source! Notice how Accuracy rises while Justification stays low until real evidence catches up.`,
+        truth: { mushrooms: 'H_A2', static: 'H_B3' },
+        dedupeOrigins: true,
+        confoundRate: 0.78,
+        socialMode: 'high',
+        priors: {
+          mushrooms: { H_A1: 0.34, H_A2: 0.34, H_A3: 0.32 },
+          static: { H_B1: 0.22, H_B2: 0.22, H_B3: 0.56 }
+        },
+        seedEvent: 'accidental_prophet'
+      },
+      picnic: {
+        name: 'The Great Consensus Picnic',
+        seed: 'PICNIC-99',
+        desc: `High agreement and high confidence are not proof: almost every resident agrees on the wrong cause for both phenomena at the start. Track Consensus (%) vs. Hidden Accuracy (%) in Observatory mode.`,
+        truth: { mushrooms: 'H_A3', static: 'H_B1' },
+        dedupeOrigins: false,
+        confoundRate: 0.88,
+        socialMode: 'high',
+        priors: {
+          mushrooms: { H_A1: 0.76, H_A2: 0.16, H_A3: 0.08 },
+          static: { H_B1: 0.10, H_B2: 0.75, H_B3: 0.15 }
+        },
+        seedEvent: null
+      }
+    };
+
+    /* ----------------------------------------------------------------------------
+       Deterministic PRNG (FNV-1a seed hash + Mulberry32)
+       ---------------------------------------------------------------------------- */
+    function hashString32(str) {
+      let h = 2166136261 >>> 0;
+      const s = String(str || 'DOQS-1994');
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function nextRand(state) {
+      let t = (state.rngState += 0x6D2B79F5) >>> 0;
+      state.rngState = t;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    function randInt(state, max) {
+      return Math.floor(nextRand(state) * max);
+    }
+
+    function pickRand(state, arr) {
+      return arr[randInt(state, arr.length)];
+    }
+
+    /* ----------------------------------------------------------------------------
+       Application State (Sim vs. Observer UI clearly separated)
+       ---------------------------------------------------------------------------- */
+    let sim = null;
+    let ui = {
+      playing: true,
+      speedMs: 900,
+      timerId: null,
+      viewMode: 'field',         // 'field' | 'observatory'
+      showTruth: false,          // Observer-only! Never read inside sim logic
+      reducedMotion: false,
+      inspectorTab: 'resident',  // 'resident' | 'claim' | 'weird'
+      selectedAgentId: 'pip',
+      selectedLocId: null,
+      selectedClaimId: 'H_A1',
+      selectedUpdateId: null,
+      feedFilter: 'all',
+      showJsonDrawer: false
+    };
+
+    function getLocation(id) {
+      return LOCATIONS.find(l => l.id === id) || LOCATIONS[0];
+    }
+
+    function getAgent(id) {
+      return sim.agents.find(a => a.id === id) || sim.agents[0];
+    }
+
+    function getNeighbors(locId) {
+      const out = [];
+      for (const [a, b] of CORRIDORS) {
+        if (a === locId) out.push(b);
+        else if (b === locId) out.push(a);
+      }
+      return out;
+    }
+
+    function createInitialSim(presetKey, customSeed) {
+      const preset = PRESETS[presetKey] || PRESETS.default;
+      const seedStr = (customSeed && customSeed.trim()) ? customSeed.trim() : preset.seed;
+      const initialRng = hashString32(seedStr + '::' + presetKey);
+
+      const state = {
+        version: SIM_VERSION,
+        presetKey: presetKey,
+        seed: seedStr,
+        rngState: initialRng,
+        tick: 0,
+        nextIds: { obs: 1, rep: 1, upd: 1, intv: 1 },
+        config: {
+          truth: { ...preset.truth },
+          dedupeOrigins: preset.dedupeOrigins,
+          confoundRate: preset.confoundRate,
+          socialMode: preset.socialMode
+        },
+        interventions: {
+          glowOverride: null,      // null | 'off' | 'on'
+          moistureOverride: null,  // null | 'high'
+          ballastOverride: null,   // null | 'off'
+          boilerOverride: null     // null | 'off'
+        },
+        world: {
+          reservoirSurge: true,
+          moistureHigh: true,
+          glowOn: true,
+          draftCool: false,
+          mushroomBloom: true,
+          boilerActive: false,
+          ballastActive: true,
+          domeMotor: false,
+          staticHum: true
+        },
+        agents: CRYPTID_TEMPLATES.map((tpl, idx) => {
+          const loc = getLocation(tpl.home);
+          const jitterX = (idx % 2 === 0 ? -16 : 16);
+          const jitterY = (idx < 3 ? -12 : 14);
+          return {
+            id: tpl.id,
+            name: tpl.name,
+            species: tpl.species,
+            color: tpl.color,
+            precision: tpl.precision,
+            socialWeight: tpl.socialWeight,
+            chattiness: tpl.chattiness,
+            favSites: [...tpl.favSites],
+            quirk: tpl.quirk,
+            locId: tpl.home,
+            x: loc.x + jitterX,
+            y: loc.y + jitterY,
+            trail: [{ x: loc.x + jitterX, y: loc.y + jitterY }],
+            statusText: `Arriving at ${loc.short}`,
+            beliefs: {
+              mushrooms: { ...preset.priors.mushrooms },
+              static: { ...preset.priors.static }
+            },
+            seenOrigins: {
+              mushrooms: [],
+              static: []
+            },
+            directSupportCount: {
+              H_A1: 0, H_A2: 0, H_A3: 0,
+              H_B1: 0, H_B2: 0, H_B3: 0
+            },
+            trustedContacts: {},
+            recentObsIds: [],
+            recentUpdateIds: []
+          };
+        }),
+        observations: [],
+        reports: [],
+        updates: [],
+        interventionLog: [],
+        huhWeird: [],
+        timeline: [],
+        series: []
+      };
+
+      // Update world once at tick 0 deterministically
+      updateWorldState(state, true);
+
+      // Special seeded starter stories for specific presets
+      if (preset.seedEvent === 'echo_teacup') {
+        seedEchoingTeacup(state);
+      } else if (preset.seedEvent === 'accidental_prophet') {
+        seedAccidentalProphet(state);
+      }
+
+      recordSeriesPoint(state);
+      return state;
+    }
+
+    function seedEchoingTeacup(state) {
+      // Luma logs one noisy observation at the Fountain attributing blooms to glow
+      const obs = {
+        id: formatId('OBS', state.nextIds.obs++),
+        tick: 0,
+        agentId: 'luma',
+        locId: 'fountain',
+        phenomenon: 'mushrooms',
+        cues: { glowOn: true, moistureHigh: false, draftCool: false },
+        outcome: true,
+        noisy: true,
+        ambiguous: false,
+        likelihoods: { H_A1: 0.85, H_A2: 0.15, H_A3: 0.15 },
+        summary: `Luma reported glowing fountain water with booming mushrooms (noisy mistaking dry tile).`
+      };
+      state.observations.push(obs);
+      const luma = state.agents.find(a => a.id === 'luma');
+      luma.seenOrigins.mushrooms.push(obs.id);
+      luma.recentObsIds.push(obs.id);
+      pushTimeline(state, {
+        tick: 0, type: 'obs', refId: obs.id,
+        text: `${obs.id}: ${obs.summary}`
+      });
+      // Luma tells Bram, setting up the Echoing Teacup chain
+      transmitReport(state, 'luma', 'bram', obs);
+    }
+
+    function seedAccidentalProphet(state) {
+      const obs = {
+        id: formatId('OBS', state.nextIds.obs++),
+        tick: 0,
+        agentId: 'luma',
+        locId: 'kiosk',
+        phenomenon: 'static',
+        cues: { boilerActive: false, ballastActive: false, domeMotor: true },
+        outcome: true,
+        noisy: true,
+        ambiguous: true,
+        likelihoods: { H_B1: 0.45, H_B2: 0.45, H_B3: 0.58 },
+        summary: `Luma guessed "Observatory gears!" while the Kiosk hummed, before checking the dome.`
+      };
+      state.observations.push(obs);
+      const luma = state.agents.find(a => a.id === 'luma');
+      luma.seenOrigins.static.push(obs.id);
+      luma.recentObsIds.push(obs.id);
+      pushTimeline(state, {
+        tick: 0, type: 'obs', refId: obs.id,
+        text: `${obs.id}: ${obs.summary}`
+      });
+    }
+
+    function formatId(prefix, n) {
+      return `${prefix}-${String(n).padStart(4, '0')}`;
+    }
+
+    function pushCapped(arr, item, max) {
+      arr.push(item);
+      if (arr.length > max) arr.splice(0, arr.length - max);
+    }
+
+    function pushTimeline(state, entry) {
+      pushCapped(state.timeline, entry, CAPS.timeline);
+    }
+
+    /* ----------------------------------------------------------------------------
+       World Physics & Hidden Rules
+       ---------------------------------------------------------------------------- */
+    function updateWorldState(state, isInit) {
+      const w = state.world;
+      const intv = state.interventions;
+
+      // Reservoir surge cycles semi-regularly with deterministic noise
+      if (!isInit) {
+        if (nextRand(state) < 0.35) w.reservoirSurge = !w.reservoirSurge;
+        if (nextRand(state) < 0.32) w.draftCool = !w.draftCool;
+        if (nextRand(state) < 0.38) w.boilerActive = !w.boilerActive;
+        if (nextRand(state) < 0.34) w.ballastActive = !w.ballastActive;
+        if (nextRand(state) < 0.30) w.domeMotor = !w.domeMotor;
+      }
+
+      // Moisture & Glow (confounded by reservoirSurge unless overridden!)
+      w.moistureHigh = intv.moistureOverride === 'high' ? true : w.reservoirSurge;
+
+      if (intv.glowOverride === 'off') {
+        w.glowOn = false;
+      } else if (intv.glowOverride === 'on') {
+        w.glowOn = true;
+      } else {
+        // Confounder: glow tracks reservoirSurge with probability confoundRate
+        const matchSurge = nextRand(state) < state.config.confoundRate;
+        w.glowOn = matchSurge ? w.reservoirSurge : !w.reservoirSurge;
+      }
+
+      if (intv.ballastOverride === 'off') w.ballastActive = false;
+      if (intv.boilerOverride === 'off') w.boilerActive = false;
+
+      // Actual Hidden Truth determines outcomes!
+      const mRule = state.config.truth.mushrooms;
+      if (mRule === 'H_A1') w.mushroomBloom = w.glowOn;
+      else if (mRule === 'H_A2') w.mushroomBloom = w.moistureHigh;
+      else w.mushroomBloom = w.draftCool;
+
+      const sRule = state.config.truth.static;
+      if (sRule === 'H_B1') w.staticHum = w.boilerActive;
+      else if (sRule === 'H_B2') w.staticHum = w.ballastActive;
+      else w.staticHum = w.domeMotor;
+    }
+
+    /* ----------------------------------------------------------------------------
+       Cryptid Movement, Direct Observation, Rumor Sharing, and Bayesian Math
+       ---------------------------------------------------------------------------- */
+    function stepSimulation() {
+      sim.tick += 1;
+      updateWorldState(sim, false);
+
+      // 1. Move each cryptid (stay or walk to adjacent corridor)
+      for (const agent of sim.agents) {
+        const moveRoll = nextRand(sim);
+        if (moveRoll < 0.58) {
+          const neighbors = getNeighbors(agent.locId);
+          // Slight affinity for favorite sites
+          let nextLocId = pickRand(sim, neighbors);
+          if (nextRand(sim) < 0.45) {
+            const favNeighbors = neighbors.filter(n => agent.favSites.includes(n));
+            if (favNeighbors.length > 0) nextLocId = pickRand(sim, favNeighbors);
+          }
+          agent.locId = nextLocId;
+        }
+        const loc = getLocation(agent.locId);
+        const angle = nextRand(sim) * Math.PI * 2;
+        const radius = 12 + nextRand(sim) * 18;
+        agent.x = Math.round(loc.x + Math.cos(angle) * radius);
+        agent.y = Math.round(loc.y + Math.sin(angle) * radius);
+        pushCapped(agent.trail, { x: agent.x, y: agent.y }, CAPS.trail);
+      }
+
+      // 2. Make observations based on current room
+      for (const agent of sim.agents) {
+        const obsRoll = nextRand(sim);
+        if (obsRoll < 0.55) {
+          makeObservation(sim, agent);
+        } else {
+          const loc = getLocation(agent.locId);
+          agent.statusText = `Lingering at ${loc.short}`;
+        }
+      }
+
+      // 3. Co-located cryptids share reports!
+      const byLoc = {};
+      for (const agent of sim.agents) {
+        if (!byLoc[agent.locId]) byLoc[agent.locId] = [];
+        byLoc[agent.locId].push(agent);
+      }
+      for (const locId of Object.keys(byLoc)) {
+        const group = byLoc[locId];
+        if (group.length < 2) continue;
+        // Pairwise chance to swap a story
+        for (let i = 0; i < group.length; i++) {
+          const speaker = group[i];
+          if (nextRand(sim) > speaker.chattiness) continue;
+          const listener = group[(i + 1 + randInt(sim, group.length - 1)) % group.length];
+          if (speaker.id === listener.id) continue;
+
+          // Pick a recent observation or received report to pass along
+          const pool = [
+            ...speaker.recentObsIds.slice(-3).map(id => ({ kind: 'obs', id })),
+            ...sim.reports.filter(r => r.toId === speaker.id).slice(-3).map(r => ({ kind: 'rep', rep: r }))
+          ];
+          if (pool.length === 0) continue;
+          const chosen = pickRand(sim, pool);
+          if (chosen.kind === 'obs') {
+            const obs = sim.observations.find(o => o.id === chosen.id);
+            if (obs) transmitReport(sim, speaker.id, listener.id, obs, null);
+          } else {
+            const origObs = sim.observations.find(o => o.id === chosen.rep.originObsId);
+            if (origObs) transmitReport(sim, speaker.id, listener.id, origObs, chosen.rep);
+          }
+        }
+      }
+
+      recordSeriesPoint(sim);
+    }
+
+    function makeObservation(state, agent) {
+      const locId = agent.locId;
+      const w = state.world;
+
+      // Choose phenomenon relevant to location
+      let phenom = 'mushrooms';
+      if (locId === 'kiosk' || locId === 'tea') phenom = 'static';
+      else if (locId === 'archive' || locId === 'observatory') {
+        phenom = nextRand(state) < 0.5 ? 'mushrooms' : 'static';
+      }
+
+      const noisy = nextRand(state) > agent.precision;
+      let cues = {};
+      let outcome = false;
+      let likelihoods = {};
+      let summary = '';
+      let ambiguous = false;
+
+      if (phenom === 'mushrooms') {
+        // What cues are directly visible at this location?
+        const canSeeGlow = (locId === 'fountain' || locId === 'garden' || locId === 'observatory');
+        const canSeeMoisture = (locId === 'garden' || locId === 'fountain' || locId === 'observatory');
+        const canSeeDraft = (locId === 'garden' || locId === 'archive' || locId === 'observatory');
+
+        outcome = noisy ? !w.mushroomBloom : w.mushroomBloom;
+        const obsGlow = canSeeGlow ? (noisy ? !w.glowOn : w.glowOn) : null;
+        const obsMoist = canSeeMoisture ? (noisy ? !w.moistureHigh : w.moistureHigh) : null;
+        const obsDraft = canSeeDraft ? w.draftCool : null;
+
+        cues = { glowOn: obsGlow, moistureHigh: obsMoist, draftCool: obsDraft };
+        likelihoods = {
+          H_A1: obsGlow === null ? 0.50 : (obsGlow === outcome ? 0.84 : 0.16),
+          H_A2: obsMoist === null ? 0.50 : (obsMoist === outcome ? 0.86 : 0.14),
+          H_A3: obsDraft === null ? 0.50 : (obsDraft === outcome ? 0.82 : 0.18)
+        };
+
+        const sortedL = Object.values(likelihoods).slice().sort((a, b) => b - a);
+        ambiguous = Math.abs(sortedL[0] - sortedL[1]) < 0.08;
+
+        const cueText = [
+          obsGlow !== null ? `glow=${obsGlow ? 'ON' : 'OFF'}` : null,
+          obsMoist !== null ? `moisture=${obsMoist ? 'HIGH' : 'LOW'}` : null,
+          obsDraft !== null ? `draft=${obsDraft ? 'COOL' : 'STILL'}` : null
+        ].filter(Boolean).join(', ');
+
+        summary = `${agent.name} checked ${getLocation(locId).short}: blooms=${outcome ? 'YES' : 'NO'} (${cueText || 'partial view'})${noisy ? ' [misread]' : ''}.`;
+      } else {
+        const canSeeBoiler = (locId === 'tea' || locId === 'observatory');
+        const canSeeBallast = (locId === 'kiosk' || locId === 'archive' || locId === 'observatory');
+        const canSeeDome = (locId === 'observatory' || locId === 'archive');
+
+        outcome = noisy ? !w.staticHum : w.staticHum;
+        const obsBoiler = canSeeBoiler ? (noisy ? !w.boilerActive : w.boilerActive) : null;
+        const obsBallast = canSeeBallast ? (noisy ? !w.ballastActive : w.ballastActive) : null;
+        const obsDome = canSeeDome ? w.domeMotor : null;
+
+        cues = { boilerActive: obsBoiler, ballastActive: obsBallast, domeMotor: obsDome };
+        likelihoods = {
+          H_B1: obsBoiler === null ? 0.50 : (obsBoiler === outcome ? 0.84 : 0.16),
+          H_B2: obsBallast === null ? 0.50 : (obsBallast === outcome ? 0.86 : 0.14),
+          H_B3: obsDome === null ? 0.50 : (obsDome === outcome ? 0.84 : 0.16)
+        };
+
+        const sortedL = Object.values(likelihoods).slice().sort((a, b) => b - a);
+        ambiguous = Math.abs(sortedL[0] - sortedL[1]) < 0.08;
+
+        const cueText = [
+          obsBoiler !== null ? `boiler=${obsBoiler ? 'ON' : 'OFF'}` : null,
+          obsBallast !== null ? `ballast=${obsBallast ? 'BUZZ' : 'QUIET'}` : null,
+          obsDome !== null ? `dome=${obsDome ? 'SPIN' : 'PARKED'}` : null
+        ].filter(Boolean).join(', ');
+
+        summary = `${agent.name} listened at ${getLocation(locId).short}: static=${outcome ? 'HUM' : 'QUIET'} (${cueText || 'ambient'})${noisy ? ' [misread]' : ''}.`;
+      }
+
+      const obs = {
+        id: formatId('OBS', state.nextIds.obs++),
+        tick: state.tick,
+        agentId: agent.id,
+        locId,
+        phenomenon: phenom,
+        cues,
+        outcome,
+        noisy,
+        ambiguous,
+        likelihoods,
+        summary
+      };
+
+      pushCapped(state.observations, obs, CAPS.observations);
+      pushCapped(agent.recentObsIds, obs.id, 12);
+      agent.statusText = `Observed ${phenom} at ${getLocation(locId).short}`;
+
+      pushTimeline(state, {
+        tick: state.tick,
+        type: 'obs',
+        refId: obs.id,
+        text: `${obs.id}: ${summary}`
+      });
+
+      if (ambiguous) {
+        pushCapped(state.huhWeird, {
+          obsId: obs.id,
+          tick: state.tick,
+          agentName: agent.name,
+          locName: getLocation(locId).short,
+          phenomenon: phenom,
+          note: `Ambiguous pairing (${summary}) — top hypotheses scored equally plausible.`
+        }, CAPS.weird);
+        pushTimeline(state, {
+          tick: state.tick,
+          type: 'weird',
+          refId: obs.id,
+          text: `Shelved ${obs.id} in Archive of "Huh, Weird" (tie between plausible causes).`
+        });
+      }
+
+      // Direct evidence update
+      if (!agent.seenOrigins[phenom].includes(obs.id)) {
+        agent.seenOrigins[phenom].push(obs.id);
+      }
+      applyBeliefUpdate(state, agent, phenom, 'direct', obs, [agent.id], 1.0);
+
+      // Track non-noisy discriminating support for Justification score
+      if (!noisy && !ambiguous) {
+        let bestH = null;
+        let bestL = -1;
+        for (const [hid, val] of Object.entries(likelihoods)) {
+          if (val > bestL) { bestL = val; bestH = hid; }
+        }
+        if (bestH && bestL > 0.70) {
+          agent.directSupportCount[bestH] = (agent.directSupportCount[bestH] || 0) + 1;
+        }
+      }
+    }
+
+    function transmitReport(state, fromId, toId, originObs, prevReport) {
+      const fromAgent = state.agents.find(a => a.id === fromId);
+      const toAgent = state.agents.find(a => a.id === toId);
+      if (!fromAgent || !toAgent) return;
+
+      const path = prevReport ? [...prevReport.path, toId] : [fromId, toId];
+      // Prevent trivial A -> B -> A ping-pong in same path
+      if (prevReport && prevReport.path.includes(toId)) return;
+
+      const phenom = originObs.phenomenon;
+      const alreadySeen = toAgent.seenOrigins[phenom].includes(originObs.id);
+      const deduped = state.config.dedupeOrigins && alreadySeen;
+
+      const rep = {
+        id: formatId('REP', state.nextIds.rep++),
+        tick: state.tick,
+        fromId,
+        toId,
+        originObsId: originObs.id,
+        originAgentId: originObs.agentId,
+        phenomenon: phenom,
+        path,
+        deduped
+      };
+
+      pushCapped(state.reports, rep, CAPS.reports);
+      toAgent.trustedContacts[fromId] = (toAgent.trustedContacts[fromId] || 0) + 1;
+      fromAgent.statusText = `Told ${toAgent.name} about ${originObs.id}`;
+      toAgent.statusText = `Heard ${originObs.id} from ${fromAgent.name}`;
+
+      if (deduped) {
+        pushTimeline(state, {
+          tick: state.tick,
+          type: 'dup',
+          refId: rep.id,
+          obsId: originObs.id,
+          text: `${rep.id}: ${fromAgent.name} -> ${toAgent.name} repeated ${originObs.id} (same origin counted 0× extra — deduplicated).`
+        });
+        return;
+      }
+
+      if (!alreadySeen) toAgent.seenOrigins[phenom].push(originObs.id);
+
+      pushTimeline(state, {
+        tick: state.tick,
+        type: 'report',
+        refId: rep.id,
+        obsId: originObs.id,
+        text: `${rep.id}: ${fromAgent.name} shared ${originObs.id} with ${toAgent.name} (path: ${path.map(id => id.toUpperCase()).join(' -> ')}).`
+      });
+
+      const modeMult = state.config.socialMode === 'low' ? 0.35 : (state.config.socialMode === 'high' ? 1.15 : 0.65);
+      // Archive slows down rumor pull slightly
+      const locDamp = toAgent.locId === 'archive' ? 0.75 : 1.0;
+      const alpha = Math.min(1.0, Math.max(0.12, toAgent.socialWeight * modeMult * locDamp));
+
+      applyBeliefUpdate(state, toAgent, phenom, alreadySeen ? 'social_repeat' : 'social', originObs, path, alpha, rep.id);
+    }
+
+    function applyBeliefUpdate(state, agent, phenom, triggerType, obs, path, alpha, repId) {
+      const prior = { ...agent.beliefs[phenom] };
+      const rawL = obs.likelihoods;
+      const effL = {};
+      const unnorm = {};
+      let sum = 0;
+
+      for (const hid of Object.keys(prior)) {
+        // Tempered likelihood for social transmission: 1 - alpha + alpha * L
+        const lVal = triggerType === 'direct' ? rawL[hid] : (1 - alpha) * 0.5 + alpha * rawL[hid];
+        effL[hid] = Number(lVal.toFixed(4));
+        const u = Math.max(0.005, prior[hid] * effL[hid]);
+        unnorm[hid] = u;
+        sum += u;
+      }
+
+      const posterior = {};
+      for (const hid of Object.keys(prior)) {
+        posterior[hid] = Number((unnorm[hid] / sum).toFixed(4));
+      }
+      // Normalize rounding drift to exact 1.0000
+      const keys = Object.keys(posterior);
+      const totalRounded = keys.reduce((acc, k) => acc + posterior[k], 0);
+      posterior[keys[0]] = Number((posterior[keys[0]] + (1 - totalRounded)).toFixed(4));
+
+      const oldTop = getTopHypothesis(prior);
+      const newTop = getTopHypothesis(posterior);
+      agent.beliefs[phenom] = posterior;
+
+      const upd = {
+        id: formatId('UPD', state.nextIds.upd++),
+        tick: state.tick,
+        agentId: agent.id,
+        phenomenon: phenom,
+        triggerType,
+        obsId: obs.id,
+        repId: repId || null,
+        path,
+        alpha: Number(alpha.toFixed(2)),
+        ruleText: triggerType === 'direct'
+          ? `Direct Bayes step (α = 1.00) from ${obs.id} at ${getLocation(obs.locId).short}`
+          : triggerType === 'social_repeat'
+            ? `Un-deduplicated repeat rumor ${repId} of ${obs.id} (α = ${alpha.toFixed(2)})`
+            : `Social report ${repId} tracing back to ${obs.id} (α = ${alpha.toFixed(2)})`,
+        oldProbs: prior,
+        likelihoods: effL,
+        newProbs: posterior,
+        mindChanged: oldTop.id !== newTop.id,
+        oldTopId: oldTop.id,
+        newTopId: newTop.id
+      };
+
+      pushCapped(state.updates, upd, CAPS.updates);
+      pushCapped(agent.recentUpdateIds, upd.id, 12);
+
+      if (upd.mindChanged) {
+        pushTimeline(state, {
+          tick: state.tick,
+          type: 'update',
+          refId: upd.id,
+          agentId: agent.id,
+          text: `${agent.name} changed mind on ${phenom}: ${getHypoLabel(phenom, oldTop.id)} -> ${getHypoLabel(phenom, newTop.id)} (via ${obs.id}).`
+        });
+      }
+    }
+
+    function getTopHypothesis(probMap) {
+      let bestId = null;
+      let bestP = -1;
+      for (const [k, v] of Object.entries(probMap)) {
+        if (v > bestP) { bestP = v; bestId = k; }
+      }
+      return { id: bestId, p: bestP };
+    }
+
+    function getHypoLabel(phenom, hid) {
+      const list = PHENOMENA[phenom].hypotheses;
+      const found = list.find(h => h.id === hid);
+      return found ? found.label : hid;
+    }
+
+    /* ----------------------------------------------------------------------------
+       Metrics & Telemetry (Honest Separation of Consensus, Confidence, Accuracy)
+       ---------------------------------------------------------------------------- */
+    function computeMetrics(state) {
+      const mCounts = { H_A1: 0, H_A2: 0, H_A3: 0 };
+      const sCounts = { H_B1: 0, H_B2: 0, H_B3: 0 };
+      let mConfSum = 0;
+      let sConfSum = 0;
+      let mAccurate = 0;
+      let sAccurate = 0;
+      let justifiedAccurate = 0;
+
+      for (const a of state.agents) {
+        const mTop = getTopHypothesis(a.beliefs.mushrooms);
+        const sTop = getTopHypothesis(a.beliefs.static);
+        mCounts[mTop.id]++;
+        sCounts[sTop.id]++;
+        mConfSum += mTop.p;
+        sConfSum += sTop.p;
+        if (mTop.id === state.config.truth.mushrooms) {
+          mAccurate++;
+          if ((a.directSupportCount[mTop.id] || 0) >= 2) justifiedAccurate++;
+        }
+        if (sTop.id === state.config.truth.static) {
+          sAccurate++;
+          if ((a.directSupportCount[sTop.id] || 0) >= 2) justifiedAccurate++;
+        }
+      }
+
+      const n = state.agents.length;
+      const mLeader = getTopHypothesis(mCounts);
+      const sLeader = getTopHypothesis(sCounts);
+
+      return {
+        mConsensusPct: Math.round((mLeader.p / n) * 100),
+        mLeaderId: mLeader.id,
+        sConsensusPct: Math.round((sLeader.p / n) * 100),
+        sLeaderId: sLeader.id,
+        meanConfPct: Math.round(((mConfSum + sConfSum) / (2 * n)) * 100),
+        mAccuracyPct: Math.round((mAccurate / n) * 100),
+        sAccuracyPct: Math.round((sAccurate / n) * 100),
+        overallAccuracyPct: Math.round(((mAccurate + sAccurate) / (2 * n)) * 100),
+        justifiedPct: Math.round((justifiedAccurate / (2 * n)) * 100)
+      };
+    }
+
+    function recordSeriesPoint(state) {
+      const m = computeMetrics(state);
+      pushCapped(state.series, {
+        tick: state.tick,
+        mConsensusPct: m.mConsensusPct,
+        meanConfPct: m.meanConfPct,
+        mAccuracyPct: m.mAccuracyPct
+      }, CAPS.series);
+    }
+
+    function computeStateHash(state) {
+      const summary = JSON.stringify({
+        t: state.tick,
+        r: state.rngState,
+        w: state.world,
+        a: state.agents.map(x => [x.locId, x.x, x.y, x.beliefs]),
+        o: state.observations.length,
+        p: state.reports.length
+      });
+      return hashString32(summary).toString(16).toUpperCase().padStart(8, '0');
+    }
+
+    /* ----------------------------------------------------------------------------
+       Interactive Handlers (Hoisted function declarations!)
+       ---------------------------------------------------------------------------- */
+    function togglePlay() {
+      ui.playing = !ui.playing;
+      syncPlayTimer();
+      renderAll();
+    }
+
+    function stepOnce() {
+      if (ui.playing) {
+        ui.playing = false;
+        syncPlayTimer();
+      }
+      stepSimulation();
+      persistAppState();
+      renderAll();
+    }
+
+    function resetSimulation() {
+      const presetKey = sim ? sim.presetKey : 'default';
+      const seed = sim ? sim.seed : 'DOQS-1994';
+      ui.playing = false;
+      syncPlayTimer();
+      sim = createInitialSim(presetKey, seed);
+      ui.selectedUpdateId = null;
+      persistAppState();
+      renderAll();
+    }
+
+    function setSpeed(val) {
+      ui.speedMs = Number(val) || 900;
+      syncPlayTimer();
+      persistAppState();
+    }
+
+    function selectPreset(presetKey) {
+      const preset = PRESETS[presetKey] || PRESETS.default;
+      const seedInput = document.getElementById('input-seed');
+      if (seedInput) seedInput.value = preset.seed;
+      sim = createInitialSim(presetKey, preset.seed);
+      ui.selectedUpdateId = null;
+      ui.playing = true;
+      syncPlayTimer();
+      persistAppState();
+      renderAll();
+    }
+
+    function applySeedInput() {
+      const seedInput = document.getElementById('input-seed');
+      const newSeed = seedInput ? seedInput.value.trim() : 'DOQS-1994';
+      sim = createInitialSim(sim.presetKey, newSeed || 'DOQS-1994');
+      ui.selectedUpdateId = null;
+      persistAppState();
+      renderAll();
+    }
+
+    function randomizeSeed() {
+      const hex = Math.floor(Math.random() * 9000 + 1000);
+      const newSeed = `MALL-${hex}`;
+      const seedInput = document.getElementById('input-seed');
+      if (seedInput) seedInput.value = newSeed;
+      sim = createInitialSim(sim.presetKey, newSeed);
+      ui.selectedUpdateId = null;
+      persistAppState();
+      renderAll();
+    }
+
+    function setViewMode(mode) {
+      ui.viewMode = mode;
+      persistAppState();
+      renderAll();
+    }
+
+    function toggleTruthReveal() {
+      ui.showTruth = !ui.showTruth;
+      // NOTE: Deliberately never touches sim or sim.rngState!
+      persistAppState();
+      renderAll();
+    }
+
+    function toggleReducedMotion() {
+      ui.reducedMotion = !ui.reducedMotion;
+      document.body.classList.toggle('reduced-motion', ui.reducedMotion);
+      persistAppState();
+      renderAll();
+    }
+
+    function setInspectorTab(tab) {
+      ui.inspectorTab = tab;
+      renderAll();
+    }
+
+    function selectAgent(agentId) {
+      ui.selectedAgentId = agentId;
+      ui.selectedUpdateId = null;
+      ui.inspectorTab = 'resident';
+      renderAll();
+    }
+
+    function selectLocation(locId) {
+      ui.selectedLocId = locId;
+      const here = sim.agents.find(a => a.locId === locId);
+      if (here) ui.selectedAgentId = here.id;
+      renderAll();
+    }
+
+    function selectClaim(claimId) {
+      ui.selectedClaimId = claimId;
+      ui.inspectorTab = 'claim';
+      renderAll();
+    }
+
+    function inspectUpdate(updId) {
+      const upd = sim.updates.find(u => u.id === updId);
+      if (!upd) return;
+      ui.selectedAgentId = upd.agentId;
+      ui.selectedUpdateId = updId;
+      ui.inspectorTab = 'resident';
+      renderAll();
+    }
+
+    function inspectFeedItem(idx) {
+      const filtered = getFilteredTimeline();
+      const item = filtered[idx];
+      if (!item) return;
+      if (item.type === 'update' && item.refId) {
+        inspectUpdate(item.refId);
+      } else if (item.type === 'obs' && item.refId) {
+        ui.selectedClaimId = item.refId;
+        ui.inspectorTab = 'claim';
+        renderAll();
+      } else if ((item.type === 'report' || item.type === 'dup') && item.obsId) {
+        ui.selectedClaimId = item.obsId;
+        ui.inspectorTab = 'claim';
+        renderAll();
+      } else if (item.type === 'weird') {
+        ui.inspectorTab = 'weird';
+        renderAll();
+      }
+    }
+
+    function setFeedFilter(f) {
+      ui.feedFilter = f;
+      renderFeed();
+      const btns = ['all', 'obs', 'report', 'update', 'interv'];
+      for (const k of btns) {
+        const b = document.getElementById(`flt-${k}`);
+        if (b) b.classList.toggle('is-active', k === f);
+      }
+    }
+
+    function applyIntervention(kind) {
+      const intv = sim.interventions;
+      let label = '';
+      if (kind === 'shade_glow') {
+        intv.glowOverride = intv.glowOverride === 'off' ? null : 'off';
+        label = intv.glowOverride === 'off' ? `Shaded Fountain Glow (forced OFF)` : `Removed Fountain Shade`;
+      } else if (kind === 'fake_glow') {
+        intv.glowOverride = intv.glowOverride === 'on' ? null : 'on';
+        label = intv.glowOverride === 'on' ? `Injected Neon Dye (Glow forced ON)` : `Cleared Neon Dye`;
+      } else if (kind === 'mist_beds') {
+        intv.moistureOverride = intv.moistureOverride === 'high' ? null : 'high';
+        label = intv.moistureOverride === 'high' ? `Misted Mushroom Beds (Moisture forced HIGH)` : `Stopped Bed Misting`;
+      } else if (kind === 'shield_ballast') {
+        intv.ballastOverride = intv.ballastOverride === 'off' ? null : 'off';
+        label = intv.ballastOverride === 'off' ? `Shielded Kiosk Ballast (forced QUIET)` : `Unshielded Kiosk Ballast`;
+      } else if (kind === 'bypass_boiler') {
+        intv.boilerOverride = intv.boilerOverride === 'off' ? null : 'off';
+        label = intv.boilerOverride === 'off' ? `Bypassed Tea Boiler (forced OFF)` : `Re-engaged Tea Boiler`;
+      } else {
+        intv.glowOverride = null;
+        intv.moistureOverride = null;
+        intv.ballastOverride = null;
+        intv.boilerOverride = null;
+        label = `Reset all controlled interventions to natural mall couplings`;
+      }
+
+      updateWorldState(sim, true);
+      const id = formatId('INT', sim.nextIds.intv++);
+      pushCapped(sim.interventionLog, { id, tick: sim.tick, kind, label }, 50);
+      pushTimeline(sim, { tick: sim.tick, type: 'interv', refId: id, text: `${id}: ${label}` });
+      persistAppState();
+      renderAll();
+    }
+
+    function toggleDedupe() {
+      sim.config.dedupeOrigins = !sim.config.dedupeOrigins;
+      pushTimeline(sim, {
+        tick: sim.tick,
+        type: 'interv',
+        text: `Rule change: Independent-origin deduplication set to ${sim.config.dedupeOrigins ? 'ON' : 'OFF'}.`
+      });
+      persistAppState();
+      renderAll();
+    }
+
+    function setSocialMode(val) {
+      sim.config.socialMode = val;
+      persistAppState();
+      renderAll();
+    }
+
+    function setConfoundRate(val) {
+      sim.config.confoundRate = Number(val) || 0.78;
+      persistAppState();
+      renderAll();
+    }
+
+    function toggleJsonRestore() {
+      ui.showJsonDrawer = !ui.showJsonDrawer;
+      const el = document.getElementById('json-restore-drawer');
+      if (el) el.classList.toggle('is-hidden', !ui.showJsonDrawer);
+    }
+
+    function fillJsonBoxWithCurrent() {
+      const box = document.getElementById('textarea-import-json');
+      if (box) box.value = JSON.stringify(sim, null, 2);
+      setIoNote(`Loaded current state at tick ${sim.tick} into editor.`);
+    }
+
+    function importStateFromJson() {
+      const box = document.getElementById('textarea-import-json');
+      if (!box || !box.value.trim()) {
+        setIoNote(`Paste exported Epistemarium JSON first.`, true);
+        return;
+      }
+      try {
+        const parsed = JSON.parse(box.value);
+        if (!parsed || typeof parsed.tick !== 'number' || !Array.isArray(parsed.agents) || !parsed.world) {
+          setIoNote(`Invalid state JSON: missing tick, world, or agents.`, true);
+          return;
+        }
+        sim = parsed;
+        ui.playing = false;
+        syncPlayTimer();
+        const seedInput = document.getElementById('input-seed');
+        if (seedInput) seedInput.value = sim.seed;
+        const presetSel = document.getElementById('select-preset');
+        if (presetSel && PRESETS[sim.presetKey]) presetSel.value = sim.presetKey;
+        persistAppState();
+        renderAll();
+        setIoNote(`Restored exact state at tick ${sim.tick} (hash ${computeStateHash(sim)}).`);
+      } catch (err) {
+        setIoNote(`JSON parse failed: ${err.message}`, true);
+      }
+    }
+
+    function exportFullJson() {
+      const jsonStr = JSON.stringify(sim, null, 2);
+      const fname = `epistemarium_${sim.seed}_t${sim.tick}.json`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: jsonStr,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: fname
+        });
+        setIoNote(`Exported full deterministic state (${fname}).`);
+      } else {
+        fillJsonBoxWithCurrent();
+        if (!ui.showJsonDrawer) toggleJsonRestore();
+        setIoNote(`State JSON placed in box below for copying.`);
+      }
+    }
+
+    function exportReadableLog() {
+      const m = computeMetrics(sim);
+      const lines = [
+        `THE EPISTEMARIUM — Experiment Log (v${SIM_VERSION})`,
+        `Preset: ${PRESETS[sim.presetKey]?.name || sim.presetKey}`,
+        `Seed: ${sim.seed} | Tick: ${sim.tick} | State Hash: ${computeStateHash(sim)}`,
+        `Deduplicate Origins: ${sim.config.dedupeOrigins} | Confounder Rate: ${sim.config.confoundRate} | Social Mode: ${sim.config.socialMode}`,
+        `Mushroom Consensus: ${m.mConsensusPct}% (${getHypoLabel('mushrooms', m.mLeaderId)})`,
+        `Static Consensus: ${m.sConsensusPct}% (${getHypoLabel('static', m.sLeaderId)})`,
+        `Caps Applied: obs<=${CAPS.observations}, reports<=${CAPS.reports}, updates<=${CAPS.updates}, timeline<=${CAPS.timeline}`,
+        ``,
+        `--- INTERVENTIONS ---`,
+        ...(sim.interventionLog.length ? sim.interventionLog.map(i => `[T${i.tick}] ${i.id}: ${i.label}`) : ['(none)']),
+        ``,
+        `--- RETAINED TIMELINE ---`,
+        ...sim.timeline.map(t => `[T${t.tick}] (${t.type.toUpperCase()}) ${t.text}`)
+      ];
+      const fname = `epistemarium_log_${sim.seed}_t${sim.tick}.txt`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines.join('\n'),
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: fname
+        });
+        setIoNote(`Exported experiment log (${fname}).`);
+      } else {
+        setIoNote(`Experiment log ready (${lines.length} lines).`);
+      }
+    }
+
+    function setIoNote(msg, isErr) {
+      const el = document.getElementById('io-status-note');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle('is-error', Boolean(isErr));
+    }
+
+    /* ----------------------------------------------------------------------------
+       Render Pipeline
+       ---------------------------------------------------------------------------- */
+    function renderAll() {
+      if (!sim) return;
+      renderHeaderAndControls();
+      renderTruthPanel();
+      renderKpis();
+      renderMap();
+      renderInterventions();
+      renderFeed();
+      renderInspector();
+      renderObservatory();
+    }
+
+    function renderHeaderAndControls() {
+      const bSeed = document.getElementById('badge-seed');
+      if (bSeed) bSeed.textContent = `Seed: ${sim.seed}`;
+      const bTick = document.getElementById('badge-tick');
+      if (bTick) bTick.textContent = `Tick: ${String(sim.tick).padStart(4, '0')}`;
+
+      const btnPlay = document.getElementById('btn-play-pause');
+      if (btnPlay) {
+        btnPlay.textContent = ui.playing ? 'Pause' : 'Play';
+        btnPlay.classList.toggle('is-active', ui.playing);
+      }
+
+      const btnField = document.getElementById('btn-view-field');
+      const btnObs = document.getElementById('btn-view-obs');
+      if (btnField) btnField.classList.toggle('is-active', ui.viewMode === 'field');
+      if (btnObs) btnObs.classList.toggle('is-active', ui.viewMode === 'observatory');
+
+      const obsDeck = document.getElementById('observatory-deck');
+      if (obsDeck) obsDeck.classList.toggle('is-hidden', ui.viewMode !== 'observatory');
+
+      const btnTruth = document.getElementById('btn-truth-toggle');
+      if (btnTruth) {
+        btnTruth.textContent = ui.showTruth ? 'Hide World Truth' : 'Reveal World Truth';
+        btnTruth.classList.toggle('is-active', ui.showTruth);
+        btnTruth.setAttribute('aria-pressed', String(ui.showTruth));
+      }
+
+      const btnMotion = document.getElementById('btn-motion-toggle');
+      if (btnMotion) {
+        btnMotion.textContent = ui.reducedMotion ? 'Motion: Reduced' : 'Motion: Full';
+        btnMotion.classList.toggle('is-active', ui.reducedMotion);
+        btnMotion.setAttribute('aria-pressed', String(ui.reducedMotion));
+      }
+
+      const presetDesc = document.getElementById('preset-description');
+      const preset = PRESETS[sim.presetKey];
+      if (presetDesc && preset) {
+        presetDesc.innerHTML = `<strong>${escapeHtml(preset.name)}.</strong> ${escapeHtml(preset.desc)}`;
+      }
+    }
+
+    function renderTruthPanel() {
+      const panel = document.getElementById('truth-reveal-panel');
+      if (!panel) return;
+      panel.classList.toggle('is-hidden', !ui.showTruth);
+      if (!ui.showTruth) return;
+
+      const mTrue = sim.config.truth.mushrooms;
+      const sTrue = sim.config.truth.static;
+      const mHypo = PHENOMENA.mushrooms.hypotheses.find(h => h.id === mTrue);
+      const sHypo = PHENOMENA.static.hypotheses.find(h => h.id === sTrue);
+
+      const coup = document.getElementById('truth-coupling-status');
+      if (coup) {
+        const activeIntv = Object.values(sim.interventions).some(v => v !== null);
+        coup.textContent = activeIntv
+          ? `Confounder Coupling: INTERVENED`
+          : `Confounder Coupling: Natural (${Math.round(sim.config.confoundRate * 100)}%)`;
+      }
+
+      const grid = document.getElementById('truth-details-grid');
+      if (grid) {
+        const w = sim.world;
+        grid.innerHTML = `
+          <div style="background:var(--surface-container-low); padding:var(--space-sm); border-radius:var(--rounded); border:1px solid var(--outline-variant);">
+            <div class="mono-label">True Rule A · Mushroom Blooms</div>
+            <div style="margin-top:4px; font-weight:600; color:var(--secondary);">${escapeHtml(mHypo.id)}: ${escapeHtml(mHypo.label)}</div>
+            <p style="font-size:0.84rem; color:var(--on-surface-variant); margin-top:4px;">${escapeHtml(mHypo.desc)} Current world: surge=${w.reservoirSurge ? 'HIGH' : 'LOW'}, glow=${w.glowOn ? 'ON' : 'OFF'}, moisture=${w.moistureHigh ? 'HIGH' : 'LOW'}, bloom=${w.mushroomBloom ? 'YES' : 'NO'}.</p>
+          </div>
+          <div style="background:var(--surface-container-low); padding:var(--space-sm); border-radius:var(--rounded); border:1px solid var(--outline-variant);">
+            <div class="mono-label">True Rule B · Static Hum</div>
+            <div style="margin-top:4px; font-weight:600; color:var(--primary);">${escapeHtml(sHypo.id)}: ${escapeHtml(sHypo.label)}</div>
+            <p style="font-size:0.84rem; color:var(--on-surface-variant); margin-top:4px;">${escapeHtml(sHypo.desc)} Current world: boiler=${w.boilerActive ? 'ON' : 'OFF'}, ballast=${w.ballastActive ? 'BUZZ' : 'QUIET'}, dome=${w.domeMotor ? 'SPIN' : 'PARKED'}, hum=${w.staticHum ? 'YES' : 'NO'}.</p>
+          </div>
+        `;
+      }
+    }
+
+    function renderKpis() {
+      const m = computeMetrics(sim);
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+
+      setTxt('kpi-mush-consensus', `${m.mConsensusPct}%`);
+      setTxt('kpi-mush-leader', `Leading: ${getHypoLabel('mushrooms', m.mLeaderId)}`);
+      setTxt('kpi-stat-consensus', `${m.sConsensusPct}%`);
+      setTxt('kpi-stat-leader', `Leading: ${getHypoLabel('static', m.sLeaderId)}`);
+      setTxt('kpi-mean-conf', `${m.meanConfPct}%`);
+      setTxt('kpi-dedupe-indicator', `Deduplication: ${sim.config.dedupeOrigins ? 'ON' : 'OFF (Repetition Inflates!)'}`);
+
+      if (ui.showTruth || ui.viewMode === 'observatory') {
+        setTxt('kpi-accuracy-val', `${m.overallAccuracyPct}% true`);
+        setTxt('kpi-accuracy-sub', `Justified (>=2 direct tests): ${m.justifiedPct}%`);
+      } else {
+        setTxt('kpi-accuracy-val', 'Spoiler Hidden');
+        setTxt('kpi-accuracy-sub', 'Opt in via World Truth or Observatory');
+      }
+
+      setTxt('kpi-records-count', `${sim.observations.length} / ${sim.reports.length}`);
+      setTxt('kpi-weird-count', `${sim.huhWeird.length} in Archive of "Huh, Weird"`);
+    }
+
+    function renderMap() {
+      const w = sim.world;
+      const env = document.getElementById('map-env-summary');
+      if (env) {
+        const baseEnv = `Fountain Glow: ${w.glowOn ? 'ON' : 'OFF'} · Blooms: ${w.mushroomBloom ? 'ACTIVE' : 'DORMANT'} · Static Hum: ${w.staticHum ? 'BUZZING' : 'QUIET'}`;
+        if (ui.selectedLocId) {
+          const selLoc = getLocation(ui.selectedLocId);
+          env.textContent = `${selLoc.name} — ${selLoc.desc} (${baseEnv})`;
+        } else {
+          env.textContent = baseEnv;
+        }
+      }
+
+      // 1. Corridors
+      const gCorr = document.getElementById('layer-corridors');
+      if (gCorr) {
+        gCorr.innerHTML = CORRIDORS.map(([aId, bId]) => {
+          const a = getLocation(aId);
+          const b = getLocation(bId);
+          return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--outline-variant)" stroke-width="2" stroke-dasharray="6 5" opacity="0.85"/>`;
+        }).join('');
+      }
+
+      // 2. Locations with live environmental props
+      const gLoc = document.getElementById('layer-locations');
+      if (gLoc) {
+        gLoc.innerHTML = LOCATIONS.map(loc => {
+          const isSel = ui.selectedLocId === loc.id;
+          let extra = '';
+          if (loc.id === 'fountain') {
+            if (w.glowOn) {
+              extra += `<circle cx="${loc.x}" cy="${loc.y}" r="38" fill="color-mix(in srgb, var(--secondary) 18%, transparent)" filter="url(#neon-blur)"/>`;
+            }
+            if (w.moistureHigh) {
+              extra += `<circle cx="${loc.x}" cy="${loc.y}" r="30" fill="none" stroke="var(--tertiary)" stroke-width="1.2" stroke-dasharray="3 4"/>`;
+            }
+            extra += `<polygon points="${loc.x},${loc.y-20} ${loc.x+18},${loc.y-7} ${loc.x+12},${loc.y+16} ${loc.x-12},${loc.y+16} ${loc.x-18},${loc.y-7}" fill="var(--surface-container-high)" stroke="${w.glowOn ? 'var(--secondary)' : 'var(--outline)'}" stroke-width="2"/>`;
+          } else if (loc.id === 'garden') {
+            const capColor = w.mushroomBloom ? 'var(--tertiary)' : 'var(--outline)';
+            extra += `
+              <rect x="${loc.x-26}" y="${loc.y-18}" width="52" height="36" rx="4" fill="var(--surface-container-high)" stroke="${capColor}" stroke-width="1.8"/>
+              <path d="M ${loc.x-14} ${loc.y+6} C ${loc.x-14} ${loc.y-6}, ${loc.x-2} ${loc.y-6}, ${loc.x-2} ${loc.y+6} Z" fill="${capColor}"/>
+              <path d="M ${loc.x+2} ${loc.y+8} C ${loc.x+2} ${loc.y-8}, ${loc.x+16} ${loc.y-8}, ${loc.x+16} ${loc.y+8} Z" fill="${w.mushroomBloom ? 'var(--primary)' : 'var(--outline)'}"/>
+            `;
+          } else if (loc.id === 'kiosk') {
+            const kCol = w.staticHum ? 'var(--primary)' : 'var(--outline)';
+            extra += `
+              <rect x="${loc.x-24}" y="${loc.y-20}" width="48" height="40" rx="3" fill="var(--surface-container-high)" stroke="${kCol}" stroke-width="2"/>
+              <line x1="${loc.x-20}" y1="${loc.y-8}" x2="${loc.x+20}" y2="${loc.y-8}" stroke="var(--primary)" stroke-width="2"/>
+              ${w.staticHum ? `<path d="M ${loc.x+28} ${loc.y-10} Q ${loc.x+35} ${loc.y} ${loc.x+28} ${loc.y+10}" fill="none" stroke="var(--primary)" stroke-width="1.5"/>` : ''}
+            `;
+          } else if (loc.id === 'tea') {
+            extra += `
+              <rect x="${loc.x-24}" y="${loc.y-18}" width="48" height="36" rx="4" fill="var(--surface-container-high)" stroke="var(--tertiary)" stroke-width="1.8"/>
+              <path d="M ${loc.x-10} ${loc.y-4} L ${loc.x+10} ${loc.y-4} L ${loc.x+7} ${loc.y+9} L ${loc.x-7} ${loc.y+9} Z" fill="none" stroke="var(--tertiary)" stroke-width="1.8"/>
+              <path d="M ${loc.x-4} ${loc.y-11} Q ${loc.x-2} ${loc.y-15} ${loc.x} ${loc.y-11}" fill="none" stroke="var(--on-surface-variant)" stroke-width="1.3"/>
+            `;
+          } else if (loc.id === 'archive') {
+            extra += `
+              <rect x="${loc.x-25}" y="${loc.y-20}" width="50" height="40" rx="2" fill="var(--surface-container-high)" stroke="var(--secondary)" stroke-width="1.6"/>
+              <line x1="${loc.x-16}" y1="${loc.y-8}" x2="${loc.x+16}" y2="${loc.y-8}" stroke="var(--secondary)" stroke-width="1.4"/>
+              <line x1="${loc.x-16}" y1="${loc.y+2}" x2="${loc.x+16}" y2="${loc.y+2}" stroke="var(--violet)" stroke-width="1.4"/>
+              <line x1="${loc.x-16}" y1="${loc.y+12}" x2="${loc.x+16}" y2="${loc.y+12}" stroke="var(--secondary)" stroke-width="1.4"/>
+            `;
+          } else if (loc.id === 'observatory') {
+            extra += `
+              <circle cx="${loc.x}" cy="${loc.y}" r="24" fill="var(--surface-container-high)" stroke="var(--violet)" stroke-width="1.8"/>
+              <line x1="${loc.x}" y1="${loc.y}" x2="${loc.x+18}" y2="${loc.y-16}" stroke="var(--tertiary)" stroke-width="2.2"/>
+              <circle cx="${loc.x}" cy="${loc.y}" r="5" fill="var(--violet)"/>
+            `;
+          }
+
+          return `
+            <g class="loc-node ${isSel ? 'is-selected' : ''}" tabindex="0" role="button" aria-label="${escapeHtml(loc.name)}"
+               onclick="selectLocation('${loc.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectLocation('${loc.id}');}">
+              <circle class="loc-ring" cx="${loc.x}" cy="${loc.y}" r="42" fill="color-mix(in srgb, var(--surface-container) 70%, transparent)" stroke="${loc.colorToken}" stroke-width="${isSel ? 2.5 : 1.2}" opacity="0.9"/>
+              ${extra}
+              <text x="${loc.x}" y="${loc.y + 56}" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11" font-weight="700" letter-spacing="0.06em">${escapeHtml(loc.short.toUpperCase())}</text>
+            </g>
+          `;
+        }).join('');
+      }
+
+      // 3. Cryptid trails
+      const gTrails = document.getElementById('layer-trails');
+      if (gTrails) {
+        gTrails.innerHTML = sim.agents.map(a => {
+          if (a.trail.length < 2) return '';
+          const pts = a.trail.map(p => `${p.x},${p.y}`).join(' ');
+          return `<polyline points="${pts}" fill="none" stroke="${a.color}" stroke-width="1.6" stroke-dasharray="2 3" opacity="${a.id === ui.selectedAgentId ? 0.8 : 0.35}"/>`;
+        }).join('');
+      }
+
+      // 4. Recent rumor transmission arcs (last 3 ticks)
+      const gPings = document.getElementById('layer-pings');
+      if (gPings) {
+        const recentReps = sim.reports.filter(r => sim.tick - r.tick <= 2).slice(-6);
+        gPings.innerHTML = recentReps.map(r => {
+          const from = getAgent(r.fromId);
+          const to = getAgent(r.toId);
+          const strokeCol = r.deduped ? 'var(--outline)' : 'var(--violet)';
+          return `<line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="${strokeCol}" stroke-width="2" stroke-dasharray="4 3" opacity="0.85"/>`;
+        }).join('');
+      }
+
+      // 5. Hand-drawn SVG Cryptid Sprites
+      const gCryptids = document.getElementById('layer-cryptids');
+      if (gCryptids) {
+        gCryptids.innerHTML = sim.agents.map(a => {
+          const isSel = a.id === ui.selectedAgentId;
+          const sprite = drawCryptidSprite(a.id, a.color);
+          return `
+            <g class="cryptid-node ${isSel ? 'is-selected' : ''}" transform="translate(${a.x}, ${a.y})" tabindex="0" role="button" aria-label="${escapeHtml(a.name)}, ${escapeHtml(a.species)}"
+               onclick="selectAgent('${a.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectAgent('${a.id}');}">
+              <circle class="cryptid-halo" cx="0" cy="0" r="22" fill="color-mix(in srgb, ${a.color} 12%, transparent)" stroke="${a.color}" stroke-width="${isSel ? 2.4 : 1}" opacity="${isSel ? 0.95 : 0.35}"/>
+              ${sprite}
+              <rect x="-24" y="15" width="48" height="15" rx="2" fill="var(--background)" stroke="${isSel ? a.color : 'var(--outline-variant)'}" stroke-width="1"/>
+              <text x="0" y="26" text-anchor="middle" fill="${isSel ? a.color : 'var(--on-surface)'}" font-family="var(--font-label)" font-size="10" font-weight="700">${escapeHtml(a.name.toUpperCase())}</text>
+            </g>
+          `;
+        }).join('');
+      }
+    }
+
+    function drawCryptidSprite(id, color) {
+      if (id === 'pip') {
+        // Moss-back pika: round ears + leaf tuft
+        return `
+          <circle cx="-7" cy="-9" r="5" fill="var(--surface-container-high)" stroke="${color}" stroke-width="1.8"/>
+          <circle cx="7" cy="-9" r="5" fill="var(--surface-container-high)" stroke="${color}" stroke-width="1.8"/>
+          <circle cx="0" cy="0" r="11" fill="var(--surface-container)" stroke="${color}" stroke-width="2"/>
+          <circle cx="-4" cy="-1" r="1.7" fill="var(--on-surface)"/>
+          <circle cx="4" cy="-1" r="1.7" fill="var(--on-surface)"/>
+          <path d="M -2 -11 Q 0 -18 5 -14" fill="none" stroke="var(--positive)" stroke-width="2"/>
+        `;
+      }
+      if (id === 'vesper') {
+        // Archive moth: feathered antennae & wing arcs
+        return `
+          <path d="M -13 2 Q -8 -10 0 -2 Q 8 -10 13 2 Q 7 11 0 7 Q -7 11 -13 2 Z" fill="var(--surface-container)" stroke="${color}" stroke-width="2"/>
+          <path d="M -3 -7 L -8 -14 M 3 -7 L 8 -14" stroke="${color}" stroke-width="1.6"/>
+          <circle cx="-3" cy="-1" r="1.6" fill="var(--tertiary)"/>
+          <circle cx="3" cy="-1" r="1.6" fill="var(--tertiary)"/>
+        `;
+      }
+      if (id === 'bram') {
+        // Teacup badger: snout + tiny mug crown
+        return `
+          <rect x="-10" y="-8" width="20" height="18" rx="7" fill="var(--surface-container)" stroke="${color}" stroke-width="2"/>
+          <line x1="-5" y1="-8" x2="-5" y2="8" stroke="var(--on-surface)" stroke-width="1.4" opacity="0.6"/>
+          <line x1="5" y1="-8" x2="5" y2="8" stroke="var(--on-surface)" stroke-width="1.4" opacity="0.6"/>
+          <circle cx="-3" cy="0" r="1.7" fill="var(--on-surface)"/>
+          <circle cx="3" cy="0" r="1.7" fill="var(--on-surface)"/>
+          <rect x="-4" y="-14" width="8" height="6" fill="var(--tertiary)" rx="1"/>
+        `;
+      }
+      if (id === 'luma') {
+        // Static axolotl: gill plumes
+        return `
+          <path d="M -10 -4 L -16 -8 M -10 0 L -17 0 M -10 4 L -16 7" stroke="${color}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M 10 -4 L 16 -8 M 10 0 L 17 0 M 10 4 L 16 7" stroke="${color}" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="0" cy="0" rx="11" ry="9" fill="var(--surface-container)" stroke="${color}" stroke-width="2"/>
+          <circle cx="-4" cy="-1" r="1.7" fill="var(--secondary)"/>
+          <circle cx="4" cy="-1" r="1.7" fill="var(--secondary)"/>
+        `;
+      }
+      if (id === 'tallow') {
+        // Clockwork crow: pointed beak + monocle
+        return `
+          <circle cx="0" cy="0" r="10" fill="var(--surface-container)" stroke="${color}" stroke-width="2"/>
+          <polygon points="8,-2 17,1 8,4" fill="${color}"/>
+          <circle cx="3" cy="-2" r="3.6" fill="none" stroke="var(--secondary)" stroke-width="1.6"/>
+          <circle cx="-4" cy="-2" r="1.6" fill="var(--on-surface)"/>
+        `;
+      }
+      // Mochi: velvet possum
+      return `
+        <polygon points="-10,-4 -13,-14 -3,-9" fill="var(--surface-container)" stroke="${color}" stroke-width="1.8"/>
+        <polygon points="10,-4 13,-14 3,-9" fill="var(--surface-container)" stroke="${color}" stroke-width="1.8"/>
+        <circle cx="0" cy="1" r="10" fill="var(--surface-container)" stroke="${color}" stroke-width="2"/>
+        <circle cx="-3.5" cy="0" r="1.7" fill="var(--primary)"/>
+        <circle cx="3.5" cy="0" r="1.7" fill="var(--primary)"/>
+        <circle cx="0" cy="4" r="1.8" fill="var(--primary)"/>
+      `;
+    }
+
+    function renderInterventions() {
+      const intv = sim.interventions;
+      const setAct = (id, on) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('is-active', Boolean(on));
+      };
+      setAct('int-shade-glow', intv.glowOverride === 'off');
+      setAct('int-fake-glow', intv.glowOverride === 'on');
+      setAct('int-mist-beds', intv.moistureOverride === 'high');
+      setAct('int-shield-ballast', intv.ballastOverride === 'off');
+      setAct('int-bypass-boiler', intv.boilerOverride === 'off');
+    }
+
+    function getFilteredTimeline() {
+      const list = sim.timeline.slice().reverse();
+      if (ui.feedFilter === 'all') return list;
+      if (ui.feedFilter === 'report') return list.filter(x => x.type === 'report' || x.type === 'dup');
+      return list.filter(x => x.type === ui.feedFilter);
+    }
+
+    function renderFeed() {
+      const capEl = document.getElementById('feed-cap-note');
+      if (capEl) capEl.textContent = `Showing latest ${sim.timeline.length} (cap ${CAPS.timeline})`;
+
+      const listEl = document.getElementById('feed-list');
+      if (!listEl) return;
+      const items = getFilteredTimeline();
+      if (items.length === 0) {
+        listEl.innerHTML = `<div style="padding:var(--space-md); color:var(--on-surface-variant);">No events in this filter yet. Step or run the simulation to gather observations.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((item, idx) => {
+        const tag = item.type === 'obs' ? 'OBS'
+          : item.type === 'report' ? 'RUMOR'
+          : item.type === 'dup' ? 'DEDUP'
+          : item.type === 'update' ? 'SHIFT'
+          : item.type === 'weird' ? 'WEIRD'
+          : 'TEST';
+        return `
+          <button type="button" class="feed-item type-${item.type}" onclick="inspectFeedItem(${idx})">
+            <span class="feed-tick">T${String(item.tick).padStart(3, '0')}</span>
+            <span>${escapeHtml(item.text)}</span>
+            <span class="badge">${tag}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderInspector() {
+      const tabs = ['resident', 'claim', 'weird'];
+      for (const t of tabs) {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const pan = document.getElementById(`tab-panel-${t}`);
+        if (btn) btn.classList.toggle('is-active', ui.inspectorTab === t);
+        if (pan) pan.classList.toggle('is-hidden', ui.inspectorTab !== t);
+      }
+
+      if (ui.inspectorTab === 'resident') renderResidentInspector();
+      else if (ui.inspectorTab === 'claim') renderClaimInspector();
+      else renderWeirdShelf();
+    }
+
+    function renderResidentInspector() {
+      const rosterEl = document.getElementById('resident-roster');
+      if (rosterEl) {
+        rosterEl.innerHTML = sim.agents.map(a => `
+          <button type="button" class="chip-btn ${a.id === ui.selectedAgentId ? 'is-active' : ''}" onclick="selectAgent('${a.id}')">
+            ${escapeHtml(a.name)}
+          </button>
+        `).join('');
+      }
+
+      const detailEl = document.getElementById('resident-detail-content');
+      if (!detailEl) return;
+      const a = getAgent(ui.selectedAgentId);
+      const loc = getLocation(a.locId);
+
+      // Build hypothesis bars for both phenomena
+      const renderPhenomBars = (phenomKey, colorClass) => {
+        const pDef = PHENOMENA[phenomKey];
+        return pDef.hypotheses.map(h => {
+          const pct = Math.round((a.beliefs[phenomKey][h.id] || 0) * 100);
+          return `
+            <div class="hypo-row">
+              <div class="hypo-meta">
+                <span><strong>${escapeHtml(h.id)}</strong> · ${escapeHtml(h.label)}</span>
+                <span class="mono-value">${pct}%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill ${colorClass}" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      // Latest or selected update for Why? explanation
+      const agentUpdates = sim.updates.filter(u => u.agentId === a.id);
+      const targetUpd = (ui.selectedUpdateId && sim.updates.find(u => u.id === ui.selectedUpdateId && u.agentId === a.id))
+        || agentUpdates[agentUpdates.length - 1]
+        || null;
+
+      let whyHtml = '';
+      if (targetUpd) {
+        const hList = PHENOMENA[targetUpd.phenomenon].hypotheses;
+        const rows = hList.map(h => `
+          <tr>
+            <td>${escapeHtml(h.id)} · ${escapeHtml(h.label)}</td>
+            <td>${(targetUpd.oldProbs[h.id] * 100).toFixed(1)}%</td>
+            <td>×${targetUpd.likelihoods[h.id].toFixed(2)}</td>
+            <td><strong>${(targetUpd.newProbs[h.id] * 100).toFixed(1)}%</strong></td>
+          </tr>
+        `).join('');
+        const pathHtml = targetUpd.path.map((pid, idx) =>
+          `<span class="prov-hop ${idx === 0 ? 'is-origin' : ''}">${escapeHtml(pid.toUpperCase())}</span>`
+        ).join('<span>→</span>');
+
+        whyHtml = `
+          <div class="why-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <span class="badge is-pink">Why? · ${escapeHtml(targetUpd.id)} (Tick ${targetUpd.tick})</span>
+              <button type="button" class="btn btn-sm" onclick="selectClaim('${escapeHtml(targetUpd.obsId)}')">Inspect ${escapeHtml(targetUpd.obsId)}</button>
+            </div>
+            <p style="color:var(--on-surface-variant);">${escapeHtml(targetUpd.ruleText)}</p>
+            <div class="prov-chain"><span style="color:var(--on-surface-variant);">Origin Path:</span> ${pathHtml}</div>
+            <table class="math-table">
+              <thead><tr><th>Hypothesis</th><th>Prior</th><th>Lik.</th><th>New P</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        whyHtml = `<div class="why-box"><span class="mono-label">Why?</span><p style="color:var(--on-surface-variant);">No belief updates recorded yet for ${escapeHtml(a.name)} — step or run the simulation to inspect Bayesian update math.</p></div>`;
+      }
+
+      const trustedNames = Object.entries(a.trustedContacts)
+        .sort((x, y) => y[1] - x[1])
+        .slice(0, 4)
+        .map(([cid, cnt]) => `${getAgent(cid).name} (${cnt})`)
+        .join(', ') || 'None yet';
+
+      const recentButtons = agentUpdates.slice(-4).reverse().map(u => `
+        <button type="button" class="btn btn-sm ${targetUpd && targetUpd.id === u.id ? 'is-primary' : ''}" onclick="inspectUpdate('${u.id}')">
+          ${u.id} (T${u.tick})
+        </button>
+      `).join('');
+
+      detailEl.innerHTML = `
+        <div style="display:grid; gap:4px; padding-bottom:var(--space-sm); border-bottom:1px solid var(--outline-variant);">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-sm);">
+            <h3 style="font-size:var(--subhead-size); color:${a.color};">${escapeHtml(a.name)} — ${escapeHtml(a.species)}</h3>
+            <span class="badge">${escapeHtml(loc.short)}</span>
+          </div>
+          <p style="font-size:0.84rem; color:var(--on-surface-variant);">${escapeHtml(a.quirk)}</p>
+          <div class="mono-label" style="margin-top:4px;">
+            Precision: ${Math.round(a.precision * 100)}% · Social Weight: ${a.socialWeight.toFixed(2)} · Contacts: ${escapeHtml(trustedNames)}
+          </div>
+        </div>
+
+        <div style="display:grid; gap:var(--space-sm);">
+          <span class="mono-label">Phenomenon A · Mushroom Blooms</span>
+          <div class="hypo-list">${renderPhenomBars('mushrooms', 'is-cyan')}</div>
+        </div>
+
+        <div style="display:grid; gap:var(--space-sm);">
+          <span class="mono-label">Phenomenon B · Nocturnal Static Hum</span>
+          <div class="hypo-list">${renderPhenomBars('static', 'is-pink')}</div>
+        </div>
+
+        <div style="display:grid; gap:var(--space-xs);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono-label">Update Provenance &amp; Math</span>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">${recentButtons}</div>
+          </div>
+          ${whyHtml}
+        </div>
+      `;
+    }
+
+    function renderClaimInspector() {
+      const sel = document.getElementById('select-claim');
+      const box = document.getElementById('claim-detail-content');
+      if (!sel || !box) return;
+
+      const hypOpts = [
+        ...PHENOMENA.mushrooms.hypotheses.map(h => ({ id: h.id, text: `${h.id}: ${h.label} (Mushrooms)` })),
+        ...PHENOMENA.static.hypotheses.map(h => ({ id: h.id, text: `${h.id}: ${h.label} (Static)` }))
+      ];
+      const obsOpts = sim.observations.slice(-25).reverse().map(o => ({
+        id: o.id, text: `${o.id} (T${o.tick}, ${getAgent(o.agentId).name} @ ${getLocation(o.locId).short})`
+      }));
+
+      const allIds = [...hypOpts.map(x => x.id), ...obsOpts.map(x => x.id)];
+      if (!allIds.includes(ui.selectedClaimId)) ui.selectedClaimId = 'H_A1';
+
+      sel.innerHTML = `
+        <optgroup label="Competing Hypotheses">${hypOpts.map(o => `<option value="${o.id}">${escapeHtml(o.text)}</option>`).join('')}</optgroup>
+        <optgroup label="Recent Observations (Provenance)">${obsOpts.map(o => `<option value="${o.id}">${escapeHtml(o.text)}</option>`).join('')}</optgroup>
+      `;
+      sel.value = ui.selectedClaimId;
+
+      if (ui.selectedClaimId.startsWith('OBS-')) {
+        const obs = sim.observations.find(o => o.id === ui.selectedClaimId);
+        if (!obs) return;
+        const reps = sim.reports.filter(r => r.originObsId === obs.id);
+        const dedupedCount = reps.filter(r => r.deduped).length;
+        const acceptedCount = reps.filter(r => !r.deduped).length;
+
+        box.innerHTML = `
+          <div class="why-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge is-cyan">${escapeHtml(obs.id)} · Tick ${obs.tick}</span>
+              <span class="badge ${obs.noisy ? 'is-amber' : ''}">${obs.noisy ? 'Noisy Read' : 'Clean Read'}</span>
+            </div>
+            <p>${escapeHtml(obs.summary)}</p>
+            <div class="mono-label">Original Witness: ${escapeHtml(getAgent(obs.agentId).name)} at ${escapeHtml(getLocation(obs.locId).name)}</div>
+            <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--space-xs); margin-top:var(--space-xs);">
+              <div class="kpi-tile"><span class="mono-label">Unique Origins</span><span class="kpi-num is-cyan" style="font-size:1.1rem;">1</span></div>
+              <div class="kpi-tile"><span class="mono-label">Relays Accepted</span><span class="kpi-num is-violet" style="font-size:1.1rem;">${acceptedCount}</span></div>
+              <div class="kpi-tile"><span class="mono-label">Duplicates Caught</span><span class="kpi-num is-amber" style="font-size:1.1rem;">${dedupedCount}</span></div>
+            </div>
+            <div class="mono-label" style="margin-top:var(--space-xs);">Transmission Chains</div>
+            <div style="display:grid; gap:4px; max-height:190px; overflow-y:auto;">
+              ${reps.length ? reps.map(r => `
+                <div class="prov-chain">
+                  <span>${escapeHtml(r.id)} (T${r.tick}):</span>
+                  ${r.path.map((pid, idx) => `<span class="prov-hop ${idx === 0 ? 'is-origin' : ''}">${escapeHtml(pid.toUpperCase())}</span>`).join('<span>→</span>')}
+                  <span class="badge">${r.deduped ? 'DEDUPED' : 'APPLIED'}</span>
+                </div>
+              `).join('') : '<span style="color:var(--on-surface-variant); font-size:0.84rem;">Not shared socially yet.</span>'}
+            </div>
+          </div>
+        `;
+      } else {
+        const phenomKey = ui.selectedClaimId.startsWith('H_A') ? 'mushrooms' : 'static';
+        const hypo = PHENOMENA[phenomKey].hypotheses.find(h => h.id === ui.selectedClaimId);
+        const supporters = sim.agents.filter(a => getTopHypothesis(a.beliefs[phenomKey]).id === hypo.id);
+        const supportingObs = sim.observations.filter(o => o.phenomenon === phenomKey && o.likelihoods[hypo.id] > 0.70);
+        const contradictingObs = sim.observations.filter(o => o.phenomenon === phenomKey && o.likelihoods[hypo.id] < 0.30);
+
+        const distRows = sim.agents.map(a => {
+          const p = Math.round((a.beliefs[phenomKey][hypo.id] || 0) * 100);
+          return `
+            <div class="hypo-row">
+              <div class="hypo-meta"><span>${escapeHtml(a.name)}</span><span class="mono-value">${p}%</span></div>
+              <div class="bar-track"><div class="bar-fill is-violet" style="width:${p}%"></div></div>
+            </div>
+          `;
+        }).join('');
+
+        box.innerHTML = `
+          <div class="why-box">
+            <span class="badge is-pink">${escapeHtml(hypo.id)} · ${escapeHtml(PHENOMENA[phenomKey].name)}</span>
+            <h3 style="font-size:var(--subhead-size);">${escapeHtml(hypo.label)}</h3>
+            <p style="color:var(--on-surface-variant);">${escapeHtml(hypo.desc)}</p>
+            <div class="mono-label">Leading Supporters (${supporters.length}/6): ${supporters.map(s => s.name).join(', ') || 'None'}</div>
+          </div>
+          <div style="display:grid; gap:6px;">
+            <span class="mono-label">Resident Confidence Distribution</span>
+            ${distRows}
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-sm);">
+            <div class="why-box">
+              <span class="mono-label" style="color:var(--positive);">Supporting Obs (${supportingObs.length})</span>
+              <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                ${supportingObs.slice(-8).map(o => `<button type="button" class="btn btn-sm" onclick="selectClaim('${o.id}')">${o.id}</button>`).join('') || '<span style="color:var(--on-surface-variant);">None yet</span>'}
+              </div>
+            </div>
+            <div class="why-box">
+              <span class="mono-label" style="color:var(--error);">Contradicting Obs (${contradictingObs.length})</span>
+              <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                ${contradictingObs.slice(-8).map(o => `<button type="button" class="btn btn-sm" onclick="selectClaim('${o.id}')">${o.id}</button>`).join('') || '<span style="color:var(--on-surface-variant);">None yet</span>'}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderWeirdShelf() {
+      const el = document.getElementById('weird-shelf-list');
+      if (!el) return;
+      if (sim.huhWeird.length === 0) {
+        el.innerHTML = `<div class="weird-card"><strong>Archive Shelf Clear</strong><span style="color:var(--on-surface-variant);">No ambiguous tie-score observations shelved yet. As cryptids gather confounded or partial clues, unresolved mysteries land here.</span></div>`;
+        return;
+      }
+      el.innerHTML = sim.huhWeird.slice().reverse().map(w => `
+        <div class="weird-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge is-amber">${escapeHtml(w.obsId)} · Tick ${w.tick}</span>
+            <button type="button" class="btn btn-sm" onclick="selectClaim('${escapeHtml(w.obsId)}')">Trace</button>
+          </div>
+          <span>${escapeHtml(w.note)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderObservatory() {
+      if (ui.viewMode !== 'observatory') return;
+
+      const hashEl = document.getElementById('state-hash-badge');
+      if (hashEl) hashEl.textContent = `State Hash: ${computeStateHash(sim)}`;
+
+      const dedupeBtn = document.getElementById('btn-toggle-dedupe');
+      if (dedupeBtn) {
+        dedupeBtn.textContent = sim.config.dedupeOrigins ? 'ON (Safe)' : 'OFF (Inflates)';
+        dedupeBtn.classList.toggle('is-cyan', sim.config.dedupeOrigins);
+        dedupeBtn.classList.toggle('is-primary', !sim.config.dedupeOrigins);
+      }
+
+      const socSel = document.getElementById('select-social-mode');
+      if (socSel) socSel.value = sim.config.socialMode;
+      const confSel = document.getElementById('select-confound');
+      if (confSel) confSel.value = String(sim.config.confoundRate);
+
+      // SVG Time-Series Chart
+      const svg = document.getElementById('chart-mush-series');
+      if (!svg) return;
+      const pts = sim.series;
+      const W = 460, H = 200, padL = 38, padR = 14, padT = 16, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      let gridHtml = '';
+      for (const pct of [0, 25, 50, 75, 100]) {
+        const y = padT + plotH - (pct / 100) * plotH;
+        gridHtml += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--outline-variant)" stroke-width="1"/>
+          <text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">${pct}%</text>
+        `;
+      }
+
+      if (pts.length < 2) {
+        svg.innerHTML = gridHtml + `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">Step or play at least 2 ticks to plot trajectory</text>`;
+        return;
+      }
+
+      const makePoly = (key, color, glow) => {
+        const coords = pts.map((p, i) => {
+          const x = padL + (i / (pts.length - 1)) * plotW;
+          const y = padT + plotH - (p[key] / 100) * plotH;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        return `<polyline points="${coords}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" ${glow ? 'style="filter:var(--glow-line)"' : ''}/>`;
+      };
+
+      const startT = pts[0].tick;
+      const endT = pts[pts.length - 1].tick;
+      svg.innerHTML = `
+        ${gridHtml}
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--outline)" stroke-width="1.2"/>
+        ${makePoly('mConsensusPct', 'var(--data-2)', false)}
+        ${makePoly('meanConfPct', 'var(--data-1)', true)}
+        ${makePoly('mAccuracyPct', 'var(--data-3)', false)}
+        <text x="${padL}" y="${H - 6}" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">T${startT}</text>
+        <text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">T${endT}</text>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* ----------------------------------------------------------------------------
+       Playback Timer & State Persistence (notebookAppApi)
+       ---------------------------------------------------------------------------- */
+    function syncPlayTimer() {
+      if (ui.timerId) {
+        clearInterval(ui.timerId);
+        ui.timerId = null;
+      }
+      if (ui.playing) {
+        ui.timerId = setInterval(() => {
+          stepSimulation();
+          if (sim.tick % 4 === 0) persistAppState();
+          renderAll();
+        }, ui.speedMs);
+      }
+    }
+
+    async function persistAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState({
+            sim,
+            uiMeta: {
+              speedMs: ui.speedMs,
+              viewMode: ui.viewMode,
+              showTruth: ui.showTruth,
+              reducedMotion: ui.reducedMotion,
+              selectedAgentId: ui.selectedAgentId
+            }
+          });
+        }
+      } catch (_) {
+        /* Fail gracefully if storage payload exceeds limits or unavailable */
+      }
+    }
+
+    async function initApp() {
+      let restored = false;
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.sim && Array.isArray(saved.sim.agents)) {
+            sim = saved.sim;
+            if (saved.uiMeta) {
+              ui.speedMs = saved.uiMeta.speedMs || 900;
+              ui.viewMode = saved.uiMeta.viewMode || 'field';
+              ui.showTruth = Boolean(saved.uiMeta.showTruth);
+              ui.reducedMotion = Boolean(saved.uiMeta.reducedMotion);
+              ui.selectedAgentId = saved.uiMeta.selectedAgentId || 'pip';
+            }
+            restored = true;
+          }
+        }
+      } catch (_) {
+        restored = false;
+      }
+
+      if (!restored) {
+        sim = createInitialSim('default', 'DOQS-1994');
+        // Advance 4 lively deterministic ticks on fresh open so the map immediately shows trails, observations, and rumors
+        for (let i = 0; i < 4; i++) stepSimulation();
+      }
+
+      const seedInput = document.getElementById('input-seed');
+      if (seedInput) seedInput.value = sim.seed;
+      const presetSel = document.getElementById('select-preset');
+      if (presetSel && PRESETS[sim.presetKey]) presetSel.value = sim.presetKey;
+      const speedSel = document.getElementById('select-speed');
+      if (speedSel) speedSel.value = String(ui.speedMs);
+      document.body.classList.toggle('reduced-motion', ui.reducedMotion);
+
+      renderAll();
+      syncPlayTimer();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

@@ -1,0 +1,3476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>The Midnight Greenhouse — VESTIGIA Ecological Simulation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne: Prussian midnight surfaces */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Semantic & Focus */
+      --positive: #52d19c;
+      --warning: #e07a5f;
+      --focus: var(--primary);
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 48%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--positive) 13%, transparent);
+      --warn-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+      --err-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --soil-tint: rgba(14, 22, 38, 0.72);
+
+      /* Type scale (Focused Tool / Simulator) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* Shell layout */
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Hero header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+    }
+
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .deck-brass {
+      margin: 0;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    /* Telemetry strip */
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .telemetry-chip {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 88px;
+    }
+
+    .telemetry-chip .coord-label {
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .telemetry-chip .coord-val {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .telemetry-chip .coord-val.sky { color: var(--tertiary); }
+    .telemetry-chip .coord-val.brass { color: var(--primary); }
+    .telemetry-chip .coord-val.mint { color: var(--positive); }
+
+    /* Main workspace grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 410px;
+      gap: var(--space-lg);
+      align-items: start;
+      transition: grid-template-columns var(--dur-short) var(--ease-out);
+    }
+
+    .workspace.observatory-hidden {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .workspace.observatory-hidden .observatory-rail {
+      display: none;
+    }
+
+    /* Garden stage */
+    .garden-stage {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .observation-well {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      min-height: 440px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: clamp(440px, 60vh, 660px);
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    canvas#greenhouse-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subtle HUD overlay inside canvas corner */
+    .canvas-hud-top {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: var(--space-sm);
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: var(--soil-tint);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      backdrop-filter: blur(4px);
+    }
+
+    .hud-hint {
+      color: var(--on-surface-variant);
+      font-size: 0.72rem;
+    }
+
+    .canvas-toast {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-sm);
+      background: var(--surface-container-high);
+      border: var(--hairline-strong);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+      pointer-events: none;
+    }
+
+    .canvas-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Transport & quick stewardship bar */
+    .control-bar {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+
+    .btn-compact {
+      min-height: 44px;
+      padding: 0 0.75rem;
+    }
+
+    .btn-toggle.active {
+      background: var(--brass-tint);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .btn-sky.active {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      box-shadow: inset 0 0 0 1px var(--tertiary);
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 24px;
+      background: var(--outline-variant);
+      margin: 0 var(--space-xs);
+    }
+
+    /* Observatory Rail */
+    .observatory-rail {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+    }
+
+    .badge.brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+
+    .badge.mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+
+    .badge.warn {
+      background: var(--warn-tint);
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+    }
+
+    /* Specimen Inspector */
+    .empty-inspector {
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      margin: 0;
+      padding: var(--space-sm) 0;
+    }
+
+    .specimen-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .specimen-name {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .specimen-meta {
+      margin: 2px 0 0;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .stat-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      display: grid;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stat-value {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 5px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary);
+      transition: width var(--dur-micro) var(--ease-out);
+    }
+
+    .meter-fill.brass { background: var(--primary); }
+    .meter-fill.mint { background: var(--positive); }
+    .meter-fill.warn { background: var(--warning); }
+
+    .subsection-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--primary);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .ancestry-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    .link-btn {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 30%, transparent);
+      border-radius: var(--rounded);
+      padding: 2px 6px;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .link-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    .visit-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 4px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .visit-item {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 4px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .visit-item strong {
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+
+    /* Quick selector row */
+    .quick-select-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Environmental Controls */
+    .control-field {
+      display: grid;
+      gap: 4px;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .control-label-row label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+    }
+
+    .control-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .control-note {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 32px;
+    }
+
+    .seed-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-xs);
+      align-items: end;
+    }
+
+    .input-wrap {
+      display: grid;
+      gap: 4px;
+    }
+
+    .input-wrap label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface);
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      min-height: 44px;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      padding: 0 var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+    }
+
+    .select-input {
+      padding-right: var(--space-lg);
+    }
+
+    /* Population Chart */
+    .chart-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      min-height: 190px;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    canvas#history-canvas {
+      display: block;
+      width: 100%;
+      height: 155px;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Collapsible details inside panel */
+    details.obs-details {
+      border-top: var(--hairline);
+      padding-top: var(--space-sm);
+    }
+
+    details.obs-details summary {
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+    }
+
+    details.obs-details summary::-webkit-details-marker { display: none; }
+
+    .notes-body {
+      margin-top: var(--space-xs);
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: var(--space-xs);
+      line-height: 1.5;
+    }
+
+    .notes-body p { margin: 0; }
+    .notes-body ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      display: grid;
+      gap: 4px;
+    }
+
+    /* Mobile adaptation */
+    @media (max-width: 1020px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm) var(--space-sm) var(--space-xl);
+      }
+      .canvas-wrap {
+        height: 360px;
+      }
+      .observation-well {
+        min-height: 360px;
+      }
+      .control-bar {
+        padding: var(--space-sm);
+      }
+      .telemetry-chip {
+        min-width: 72px;
+      }
+      .divider-v {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero-header">
+      <div class="title-block">
+        <h1 class="title">The <em>Midnight</em> Greenhouse</h1>
+        <p class="deck-brass">VESTIGIA Observatory · Playful Ecological Toy Model (Not a Scientific Prediction)</p>
+      </div>
+      <div class="telemetry-strip" aria-label="Greenhouse conditions">
+        <div class="telemetry-chip">
+          <span class="coord-label">Clock</span>
+          <span class="coord-val brass" id="hud-clock">Spr D1 · 21:00</span>
+        </div>
+        <div class="telemetry-chip">
+          <span class="coord-label">Air / Soil</span>
+          <span class="coord-val sky" id="hud-temp">17°C · 64%</span>
+        </div>
+        <div class="telemetry-chip">
+          <span class="coord-label">Flora</span>
+          <span class="coord-val mint" id="hud-plants">16 (7 open)</span>
+        </div>
+        <div class="telemetry-chip">
+          <span class="coord-label">Pollinators</span>
+          <span class="coord-val" id="hud-pollinators">9 (4 active)</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace-grid">
+      <!-- Primary Garden Stage -->
+      <section class="garden-stage" aria-label="Moonlit greenhouse view">
+        <div class="observation-well">
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="greenhouse-canvas" aria-label="Interactive moonlit greenhouse ecosystem"></canvas>
+            <div class="canvas-hud-top">
+              <div class="hud-pill">
+                <span id="hud-phase-label">Moonlit Night · Waxing</span>
+                <span class="hud-hint">· Click any flower or pollinator to inspect</span>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-compact btn-sky" id="btn-soil-overlay" onclick="cycleSoilOverlay()" title="Toggle soil moisture or nutrient heatmap">
+                  View: <span id="soil-overlay-label">Garden</span>
+                </button>
+              </div>
+            </div>
+            <div class="canvas-toast" id="canvas-toast" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Transport & Stewardship Bar -->
+        <div class="control-bar" role="toolbar" aria-label="Simulation transport and quick actions">
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="btn-play-pause" onclick="togglePlay()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              <span id="play-label">Pause</span>
+            </button>
+            <button type="button" class="btn btn-compact" onclick="stepSimulation(1)" title="Advance 10 simulated minutes">+10m</button>
+            <button type="button" class="btn btn-compact" onclick="stepSimulation(6)" title="Advance 1 simulated hour">+1h</button>
+            <span class="divider-v" aria-hidden="true"></span>
+            <button type="button" class="btn btn-compact btn-toggle" id="speed-05" onclick="setSpeed(0.5)">0.5×</button>
+            <button type="button" class="btn btn-compact btn-toggle active" id="speed-1" onclick="setSpeed(1)">1×</button>
+            <button type="button" class="btn btn-compact btn-toggle" id="speed-2" onclick="setSpeed(2)">2×</button>
+            <button type="button" class="btn btn-compact btn-toggle" id="speed-5" onclick="setSpeed(5)">5×</button>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn btn-compact" onclick="pulseMist()" title="Spray a cool mist across all soil beds (+water)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              Mist Beds
+            </button>
+            <button type="button" class="btn btn-compact" onclick="scatterCompost()" title="Scatter organic compost onto soil beds (+nutrients)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+              Compost
+            </button>
+            <button type="button" class="btn btn-compact btn-sky active" id="btn-observatory" onclick="toggleObservatory()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span id="observatory-btn-label">Hide Observatory</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Optional Observatory Panel -->
+      <aside class="observatory-rail" id="observatory-rail" aria-label="Observatory panel">
+        <!-- 1. Selected Specimen Inspector -->
+        <section class="panel" aria-labelledby="inspector-heading">
+          <div class="panel-header">
+            <h2 class="panel-title" id="inspector-heading">Specimen Lens</h2>
+            <div class="quick-select-row">
+              <button type="button" class="link-btn" onclick="cycleSelection('plant')" title="Jump to next living plant">Next Plant</button>
+              <button type="button" class="link-btn" onclick="cycleSelection('pollinator')" title="Jump to next pollinator">Next Pollinator</button>
+            </div>
+          </div>
+
+          <div id="inspector-content">
+            <p class="empty-inspector">Select any flower, bud, or pollinator inside the glasshouse—or tap <strong>Next Plant</strong> / <strong>Next Pollinator</strong> above—to inspect its inheritable traits, lineage, current needs, and visit history.</p>
+          </div>
+        </section>
+
+        <!-- 2. Population & Ecology History -->
+        <section class="panel" aria-labelledby="history-heading">
+          <div class="panel-header">
+            <h2 class="panel-title" id="history-heading">Population Log</h2>
+            <button type="button" class="link-btn" id="btn-chart-mode" onclick="toggleChartMode()">Show Lineages</button>
+          </div>
+          <div class="chart-box">
+            <canvas id="history-canvas" aria-label="Population history chart"></canvas>
+            <div class="chart-legend" id="chart-legend"></div>
+          </div>
+        </section>
+
+        <!-- 3. Environmental Controls & Seeded Runs -->
+        <section class="panel" aria-labelledby="controls-heading">
+          <div class="panel-header">
+            <h2 class="panel-title" id="controls-heading">Greenhouse Controls</h2>
+            <span class="coord-label" id="season-badge">Spring · 10d cycle</span>
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="ctrl-preset">Scenario Preset</label>
+            </div>
+            <select id="ctrl-preset" class="select-input" onchange="applyPreset(this.value)">
+              <option value="balanced">Balanced Hearth (Seed: VESTIGIA-013)</option>
+              <option value="nocturnal">Nocturnal Sanctuary (Shaded, Humid)</option>
+              <option value="winter">Winter Trial (Cool, Low Sun)</option>
+              <option value="arid">Arid Glasshouse (Low Mist, Warm)</option>
+            </select>
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="ctrl-mist">Auto-Mist Target</label>
+              <span class="control-readout" id="val-mist">60%</span>
+            </div>
+            <input type="range" id="ctrl-mist" min="15" max="95" value="60" oninput="updateControl('mist', this.value)">
+            <p class="control-note">Replenishes soil moisture slowly toward target. High moisture favors nectar-rich Glowberries; low moisture favors hardy Glass-Moss.</p>
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="ctrl-louvers">Roof Light Louvers</label>
+              <span class="control-readout" id="val-louvers">85%</span>
+            </div>
+            <input type="range" id="ctrl-louvers" min="30" max="100" value="85" oninput="updateControl('louvers', this.value)">
+            <p class="control-note">Scales daytime solar energy and daytime soil evaporation. Shading cools summer heat and preserves moisture for night bloomers.</p>
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="ctrl-stove">Hearth Stove Offset</label>
+              <span class="control-readout" id="val-stove">+3°C</span>
+            </div>
+            <input type="range" id="ctrl-stove" min="-5" max="10" value="3" oninput="updateControl('stove', this.value)">
+            <p class="control-note">Shifts ambient greenhouse temperature relative to season. Protects tender plants in winter; excess heat increases drought stress.</p>
+          </div>
+
+          <div class="seed-row">
+            <div class="input-wrap">
+              <label for="ctrl-seed">Run Seed</label>
+              <input type="text" id="ctrl-seed" class="text-input" value="VESTIGIA-013" maxlength="32">
+            </div>
+            <button type="button" class="btn" id="btn-reset-seed" onclick="handleSeedReset(this)">Reset Run</button>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn btn-compact" onclick="reintroduceFounders()" title="Re-seed one missing founder plant or pollinator guild if extinct">Restore Missing Guilds</button>
+          </div>
+
+          <!-- 4. Honest Model Notes & Simplifications -->
+          <details class="obs-details">
+            <summary>
+              <span>Model Rules &amp; Simplifications</span>
+              <span class="coord-label">+</span>
+            </summary>
+            <div class="notes-body">
+              <p><strong>Playful Toy Model:</strong> Simplified ecology designed for observation and experimentation, not empirical prediction.</p>
+              <ul>
+                <li><strong>Finite Resources:</strong> A 16×4 soil grid holds finite water and nutrients. Plants compete locally via root proximity, water draw, and nutrient uptake; dead plants return 60% of their nutrients to soil.</li>
+                <li><strong>Inheritance &amp; Clades:</strong> Pollinators carry pollen from specific donor flowers. Cross-pollination blends parent traits (hue, scent, bloom hour, nectar rate, hardiness) with small mutations inside the seed-bearer's lineage—mutations alter traits without inventing new species.</li>
+                <li><strong>Pollinator Needs:</strong> Lantern Moths (night), Brass-Wing Bumbles (day), and Dusk Glasswings (dawn/dusk) forage by hue, scent, and nectar reward, rest at roosts off-duty, and starve if blooms fail.</li>
+                <li><strong>Simplifications:</strong> No root pathogens, wind pollination, or diploid genetics; seasons cycle every 10 days (40 days/year) so evolution and turnover are visible in one sitting.</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // THE MIDNIGHT GREENHOUSE — Deterministic Ecological Simulation
+    // =========================================================================
+
+    const TICKS_PER_HOUR = 6;       // 1 tick = 10 simulated minutes
+    const HOURS_PER_DAY = 24;
+    const TICKS_PER_DAY = TICKS_PER_HOUR * HOURS_PER_DAY; // 144
+    const DAYS_PER_SEASON = 10;
+    const SEASONS = [`Spring`, `Summer`, `Autumn`, `Winter`];
+    const GRID_W = 16;
+    const GRID_H = 4;
+    const BED_X_MIN = 0.05;
+    const BED_X_MAX = 0.95;
+    const BED_Y_MIN = 0.59;
+    const BED_Y_MAX = 0.93;
+
+    const LINEAGES = [
+      {
+        key: `Marigold Hearth-Bell`,
+        short: `Marigold`,
+        scent: `Resin`,
+        hue: 38,
+        sat: 84,
+        light: 62,
+        bloomCenter: 13.5,
+        bloomSpan: 9.0,
+        nectarRate: 0.58,
+        hardiness: 0.68,
+        height: 0.72,
+        shape: `bell`
+      },
+      {
+        key: `Glowberry Mooncap`,
+        short: `Glowberry`,
+        scent: `Mint`,
+        hue: 184,
+        sat: 82,
+        light: 66,
+        bloomCenter: 23.5,
+        bloomSpan: 8.5,
+        nectarRate: 0.78,
+        hardiness: 0.36,
+        height: 0.65,
+        shape: `mooncap`
+      },
+      {
+        key: `Obsidian Velvet-Spire`,
+        short: `Velvet-Spire`,
+        scent: `Clove`,
+        hue: 326,
+        sat: 68,
+        light: 56,
+        bloomCenter: 19.5,
+        bloomSpan: 8.0,
+        nectarRate: 0.68,
+        hardiness: 0.54,
+        height: 0.92,
+        shape: `spire`
+      },
+      {
+        key: `Starlight Glass-Moss`,
+        short: `Glass-Moss`,
+        scent: `Dew`,
+        hue: 146,
+        sat: 58,
+        light: 68,
+        bloomCenter: 9.0,
+        bloomSpan: 9.5,
+        nectarRate: 0.40,
+        hardiness: 0.88,
+        height: 0.42,
+        shape: `star`
+      }
+    ];
+
+    const GUILDS = [
+      {
+        key: `Lantern Moth`,
+        short: `Moth`,
+        activeStart: 19.0,
+        activeEnd: 5.2,
+        prefHue: 185,
+        hueTol: 85,
+        prefScent: `Mint`,
+        speed: 0.17,
+        coldTol: 0.55,
+        roostY: 0.18
+      },
+      {
+        key: `Brass-Wing Bumble`,
+        short: `Bumble`,
+        activeStart: 6.5,
+        activeEnd: 17.8,
+        prefHue: 42,
+        hueTol: 90,
+        prefScent: `Resin`,
+        speed: 0.15,
+        coldTol: 0.72,
+        roostY: 0.56
+      },
+      {
+        key: `Dusk Glasswing`,
+        short: `Glasswing`,
+        activeStart: 16.5,
+        activeEnd: 22.5,
+        prefHue: 325,
+        hueTol: 110,
+        prefScent: `Clove`,
+        speed: 0.21,
+        coldTol: 0.48,
+        roostY: 0.30
+      }
+    ];
+
+    const PRESETS = {
+      balanced: { seed: `VESTIGIA-013`, mist: 60, louvers: 85, stove: 3, startDay: 0, startHour: 20.5 },
+      nocturnal: { seed: `MOONCAP-77`, mist: 78, louvers: 55, stove: 4, startDay: 2, startHour: 22.0 },
+      winter: { seed: `FROST-HEARTH`, mist: 48, louvers: 65, stove: -1, startDay: 30, startHour: 19.5 },
+      arid: { seed: `GLASS-MOSS-4`, mist: 28, louvers: 98, stove: 7, startDay: 11, startHour: 15.0 }
+    };
+
+    // Global simulation state
+    let sim = null;
+    let rng = null;
+    let isPlaying = true;
+    let simSpeed = 1;
+    let soilOverlayMode = `none`; // 'none' | 'water' | 'nutrients'
+    let chartMode = `overview`; // 'overview' | 'lineages'
+    let selectedEntity = null; // { kind: 'plant' | 'pollinator', id: string }
+    let observatoryVisible = true;
+    let animFrameId = null;
+    let lastTimestamp = 0;
+    let tickAccumulator = 0;
+    let particles = [];
+    let palette = {};
+    let reducedMotion = false;
+    let saveCounter = 0;
+    let toastTimer = null;
+
+    // Seeded PRNG (FNV-1a + Mulberry32)
+    function hashSeed(str) {
+      let h = 2166136261 >>> 0;
+      const s = String(str || `VESTIGIA-013`);
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createRng(seedStr) {
+      let a = hashSeed(seedStr);
+      return function nextRand() {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randRange(min, max) {
+      return min + rng() * (max - min);
+    }
+
+    function clamp(val, min, max) {
+      return val < min ? min : val > max ? max : val;
+    }
+
+    function wrapHour(h) {
+      let x = h % 24;
+      if (x < 0) x += 24;
+      return x;
+    }
+
+    function wrapHue(h) {
+      let x = h % 360;
+      if (x < 0) x += 360;
+      return x;
+    }
+
+    function hourDiff(a, b) {
+      let d = Math.abs(wrapHour(a) - wrapHour(b));
+      return d > 12 ? 24 - d : d;
+    }
+
+    function hueDiff(a, b) {
+      let d = Math.abs(wrapHue(a) - wrapHue(b));
+      return d > 180 ? 360 - d : d;
+    }
+
+    function isHourInRange(hour, start, end) {
+      const h = wrapHour(hour);
+      const s = wrapHour(start);
+      const e = wrapHour(end);
+      if (s <= e) return h >= s && h <= e;
+      return h >= s || h <= e;
+    }
+
+    function formatClock(tick) {
+      const totalHours = tick / TICKS_PER_HOUR;
+      const dayTotal = Math.floor(totalHours / 24);
+      const hourFloat = totalHours % 24;
+      const hh = Math.floor(hourFloat);
+      const mm = Math.floor((hourFloat - hh) * 60);
+      const seasonIdx = Math.floor((dayTotal % (DAYS_PER_SEASON * 4)) / DAYS_PER_SEASON);
+      const seasonDay = (dayTotal % DAYS_PER_SEASON) + 1;
+      return {
+        season: SEASONS[seasonIdx],
+        seasonIdx: seasonIdx,
+        seasonDay: seasonDay,
+        dayTotal: dayTotal + 1,
+        hour: hourFloat,
+        hhStr: String(hh).padStart(2, `0`),
+        mmStr: String(mm).padStart(2, `0`),
+        short: `${SEASONS[seasonIdx].slice(0, 3)} D${seasonDay} · ${String(hh).padStart(2, `0`)}:${String(mm).padStart(2, `0`)}`
+      };
+    }
+
+    // Create fresh simulation from seed & controls
+    function createSimulation(seedStr, controls, startDay, startHour) {
+      rng = createRng(seedStr);
+      const initDay = typeof startDay === `number` ? startDay : 0;
+      const initHour = typeof startHour === `number` ? startHour : 20.5;
+      const startTick = Math.round((initDay * 24 + initHour) * TICKS_PER_HOUR);
+
+      const soil = [];
+      for (let gy = 0; gy < GRID_H; gy++) {
+        for (let gx = 0; gx < GRID_W; gx++) {
+          const baseWater = clamp(controls.mist / 100 + randRange(-0.08, 0.08), 0.18, 0.92);
+          const baseNut = clamp(0.66 + randRange(-0.10, 0.10), 0.30, 0.95);
+          soil.push({ water: baseWater, nutrients: baseNut });
+        }
+      }
+
+      sim = {
+        seed: seedStr,
+        tick: startTick,
+        nextPlantNum: 1,
+        nextPollNum: 1,
+        controls: {
+          mist: Number(controls.mist),
+          louvers: Number(controls.louvers),
+          stove: Number(controls.stove)
+        },
+        soil: soil,
+        plants: [],
+        pollinators: [],
+        history: [],
+        ambientTemp: 17,
+        lightLevel: 0.12,
+        stars: []
+      };
+
+      // Generate deterministic star positions
+      for (let i = 0; i < 48; i++) {
+        sim.stars.push({
+          x: randRange(0.04, 0.96),
+          y: randRange(0.04, 0.48),
+          r: randRange(0.6, 1.8),
+          phase: randRange(0, Math.PI * 2)
+        });
+      }
+
+      // Seed initial plants (4 of each founding lineage, well spaced)
+      for (let l = 0; l < LINEAGES.length; l++) {
+        const template = LINEAGES[l];
+        for (let k = 0; k < 4; k++) {
+          const pos = findOpenSpot(0.07, 0.93, BED_Y_MIN + 0.03, BED_Y_MAX - 0.02, 0.055);
+          if (!pos) continue;
+          const p = makePlant(template, pos.x, pos.y, {
+            generation: 0,
+            parentA: null,
+            parentB: null,
+            size: randRange(0.62, 0.95),
+            stage: `Blooming`,
+            ageTicks: Math.floor(randRange(1.5, 4.0) * TICKS_PER_DAY),
+            hueDelta: randRange(-6, 6),
+            hardDelta: randRange(-0.04, 0.04)
+          });
+          sim.plants.push(p);
+        }
+      }
+
+      // Seed initial pollinators (3 of each guild)
+      for (let g = 0; g < GUILDS.length; g++) {
+        const guild = GUILDS[g];
+        for (let k = 0; k < 3; k++) {
+          const pol = makePollinator(guild, {
+            generation: 0,
+            parentId: null,
+            x: randRange(0.14, 0.86),
+            y: guild.roostY + randRange(-0.03, 0.03)
+          });
+          sim.pollinators.push(pol);
+        }
+      }
+
+      updateEnvironment();
+      recordHistoryPoint();
+      particles = [];
+    }
+
+    function makePlant(lineage, x, y, opts) {
+      const id = `P-${String(sim.nextPlantNum++).padStart(3, `0`)}`;
+      const hue = wrapHue((opts.petalHue !== undefined ? opts.petalHue : lineage.hue) + (opts.hueDelta || 0));
+      const hardiness = clamp((opts.hardiness !== undefined ? opts.hardiness : lineage.hardiness) + (opts.hardDelta || 0), 0.12, 0.96);
+      const nectarRate = clamp((opts.nectarRate !== undefined ? opts.nectarRate : lineage.nectarRate) + (opts.nectarDelta || 0), 0.15, 1.0);
+      const bloomCenter = wrapHour((opts.bloomCenter !== undefined ? opts.bloomCenter : lineage.bloomCenter) + (opts.bloomDelta || 0));
+      const bloomSpan = clamp((opts.bloomSpan !== undefined ? opts.bloomSpan : lineage.bloomSpan) + (opts.spanDelta || 0), 4.0, 12.0);
+      const scentStrength = clamp((opts.scentStrength !== undefined ? opts.scentStrength : 0.65) + (opts.scentDelta || 0), 0.2, 1.0);
+
+      const lifespanDays = 8.5 + hardiness * 6.5 + randRange(-1.0, 1.5);
+      return {
+        id: id,
+        lineage: lineage.key,
+        short: lineage.short,
+        shape: lineage.shape,
+        generation: opts.generation || 0,
+        parentA: opts.parentA || null,
+        parentB: opts.parentB || null,
+        offspringCount: 0,
+        x: x,
+        y: y,
+        ageTicks: opts.ageTicks || 0,
+        maxAgeTicks: Math.round(lifespanDays * TICKS_PER_DAY),
+        stage: opts.stage || `Sprout`,
+        size: opts.size !== undefined ? opts.size : 0.15,
+        hydration: 0.78,
+        nutrition: 0.75,
+        energy: 0.72,
+        health: 0.92,
+        stress: 0.05,
+        nectar: opts.stage === `Blooming` ? nectarRate * 3.0 : 0,
+        maxNectar: 1.5 + nectarRate * 3.5,
+        openness: 0,
+        pollinatedCount: 0,
+        pendingSeeds: [],
+        recentVisits: [],
+        swayPhase: randRange(0, Math.PI * 2),
+        traits: {
+          petalHue: hue,
+          petalSat: lineage.sat,
+          petalLight: lineage.light,
+          scentType: opts.scentType || lineage.scent,
+          scentStrength: scentStrength,
+          bloomCenter: bloomCenter,
+          bloomSpan: bloomSpan,
+          nectarRate: nectarRate,
+          hardiness: hardiness,
+          height: lineage.height
+        }
+      };
+    }
+
+    function makePollinator(guild, opts) {
+      const id = `${guild.short[0]}-${String(sim.nextPollNum++).padStart(2, `0`)}`;
+      const roostX = clamp(opts.x !== undefined ? opts.x : randRange(0.10, 0.90), 0.08, 0.92);
+      const roostY = clamp(guild.roostY + randRange(-0.04, 0.04), 0.12, 0.57);
+      return {
+        id: id,
+        guild: guild.key,
+        short: guild.short,
+        generation: opts.generation || 0,
+        parentId: opts.parentId || null,
+        offspringCount: 0,
+        x: roostX,
+        y: roostY,
+        vx: 0,
+        vy: 0,
+        heading: randRange(0, Math.PI * 2),
+        wingPhase: randRange(0, Math.PI * 2),
+        roostX: roostX,
+        roostY: roostY,
+        state: `Resting`,
+        targetPlantId: null,
+        feedTimer: 0,
+        energy: randRange(65, 88),
+        restMeter: randRange(10, 35),
+        reproProgress: randRange(0, 30),
+        ageTicks: 0,
+        maxAgeTicks: Math.round(randRange(12, 18) * TICKS_PER_DAY),
+        pollen: null,
+        pollinationsCount: 0,
+        visitsCount: 0,
+        recentVisits: [],
+        trail: [],
+        traits: {
+          activeStart: wrapHour(guild.activeStart + randRange(-0.4, 0.4)),
+          activeEnd: wrapHour(guild.activeEnd + randRange(-0.4, 0.4)),
+          prefHue: wrapHue((opts.prefHue !== undefined ? opts.prefHue : guild.prefHue) + randRange(-6, 6)),
+          hueTol: guild.hueTol,
+          prefScent: opts.prefScent || guild.prefScent,
+          speed: clamp(guild.speed + randRange(-0.015, 0.015), 0.10, 0.28),
+          coldTol: clamp(guild.coldTol + randRange(-0.05, 0.05), 0.2, 0.95)
+        }
+      };
+    }
+
+    function soilIndexAt(x, y) {
+      const gx = clamp(Math.floor(((x - BED_X_MIN) / (BED_X_MAX - BED_X_MIN)) * GRID_W), 0, GRID_W - 1);
+      const gy = clamp(Math.floor(((y - BED_Y_MIN) / (BED_Y_MAX - BED_Y_MIN)) * GRID_H), 0, GRID_H - 1);
+      return gy * GRID_W + gx;
+    }
+
+    function findOpenSpot(xMin, xMax, yMin, yMax, minDist) {
+      for (let attempt = 0; attempt < 26; attempt++) {
+        const cx = randRange(xMin, xMax);
+        const cy = randRange(yMin, yMax);
+        // Leave narrow decorative stone walkways between 3 beds at ~0.34 and ~0.66
+        if (Math.abs(cx - 0.34) < 0.018 || Math.abs(cx - 0.66) < 0.018) continue;
+        let ok = true;
+        for (let i = 0; i < sim.plants.length; i++) {
+          const p = sim.plants[i];
+          const dx = p.x - cx;
+          const dy = (p.y - cy) * 1.4;
+          if (Math.hypot(dx, dy) < minDist) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) return { x: cx, y: cy };
+      }
+      return null;
+    }
+
+    // Update ambient temp, light, moon phase
+    function updateEnvironment() {
+      const clock = formatClock(sim.tick);
+      const s = clock.seasonIdx;
+      const hour = clock.hour;
+
+      // Seasonal baseline temperature & day bounds
+      const seasonBases = [
+        { minT: 14, maxT: 21, dawn: 6.0, dusk: 18.5, dew: 0.0022 }, // Spring
+        { minT: 18, maxT: 28, dawn: 5.0, dusk: 20.0, dew: 0.0010 }, // Summer
+        { minT: 10, maxT: 18, dawn: 6.5, dusk: 17.5, dew: 0.0018 }, // Autumn
+        { minT: 2,  maxT: 9,  dawn: 7.8, dusk: 16.2, dew: 0.0012 }  // Winter
+      ][s];
+
+      const louverFactor = sim.controls.louvers / 100;
+      const tempWave = Math.sin(((hour - 8.5) / 24) * Math.PI * 2); // peak ~14:30, trough ~02:30
+      const midT = (seasonBases.minT + seasonBases.maxT) * 0.5;
+      const ampT = (seasonBases.maxT - seasonBases.minT) * 0.5 * (0.65 + 0.35 * louverFactor);
+      sim.ambientTemp = midT + tempWave * ampT + sim.controls.stove;
+
+      // Sunlight curve
+      let sun = 0;
+      if (hour >= seasonBases.dawn && hour <= seasonBases.dusk) {
+        const dayNorm = (hour - seasonBases.dawn) / (seasonBases.dusk - seasonBases.dawn);
+        sun = Math.sin(dayNorm * Math.PI) * louverFactor;
+      }
+      sim.sunLight = sun;
+      // Moon phase (16-day cycle)
+      const lunarPhase = (clock.dayTotal % 16) / 16;
+      const moonBrightness = 0.08 + 0.10 * (1 - Math.abs(lunarPhase - 0.5) * 2);
+      sim.moonPhase = lunarPhase;
+      sim.lightLevel = Math.max(sun, moonBrightness);
+      sim.seasonDew = seasonBases.dew;
+    }
+
+    // Advance one 10-minute simulation tick
+    function stepTick() {
+      sim.tick += 1;
+      updateEnvironment();
+
+      const dtHours = 1 / TICKS_PER_HOUR; // 0.1667 hr
+      const clock = formatClock(sim.tick);
+      const mistTarget = sim.controls.mist / 100;
+
+      // 1. Soil evaporation, gentle mist replenishment, lateral diffusion
+      const evapRate = (0.0011 + Math.max(0, sim.ambientTemp - 10) * 0.00014 + sim.sunLight * 0.0022) * dtHours;
+      for (let i = 0; i < sim.soil.length; i++) {
+        const cell = sim.soil[i];
+        cell.water -= evapRate;
+        cell.water += sim.seasonDew * dtHours;
+        // Mist valve drips gently toward target moisture
+        if (cell.water < mistTarget) {
+          cell.water += (mistTarget - cell.water) * 0.032 * dtHours;
+        }
+        // Very slow mineral weathering keeps bare minimum alive over long runs
+        cell.nutrients = clamp(cell.nutrients + 0.00035 * dtHours, 0.04, 1.0);
+        cell.water = clamp(cell.water, 0.02, 1.0);
+      }
+
+      // Gentle lateral soil diffusion every 3 ticks
+      if (sim.tick % 3 === 0) {
+        const nextW = sim.soil.map((c) => c.water);
+        const nextN = sim.soil.map((c) => c.nutrients);
+        for (let gy = 0; gy < GRID_H; gy++) {
+          for (let gx = 0; gx < GRID_W; gx++) {
+            const idx = gy * GRID_W + gx;
+            let sumW = 0;
+            let sumN = 0;
+            let cnt = 0;
+            if (gx > 0) { sumW += sim.soil[idx - 1].water; sumN += sim.soil[idx - 1].nutrients; cnt++; }
+            if (gx < GRID_W - 1) { sumW += sim.soil[idx + 1].water; sumN += sim.soil[idx + 1].nutrients; cnt++; }
+            if (gy > 0) { sumW += sim.soil[idx - GRID_W].water; sumN += sim.soil[idx - GRID_W].nutrients; cnt++; }
+            if (gy < GRID_H - 1) { sumW += sim.soil[idx + GRID_W].water; sumN += sim.soil[idx + GRID_W].nutrients; cnt++; }
+            nextW[idx] = sim.soil[idx].water * 0.90 + (sumW / cnt) * 0.10;
+            nextN[idx] = sim.soil[idx].nutrients * 0.94 + (sumN / cnt) * 0.06;
+          }
+        }
+        for (let i = 0; i < sim.soil.length; i++) {
+          sim.soil[i].water = nextW[i];
+          sim.soil[i].nutrients = nextN[i];
+        }
+      }
+
+      // 2. Update plants
+      const newSprouts = [];
+      const deadIndices = [];
+
+      for (let i = 0; i < sim.plants.length; i++) {
+        const p = sim.plants[i];
+        p.ageTicks += 1;
+        const idx = soilIndexAt(p.x, p.y);
+        const cell = sim.soil[idx];
+
+        // Local crowding penalty from immediate neighbors
+        let crowd = 0;
+        for (let j = 0; j < sim.plants.length; j++) {
+          if (i === j) continue;
+          const o = sim.plants[j];
+          const d = Math.hypot(p.x - o.x, (p.y - o.y) * 1.4);
+          if (d < 0.095) {
+            crowd += (0.095 - d) * 6.0 * (0.4 + o.size * 0.6);
+          }
+        }
+        const lightShare = clamp(1 - crowd * 0.25, 0.35, 1.0);
+
+        // Draw finite water & nutrients from soil cell
+        const waterDemand = (0.012 + p.size * 0.025 + (p.openness > 0.4 ? p.traits.nectarRate * 0.016 : 0)) * dtHours;
+        const waterDrawn = Math.min(cell.water * 0.35, waterDemand);
+        cell.water -= waterDrawn;
+        const hydrationGain = waterDemand > 0 ? waterDrawn / waterDemand : 1;
+        p.hydration = clamp(p.hydration * 0.92 + hydrationGain * 0.08, 0, 1);
+
+        const nutDemand = (0.006 + p.size * 0.015) * dtHours;
+        const nutDrawn = Math.min(cell.nutrients * 0.30, nutDemand);
+        cell.nutrients -= nutDrawn;
+        const nutGain = nutDemand > 0 ? nutDrawn / nutDemand : 1;
+        p.nutrition = clamp(p.nutrition * 0.94 + nutGain * 0.06, 0, 1);
+
+        // Photosynthesis & ambient energy (plants gain light by day, retain reserves)
+        const photoGain = (0.045 + sim.sunLight * 0.14) * lightShare * (0.4 + p.size * 0.6) * p.hydration * dtHours;
+        const upkeepCost = (0.024 + p.size * 0.025 + p.traits.scentStrength * 0.008) * dtHours;
+        p.energy = clamp(p.energy + photoGain - upkeepCost, 0, 1);
+
+        // Temperature & drought stress filtered by hardiness
+        const minComfortT = 13 - p.traits.hardiness * 13; // hardiness 0.9 => survives down to 1.3C; 0.3 => 9.1C
+        const maxComfortT = 24 + p.traits.hardiness * 11; // hardiness 0.9 => up to 33.9C
+        let tempStress = 0;
+        if (sim.ambientTemp < minComfortT) tempStress = (minComfortT - sim.ambientTemp) * 0.08;
+        if (sim.ambientTemp > maxComfortT) tempStress = (sim.ambientTemp - maxComfortT) * 0.07;
+        const droughtFloor = 0.38 - p.traits.hardiness * 0.24;
+        const droughtStress = p.hydration < droughtFloor ? (droughtFloor - p.hydration) * 1.4 : 0;
+        const nutStress = p.nutrition < 0.18 ? (0.18 - p.nutrition) * 0.9 : 0;
+        p.stress = clamp(tempStress + droughtStress + nutStress, 0, 1);
+
+        if (p.stress > 0.22) {
+          p.health = clamp(p.health - (p.stress - 0.20) * 0.045 * dtHours, 0, 1);
+        } else {
+          p.health = clamp(p.health + 0.025 * dtHours, 0, 1);
+        }
+
+        // Growth trade-off: hardy plants grow slightly slower than tender specialists
+        const growthRate = (0.072 * (1.15 - p.traits.hardiness * 0.38)) * p.hydration * p.nutrition * (0.4 + p.energy * 0.6) * lightShare * (1 - p.stress * 0.7);
+        if (p.size < 1.0) {
+          p.size = clamp(p.size + growthRate * dtHours, 0.08, 1.0);
+        }
+
+        // Lifecycle stages
+        const ageRatio = p.ageTicks / p.maxAgeTicks;
+        if (ageRatio > 0.86 || p.health < 0.18) {
+          p.stage = `Senescent`;
+          p.openness = Math.max(0, p.openness - 0.12 * dtHours);
+        } else if (p.size < 0.28) {
+          p.stage = `Sprout`;
+          p.openness = 0;
+        } else if (p.size < 0.56) {
+          p.stage = `Growing`;
+          p.openness = 0;
+        } else if (p.size < 0.72) {
+          p.stage = `Budding`;
+          p.openness = 0.08;
+        } else {
+          // Mature enough to bloom! Check bloom time window
+          const distFromPeak = hourDiff(clock.hour, p.traits.bloomCenter);
+          const halfSpan = p.traits.bloomSpan * 0.5;
+          const targetOpen = distFromPeak <= halfSpan ? clamp(1 - (distFromPeak / halfSpan) * 0.45, 0.45, 1.0) : 0;
+          p.openness += (targetOpen - p.openness) * 0.38;
+          if (p.pendingSeeds.length > 0) {
+            p.stage = p.openness > 0.25 ? `Blooming` : `Seeding`;
+          } else {
+            p.stage = p.openness > 0.25 ? `Blooming` : `Resting Bud`;
+          }
+
+          // Produce nectar when blooming and hydrated
+          if (p.openness > 0.30 && p.hydration > 0.25 && p.energy > 0.20) {
+            const nectarGain = p.traits.nectarRate * 0.52 * p.hydration * p.nutrition * dtHours;
+            p.nectar = clamp(p.nectar + nectarGain, 0, p.maxNectar);
+          }
+        }
+
+        // Mature & disperse fertilized seeds
+        for (let s = p.pendingSeeds.length - 1; s >= 0; s--) {
+          const seed = p.pendingSeeds[s];
+          seed.ripenHours += dtHours;
+          if (seed.ripenHours >= 7.5) {
+            p.pendingSeeds.splice(s, 1);
+            if (sim.plants.length + newSprouts.length < 56) {
+              const dist = randRange(0.06, 0.24);
+              const ang = randRange(0, Math.PI * 2);
+              const sx = clamp(p.x + Math.cos(ang) * dist, BED_X_MIN + 0.02, BED_X_MAX - 0.02);
+              const sy = clamp(p.y + Math.sin(ang) * dist * 0.55, BED_Y_MIN + 0.02, BED_Y_MAX - 0.02);
+              // Ensure not on walkway & not crowded
+              if (Math.abs(sx - 0.34) >= 0.018 && Math.abs(sx - 0.66) >= 0.018) {
+                let clear = true;
+                for (let k = 0; k < sim.plants.length; k++) {
+                  if (Math.hypot(sim.plants[k].x - sx, (sim.plants[k].y - sy) * 1.4) < 0.044) {
+                    clear = false;
+                    break;
+                  }
+                }
+                for (let k = 0; k < newSprouts.length; k++) {
+                  if (Math.hypot(newSprouts[k].x - sx, (newSprouts[k].y - sy) * 1.4) < 0.044) {
+                    clear = false;
+                    break;
+                  }
+                }
+                if (clear) {
+                  const child = breedSeed(p, seed.donorTraits, seed.donorId, sx, sy);
+                  p.offspringCount += 1;
+                  newSprouts.push(child);
+                }
+              }
+            }
+          }
+        }
+
+        // Check mortality
+        if (p.ageTicks >= p.maxAgeTicks || p.health <= 0.02) {
+          // Return 60% biomass to local soil nutrients
+          cell.nutrients = clamp(cell.nutrients + 0.08 + p.size * 0.14, 0, 1.0);
+          deadIndices.push(i);
+        }
+      }
+
+      for (let d = deadIndices.length - 1; d >= 0; d--) {
+        const idxDead = deadIndices[d];
+        const removed = sim.plants.splice(idxDead, 1)[0];
+        if (selectedEntity && selectedEntity.kind === `plant` && selectedEntity.id === removed.id) {
+          selectedEntity = null;
+          renderInspector();
+        }
+      }
+      for (let n = 0; n < newSprouts.length; n++) {
+        sim.plants.push(newSprouts[n]);
+      }
+
+      // 3. Update pollinators
+      const newPols = [];
+      const deadPols = [];
+
+      for (let i = 0; i < sim.pollinators.length; i++) {
+        const pol = sim.pollinators[i];
+        pol.ageTicks += 1;
+
+        const onDuty = isHourInRange(clock.hour, pol.traits.activeStart, pol.traits.activeEnd);
+        const coldStress = sim.ambientTemp < (11 - pol.traits.coldTol * 10);
+
+        // Pollen freshness decays slowly
+        if (pol.pollen) {
+          pol.pollen.freshness -= 0.08 * dtHours;
+          if (pol.pollen.freshness <= 0) pol.pollen = null;
+        }
+
+        // State transitions
+        if (pol.state === `Resting`) {
+          pol.restMeter = clamp(pol.restMeter - 18 * dtHours, 0, 100);
+          pol.energy = clamp(pol.energy - 0.8 * dtHours, 0, 100);
+          if (onDuty && !coldStress && pol.restMeter < 35 && (pol.energy < 85 || sim.plants.some((pl) => pl.openness > 0.35 && pl.nectar > 0.25))) {
+            pol.state = `Foraging`;
+          }
+        } else if (pol.state === `Feeding`) {
+          pol.feedTimer -= dtHours;
+          const target = sim.plants.find((pl) => pl.id === pol.targetPlantId);
+          if (target) {
+            // Hover gently near bloom tip
+            const bloomY = target.y - (0.04 + target.size * target.traits.height * 0.09);
+            pol.x += (target.x - pol.x) * 0.25;
+            pol.y += (bloomY - pol.y) * 0.25;
+          }
+          if (pol.feedTimer <= 0 || !target) {
+            pol.targetPlantId = null;
+            if (!onDuty || coldStress || pol.restMeter > 82 || pol.energy > 92) {
+              pol.state = `Returning to Roost`;
+            } else {
+              pol.state = `Foraging`;
+            }
+          }
+        } else if (pol.state === `Returning to Roost`) {
+          pol.energy = clamp(pol.energy - 2.2 * dtHours, 0, 100);
+          pol.restMeter = clamp(pol.restMeter + 6 * dtHours, 0, 100);
+          const dx = pol.roostX - pol.x;
+          const dy = pol.roostY - pol.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 0.018) {
+            pol.x = pol.roostX;
+            pol.y = pol.roostY;
+            pol.state = `Resting`;
+          } else {
+            const step = pol.traits.speed * dtHours;
+            pol.vx = (dx / dist) * step;
+            pol.vy = (dy / dist) * step;
+            pol.x += pol.vx;
+            pol.y += pol.vy;
+            pol.heading = Math.atan2(pol.vy, pol.vx);
+          }
+        } else {
+          // Foraging or Approaching
+          pol.energy = clamp(pol.energy - 2.8 * dtHours, 0, 100);
+          pol.restMeter = clamp(pol.restMeter + 10.5 * dtHours, 0, 100);
+
+          if (!onDuty || coldStress || (pol.restMeter > 86 && pol.energy > 28)) {
+            pol.targetPlantId = null;
+            pol.state = `Returning to Roost`;
+          } else {
+            let target = pol.targetPlantId ? sim.plants.find((pl) => pl.id === pol.targetPlantId) : null;
+            if (!target || target.openness < 0.25 || target.nectar < 0.12) {
+              target = pickFlowerForPollinator(pol);
+              pol.targetPlantId = target ? target.id : null;
+            }
+
+            if (target) {
+              pol.state = `Approaching`;
+              const bloomY = target.y - (0.04 + target.size * target.traits.height * 0.09);
+              const dx = target.x - pol.x;
+              const dy = bloomY - pol.y;
+              const dist = Math.hypot(dx, dy);
+              const step = pol.traits.speed * dtHours;
+              if (dist <= step * 1.35 + 0.012) {
+                pol.x = target.x;
+                pol.y = bloomY;
+                visitFlower(pol, target, clock);
+              } else {
+                const wobble = Math.sin(sim.tick * 0.7 + i) * 0.004;
+                pol.vx = (dx / dist) * step + wobble;
+                pol.vy = (dy / dist) * step;
+                pol.x = clamp(pol.x + pol.vx, 0.04, 0.96);
+                pol.y = clamp(pol.y + pol.vy, 0.10, 0.92);
+                pol.heading = Math.atan2(pol.vy, pol.vx);
+              }
+            } else {
+              // Gentle patrol drift looking for opening blooms
+              pol.state = `Foraging`;
+              const driftAng = pol.heading + randRange(-0.45, 0.45);
+              const step = pol.traits.speed * 0.55 * dtHours;
+              pol.x = clamp(pol.x + Math.cos(driftAng) * step, 0.08, 0.92);
+              pol.y = clamp(pol.y + Math.sin(driftAng) * step * 0.6, 0.26, 0.66);
+              pol.heading = driftAng;
+            }
+          }
+        }
+
+        // Reproduction check when healthy & energized
+        if (pol.reproProgress >= 100 && pol.energy > 58 && sim.pollinators.length + newPols.length < 22) {
+          const guildCount = sim.pollinators.filter((x) => x.guild === pol.guild).length + newPols.filter((x) => x.guild === pol.guild).length;
+          if (guildCount < 8) {
+            pol.reproProgress = 0;
+            pol.energy -= 32;
+            pol.offspringCount += 1;
+            const guildDef = GUILDS.find((g) => g.key === pol.guild) || GUILDS[0];
+            const child = makePollinator(guildDef, {
+              generation: pol.generation + 1,
+              parentId: pol.id,
+              prefHue: pol.traits.prefHue,
+              prefScent: pol.traits.prefScent,
+              x: pol.roostX + randRange(-0.04, 0.04)
+            });
+            newPols.push(child);
+          }
+        }
+
+        // Record trail for active flyers
+        if (pol.state !== `Resting`) {
+          pol.trail.push({ x: pol.x, y: pol.y });
+          if (pol.trail.length > 7) pol.trail.shift();
+        } else {
+          pol.trail.length = 0;
+        }
+
+        // Pollinator mortality
+        if (pol.energy <= 0 || pol.ageTicks >= pol.maxAgeTicks) {
+          deadPols.push(i);
+        }
+      }
+
+      for (let d = deadPols.length - 1; d >= 0; d--) {
+        const rem = sim.pollinators.splice(deadPols[d], 1)[0];
+        if (selectedEntity && selectedEntity.kind === `pollinator` && selectedEntity.id === rem.id) {
+          selectedEntity = null;
+          renderInspector();
+        }
+      }
+      for (let n = 0; n < newPols.length; n++) {
+        sim.pollinators.push(newPols[n]);
+      }
+
+      // 4. Snapshot population history every 6 hours (36 ticks)
+      if (sim.tick % (TICKS_PER_HOUR * 6) === 0) {
+        recordHistoryPoint();
+      }
+    }
+
+    function pickFlowerForPollinator(pol) {
+      let best = null;
+      let bestScore = -999;
+      for (let i = 0; i < sim.plants.length; i++) {
+        const pl = sim.plants[i];
+        if (pl.openness < 0.25 || pl.nectar < 0.12) continue;
+        // Avoid revisiting the immediate donor if carrying pollen from it
+        const sameDonorPenalty = (pol.pollen && pol.pollen.donorId === pl.id) ? 0.55 : 0;
+        const hDiff = hueDiff(pol.traits.prefHue, pl.traits.petalHue);
+        const hueMatch = Math.max(0, 1 - hDiff / pol.traits.hueTol);
+        const scentMatch = pol.traits.prefScent === pl.traits.scentType ? 0.35 * pl.traits.scentStrength : 0.1 * pl.traits.scentStrength;
+        const bloomY = pl.y - (0.04 + pl.size * pl.traits.height * 0.09);
+        const dist = Math.hypot(pl.x - pol.x, bloomY - pol.y);
+        const score = hueMatch * 1.1 + scentMatch + Math.min(1, pl.nectar * 0.35) - dist * 1.1 - sameDonorPenalty + randRange(-0.08, 0.08);
+        if (score > bestScore) {
+          bestScore = score;
+          best = pl;
+        }
+      }
+      return best;
+    }
+
+    function areCompatible(plantA, donorTraits, donorLineage) {
+      if (plantA.lineage === donorLineage) return true;
+      // Allow occasional close cross-pollination if hue & bloom time have converged
+      const hDist = hueDiff(plantA.traits.petalHue, donorTraits.petalHue) / 180;
+      const bDist = hourDiff(plantA.traits.bloomCenter, donorTraits.bloomCenter) / 12;
+      const traitDist = hDist * 0.55 + bDist * 0.45;
+      return traitDist < 0.26;
+    }
+
+    function visitFlower(pol, flower, clock) {
+      const sipped = Math.min(flower.nectar, 1.45);
+      flower.nectar -= sipped;
+      pol.energy = clamp(pol.energy + sipped * 24, 0, 100);
+      pol.visitsCount += 1;
+      pol.state = `Feeding`;
+      pol.feedTimer = 0.34; // ~20 sim mins
+
+      let outcomeText = `Sipped ${sipped.toFixed(1)}µL`;
+      let didPollinate = false;
+
+      // Deliver carried pollen if compatible & from a different plant
+      if (pol.pollen && pol.pollen.donorId !== flower.id) {
+        if (areCompatible(flower, pol.pollen.donorTraits, pol.pollen.donorLineage) && flower.pendingSeeds.length < 3) {
+          flower.pendingSeeds.push({
+            donorId: pol.pollen.donorId,
+            donorTraits: pol.pollen.donorTraits,
+            ripenHours: 0
+          });
+          flower.pollinatedCount += 1;
+          pol.pollinationsCount += 1;
+          pol.reproProgress = clamp(pol.reproProgress + 28, 0, 100);
+          didPollinate = true;
+          outcomeText = `Pollinated (from ${pol.pollen.donorId}) · ${sipped.toFixed(1)}µL`;
+        }
+      }
+
+      // Pick up fresh pollen from this flower
+      pol.pollen = {
+        donorId: flower.id,
+        donorLineage: flower.lineage,
+        donorTraits: {
+          petalHue: flower.traits.petalHue,
+          scentType: flower.traits.scentType,
+          scentStrength: flower.traits.scentStrength,
+          bloomCenter: flower.traits.bloomCenter,
+          bloomSpan: flower.traits.bloomSpan,
+          nectarRate: flower.traits.nectarRate,
+          hardiness: flower.traits.hardiness,
+          height: flower.traits.height
+        },
+        freshness: 1.0
+      };
+
+      const stamp = `${clock.hhStr}:${clock.mmStr}`;
+      flower.recentVisits.unshift({
+        time: `D${clock.dayTotal} ${stamp}`,
+        actor: `${pol.id} (${pol.short})`,
+        detail: didPollinate ? `Pollinated · -${sipped.toFixed(1)}µL` : `Nectar -${sipped.toFixed(1)}µL`
+      });
+      if (flower.recentVisits.length > 7) flower.recentVisits.pop();
+
+      pol.recentVisits.unshift({
+        time: `D${clock.dayTotal} ${stamp}`,
+        actor: `${flower.id} (${flower.short})`,
+        detail: outcomeText
+      });
+      if (pol.recentVisits.length > 7) pol.recentVisits.pop();
+    }
+
+    function breedSeed(mother, fatherTraits, fatherId, sx, sy) {
+      const lineageObj = LINEAGES.find((l) => l.key === mother.lineage) || LINEAGES[0];
+      // Circular mean for hue and bloom hour
+      const mRad = (mother.traits.petalHue * Math.PI) / 180;
+      const fRad = (fatherTraits.petalHue * Math.PI) / 180;
+      const meanHue = wrapHue((Math.atan2(Math.sin(mRad) + Math.sin(fRad), Math.cos(mRad) + Math.cos(fRad)) * 180) / Math.PI);
+
+      const mbRad = (mother.traits.bloomCenter / 24) * Math.PI * 2;
+      const fbRad = (fatherTraits.bloomCenter / 24) * Math.PI * 2;
+      const meanBloom = wrapHour((Math.atan2(Math.sin(mbRad) + Math.sin(fbRad), Math.cos(mbRad) + Math.cos(fbRad)) * 24) / (Math.PI * 2));
+
+      const child = makePlant(lineageObj, sx, sy, {
+        generation: mother.generation + 1,
+        parentA: mother.id,
+        parentB: fatherId,
+        size: 0.14,
+        stage: `Sprout`,
+        ageTicks: 0,
+        petalHue: meanHue,
+        hueDelta: randRange(-11, 11),
+        bloomCenter: meanBloom,
+        bloomDelta: randRange(-0.85, 0.85),
+        bloomSpan: (mother.traits.bloomSpan + fatherTraits.bloomSpan) * 0.5,
+        spanDelta: randRange(-0.5, 0.5),
+        nectarRate: (mother.traits.nectarRate + fatherTraits.nectarRate) * 0.5,
+        nectarDelta: randRange(-0.07, 0.07),
+        hardiness: (mother.traits.hardiness + fatherTraits.hardiness) * 0.5,
+        hardDelta: randRange(-0.07, 0.07),
+        scentType: rng() < 0.5 ? mother.traits.scentType : fatherTraits.scentType,
+        scentStrength: (mother.traits.scentStrength + fatherTraits.scentStrength) * 0.5,
+        scentDelta: randRange(-0.06, 0.06)
+      });
+      return child;
+    }
+
+    function recordHistoryPoint() {
+      let avgWater = 0;
+      for (let i = 0; i < sim.soil.length; i++) avgWater += sim.soil[i].water;
+      avgWater = (avgWater / sim.soil.length) * 100;
+
+      const byLineage = {};
+      for (let l = 0; l < LINEAGES.length; l++) byLineage[LINEAGES[l].key] = 0;
+      let blooming = 0;
+      for (let i = 0; i < sim.plants.length; i++) {
+        const p = sim.plants[i];
+        byLineage[p.lineage] = (byLineage[p.lineage] || 0) + 1;
+        if (p.openness > 0.25) blooming++;
+      }
+
+      sim.history.push({
+        day: Number((sim.tick / TICKS_PER_DAY).toFixed(2)),
+        plants: sim.plants.length,
+        blooming: blooming,
+        pollinators: sim.pollinators.length,
+        moisture: Number(avgWater.toFixed(1)),
+        byLineage: byLineage
+      });
+      if (sim.history.length > 160) sim.history.shift();
+    }
+
+    // =========================================================================
+    // CANVAS RENDERING — Moonlit Greenhouse & Ecological Details
+    // =========================================================================
+
+    function readThemePalette() {
+      const cs = getComputedStyle(document.documentElement);
+      const getVar = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+      palette = {
+        bg: getVar(`--background`, `#0a101d`),
+        surfaceLow: getVar(`--surface-container-low`, `#0e1626`),
+        surface: getVar(`--surface-container`, `#111b2e`),
+        surfaceHigh: getVar(`--surface-container-high`, `#17243c`),
+        ink: getVar(`--on-surface`, `#f2ece1`),
+        inkMuted: getVar(`--on-surface-variant`, `#9ba8bf`),
+        outline: getVar(`--outline`, `#384d73`),
+        outlineVar: getVar(`--outline-variant`, `#21304d`),
+        brass: getVar(`--primary`, `#dfaa5b`),
+        sky: getVar(`--tertiary`, `#7cc4e8`),
+        mint: getVar(`--positive`, `#52d19c`),
+        coral: getVar(`--warning`, `#e07a5f`),
+        context: getVar(`--data-context`, `#4a5d80`)
+      };
+    }
+
+    function lerpColor(rgbA, rgbB, t) {
+      const k = clamp(t, 0, 1);
+      const r = Math.round(rgbA[0] + (rgbB[0] - rgbA[0]) * k);
+      const g = Math.round(rgbA[1] + (rgbB[1] - rgbA[1]) * k);
+      const b = Math.round(rgbA[2] + (rgbB[2] - rgbA[2]) * k);
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function getSkyColors(hour) {
+      // Smooth nocturnal-to-day sky palette
+      const nightTop = [7, 12, 24];
+      const nightBot = [15, 26, 48];
+      const dawnTop = [25, 36, 62];
+      const dawnBot = [94, 72, 82];
+      const dayTop = [32, 58, 92];
+      const dayBot = [64, 102, 130];
+      const duskTop = [22, 30, 58];
+      const duskBot = [86, 58, 66];
+
+      if (hour >= 4.5 && hour < 7.0) {
+        const t = (hour - 4.5) / 2.5;
+        return { top: lerpColor(nightTop, dawnTop, t), bot: lerpColor(nightBot, dawnBot, t), nightAlpha: 1 - t * 0.7 };
+      } else if (hour >= 7.0 && hour < 9.5) {
+        const t = (hour - 7.0) / 2.5;
+        return { top: lerpColor(dawnTop, dayTop, t), bot: lerpColor(dawnBot, dayBot, t), nightAlpha: 0.3 * (1 - t) };
+      } else if (hour >= 9.5 && hour < 16.5) {
+        return { top: lerpColor(dayTop, dayTop, 0), bot: lerpColor(dayBot, dayBot, 0), nightAlpha: 0 };
+      } else if (hour >= 16.5 && hour < 19.0) {
+        const t = (hour - 16.5) / 2.5;
+        return { top: lerpColor(dayTop, duskTop, t), bot: lerpColor(dayBot, duskBot, t), nightAlpha: t * 0.65 };
+      } else if (hour >= 19.0 && hour < 21.0) {
+        const t = (hour - 19.0) / 2.0;
+        return { top: lerpColor(duskTop, nightTop, t), bot: lerpColor(duskBot, nightBot, t), nightAlpha: 0.65 + t * 0.35 };
+      }
+      return { top: lerpColor(nightTop, nightTop, 0), bot: lerpColor(nightBot, nightBot, 0), nightAlpha: 1 };
+    }
+
+    function drawGreenhouse(timeMs) {
+      const canvas = document.getElementById(`greenhouse-canvas`);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.floor(rect.width * dpr);
+      const targetH = Math.floor(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext(`2d`);
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = rect.height;
+
+      const clock = formatClock(sim.tick);
+      const sky = getSkyColors(clock.hour);
+
+      // 1. Sky backdrop behind arched glass
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.65);
+      skyGrad.addColorStop(0, sky.top);
+      skyGrad.addColorStop(1, sky.bot);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Stars & Moon (visible proportionally to nightAlpha)
+      if (sky.nightAlpha > 0.05) {
+        ctx.save();
+        for (let i = 0; i < sim.stars.length; i++) {
+          const st = sim.stars[i];
+          const twinkle = reducedMotion ? 0.7 : 0.45 + 0.55 * Math.sin(timeMs * 0.0014 + st.phase);
+          ctx.fillStyle = `rgba(242, 236, 225, ${(sky.nightAlpha * twinkle * 0.75).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Moon arc across upper glass
+        const nightProgress = clock.hour >= 18 ? (clock.hour - 18) / 12 : (clock.hour + 6) / 12;
+        const moonX = W * (0.16 + clamp(nightProgress, 0, 1) * 0.68);
+        const moonY = H * (0.28 - Math.sin(clamp(nightProgress, 0, 1) * Math.PI) * 0.16);
+        const moonR = Math.min(W, H) * 0.042;
+
+        // Moonlight halo
+        const moonGlow = ctx.createRadialGradient(moonX, moonY, moonR * 0.3, moonX, moonY, moonR * 5.2);
+        moonGlow.addColorStop(0, `rgba(124, 196, 232, ${(0.22 * sky.nightAlpha).toFixed(3)})`);
+        moonGlow.addColorStop(1, `rgba(124, 196, 232, 0)`);
+        ctx.fillStyle = moonGlow;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, moonR * 5.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Moon disc
+        ctx.fillStyle = `rgba(242, 236, 225, ${(0.88 * sky.nightAlpha).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Diagonal moonbeams down onto the beds
+        const beamGrad = ctx.createLinearGradient(moonX, moonY, W * 0.5, H * 0.85);
+        beamGrad.addColorStop(0, `rgba(124, 196, 232, ${(0.06 * sky.nightAlpha).toFixed(3)})`);
+        beamGrad.addColorStop(1, `rgba(124, 196, 232, 0)`);
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(moonX - moonR * 1.2, moonY);
+        ctx.lineTo(moonX + moonR * 1.2, moonY);
+        ctx.lineTo(W * 0.78, H * 0.92);
+        ctx.lineTo(W * 0.25, H * 0.92);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 3. Roof louvers shading veil
+      const louverShade = (100 - sim.controls.louvers) / 100;
+      if (louverShade > 0.05) {
+        ctx.fillStyle = `rgba(10, 16, 29, ${(louverShade * 0.42).toFixed(3)})`;
+        ctx.fillRect(0, 0, W, H * 0.62);
+      }
+
+      // 4. Greenhouse Arched Mullions & Ironwork
+      drawGlasshouseStructure(ctx, W, H, sky.nightAlpha, timeMs);
+
+      // 5. Soil Beds & Optional Resource Overlay
+      drawSoilBeds(ctx, W, H);
+
+      // 6. Plants (sorted back-to-front by y)
+      const sortedPlants = sim.plants.slice().sort((a, b) => a.y - b.y);
+      for (let i = 0; i < sortedPlants.length; i++) {
+        drawPlant(ctx, sortedPlants[i], W, H, sky.nightAlpha, timeMs);
+      }
+
+      // 7. Pollinators (trail + body + pollen grain)
+      for (let i = 0; i < sim.pollinators.length; i++) {
+        drawPollinator(ctx, sim.pollinators[i], W, H, sky.nightAlpha, timeMs);
+      }
+
+      // 8. Mist / Compost / Ambient Particles
+      updateAndDrawParticles(ctx, W, H, sky.nightAlpha, timeMs);
+
+      ctx.restore();
+    }
+
+    function drawGlasshouseStructure(ctx, W, H, nightAlpha, timeMs) {
+      ctx.save();
+      const bedTop = H * BED_Y_MIN;
+
+      // Arched conservatory glass ribs
+      ctx.strokeStyle = `rgba(33, 48, 77, 0.88)`;
+      ctx.lineWidth = 2;
+
+      const archCount = 5;
+      for (let i = 0; i <= archCount; i++) {
+        const x = W * (0.04 + (0.92 * i) / archCount);
+        ctx.beginPath();
+        ctx.moveTo(x, bedTop);
+        ctx.lineTo(x, H * 0.24);
+        ctx.stroke();
+      }
+
+      // Curved gothic roof ribs
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < archCount; i++) {
+        const x0 = W * (0.04 + (0.92 * i) / archCount);
+        const x1 = W * (0.04 + (0.92 * (i + 1)) / archCount);
+        const xm = (x0 + x1) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(x0, H * 0.24);
+        ctx.quadraticCurveTo(xm, H * 0.04, x1, H * 0.24);
+        ctx.stroke();
+      }
+
+      // Horizontal eaves beam & ridge bar
+      ctx.strokeStyle = `rgba(56, 77, 115, 0.65)`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.03, H * 0.24);
+      ctx.lineTo(W * 0.97, H * 0.24);
+      ctx.stroke();
+
+      // Three hanging brass marigold lanterns
+      const lanternXs = [0.22, 0.50, 0.78];
+      const lanternGlowAlpha = 0.22 + nightAlpha * 0.65;
+      for (let i = 0; i < lanternXs.length; i++) {
+        const lx = W * lanternXs[i];
+        const sway = reducedMotion ? 0 : Math.sin(timeMs * 0.001 + i * 1.9) * 2.5;
+        const ly = H * 0.20;
+
+        // Chain
+        ctx.strokeStyle = `rgba(104, 122, 153, 0.75)`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(lx, H * 0.13);
+        ctx.lineTo(lx + sway, ly);
+        ctx.stroke();
+
+        // Warm amber glow
+        const g = ctx.createRadialGradient(lx + sway, ly + 8, 2, lx + sway, ly + 8, 56);
+        g.addColorStop(0, `rgba(223, 170, 91, ${(lanternGlowAlpha * 0.55).toFixed(3)})`);
+        g.addColorStop(1, `rgba(223, 170, 91, 0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(lx + sway, ly + 8, 56, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Brass lantern housing
+        ctx.fillStyle = palette.brass;
+        ctx.beginPath();
+        ctx.roundRect(lx + sway - 5, ly, 10, 14, 3);
+        ctx.fill();
+        ctx.fillStyle = `rgba(245, 220, 176, ${lanternGlowAlpha.toFixed(2)})`;
+        ctx.fillRect(lx + sway - 3, ly + 3, 6, 8);
+      }
+
+      // Subtle greenhouse glass floor shadow band
+      const groundGrad = ctx.createLinearGradient(0, bedTop - 16, 0, H);
+      groundGrad.addColorStop(0, `rgba(10, 16, 29, 0.78)`);
+      groundGrad.addColorStop(0.2, `rgba(12, 19, 32, 0.96)`);
+      groundGrad.addColorStop(1, `rgba(8, 13, 22, 1)`);
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, bedTop - 6, W, H - bedTop + 6);
+
+      ctx.restore();
+    }
+
+    function drawSoilBeds(ctx, W, H) {
+      ctx.save();
+      const bedY = H * BED_Y_MIN;
+      const bedH = H * (BED_Y_MAX - BED_Y_MIN);
+      const cellW = (W * (BED_X_MAX - BED_X_MIN)) / GRID_W;
+      const cellH = bedH / GRID_H;
+
+      // Render soil cells (showing moisture richness or heatmap overlay)
+      for (let gy = 0; gy < GRID_H; gy++) {
+        for (let gx = 0; gx < GRID_W; gx++) {
+          const cell = sim.soil[gy * GRID_W + gx];
+          const cx = W * BED_X_MIN + gx * cellW;
+          const cy = bedY + gy * cellH;
+
+          // Subtle walkway gaps at bed boundaries (between col 4-5 and 10-11)
+          if (soilOverlayMode === `water`) {
+            ctx.fillStyle = `rgba(124, 196, 232, ${(0.12 + cell.water * 0.65).toFixed(3)})`;
+          } else if (soilOverlayMode === `nutrients`) {
+            ctx.fillStyle = `rgba(82, 209, 156, ${(0.10 + cell.nutrients * 0.65).toFixed(3)})`;
+          } else {
+            // Natural dark loam gets deeper/richer when damp
+            const r = Math.round(28 - cell.water * 12);
+            const g = Math.round(33 - cell.water * 6 + cell.nutrients * 6);
+            const b = Math.round(38 + cell.water * 8);
+            ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+          }
+          ctx.fillRect(cx + 0.5, cy + 0.5, cellW - 1, cellH - 1);
+        }
+      }
+
+      // Three stone bed borders + narrow stone paths
+      const beds = [
+        [BED_X_MIN, 0.326],
+        [0.354, 0.646],
+        [0.674, BED_X_MAX]
+      ];
+      ctx.strokeStyle = palette.outline;
+      ctx.lineWidth = 1.5;
+      for (let b = 0; b < beds.length; b++) {
+        const x0 = W * beds[b][0];
+        const bw = W * (beds[b][1] - beds[b][0]);
+        ctx.beginPath();
+        ctx.roundRect(x0, bedY - 2, bw, bedH + 6, 8);
+        ctx.stroke();
+      }
+
+      // Stepping-stone divider bars
+      ctx.fillStyle = palette.surfaceHigh;
+      ctx.fillRect(W * 0.33, bedY, W * 0.02, bedH + 4);
+      ctx.fillRect(W * 0.65, bedY, W * 0.02, bedH + 4);
+
+      ctx.restore();
+    }
+
+    function drawPlant(ctx, p, W, H, nightAlpha, timeMs) {
+      const px = p.x * W;
+      const py = p.y * H;
+      const isSelected = selectedEntity && selectedEntity.kind === `plant` && selectedEntity.id === p.id;
+      const scale = Math.min(W, H) / 600;
+      const stemH = (14 + p.size * p.traits.height * 72) * scale;
+      const sway = reducedMotion ? 0 : Math.sin(timeMs * 0.0016 + p.swayPhase) * (1.5 + p.size * 2.5);
+      const droop = p.hydration < 0.3 ? (0.3 - p.hydration) * 28 : 0;
+
+      ctx.save();
+
+      // Selection reticle on soil
+      if (isSelected) {
+        ctx.strokeStyle = palette.brass;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.ellipse(px, py, 24 * scale, 12 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Stem
+      const tipX = px + sway + droop * 0.5;
+      const tipY = py - stemH + droop;
+      const stemHue = p.stress > 0.45 ? 45 : 142;
+      const stemSat = p.stress > 0.45 ? 38 : 42;
+      const stemLight = 26 + p.health * 18;
+      ctx.strokeStyle = `hsl(${stemHue}, ${stemSat}%, ${stemLight}%)`;
+      ctx.lineWidth = Math.max(1.5, (1.4 + p.size * 2.0) * scale);
+      ctx.lineCap = `round`;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.quadraticCurveTo(px + sway * 0.4, py - stemH * 0.5, tipX, tipY);
+      ctx.stroke();
+
+      // Leaves
+      const leafCount = p.stage === `Sprout` ? 2 : 3;
+      ctx.fillStyle = `hsl(${stemHue}, ${stemSat + 6}%, ${stemLight + 4}%)`;
+      for (let l = 0; l < leafCount; l++) {
+        const t = 0.28 + l * 0.22;
+        const lx = px + (tipX - px) * t;
+        const ly = py - stemH * t;
+        const dir = l % 2 === 0 ? 1 : -1;
+        const lw = (5 + p.size * 9) * scale;
+        const lh = (2.5 + p.size * 4) * scale;
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(dir * (0.45 + droop * 0.02));
+        ctx.beginPath();
+        ctx.ellipse(dir * lw * 0.55, 0, lw, lh, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Flower / Bud / Seedhead if past Growing stage
+      if (p.size >= 0.52) {
+        const petalColor = `hsl(${Math.round(p.traits.petalHue)}, ${p.traits.petalSat}%, ${p.traits.petalLight}%)`;
+        const petalInner = `hsl(${Math.round(p.traits.petalHue)}, ${Math.min(95, p.traits.petalSat + 10)}%, ${Math.min(86, p.traits.petalLight + 16)}%)`;
+        const open = p.openness;
+        const headR = (5 + p.size * 11) * scale * (0.45 + open * 0.55);
+
+        // Bioluminescent glow at night for nocturnal/opening blooms
+        if (open > 0.3 && nightAlpha > 0.2) {
+          const glowR = headR * (p.shape === `mooncap` ? 3.2 : 2.1);
+          const g = ctx.createRadialGradient(tipX, tipY, 1, tipX, tipY, glowR);
+          g.addColorStop(0, `hsla(${Math.round(p.traits.petalHue)}, 85%, 68%, ${(0.32 * open * nightAlpha).toFixed(3)})`);
+          g.addColorStop(1, `hsla(${Math.round(p.traits.petalHue)}, 85%, 68%, 0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(tipX, tipY, glowR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (open < 0.22) {
+          // Closed bud
+          ctx.fillStyle = petalColor;
+          ctx.beginPath();
+          ctx.ellipse(tipX, tipY, headR * 0.55, headR * 0.9, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.shape === `bell`) {
+          // Marigold Hearth-Bell: nodding lantern petals
+          ctx.save();
+          ctx.translate(tipX, tipY);
+          const petalN = 5;
+          for (let k = 0; k < petalN; k++) {
+            const ang = (k / petalN) * Math.PI * 2 - Math.PI / 2;
+            ctx.fillStyle = k % 2 === 0 ? petalColor : petalInner;
+            ctx.beginPath();
+            ctx.ellipse(Math.cos(ang) * headR * 0.55, Math.sin(ang) * headR * 0.55, headR * 0.52, headR * 0.36, ang, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = palette.brass;
+          ctx.beginPath();
+          ctx.arc(0, 0, headR * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (p.shape === `mooncap`) {
+          // Glowberry Mooncap: glowing chalice & pearl core
+          ctx.save();
+          ctx.translate(tipX, tipY);
+          ctx.fillStyle = petalColor;
+          ctx.beginPath();
+          ctx.arc(0, 0, headR * 0.95, Math.PI * 0.85, Math.PI * 2.15);
+          ctx.quadraticCurveTo(0, headR * 0.4, -headR * 0.85, headR * 0.42);
+          ctx.fill();
+          ctx.fillStyle = petalInner;
+          ctx.beginPath();
+          ctx.arc(0, headR * 0.1, headR * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (p.shape === `spire`) {
+          // Obsidian Velvet-Spire: tiered vertical blossoms
+          for (let tier = 0; tier < 3; tier++) {
+            const ty = tipY + tier * headR * 0.95;
+            const tr = headR * (0.68 - tier * 0.12);
+            ctx.fillStyle = tier === 0 ? petalInner : petalColor;
+            ctx.beginPath();
+            ctx.ellipse(tipX - tr * 0.45, ty, tr * 0.55, tr * 0.35, -0.4, 0, Math.PI * 2);
+            ctx.ellipse(tipX + tr * 0.45, ty, tr * 0.55, tr * 0.35, 0.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // Starlight Glass-Moss: crisp 6-point starlet
+          ctx.save();
+          ctx.translate(tipX, tipY);
+          ctx.fillStyle = petalColor;
+          for (let k = 0; k < 6; k++) {
+            const ang = (k / 6) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.ellipse(Math.cos(ang) * headR * 0.58, Math.sin(ang) * headR * 0.58, headR * 0.52, headR * 0.22, ang, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = palette.ink;
+          ctx.beginPath();
+          ctx.arc(0, 0, headR * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Nectar dewdrop glint if nectar > 1.2
+        if (open > 0.35 && p.nectar > 1.2) {
+          ctx.fillStyle = palette.ink;
+          ctx.beginPath();
+          ctx.arc(tipX + headR * 0.25, tipY - headR * 0.2, 1.6 * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Developing seed capsule dot
+        if (p.pendingSeeds.length > 0) {
+          ctx.fillStyle = palette.mint;
+          ctx.beginPath();
+          ctx.arc(tipX, tipY + headR * 0.72, 2.3 * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (isSelected) {
+        ctx.font = `500 11px "JetBrains Mono", monospace`;
+        ctx.fillStyle = palette.brass;
+        ctx.textAlign = `center`;
+        ctx.fillText(p.id, tipX, tipY - 14 * scale);
+      }
+
+      ctx.restore();
+    }
+
+    function drawPollinator(ctx, pol, W, H, nightAlpha, timeMs) {
+      const px = pol.x * W;
+      const py = pol.y * H;
+      const isSelected = selectedEntity && selectedEntity.kind === `pollinator` && selectedEntity.id === pol.id;
+      const scale = Math.min(W, H) / 600;
+
+      ctx.save();
+
+      // Flight wake trail
+      if (pol.trail.length > 1 && pol.state !== `Resting`) {
+        ctx.beginPath();
+        ctx.moveTo(pol.trail[0].x * W, pol.trail[0].y * H);
+        for (let t = 1; t < pol.trail.length; t++) {
+          ctx.lineTo(pol.trail[t].x * W, pol.trail[t].y * H);
+        }
+        ctx.strokeStyle = pol.guild === `Lantern Moth`
+          ? `rgba(124, 196, 232, 0.24)`
+          : pol.guild === `Brass-Wing Bumble`
+          ? `rgba(223, 170, 91, 0.24)`
+          : `rgba(82, 209, 156, 0.22)`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      // Selection reticle
+      if (isSelected) {
+        ctx.strokeStyle = palette.sky;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(px, py, 16 * scale, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const flap = pol.state === `Resting`
+        ? 0.22
+        : reducedMotion
+        ? 0.8
+        : 0.45 + 0.55 * Math.abs(Math.sin(timeMs * 0.022 + pol.wingPhase));
+
+      ctx.translate(px, py);
+      if (pol.state !== `Resting`) {
+        ctx.rotate(pol.heading + Math.PI / 2);
+      }
+
+      if (pol.guild === `Lantern Moth`) {
+        if (nightAlpha > 0.2 && pol.state !== `Resting`) {
+          const mg = ctx.createRadialGradient(0, 0, 1, 0, 0, 18 * scale);
+          mg.addColorStop(0, `rgba(124, 196, 232, 0.30)`);
+          mg.addColorStop(1, `rgba(124, 196, 232, 0)`);
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.arc(0, 0, 18 * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = `rgba(198, 229, 244, 0.86)`;
+        ctx.beginPath();
+        ctx.ellipse(-6 * flap * scale, 0, 6.5 * flap * scale, 4.2 * scale, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(6 * flap * scale, 0, 6.5 * flap * scale, 4.2 * scale, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = palette.ink;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.0 * scale, 5.2 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (pol.guild === `Brass-Wing Bumble`) {
+        // Translucent wings
+        ctx.fillStyle = `rgba(242, 236, 225, 0.55)`;
+        ctx.beginPath();
+        ctx.ellipse(-4.5 * flap * scale, -1, 5.2 * flap * scale, 2.8 * scale, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(4.5 * flap * scale, -1, 5.2 * flap * scale, 2.8 * scale, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        // Plump brass & dark body
+        ctx.fillStyle = palette.brass;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 3.2 * scale, 5.0 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = palette.bg;
+        ctx.fillRect(-2.5 * scale, -1.2 * scale, 5.0 * scale, 2.2 * scale);
+      } else {
+        // Dusk Glasswing
+        ctx.fillStyle = `rgba(130, 222, 198, 0.65)`;
+        ctx.strokeStyle = palette.sky;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.ellipse(-6.5 * flap * scale, 0, 7.2 * flap * scale, 2.8 * scale, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(6.5 * flap * scale, 0, 7.2 * flap * scale, 2.8 * scale, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = palette.coral;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 1.8 * scale, 5.5 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Carried pollen grain
+      if (pol.pollen) {
+        const pHue = Math.round(pol.pollen.donorTraits.petalHue);
+        ctx.fillStyle = `hsl(${pHue}, 90%, 72%)`;
+        ctx.beginPath();
+        ctx.arc(0, 3.5 * scale, 2.2 * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+
+      if (isSelected) {
+        ctx.save();
+        ctx.font = `500 11px "JetBrains Mono", monospace`;
+        ctx.fillStyle = palette.sky;
+        ctx.textAlign = `center`;
+        ctx.fillText(`${pol.id} (${pol.state})`, px, py - 18 * scale);
+        ctx.restore();
+      }
+    }
+
+    function updateAndDrawParticles(ctx, W, H, nightAlpha, timeMs) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= 0.02;
+        if (pt.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = pt.kind === `mist`
+          ? `rgba(124, 196, 232, ${(pt.life * 0.65).toFixed(2)})`
+          : `rgba(223, 170, 91, ${(pt.life * 0.72).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(pt.x * W, pt.y * H, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // =========================================================================
+    // POPULATION HISTORY CHART
+    // =========================================================================
+
+    function renderHistoryChart() {
+      const canvas = document.getElementById(`history-canvas`);
+      const legendEl = document.getElementById(`chart-legend`);
+      if (!canvas || !legendEl) return;
+
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.floor(rect.width * dpr);
+      const targetH = Math.floor(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext(`2d`);
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = rect.height;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const hist = sim.history;
+      if (hist.length < 2) {
+        ctx.fillStyle = palette.inkMuted;
+        ctx.font = `12px "JetBrains Mono", monospace`;
+        ctx.fillText(`Collecting ecological history…`, 12, H * 0.5);
+        ctx.restore();
+        legendEl.innerHTML = ``;
+        return;
+      }
+
+      const padL = 30;
+      const padR = 10;
+      const padT = 12;
+      const padB = 22;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      let series = [];
+      let maxVal = 20;
+
+      if (chartMode === `overview`) {
+        series = [
+          { label: `Total Plants`, color: palette.mint, vals: hist.map((h) => h.plants) },
+          { label: `Blooming`, color: palette.brass, vals: hist.map((h) => h.blooming) },
+          { label: `Pollinators`, color: palette.sky, vals: hist.map((h) => h.pollinators) }
+        ];
+      } else {
+        series = [
+          { label: `Marigold`, color: palette.brass, vals: hist.map((h) => h.byLineage[`Marigold Hearth-Bell`] || 0) },
+          { label: `Glowberry`, color: palette.sky, vals: hist.map((h) => h.byLineage[`Glowberry Mooncap`] || 0) },
+          { label: `Velvet-Spire`, color: palette.coral, vals: hist.map((h) => h.byLineage[`Obsidian Velvet-Spire`] || 0) },
+          { label: `Glass-Moss`, color: palette.mint, vals: hist.map((h) => h.byLineage[`Starlight Glass-Moss`] || 0) }
+        ];
+      }
+
+      for (let s = 0; s < series.length; s++) {
+        for (let k = 0; k < series[s].vals.length; k++) {
+          if (series[s].vals[k] > maxVal) maxVal = series[s].vals[k];
+        }
+      }
+      maxVal = Math.ceil(maxVal / 5) * 5;
+
+      // Gridlines & Y labels
+      ctx.strokeStyle = palette.outlineVar;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = palette.inkMuted;
+      ctx.font = `10px "JetBrains Mono", monospace`;
+      ctx.textAlign = `right`;
+
+      for (let g = 0; g <= 2; g++) {
+        const val = Math.round((maxVal * g) / 2);
+        const gy = padT + plotH - (g / 2) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(W - padR, gy);
+        ctx.stroke();
+        ctx.fillText(String(val), padL - 6, gy + 3);
+      }
+
+      // X axis labels
+      ctx.textAlign = `left`;
+      ctx.fillText(`D${Math.floor(hist[0].day) + 1}`, padL, H - 6);
+      ctx.textAlign = `right`;
+      ctx.fillText(`D${Math.floor(hist[hist.length - 1].day) + 1}`, W - padR, H - 6);
+
+      // Series lines
+      for (let s = 0; s < series.length; s++) {
+        const sr = series[s];
+        ctx.strokeStyle = sr.color;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let k = 0; k < sr.vals.length; k++) {
+          const x = padL + (k / (sr.vals.length - 1)) * plotW;
+          const y = padT + plotH - (sr.vals[k] / maxVal) * plotH;
+          if (k === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Endpoint dot
+        const lastX = padL + plotW;
+        const lastY = padT + plotH - (sr.vals[sr.vals.length - 1] / maxVal) * plotH;
+        ctx.fillStyle = sr.color;
+        ctx.beginPath();
+        ctx.arc(lastX, lastY, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+
+      legendEl.innerHTML = series.map((sr) => {
+        const cur = sr.vals[sr.vals.length - 1];
+        return `<span class="legend-item"><span class="legend-swatch" style="background:${sr.color};"></span>${sr.label}: <strong>${cur}</strong></span>`;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // UI & INSPECTOR UPDATES
+    // =========================================================================
+
+    function updateTelemetryHUD() {
+      const clock = formatClock(sim.tick);
+      const clockEl = document.getElementById(`hud-clock`);
+      if (clockEl) clockEl.textContent = clock.short;
+
+      let avgWater = 0;
+      for (let i = 0; i < sim.soil.length; i++) avgWater += sim.soil[i].water;
+      avgWater = Math.round((avgWater / sim.soil.length) * 100);
+
+      const tempEl = document.getElementById(`hud-temp`);
+      if (tempEl) tempEl.textContent = `${sim.ambientTemp.toFixed(0)}°C · ${avgWater}%`;
+
+      const openCount = sim.plants.filter((p) => p.openness > 0.25).length;
+      const plantsEl = document.getElementById(`hud-plants`);
+      if (plantsEl) plantsEl.textContent = `${sim.plants.length} (${openCount} open)`;
+
+      const activePols = sim.pollinators.filter((p) => p.state !== `Resting`).length;
+      const polsEl = document.getElementById(`hud-pollinators`);
+      if (polsEl) polsEl.textContent = `${sim.pollinators.length} (${activePols} active)`;
+
+      const phaseEl = document.getElementById(`hud-phase-label`);
+      if (phaseEl) {
+        let timeLabel = `Moonlit Night`;
+        if (clock.hour >= 5 && clock.hour < 8) timeLabel = `Dawn Glasslight`;
+        else if (clock.hour >= 8 && clock.hour < 17) timeLabel = `Sunlit Canopy`;
+        else if (clock.hour >= 17 && clock.hour < 20.5) timeLabel = `Lantern Dusk`;
+        const moonLabel = sim.moonPhase < 0.25 ? `Waxing` : sim.moonPhase < 0.5 ? `Full Moon` : sim.moonPhase < 0.75 ? `Waning` : `New Moon`;
+        phaseEl.textContent = `${timeLabel} · ${moonLabel}`;
+      }
+
+      const seasonBadge = document.getElementById(`season-badge`);
+      if (seasonBadge) seasonBadge.textContent = `${clock.season} · Day ${clock.seasonDay}/10`;
+    }
+
+    function formatHourClock(h) {
+      const hh = Math.floor(wrapHour(h));
+      const mm = Math.round((wrapHour(h) - hh) * 60) % 60;
+      return `${String(hh).padStart(2, `0`)}:${String(mm).padStart(2, `0`)}`;
+    }
+
+    function renderInspector() {
+      const box = document.getElementById(`inspector-content`);
+      if (!box) return;
+
+      if (!selectedEntity) {
+        box.innerHTML = `<p class="empty-inspector">Select any flower, bud, or pollinator inside the glasshouse—or tap <strong>Next Plant</strong> / <strong>Next Pollinator</strong> above—to inspect its inheritable traits, lineage, current needs, and visit history.</p>`;
+        return;
+      }
+
+      if (selectedEntity.kind === `plant`) {
+        const p = sim.plants.find((x) => x.id === selectedEntity.id);
+        if (!p) {
+          selectedEntity = null;
+          box.innerHTML = `<p class="empty-inspector">This plant completed its lifecycle and returned nutrients to the soil.</p>`;
+          return;
+        }
+        const swatch = `hsl(${Math.round(p.traits.petalHue)}, ${p.traits.petalSat}%, ${p.traits.petalLight}%)`;
+        const statusClass = p.stress > 0.35 ? `warn` : p.openness > 0.3 ? `mint` : `brass`;
+        const statusText = p.stress > 0.35 ? `Stressed` : p.stage;
+        const ageDays = (p.ageTicks / TICKS_PER_DAY).toFixed(1);
+        const maxDays = (p.maxAgeTicks / TICKS_PER_DAY).toFixed(1);
+
+        const needWaterText = p.hydration < 0.32 ? `Thirsty` : `${Math.round(p.hydration * 100)}%`;
+        const needNutText = p.nutrition < 0.28 ? `Depleted` : `${Math.round(p.nutrition * 100)}%`;
+        const bloomPeak = formatHourClock(p.traits.bloomCenter);
+
+        const parentAHtml = p.parentA
+          ? (sim.plants.some((x) => x.id === p.parentA)
+              ? `<button type="button" class="link-btn" onclick="selectById('plant', '${p.parentA}')">${p.parentA}</button>`
+              : `<span>${p.parentA} (past)</span>`)
+          : `<span>Founder</span>`;
+        const parentBHtml = p.parentB
+          ? (sim.plants.some((x) => x.id === p.parentB)
+              ? `<button type="button" class="link-btn" onclick="selectById('plant', '${p.parentB}')">${p.parentB}</button>`
+              : `<span>${p.parentB} (past)</span>`)
+          : ``;
+
+        const visitsHtml = p.recentVisits.length > 0
+          ? p.recentVisits.map((v) => `<li class="visit-item"><span><strong>${v.actor}</strong> · ${v.detail}</span><span>${v.time}</span></li>`).join(``)
+          : `<li class="visit-item"><span>No pollinator visits recorded yet</span><span>—</span></li>`;
+
+        box.innerHTML = `
+          <div class="specimen-head">
+            <div>
+              <h3 class="specimen-name"><span class="swatch-dot" style="background:${swatch};"></span>${p.id} · ${p.lineage}</h3>
+              <p class="specimen-meta">Gen ${p.generation} · Age ${ageDays}d / ${maxDays}d · Seeds ripening: ${p.pendingSeeds.length}</p>
+            </div>
+            <span class="badge ${statusClass}">${statusText}</span>
+          </div>
+
+          <div>
+            <p class="subsection-label">Current Needs</p>
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-label"><span>Water</span><span>${needWaterText}</span></div>
+                <div class="meter-track"><div class="meter-fill ${p.hydration < 0.32 ? `warn` : ``}" style="width:${Math.round(p.hydration * 100)}%"></div></div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label"><span>Nutrients</span><span>${needNutText}</span></div>
+                <div class="meter-track"><div class="meter-fill mint" style="width:${Math.round(p.nutrition * 100)}%"></div></div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label"><span>Nectar Pool</span><span>${p.nectar.toFixed(1)} / ${p.maxNectar.toFixed(1)}µL</span></div>
+                <div class="meter-track"><div class="meter-fill brass" style="width:${Math.round((p.nectar / p.maxNectar) * 100)}%"></div></div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label"><span>Health</span><span>${Math.round(p.health * 100)}%</span></div>
+                <div class="meter-track"><div class="meter-fill ${p.health < 0.4 ? `warn` : `mint`}" style="width:${Math.round(p.health * 100)}%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p class="subsection-label">Inheritable Traits</p>
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-label"><span>Petal Hue</span><span>${Math.round(p.traits.petalHue)}°</span></div>
+                <div class="stat-value">${p.traits.scentType} (${Math.round(p.traits.scentStrength * 100)}%)</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label"><span>Peak Bloom</span><span>${bloomPeak}</span></div>
+                <div class="stat-value">±${(p.traits.bloomSpan * 0.5).toFixed(1)}h window</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label"><span>Nectar Rate</span><span>${Math.round(p.traits.nectarRate * 100)}%</span></div>
+                <div class="meter-track"><div class="meter-fill brass" style="width:${Math.round(p.traits.nectarRate * 100)}%"></div></div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label"><span>Hardiness</span><span>${Math.round(p.traits.hardiness * 100)}%</span></div>
+                <div class="meter-track"><div class="meter-fill" style="width:${Math.round(p.traits.hardiness * 100)}%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p class="subsection-label">Ancestry &amp; Offspring</p>
+            <div class="ancestry-row">
+              <span>Parents:</span> ${parentAHtml} ${parentBHtml ? `<span>×</span> ${parentBHtml}` : ``}
+              <span>· Offspring: <strong>${p.offspringCount}</strong></span>
+            </div>
+          </div>
+
+          <div>
+            <p class="subsection-label">Recent Visits</p>
+            <ul class="visit-list">${visitsHtml}</ul>
+          </div>
+        `;
+      } else {
+        const pol = sim.pollinators.find((x) => x.id === selectedEntity.id);
+        if (!pol) {
+          selectedEntity = null;
+          box.innerHTML = `<p class="empty-inspector">This pollinator reached the end of its natural lifespan.</p>`;
+          return;
+        }
+        const prefSwatch = `hsl(${Math.round(pol.traits.prefHue)}, 78%, 62%)`;
+        const statusClass = pol.energy < 28 ? `warn` : pol.state === `Resting` ? `brass` : `mint`;
+        const ageDays = (pol.ageTicks / TICKS_PER_DAY).toFixed(1);
+        const maxDays = (pol.maxAgeTicks / TICKS_PER_DAY).toFixed(1);
+
+        const pollenText = pol.pollen
+          ? `Carrying ${pol.pollen.donorLineage.split(` `)[0]} (${pol.pollen.donorId})`
+          : `Empty (seeking bloom)`;
+
+        const parentHtml = pol.parentId
+          ? (sim.pollinators.some((x) => x.id === pol.parentId)
+              ? `<button type="button" class="link-btn" onclick="selectById('pollinator', '${pol.parentId}')">${pol.parentId}</button>`
+              : `<span>${pol.parentId} (past)</span>`)
+          : `<span>Founding Guild</span>`;
+
+        const visitsHtml = pol.recentVisits.length > 0
+          ? pol.recentVisits.map((v) => `<li class="visit-item"><span><strong>${v.actor}</strong> · ${v.detail}</span><span>${v.time}</span></li>`).join(``)
+          : `<li class="visit-item"><span>Waiting for active foraging hours</span><span>—</span></li>`;
+
+        box.innerHTML = `
+          <div class="specimen-head">
+            <div>
+              <h3 class="specimen-name"><span class="swatch-dot" style="background:${prefSwatch};"></span>${pol.id} · ${pol.guild}</h3>
+              <p class="specimen-meta">Gen ${pol.generation} · Age ${ageDays}d / ${maxDays}d · Pollinations: ${pol.pollinationsCount}</p>
+            </div>
+            <span class="badge ${statusClass}">${pol.state}</span>
+          </div>
+
+          <div>
+            <p class="subsection-label">Current Needs &amp; Cargo</p>
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-label"><span>Energy (Food)</span><span>${Math.round(pol.energy)}%</span></div>
+                <div class="meter-track"><div class="meter-fill ${pol.energy < 28 ? `warn` : `mint`}" style="width:${Math.round(pol.energy)}%"></div></div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label"><span>Rest Need</span><span>${Math.round(pol.restMeter)}%</span></div>
+                <div class="meter-track"><div class="meter-fill ${pol.restMeter > 75 ? `warn` : `brass`}" style="width:${Math.round(pol.restMeter)}%"></div></div>
+              </div>
+            </div>
+            <div class="stat-box" style="margin-top:var(--space-xs);">
+              <div class="stat-label"><span>Pollen Cargo</span><span>${pol.pollen ? `${Math.round(pol.pollen.freshness * 100)}% fresh` : `None`}</span></div>
+              <div class="stat-value">${pollenText}</div>
+            </div>
+          </div>
+
+          <div>
+            <p class="subsection-label">Preferences &amp; Traits</p>
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-label"><span>Active Hours</span></div>
+                <div class="stat-value">${formatHourClock(pol.traits.activeStart)}–${formatHourClock(pol.traits.activeEnd)}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label"><span>Prefers</span></div>
+                <div class="stat-value">${Math.round(pol.traits.prefHue)}° · ${pol.traits.prefScent}</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p class="subsection-label">Ancestry &amp; Offspring</p>
+            <div class="ancestry-row">
+              <span>Parent:</span> ${parentHtml}
+              <span>· Offspring: <strong>${pol.offspringCount}</strong></span>
+            </div>
+          </div>
+
+          <div>
+            <p class="subsection-label">Recent Visits</p>
+            <ul class="visit-list">${visitsHtml}</ul>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // INTERACTION HANDLERS (Hoisted Functions)
+    // =========================================================================
+
+    function showToast(msg) {
+      const el = document.getElementById(`canvas-toast`);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add(`visible`);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove(`visible`);
+      }, 2400);
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      const btn = document.getElementById(`btn-play-pause`);
+      const label = document.getElementById(`play-label`);
+      if (label) label.textContent = isPlaying ? `Pause` : `Resume`;
+      if (btn) {
+        btn.innerHTML = isPlaying
+          ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span id="play-label">Pause</span>`
+          : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span id="play-label">Resume</span>`;
+      }
+      persistState();
+    }
+
+    function setSpeed(val) {
+      simSpeed = val;
+      const ids = { 0.5: `speed-05`, 1: `speed-1`, 2: `speed-2`, 5: `speed-5` };
+      for (const key in ids) {
+        const el = document.getElementById(ids[key]);
+        if (el) el.classList.toggle(`active`, Number(key) === val);
+      }
+      persistState();
+    }
+
+    function stepSimulation(ticks) {
+      for (let i = 0; i < ticks; i++) {
+        stepTick();
+      }
+      updateTelemetryHUD();
+      renderInspector();
+      renderHistoryChart();
+      drawGreenhouse(performance.now());
+      persistState();
+    }
+
+    function pulseMist() {
+      for (let i = 0; i < sim.soil.length; i++) {
+        sim.soil[i].water = clamp(sim.soil[i].water + 0.24, 0, 1);
+      }
+      for (let k = 0; k < 28; k++) {
+        particles.push({
+          kind: `mist`,
+          x: randRange(BED_X_MIN, BED_X_MAX),
+          y: randRange(0.45, 0.72),
+          vx: randRange(-0.001, 0.001),
+          vy: randRange(0.002, 0.0045),
+          r: randRange(1.5, 3.0),
+          life: randRange(0.6, 1.0)
+        });
+      }
+      showToast(`Cool mist settled over soil beds (+24% moisture)`);
+      updateTelemetryHUD();
+      renderInspector();
+      persistState();
+    }
+
+    function scatterCompost() {
+      for (let i = 0; i < sim.soil.length; i++) {
+        sim.soil[i].nutrients = clamp(sim.soil[i].nutrients + 0.24, 0, 1);
+      }
+      for (let k = 0; k < 24; k++) {
+        particles.push({
+          kind: `compost`,
+          x: randRange(BED_X_MIN, BED_X_MAX),
+          y: randRange(0.55, 0.85),
+          vx: randRange(-0.0015, 0.0015),
+          vy: randRange(0.0015, 0.0035),
+          r: randRange(1.6, 2.8),
+          life: randRange(0.6, 1.0)
+        });
+      }
+      showToast(`Organic compost worked into loam (+24% nutrients)`);
+      renderInspector();
+      persistState();
+    }
+
+    function cycleSoilOverlay() {
+      const modes = [`none`, `water`, `nutrients`];
+      const labels = { none: `Garden`, water: `Moisture`, nutrients: `Nutrients` };
+      const idx = (modes.indexOf(soilOverlayMode) + 1) % modes.length;
+      soilOverlayMode = modes[idx];
+      const lbl = document.getElementById(`soil-overlay-label`);
+      const btn = document.getElementById(`btn-soil-overlay`);
+      if (lbl) lbl.textContent = labels[soilOverlayMode];
+      if (btn) btn.classList.toggle(`active`, soilOverlayMode !== `none`);
+      drawGreenhouse(performance.now());
+    }
+
+    function toggleObservatory() {
+      observatoryVisible = !observatoryVisible;
+      const grid = document.getElementById(`workspace-grid`);
+      const btn = document.getElementById(`btn-observatory`);
+      const lbl = document.getElementById(`observatory-btn-label`);
+      if (grid) grid.classList.toggle(`observatory-hidden`, !observatoryVisible);
+      if (btn) btn.classList.toggle(`active`, observatoryVisible);
+      if (lbl) lbl.textContent = observatoryVisible ? `Hide Observatory` : `Show Observatory`;
+      setTimeout(() => {
+        drawGreenhouse(performance.now());
+        if (observatoryVisible) renderHistoryChart();
+      }, 60);
+    }
+
+    function toggleChartMode() {
+      chartMode = chartMode === `overview` ? `lineages` : `overview`;
+      const btn = document.getElementById(`btn-chart-mode`);
+      if (btn) btn.textContent = chartMode === `overview` ? `Show Lineages` : `Show Totals`;
+      renderHistoryChart();
+    }
+
+    function updateControl(key, rawVal) {
+      const val = Number(rawVal);
+      if (!sim) return;
+      sim.controls[key] = val;
+      if (key === `mist`) {
+        const el = document.getElementById(`val-mist`);
+        if (el) el.textContent = `${val}%`;
+      } else if (key === `louvers`) {
+        const el = document.getElementById(`val-louvers`);
+        if (el) el.textContent = `${val}%`;
+      } else if (key === `stove`) {
+        const el = document.getElementById(`val-stove`);
+        if (el) el.textContent = `${val >= 0 ? `+` : ``}${val}°C`;
+      }
+      updateEnvironment();
+      updateTelemetryHUD();
+      persistState();
+    }
+
+    function applyControlInputs(controls) {
+      const m = document.getElementById(`ctrl-mist`);
+      const l = document.getElementById(`ctrl-louvers`);
+      const s = document.getElementById(`ctrl-stove`);
+      if (m) m.value = controls.mist;
+      if (l) l.value = controls.louvers;
+      if (s) s.value = controls.stove;
+      const vm = document.getElementById(`val-mist`);
+      const vl = document.getElementById(`val-louvers`);
+      const vs = document.getElementById(`val-stove`);
+      if (vm) vm.textContent = `${controls.mist}%`;
+      if (vl) vl.textContent = `${controls.louvers}%`;
+      if (vs) vs.textContent = `${controls.stove >= 0 ? `+` : ``}${controls.stove}°C`;
+    }
+
+    function applyPreset(presetKey) {
+      const p = PRESETS[presetKey];
+      if (!p) return;
+      const seedInput = document.getElementById(`ctrl-seed`);
+      if (seedInput) seedInput.value = p.seed;
+      applyControlInputs(p);
+      selectedEntity = null;
+      createSimulation(p.seed, p, p.startDay, p.startHour);
+      updateTelemetryHUD();
+      renderInspector();
+      renderHistoryChart();
+      drawGreenhouse(performance.now());
+      showToast(`Loaded "${presetKey}" scenario (${p.seed})`);
+      persistState();
+    }
+
+    function handleSeedReset(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirm Reset`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reset Run`;
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reset Run`;
+      }
+      const seedInput = document.getElementById(`ctrl-seed`);
+      const seedVal = (seedInput && seedInput.value.trim()) ? seedInput.value.trim() : `VESTIGIA-013`;
+      selectedEntity = null;
+      createSimulation(seedVal, sim.controls, 0, 20.5);
+      updateTelemetryHUD();
+      renderInspector();
+      renderHistoryChart();
+      drawGreenhouse(performance.now());
+      showToast(`Started seeded run: ${seedVal}`);
+      persistState();
+    }
+
+    function reintroduceFounders() {
+      let added = 0;
+      for (let l = 0; l < LINEAGES.length; l++) {
+        const lin = LINEAGES[l];
+        if (!sim.plants.some((p) => p.lineage === lin.key)) {
+          const pos = findOpenSpot(0.07, 0.93, BED_Y_MIN + 0.03, BED_Y_MAX - 0.02, 0.05);
+          if (pos) {
+            sim.plants.push(makePlant(lin, pos.x, pos.y, {
+              generation: 0,
+              size: 0.72,
+              stage: `Blooming`,
+              ageTicks: TICKS_PER_DAY
+            }));
+            added++;
+          }
+        }
+      }
+      for (let g = 0; g < GUILDS.length; g++) {
+        const guild = GUILDS[g];
+        if (!sim.pollinators.some((p) => p.guild === guild.key)) {
+          sim.pollinators.push(makePollinator(guild, { generation: 0 }));
+          added++;
+        }
+      }
+      if (added > 0) {
+        showToast(`Introduced ${added} missing founder specimen(s)`);
+        updateTelemetryHUD();
+        renderInspector();
+        drawGreenhouse(performance.now());
+        persistState();
+      } else {
+        showToast(`All founding lineages & pollinator guilds are already present`);
+      }
+    }
+
+    function selectById(kind, id) {
+      selectedEntity = { kind: kind, id: id };
+      renderInspector();
+      drawGreenhouse(performance.now());
+    }
+
+    function cycleSelection(kind) {
+      const list = kind === `plant` ? sim.plants : sim.pollinators;
+      if (list.length === 0) {
+        showToast(`No living ${kind}s in the greenhouse right now`);
+        return;
+      }
+      let nextIdx = 0;
+      if (selectedEntity && selectedEntity.kind === kind) {
+        const curIdx = list.findIndex((x) => x.id === selectedEntity.id);
+        nextIdx = (curIdx + 1) % list.length;
+      }
+      selectedEntity = { kind: kind, id: list[nextIdx].id };
+      renderInspector();
+      drawGreenhouse(performance.now());
+    }
+
+    function handleCanvasClick(evt) {
+      const canvas = document.getElementById(`greenhouse-canvas`);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const nx = (evt.clientX - rect.left) / rect.width;
+      const ny = (evt.clientY - rect.top) / rect.height;
+
+      // Check pollinators first (smaller moving targets)
+      let bestPol = null;
+      let bestPolDist = 0.045;
+      for (let i = 0; i < sim.pollinators.length; i++) {
+        const pol = sim.pollinators[i];
+        const d = Math.hypot(pol.x - nx, (pol.y - ny) * (rect.height / rect.width));
+        if (d < bestPolDist) {
+          bestPolDist = d;
+          bestPol = pol;
+        }
+      }
+      if (bestPol) {
+        selectedEntity = { kind: `pollinator`, id: bestPol.id };
+        renderInspector();
+        drawGreenhouse(performance.now());
+        return;
+      }
+
+      // Check plants (stem + bloom center)
+      let bestPlant = null;
+      let bestPlantDist = 0.055;
+      for (let i = 0; i < sim.plants.length; i++) {
+        const p = sim.plants[i];
+        const bloomY = p.y - (0.04 + p.size * p.traits.height * 0.09);
+        const dBase = Math.hypot(p.x - nx, (p.y - ny) * (rect.height / rect.width));
+        const dBloom = Math.hypot(p.x - nx, (bloomY - ny) * (rect.height / rect.width));
+        const d = Math.min(dBase, dBloom);
+        if (d < bestPlantDist) {
+          bestPlantDist = d;
+          bestPlant = p;
+        }
+      }
+      if (bestPlant) {
+        selectedEntity = { kind: `plant`, id: bestPlant.id };
+        renderInspector();
+        drawGreenhouse(performance.now());
+      } else {
+        selectedEntity = null;
+        renderInspector();
+        drawGreenhouse(performance.now());
+      }
+    }
+
+    // =========================================================================
+    // STATE PERSISTENCE (notebookAppApi)
+    // =========================================================================
+
+    function serializeState() {
+      if (!sim) return null;
+      return {
+        v: 1,
+        seed: sim.seed,
+        tick: sim.tick,
+        nextPlantNum: sim.nextPlantNum,
+        nextPollNum: sim.nextPollNum,
+        controls: sim.controls,
+        isPlaying: isPlaying,
+        simSpeed: simSpeed,
+        soil: sim.soil.map((c) => [Number(c.water.toFixed(3)), Number(c.nutrients.toFixed(3))]),
+        plants: sim.plants.slice(0, 60),
+        pollinators: sim.pollinators.slice(0, 30).map((pol) => ({
+          id: pol.id,
+          guild: pol.guild,
+          short: pol.short,
+          generation: pol.generation,
+          parentId: pol.parentId,
+          offspringCount: pol.offspringCount,
+          x: Number(pol.x.toFixed(4)),
+          y: Number(pol.y.toFixed(4)),
+          roostX: pol.roostX,
+          roostY: pol.roostY,
+          state: pol.state,
+          energy: Number(pol.energy.toFixed(2)),
+          restMeter: Number(pol.restMeter.toFixed(2)),
+          reproProgress: Number(pol.reproProgress.toFixed(2)),
+          ageTicks: pol.ageTicks,
+          maxAgeTicks: pol.maxAgeTicks,
+          pollen: pol.pollen,
+          pollinationsCount: pol.pollinationsCount,
+          visitsCount: pol.visitsCount,
+          recentVisits: pol.recentVisits,
+          traits: pol.traits
+        })),
+        history: sim.history.slice(-100)
+      };
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          const payload = serializeState();
+          if (payload) await window.notebookAppApi.setAppState(payload);
+        }
+      } catch (err) {
+        // Ignore transient host persistence errors
+      }
+    }
+
+    function restoreFromSaved(saved) {
+      if (!saved || saved.v !== 1 || !Array.isArray(saved.plants) || !Array.isArray(saved.soil)) return false;
+      rng = createRng(saved.seed || `VESTIGIA-013`);
+      sim = {
+        seed: saved.seed || `VESTIGIA-013`,
+        tick: saved.tick || 0,
+        nextPlantNum: saved.nextPlantNum || 50,
+        nextPollNum: saved.nextPollNum || 20,
+        controls: saved.controls || { mist: 60, louvers: 85, stove: 3 },
+        soil: saved.soil.map((pair) => ({ water: pair[0], nutrients: pair[1] })),
+        plants: saved.plants,
+        pollinators: saved.pollinators.map((pol) => ({
+          id: pol.id,
+          guild: pol.guild,
+          short: pol.short,
+          generation: pol.generation,
+          parentId: pol.parentId,
+          offspringCount: pol.offspringCount,
+          x: pol.x,
+          y: pol.y,
+          vx: 0,
+          vy: 0,
+          heading: 0,
+          wingPhase: randRange(0, Math.PI * 2),
+          roostX: pol.roostX,
+          roostY: pol.roostY,
+          state: pol.state || `Resting`,
+          targetPlantId: null,
+          feedTimer: 0,
+          energy: pol.energy,
+          restMeter: pol.restMeter,
+          reproProgress: pol.reproProgress,
+          ageTicks: pol.ageTicks,
+          maxAgeTicks: pol.maxAgeTicks,
+          pollen: pol.pollen || null,
+          pollinationsCount: pol.pollinationsCount || 0,
+          visitsCount: pol.visitsCount || 0,
+          recentVisits: pol.recentVisits || [],
+          trail: [],
+          traits: pol.traits
+        })),
+        history: saved.history || [],
+        ambientTemp: 17,
+        lightLevel: 0.12,
+        stars: []
+      };
+      for (let i = 0; i < 48; i++) {
+        sim.stars.push({
+          x: randRange(0.04, 0.96),
+          y: randRange(0.04, 0.48),
+          r: randRange(0.6, 1.8),
+          phase: randRange(0, Math.PI * 2)
+        });
+      }
+      isPlaying = typeof saved.isPlaying === `boolean` ? saved.isPlaying : true;
+      simSpeed = saved.simSpeed || 1;
+      const seedEl = document.getElementById(`ctrl-seed`);
+      if (seedEl) seedEl.value = sim.seed;
+      applyControlInputs(sim.controls);
+      setSpeed(simSpeed);
+      if (!isPlaying) {
+        isPlaying = true; // togglePlay flips it to false cleanly
+        togglePlay();
+      }
+      updateEnvironment();
+      return true;
+    }
+
+    // =========================================================================
+    // MAIN ANIMATION LOOP & BOOTSTRAP
+    // =========================================================================
+
+    function mainLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const elapsedSec = Math.min(0.1, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      if (isPlaying && sim) {
+        const ticksPerSec = 6 * simSpeed;
+        tickAccumulator += elapsedSec * ticksPerSec;
+        let stepped = 0;
+        while (tickAccumulator >= 1 && stepped < 8) {
+          stepTick();
+          tickAccumulator -= 1;
+          stepped++;
+        }
+        if (stepped > 0) {
+          updateTelemetryHUD();
+          if (sim.tick % 6 === 0) renderInspector();
+          if (sim.tick % (TICKS_PER_HOUR * 6) === 0) renderHistoryChart();
+          saveCounter += stepped;
+          if (saveCounter >= 72) {
+            saveCounter = 0;
+            persistState();
+          }
+        }
+      }
+
+      if (sim) drawGreenhouse(timestamp);
+      animFrameId = requestAnimationFrame(mainLoop);
+    }
+
+    async function init() {
+      readThemePalette();
+      reducedMotion = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+
+      let restored = false;
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) restored = restoreFromSaved(saved);
+        }
+      } catch (err) {
+        restored = false;
+      }
+
+      if (!restored) {
+        const def = PRESETS.balanced;
+        createSimulation(def.seed, def, def.startDay, def.startHour);
+        applyControlInputs(def);
+      }
+
+      const canvas = document.getElementById(`greenhouse-canvas`);
+      if (canvas) {
+        canvas.addEventListener(`click`, handleCanvasClick);
+      }
+
+      window.addEventListener(`resize`, () => {
+        drawGreenhouse(performance.now());
+        if (observatoryVisible) renderHistoryChart();
+      });
+
+      updateTelemetryHUD();
+      renderInspector();
+      renderHistoryChart();
+      drawGreenhouse(performance.now());
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(mainLoop);
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (err) {
+        // Ignore if running standalone outside host
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, init);
+  </script>
+</body>
+</html>
