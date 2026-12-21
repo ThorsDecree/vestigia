@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -134,9 +134,47 @@
       --cow-white: #f5f1e8;
       --cow-spot: #3e342e;
       --wicht-moss: #5c754d;
-      --vesti-teal: #3f7370;
+      --vesti-teal: #72503e;
       --bubbles-aqua: #6ab5a8;
       --palim-indigo: #465375;
+      --vesti-skin: #a86f54;
+      --vesti-hair: #241b22;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #111713;
+      --surface-container-low: #18211b;
+      --surface-container: #202b23;
+      --surface-container-high: #2b382e;
+      --on-surface: #e8efe8;
+      --on-surface-variant: #bdc9bf;
+      --outline: #a4b2a7;
+      --outline-variant: #4a5b4e;
+      --primary: #89c99b;
+      --on-primary: #102016;
+      --primary-container: #294833;
+      --on-primary-container: #c8efd2;
+      --secondary: #b4c0b6;
+      --tertiary: #e2b276;
+      --tertiary-container: #4b3822;
+      --on-tertiary-container: #f6dfbd;
+      --error: #ffb4ab;
+      --on-error: #690005;
+      --positive: #8bd4a4;
+      --warning: #efbd72;
+      --focus: #9de7b0;
+      --data-1: #83d39c;
+      --data-2: #e2b276;
+      --data-3: #e58b72;
+      --data-4: #8fbdcf;
+      --data-context: #77877c;
+      --shadow-soft: 0 4px 20px rgb(0 0 0 / 0.2);
+      --shadow-soft-hover: 0 8px 28px rgb(0 0 0 / 0.32);
+      --border-soft: 1px solid rgb(164 178 167 / 0.28);
+      --focus-glow: 0 0 0 3px rgb(137 201 155 / 0.28);
+      --ink-iron: #121712;
+      --paper-cream: #e8efe8;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -733,6 +771,7 @@
         <button class="btn btn-sm" id="btn-day" onclick="fastForwardDays(1)">+1 Tag</button>
         <button class="btn btn-sm" id="btn-speed" onclick="cycleSpeed()">×1</button>
         <button class="btn btn-sm" id="btn-motion" onclick="toggleReducedMotion()" title="Reduced Motion">◐</button>
+        <button class="btn btn-sm" id="btn-theme" onclick="toggleTheme()" aria-label="Switch to light theme">☀ Light</button>
         <button class="btn btn-sm" id="btn-reset" onclick="handleReset(this)">↺</button>
       </div>
 
@@ -1112,6 +1151,10 @@
         needHunger: `Hunger`,
         needRest: `Erholung`,
         needWarmth: `Behaglichkeit`,
+        themeLight: `Hell`,
+        themeDark: `Dunkel`,
+        switchToLight: `Zum hellen Design wechseln`,
+        switchToDark: `Zum dunklen Design wechseln`,
         needPatience: `Geduld`,
         location: `Ort`,
         task: `Aktivität`,
@@ -1171,6 +1214,7 @@
           search_clamp: `Schraubzwinge suchen`,
           brew_coffee: `Kaffee kochen`,
           eat_bowl: `Käse aus Schale essen`,
+          eat_herbs: `Kräuterration essen`,
           eat_reserve: `Käse aus Tresor nehmen`,
           guard_vault: `Käsetresor bewachen`,
           stamp_case: `Fallakten prüfen & stempeln`,
@@ -1239,6 +1283,10 @@
         needHunger: `Hunger`,
         needRest: `Rest`,
         needWarmth: `Comfort`,
+        themeLight: `Light`,
+        themeDark: `Dark`,
+        switchToLight: `Switch to light theme`,
+        switchToDark: `Switch to dark theme`,
         needPatience: `Patience`,
         location: `Location`,
         task: `Activity`,
@@ -1249,7 +1297,7 @@
         accept: `Accepted`,
         decline: `Politely declined`,
         defer: `Maybe later`,
-        deskKicker: `FROG'S OFFICE · AMTSSTEIN`,
+        deskKicker: `FROG'S OFFICE · STAMP STONE`,
         deskTitle: `Administration & Permit Registry`,
         deskQueue: `Active Docket & Queue`,
         deskDetail: `Case File & Stamp Tray`,
@@ -1298,6 +1346,7 @@
           search_clamp: `Searching for clamp`,
           brew_coffee: `Brewing coffee`,
           eat_bowl: `Snacking from bowl`,
+          eat_herbs: `Eating garden herbs`,
           eat_reserve: `Taking reserve cheese`,
           guard_vault: `Guarding cheese vault`,
           stamp_case: `Reviewing & stamping cases`,
@@ -1831,6 +1880,9 @@
       agentIds.forEach((id) => {
         const ag = state.agents[id];
         ag.needs.hunger = Math.min(100, ag.needs.hunger + 0.55);
+        // Sustained hunger erodes comfort; a full hunger bar is materially uncomfortable.
+        if (ag.needs.hunger >= 98) ag.needs.warmth = Math.max(0, ag.needs.warmth - 0.5);
+        else if (ag.needs.hunger >= 85) ag.needs.warmth = Math.max(0, ag.needs.warmth - 0.12);
         if (ag.action === 'rest' || ag.action === 'nap_on_doc') {
           ag.needs.rest = Math.min(100, ag.needs.rest + 3.2);
           ag.timeBudget.rest += 1;
@@ -1876,6 +1928,9 @@
         chooseAgentAction(state, ag, hour);
       });
 
+      // Refill the communal bowl from the household reserve after residents have eaten.
+      refillCommunalBowl(state);
+
       // 4. Process custom emergence & day boundary newspaper
       if (curDay > prevDay) {
         detectCustoms(state);
@@ -1915,7 +1970,7 @@
         return;
       }
 
-      // Hungry -> try communal bowl or kitchen
+      // Hungry residents use the shared bowl first, then garden herbs as a backup.
       if (ag.needs.hunger > 70 && ag.id !== 'cow') {
         const bowl = state.batches.find((b) => b.location === 'communal_bowl' && b.grams >= 30);
         if (bowl) {
@@ -1923,7 +1978,14 @@
           ag.action = 'eat_bowl';
           ag.actionTicksLeft = 1;
           return;
-        } else if (ag.id === 'vix') {
+        }
+        if (state.accounts.herbs_g >= 20) {
+          if (ag.room !== 'kitchen') { moveAgentTo(state, ag, 'kitchen'); return; }
+          ag.action = 'eat_herbs';
+          ag.actionTicksLeft = 1;
+          return;
+        }
+        if (ag.id === 'vix') {
           attemptVixCheeseDecision(state, ag);
           return;
         }
@@ -2024,7 +2086,7 @@
       }
 
       if (ag.id === 'vesti') {
-        if (r < 0.45 && ag.room !== 'pasture') { moveAgentTo(state, ag, 'pasture'); return; }
+        if (ag.room !== 'pasture') { moveAgentTo(state, ag, 'pasture'); return; }
         ag.action = 'tend_garden';
         ag.actionTicksLeft = 3;
         return;
@@ -2070,6 +2132,49 @@
           executeCheeseTake(state, vix, vaultBatch, 30, false, null);
         }
       }
+    }
+
+    function refillCommunalBowl(state) {
+      const target = Math.max(0, Number(state.params.bowlTargetGrams) || 120);
+      if (target <= 0) return 0;
+      const bowlStock = state.batches.filter((b) => b.location === 'communal_bowl').reduce((sum, b) => sum + b.grams, 0);
+      if (bowlStock >= Math.min(30, target)) return 0;
+
+      let needed = Math.max(0, target - bowlStock);
+      const transfers = [];
+      state.batches.filter((b) => b.location === 'cheese_vault' && b.grams > 0).forEach((source) => {
+        if (needed <= 0) return;
+        const moved = Math.min(needed, source.grams);
+        if (moved <= 0) return;
+        source.grams -= moved;
+        state.recordedVaultGrams -= moved;
+        let bowl = state.batches.find((b) => b.location === 'communal_bowl' && b.variety === source.variety);
+        if (!bowl) {
+          state.counters.batch += 1;
+          bowl = {
+            id: `B-${String(state.counters.batch).padStart(3, '0')}`,
+            variety: source.variety,
+            grams: 0,
+            location: 'communal_bowl',
+            custodian: 'kitchen',
+            quality: source.quality,
+            createdTick: state.tick,
+            maxAgeTicks: 144 * 10,
+            status: 'active'
+          };
+          state.batches.push(bowl);
+        }
+        bowl.grams += moved;
+        transfers.push({ sourceId: source.id, bowlId: bowl.id, variety: source.variety, grams: moved });
+        needed -= moved;
+      });
+
+      const movedGrams = transfers.reduce((sum, item) => sum + item.grams, 0);
+      if (movedGrams > 0) {
+        const ev = commitEvent(state, 'cheese_bowl_refilled', ['fels'], 'kitchen', { grams: movedGrams, transfers });
+        transfers.forEach((item) => recordLedger(state, ev.id, 'cheese_g', item.grams, `cheese_vault:${item.sourceId}`, `communal_bowl:${item.bowlId}`, 'fels', item.sourceId));
+      }
+      return movedGrams;
     }
 
     function executeCheeseTake(state, actor, batch, grams, permitted, permitId) {
@@ -2140,6 +2245,18 @@
       if (ag.action === 'eat_bowl') {
         const bowl = state.batches.find((b) => b.location === 'communal_bowl' && b.grams >= 30);
         if (bowl) executeCheeseTake(state, ag, bowl, 30, true, null);
+      } else if (ag.action === 'eat_herbs' && state.accounts.herbs_g >= 20) {
+        state.accounts.herbs_g -= 20;
+        ag.needs.hunger = Math.max(0, ag.needs.hunger - 28);
+        const ev = commitEvent(state, 'herbs_eaten', [ag.id], 'kitchen', { grams: 20 });
+        recordLedger(state, ev.id, 'herbs_g', 20, 'pantry', `consumed:${ag.id}`, ag.id, 'HERB-RATION');
+      } else if (ag.action === 'tend_garden') {
+        const harvested = Math.min(6, Math.max(0, 300 - state.accounts.herbs_g));
+        state.accounts.herbs_g += harvested;
+        if (harvested > 0) {
+          const ev = commitEvent(state, 'herbs_harvested', [ag.id], 'pasture', { grams: harvested, totalGrams: state.accounts.herbs_g });
+          recordLedger(state, ev.id, 'herbs_g', harvested, 'garden', 'pantry', ag.id, 'HERB-GARDEN');
+        }
       } else if (ag.action === 'brew_coffee' && state.accounts.coffee_g >= 12 && state.accounts.water_ml >= 200) {
         state.accounts.coffee_g -= 12;
         state.accounts.water_ml -= 200;
@@ -2487,6 +2604,7 @@
     let selectedIssueDay = null;
     let telemetryChart = null;
     let reducedMotion = false;
+    let theme = 'dark';
 
     function t(key) { return (I18N[locale] && I18N[locale][key]) || key; }
 
@@ -2559,6 +2677,27 @@
     function toggleReducedMotion() {
       reducedMotion = !reducedMotion;
       document.body.classList.toggle('reduced-motion', reducedMotion);
+    }
+
+    function setTheme(nextTheme, persist = true) {
+      theme = nextTheme === 'light' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = theme;
+      const button = document.getElementById('btn-theme');
+      if (button) {
+        const label = theme === 'dark' ? t('themeLight') : t('themeDark');
+        const aria = theme === 'dark' ? t('switchToLight') : t('switchToDark');
+        button.textContent = `${theme === 'dark' ? '☀' : '☾'} ${label}`;
+        button.title = aria;
+        button.setAttribute('aria-label', aria);
+      }
+      if (persist) {
+        try { localStorage.setItem('longhouse-theme', theme); } catch (e) { /* storage can be unavailable in embedded previews */ }
+        savePersistedState();
+      }
+    }
+
+    function toggleTheme() {
+      setTheme(theme === 'dark' ? 'light' : 'dark');
     }
 
     function handleReset(btn) {
@@ -2787,6 +2926,17 @@
           <polygon points="-9,-9 -8,-17 -3,-11" fill="${bodyCol}" stroke="var(--ink-iron)" stroke-width="1.2"/>
           <polygon points="1,-9 2,-17 -2,-11" fill="${accent}" stroke="var(--ink-iron)" stroke-width="1.2"/>
           ${ag.id === 'anima' ? `<circle cx="-4" cy="-14" r="2" fill="var(--anima-flame)"/><circle cx="-8" cy="-13" r="1.5" fill="var(--anima-flame)"/><circle cx="0" cy="-13" r="1.5" fill="var(--anima-flame)"/>` : ''}`;
+      } else if (ag.id === 'vesti') {
+        // Vesti: warm brown skin, dark curls, and a small marigold porchlight.
+        sprite = `
+          <path d="M-10 1 Q-15 9 -9 19 L9 19 Q15 8 9 1 Z" fill="#72503e" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <circle cx="0" cy="-8" r="8.5" fill="var(--vesti-skin)" stroke="var(--ink-iron)" stroke-width="1.5"/>
+          <path d="M-8 -8 Q-12 -17 -5 -18 Q-1 -24 3 -19 Q10 -19 9 -11 L6 -8 Q3 -14 -1 -12 Q-5 -14 -8 -8 Z" fill="var(--vesti-hair)" stroke="var(--ink-iron)" stroke-width="1.2"/>
+          <circle cx="-3" cy="-7" r="1.15" fill="var(--ink-iron)"/><circle cx="3" cy="-7" r="1.15" fill="var(--ink-iron)"/>
+          <circle cx="-10" cy="-16" r="3" fill="#f3b33d" stroke="#a86524" stroke-width="1"/>
+          <circle cx="-10" cy="-16" r="1.1" fill="#fff0a6"/>
+          <path d="M8 6 L12 2 L16 6 L16 13 L8 13 Z" fill="#d49a38" stroke="var(--ink-iron)" stroke-width="1.2"/>
+          <path d="M10 2 Q12 -2 14 2" fill="none" stroke="#d49a38" stroke-width="1.3"/>`;
       } else if (ag.id === 'cow') {
         // Cow: existential dairy authority
         sprite = `
@@ -2834,6 +2984,7 @@
       setTxt('clock-season', seasons[simState.weather.seasonIdx]);
       setTxt('clock-weather', `${wMap[simState.weather.kind] || t('weatherClear')} (${simState.weather.tempC}°C)`);
       setTxt('btn-play', isPlaying ? t('pause') : t('play'));
+      setTheme(theme, false);
       setTxt('btn-step', t('step'));
       setTxt('btn-hour', t('hour'));
       setTxt('btn-day', t('dayBtn'));
@@ -2883,6 +3034,35 @@
         ? 'Prüft Determinismus, Hauptbuch-Bilanz, abgelaufene Genehmigungen, Viv-Blockade mit Zykluserkennung und M-404-Nichtzuständigkeit direkt an der Engine.'
         : 'Verifies determinism, ledger balance, negative-stock guard, Viv D-12 cycle detection, and M-404 no-jurisdiction directly against the engine.');
       setTxt('btn-run-checks', t('runChecks'));
+
+      const localizeOptions = (id, items) => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        const current = select.value;
+        select.innerHTML = items.map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
+        if (items.some(([value]) => value === current)) select.value = current;
+      };
+      localizeOptions('case-filter', [
+        ['all', locale === 'de' ? 'Alle Vorgänge' : 'All cases'],
+        ['open', locale === 'de' ? 'Offen / Wartend' : 'Open / Pending'],
+        ['blocked', locale === 'de' ? 'Blockiert (z. B. Katze)' : 'Blocked (for example, by cat)'],
+        ['decided', locale === 'de' ? 'Entschieden' : 'Decided']
+      ]);
+      localizeOptions('form-type-select', [
+        ['K-001-ANTRAG', 'K-001-ANTRAG — ' + (locale === 'de' ? 'Käsereserve-Antrag' : 'Cheese reserve request')],
+        ['B-002', 'B-002 — ' + (locale === 'de' ? 'Beschwerde' : 'Complaint')],
+        ['S-003', 'S-003 — ' + (locale === 'de' ? 'Schraubzwingen-Suchanfrage' : 'Clamp search request')],
+        ['M-404', 'M-404 — ' + (locale === 'de' ? 'Mondstaub-Zuständigkeitsprüfung' : 'Moon-dust jurisdiction review')],
+        ['V-017', 'V-017 — ' + (locale === 'de' ? 'Zugang zu katzenbesetztem Dokument' : 'Access to cat-occupied document')],
+        ['W-001', 'W-001 — ' + (locale === 'de' ? 'Teichspritz-Erlaubnis' : 'Pond-splash permit')]
+      ]);
+      localizeOptions('lab-preset-select', [
+        ['open_hospitality', locale === 'de' ? '1. Offene Gastfreundschaft' : '1. Open Hospitality'],
+        ['negotiated_quota', locale === 'de' ? '2. Ausgehandeltes Kontingent' : '2. Negotiated Quota'],
+        ['dreifacher_durchschlag', locale === 'de' ? '3. Dreifacher Durchschlag' : '3. Triple Carbon Copy'],
+        ['kaesefestung', locale === 'de' ? '4. Käsefestung' : '4. Cheese Fortress'],
+        ['rauhnaechte', locale === 'de' ? '5. Rauhnächte-Ausnahme (K-404)' : '5. Rauhnächte Exception (K-404)']
+      ]);
 
       // Populate room focus select options cleanly
       const sel = document.getElementById('room-focus-select');
@@ -2958,6 +3138,9 @@
         switch (ev.kind) {
           case 'house_wake': return `${d}: Langhaus erwacht (Seed ${p.seed}).`;
           case 'cheese_taken_permitted': return `${d}: ${ev.actors[0]} nahm ${p.grams}g ${p.variety} (erlaubt).`;
+          case 'cheese_bowl_refilled': return `${d}: Fels füllte die Käseschale mit ${p.grams}g aus dem Tresor auf.`;
+          case 'herbs_harvested': return `${d}: ${ev.actors[0]} erntete ${p.grams}g Gartenkräuter.`;
+          case 'herbs_eaten': return `${d}: ${ev.actors[0]} aß eine Kräuterration (${p.grams}g).`;
           case 'cheese_taken_unpermitted': return `${d}: ${ev.actors[0]} entnahm ${p.grams}g im Tresor (${p.detected ? 'gemeldet' : 'unbemerkt'}).`;
           case 'viv_occupied_doc': return `${d}: Viv schlummert auf Dokument D-12.`;
           case 'case_submitted': return `${d}: ${ev.actors[0]} reichte ${p.formId} ein (${p.caseId}).`;
@@ -2977,6 +3160,9 @@
         switch (ev.kind) {
           case 'house_wake': return `${d}: Longhouse awake (seed ${p.seed}).`;
           case 'cheese_taken_permitted': return `${d}: ${ev.actors[0]} took ${p.grams}g ${p.variety} (permitted).`;
+          case 'cheese_bowl_refilled': return `${d}: Fels refilled the communal bowl with ${p.grams}g from the reserve.`;
+          case 'herbs_harvested': return `${d}: ${ev.actors[0]} harvested ${p.grams}g of garden herbs.`;
+          case 'herbs_eaten': return `${d}: ${ev.actors[0]} ate a ${p.grams}g herb ration.`;
           case 'cheese_taken_unpermitted': return `${d}: ${ev.actors[0]} took ${p.grams}g from vault (${p.detected ? 'reported' : 'unnoticed'}).`;
           case 'viv_occupied_doc': return `${d}: Viv settled for a nap on Document D-12.`;
           case 'case_submitted': return `${d}: ${ev.actors[0]} filed ${p.formId} (${p.caseId}).`;
@@ -2993,6 +3179,19 @@
           default: return `${d}: ${ev.kind} (${ev.actors.join(', ')})`;
         }
       }
+    }
+
+    function localizedObjectLabel(obj) {
+      if (!obj) return '';
+      if (locale !== 'en') return obj.label || obj.id || '';
+      const labels = {
+        clamp_1: 'Screw clamp C-01',
+        clamp_2: 'Screw clamp C-02',
+        doc_d12: 'Document D-12 (reserve register)',
+        vault_key: 'Treasury key',
+        moon_broom: 'Moon-dust broom'
+      };
+      return labels[obj.id] || obj.label || obj.id || '';
     }
 
     function renderDrawer() {
@@ -3060,7 +3259,7 @@
           extra = simState.batches.filter((b) => b.location === 'cheese_vault').map((b) => `<div>• ${b.variety}: <strong>${b.grams}g</strong></div>`).join('');
         } else if (rid === 'kitchen') {
           const bg = simState.batches.filter((b) => b.location === 'communal_bowl').reduce((s, b) => s + b.grams, 0);
-          extra = `<div>• ${locale==='de'?'Käseschale':'Cheese bowl'}: <strong>${bg}g</strong></div><div>• Kaffee: ${simState.accounts.coffee_g}g · Wasser: ${(simState.accounts.water_ml/1000).toFixed(1)}L</div>`;
+          extra = `<div>• ${locale==='de'?'Käseschale':'Cheese bowl'}: <strong>${bg}g</strong></div><div>• ${locale==='de'?'Gartenkräuter':'Garden herbs'}: <strong>${simState.accounts.herbs_g}g</strong></div><div>• ${locale==='de'?'Kaffee':'Coffee'}: ${simState.accounts.coffee_g}g · ${locale==='de'?'Wasser':'Water'}: ${(simState.accounts.water_ml/1000).toFixed(1)}L</div>`;
         } else if (rid === 'workshop') {
           extra = simState.commissions.filter((c) => c.status === 'in_progress').map((c) => `<div>• ${c.id} (${c.design}): ${locale==='de'?'Stufe':'Stage'} ${c.stage}/4</div>`).join('');
         }
@@ -3073,16 +3272,16 @@
           </div>
           <div><span class="mono-label">${t('roomContents')}</span>
             <div style="margin-top:4px; font-size:0.875rem;">
-              ${objs.map((o) => `<div>• ${o.label} ${o.occupiedBy ? `(besetzt: ${o.occupiedBy})` : ''}</div>`).join('')}
+              ${objs.map((o) => `<div>• ${localizedObjectLabel(o)} ${o.occupiedBy ? `(${locale === 'de' ? 'besetzt' : 'occupied'}: ${o.occupiedBy})` : ''}</div>`).join('')}
               ${extra}
             </div>
           </div>`;
       } else {
         const obj = simState.objects[selectedTarget.id] || simState.commissions[0];
         box.innerHTML = `
-          <div class="drawer-header"><h2 class="card-title">${obj.label || obj.id}</h2></div>
+          <div class="drawer-header"><h2 class="card-title">${localizedObjectLabel(obj)}</h2></div>
           <div style="font-size:0.875rem;">
-            <div><strong>${t('location')}:</strong> ${obj.location ? (I18N[locale].rooms[obj.location] || obj.location) : 'Werkstatt'}</div>
+            <div><strong>${t('location')}:</strong> ${obj.location ? (I18N[locale].rooms[obj.location] || obj.location) : (locale === 'de' ? 'Werkstatt' : 'Workshop')}</div>
             <ul class="event-feed" style="margin-top:8px;">
               ${(obj.history || []).slice().reverse().map((h) => `<li class="event-item">${h}</li>`).join('')}
             </ul>
@@ -3105,14 +3304,14 @@
       if (ag.id === 'viv' && ag.action === 'nap_on_doc' && kind !== 'coffee') {
         const accept = nextRng(simState.rng, 'choices') < 0.35;
         if (!accept) {
-          out.innerHTML = `<div class="inline-notice">${ag.name}: ${t('decline')} (schläft weiter auf D-12)</div>`;
+          out.innerHTML = `<div class="inline-notice">${ag.name}: ${t('decline')} (${locale === 'de' ? 'schläft weiter auf D-12' : 'keeps napping on D-12'})</div>`;
           return;
         }
         stateDocOccupiedByViv() && (simState.objects.doc_d12.occupiedBy = null);
       }
 
       if (ag.id === 'cow' && kind !== 'rest') {
-        out.innerHTML = `<div class="inline-notice">${ag.name}: ${t('decline')} (kaut ruhig weiter)</div>`;
+        out.innerHTML = `<div class="inline-notice">${ag.name}: ${t('decline')} (${locale === 'de' ? 'kaut ruhig weiter' : 'keeps calmly chewing'})</div>`;
         return;
       }
 
@@ -3189,7 +3388,8 @@
         } else {
           const avgDone = simState.dailyMetrics.length ? simState.dailyMetrics.reduce((s, d) => s + d.closedCases, 0) / simState.dailyMetrics.length : 1;
           const isOver = openC.length > 2 * Math.max(1, avgDone) || openC.length >= 10;
-          ovEl.innerHTML = `<span class="badge ${isOver?'badge-error':'badge-leaf'}">${t('overwhelmLabel')}: ${isOver ? 'AKTIV (Queue > 2× Schnitt)' : 'Ruhig / Normal'}</span>`;
+          const status = locale === 'de' ? (isOver ? 'AKTIV (Warteschlange > 2× Durchschnitt)' : 'Ruhig / Normal') : (isOver ? 'ACTIVE (queue > 2× average)' : 'Calm / Normal');
+          ovEl.innerHTML = `<span class="badge ${isOver?'badge-error':'badge-leaf'}">${t('overwhelmLabel')}: ${status}</span>`;
         }
       }
 
@@ -3207,7 +3407,7 @@
           <div class="event-item ${c.status === 'blocked' ? 'is-alert' : ''}" style="cursor:pointer; margin-bottom:6px; ${selectedCaseId===c.id?'outline:2px solid var(--primary);':''}" onclick="selectCase('${c.id}')">
             <strong>${c.id}</strong> · ${c.formId} · ${c.actorId}
             <span class="badge" style="float:right;">${I18N[locale].status[c.status] || c.status}</span>
-            <div style="font-size:0.8rem; color:var(--on-surface-variant);">${c.reason}</div>
+            <div style="font-size:0.8rem; color:var(--on-surface-variant);">${locale === 'en' && c.reason === 'Käsereserve-Antrag' ? 'Cheese reserve request' : c.reason}</div>
           </div>`).join('') || `<p>${locale==='de'?'Keine Vorgänge':'No cases'}</p>`;
       }
 
@@ -3223,7 +3423,7 @@
             <div><strong>${locale==='de'?'Antrag':'Applicant'}:</strong> ${selCase.actorId} · ${selCase.requestedGrams || 0}g ${selCase.variety}</div>
             <div><strong>${locale==='de'?'Fortschritt':'Service'}:</strong> ${selCase.serviceTicksDone}/${selCase.serviceTicksNeeded} Ticks</div>
             <div><strong>${locale==='de'?'Belege':'Evidence'}:</strong> ${selCase.evidenceIds.join(', ') || '—'}</div>
-            ${selCase.note ? `<div><strong>Notiz:</strong> ${selCase.note}</div>` : ''}
+            ${selCase.note ? `<div><strong>${locale === 'de' ? 'Notiz' : 'Note'}:</strong> ${selCase.note}</div>` : ''}
           </div>
           ${vivAlert}
           ${canStamp ? `<div class="btn-row" style="margin-top:10px;">
@@ -3240,8 +3440,8 @@
           `</tbody></table>`;
       }
       if (el('permits-table-wrap')) {
-        el('permits-table-wrap').innerHTML = `<table class="data-table"><thead><tr><th>ID</th><th>Actor</th><th>Rest (g)</th><th>Status</th></tr></thead><tbody>` +
-          (simState.permits.length ? simState.permits.map((p) => `<tr><td class="num">${p.id}</td><td>${p.actorId}</td><td class="num">${p.remainingGrams}g</td><td><span class="badge">${p.status}</span></td></tr>`).join('') : `<tr><td colspan="4">—</td></tr>`) +
+        el('permits-table-wrap').innerHTML = `<table class="data-table"><thead><tr><th>ID</th><th>${locale === 'de' ? 'Akteur' : 'Actor'}</th><th>${locale === 'de' ? 'Rest (g)' : 'Remaining (g)'}</th><th>Status</th></tr></thead><tbody>` +
+          (simState.permits.length ? simState.permits.map((p) => `<tr><td class="num">${p.id}</td><td>${p.actorId}</td><td class="num">${p.remainingGrams}g</td><td><span class="badge">${I18N[locale].status[p.status] || p.status}</span></td></tr>`).join('') : `<tr><td colspan="4">—</td></tr>`) +
           `</tbody></table>`;
       }
     }
@@ -3348,7 +3548,7 @@
         el('customs-list').innerHTML = simState.customs.length ? simState.customs.map((c) => `
           <div class="event-item" style="margin-bottom:8px;">
             <strong>${locale==='de'?c.nameDe:c.nameEn}</strong> (${c.id})<br>
-            <span style="font-size:0.8rem;">${c.distinctDays} ${t('day')}e · ${c.participants.join(', ')} · Ursprung: ${c.foundingEvents.join(', ')}</span>
+            <span style="font-size:0.8rem;">${c.distinctDays} ${t('day')}${locale === 'de' ? 'e' : 's'} · ${c.participants.join(', ')} · ${locale === 'de' ? 'Ursprung' : 'Founded by'}: ${c.foundingEvents.join(', ')}</span>
           </div>`).join('') : `<p style="font-size:0.875rem; color:var(--on-surface-variant);">${locale==='de'?'Noch kein Muster erreichte die Schwelle (≥3 Tage, ≥2 Teilnehmende).':'No pattern has reached threshold (≥3 days, ≥2 participants) yet.'}</p>`;
       }
 
@@ -3363,13 +3563,13 @@
       }
 
       if (el('cheese-batches-table')) {
-        el('cheese-batches-table').innerHTML = `<table class="data-table"><thead><tr><th>ID</th><th>Sorte</th><th>Ort</th><th>Masse</th></tr></thead><tbody>` +
+        el('cheese-batches-table').innerHTML = `<table class="data-table"><thead><tr><th>ID</th><th>${locale === 'de' ? 'Sorte' : 'Variety'}</th><th>${locale === 'de' ? 'Ort' : 'Location'}</th><th>${locale === 'de' ? 'Masse' : 'Stock'}</th></tr></thead><tbody>` +
           simState.batches.map((b) => `<tr><td class="num">${b.id}</td><td>${b.variety}</td><td>${b.location}</td><td class="num">${b.grams}g</td></tr>`).join('') +
           `</tbody></table>`;
       }
 
       if (el('ledger-table-wrap')) {
-        el('ledger-table-wrap').innerHTML = `<table class="data-table"><thead><tr><th>Tick</th><th>Stoff</th><th>Menge</th><th>Von → Nach</th></tr></thead><tbody>` +
+        el('ledger-table-wrap').innerHTML = `<table class="data-table"><thead><tr><th>Tick</th><th>${locale === 'de' ? 'Stoff' : 'Commodity'}</th><th>${locale === 'de' ? 'Menge' : 'Amount'}</th><th>${locale === 'de' ? 'Von → Nach' : 'From → To'}</th></tr></thead><tbody>` +
           simState.ledger.slice(-12).reverse().map((l) => `<tr><td class="num">${l.tick}</td><td>${l.commodity}</td><td class="num">${l.qty}</td><td>${l.from} → ${l.to}</td></tr>`).join('') +
           `</tbody></table>`;
       }
@@ -3395,9 +3595,9 @@
             <input type="range" id="sl-viv" min="0" max="90" value="${Math.round(simState.params.vivCushionAppeal*100)}" oninput="updateLabParam('vivCushionAppeal', this.value/100)">
           </div>
           <div class="btn-row" style="margin-top:8px;">
-            <button class="btn btn-sm ${simState.params.wanderingClamps?'btn-active':''}" onclick="toggleLabBool('wanderingClamps')">${locale==='de'?'Wandernde Zwingen':'Wandering clamps'}: ${simState.params.wanderingClamps?'AN':'AUS'}</button>
-            <button class="btn btn-sm ${simState.params.traditionFeedback?'btn-active':''}" onclick="toggleLabBool('traditionFeedback')">${locale==='de'?'Brauchtum-Feedback':'Tradition feedback'}: ${simState.params.traditionFeedback?'AN':'AUS'}</button>
-            <button class="btn btn-sm ${simState.params.memoryInfluence?'btn-active':''}" onclick="toggleLabBool('memoryInfluence')">${locale==='de'?'Gedächtnis-Einfluss':'Memory influence'}: ${simState.params.memoryInfluence?'AN':'AUS'}</button>
+            <button class="btn btn-sm ${simState.params.wanderingClamps?'btn-active':''}" onclick="toggleLabBool('wanderingClamps')">${locale==='de'?'Wandernde Zwingen':'Wandering clamps'}: ${simState.params.wanderingClamps?(locale==='de'?'AN':'ON'):(locale==='de'?'AUS':'OFF')}</button>
+            <button class="btn btn-sm ${simState.params.traditionFeedback?'btn-active':''}" onclick="toggleLabBool('traditionFeedback')">${locale==='de'?'Brauchtum-Feedback':'Tradition feedback'}: ${simState.params.traditionFeedback?(locale==='de'?'AN':'ON'):(locale==='de'?'AUS':'OFF')}</button>
+            <button class="btn btn-sm ${simState.params.memoryInfluence?'btn-active':''}" onclick="toggleLabBool('memoryInfluence')">${locale==='de'?'Gedächtnis-Einfluss':'Memory influence'}: ${simState.params.memoryInfluence?(locale==='de'?'AN':'ON'):(locale==='de'?'AUS':'OFF')}</button>
           </div>`;
       }
 
@@ -3409,10 +3609,10 @@
       const tc = el('telemetry-cards');
       if (tc) {
         tc.innerHTML = `
-          <div class="event-item"><strong>${locale==='de'?'Käsebilanz':'Cheese Balance'}</strong><br><span class="num">${vaultG}g Tresor + ${bowlG}g Schale</span><br><small>Residual: ${residual}g</small></div>
+          <div class="event-item"><strong>${locale==='de'?'Käsebilanz':'Cheese Balance'}</strong><br><span class="num">${vaultG}g ${locale === 'de' ? 'Tresor' : 'vault'} + ${bowlG}g ${locale === 'de' ? 'Schale' : 'bowl'}</span><br><small>${locale==='de'?'Restwert':'Residual'}: ${residual}g</small></div>
           <div class="event-item"><strong>${locale==='de'?'Abweichung (Wahr vs. Buch)':'Reserve Discrepancy'}</strong><br><span class="num">${vaultG - simState.recordedVaultGrams}g</span></div>
-          <div class="event-item"><strong>${locale==='de'?'Kasse & Kaffee':'Wallet & Coffee'}</strong><br><span class="num">${(simState.accounts.household_centimes/100).toFixed(2)} · ${simState.accounts.consumed_coffee_cups} Tassen</span></div>
-          <div class="event-item"><strong>${locale==='de'?'Speicher-Status':'Retention'}</strong><br><span class="num">${simState.events.length} Events (${simState.compaction.prunedEvents} pruned)</span></div>`;
+          <div class="event-item"><strong>${locale==='de'?'Kasse & Kaffee':'Wallet & Coffee'}</strong><br><span class="num">${(simState.accounts.household_centimes/100).toFixed(2)} · ${simState.accounts.consumed_coffee_cups} ${locale === 'de' ? 'Tassen' : 'cups'}</span></div>
+          <div class="event-item"><strong>${locale==='de'?'Speicher-Status':'Retention'}</strong><br><span class="num">${simState.events.length} ${locale==='de'?'Ereignisse':'events'} (${simState.compaction.prunedEvents} ${locale==='de'?'entfernt':'pruned'})</span></div>`;
       }
 
       renderTelemetryChart();
@@ -3423,7 +3623,7 @@
       }
 
       if (el('time-budget-table')) {
-        el('time-budget-table').innerHTML = `<table class="data-table"><thead><tr><th>Agent</th><th>Craft</th><th>Admin</th><th>Rest</th><th>Social</th></tr></thead><tbody>` +
+        el('time-budget-table').innerHTML = `<table class="data-table"><thead><tr><th>${locale === 'de' ? 'Bewohner' : 'Resident'}</th><th>${locale === 'de' ? 'Werkstatt' : 'Craft'}</th><th>${locale === 'de' ? 'Verwaltung' : 'Admin'}</th><th>${locale === 'de' ? 'Erholung' : 'Rest'}</th><th>${locale === 'de' ? 'Soziales' : 'Social'}</th></tr></thead><tbody>` +
           ['fels', 'frog', 'vix', 'viv', 'quokkastar'].map((id) => {
             const tb = simState.agents[id].timeBudget;
             return `<tr><td>${id}</td><td class="num">${tb.craft}</td><td class="num">${tb.admin}</td><td class="num">${tb.rest}</td><td class="num">${tb.social}</td></tr>`;
@@ -3510,7 +3710,7 @@
       branchBState.parent = { specimenId: simState.specimenId, tick: simState.tick };
       applyRulePresetToState(branchBState, 'dreifacher_durchschlag', false);
       const out = document.getElementById('branch-comparison-out');
-      if (out) out.innerHTML = `<div class="inline-notice is-ok">Zweig B gegabelt bei Tick ${simState.tick} mit Preset „Dreifacher Durchschlag“.</div>`;
+      if (out) out.innerHTML = `<div class="inline-notice is-ok">${locale === 'de' ? `Zweig B gegabelt bei Tick ${simState.tick} mit Preset „Dreifacher Durchschlag“.` : `Branch B forked at tick ${simState.tick} with the Triple Carbon Copy preset.`}</div>`;
     }
 
     function advanceBothBranches(ticks) {
@@ -3523,12 +3723,12 @@
       const openB = branchBState.cases.filter((c) => ['received','queued','reviewing','blocked'].includes(c.status)).length;
       const out = document.getElementById('branch-comparison-out');
       if (out) {
-        out.innerHTML = `<table class="data-table"><thead><tr><th>Metrik</th><th>Main (${simState.preset})</th><th>Branch B (${branchBState.preset})</th></tr></thead>
+        out.innerHTML = `<table class="data-table"><thead><tr><th>${locale === 'de' ? 'Metrik' : 'Metric'}</th><th>${locale === 'de' ? 'Hauptzweig' : 'Main'} (${simState.preset})</th><th>Branch B (${branchBState.preset})</th></tr></thead>
           <tbody>
             <tr><td>Tick</td><td class="num">${simState.tick}</td><td class="num">${branchBState.tick}</td></tr>
-            <tr><td>Offene Anträge</td><td class="num">${openA}</td><td class="num">${openB}</td></tr>
-            <tr><td>Genehmigungen</td><td class="num">${simState.permits.length}</td><td class="num">${branchBState.permits.length}</td></tr>
-            <tr><td>Kasse</td><td class="num">${simState.accounts.household_centimes}</td><td class="num">${branchBState.accounts.household_centimes}</td></tr>
+            <tr><td>${locale === 'de' ? 'Offene Anträge' : 'Open cases'}</td><td class="num">${openA}</td><td class="num">${openB}</td></tr>
+            <tr><td>${locale === 'de' ? 'Genehmigungen' : 'Permits'}</td><td class="num">${simState.permits.length}</td><td class="num">${branchBState.permits.length}</td></tr>
+            <tr><td>${locale === 'de' ? 'Kasse' : 'Household funds'}</td><td class="num">${simState.accounts.household_centimes}</td><td class="num">${branchBState.accounts.household_centimes}</td></tr>
           </tbody></table>`;
       }
       renderLab();
@@ -3564,7 +3764,7 @@
         URL.revokeObjectURL(url);
       }
       const fb = document.getElementById('snapshot-feedback');
-      if (fb) fb.innerHTML = `<div class="inline-notice is-ok">DOQS-Snapshot (${fname}) exportiert.</div>`;
+      if (fb) fb.innerHTML = `<div class="inline-notice is-ok">${locale === 'de' ? `DOQS-Snapshot (${fname}) exportiert.` : `DOQS snapshot (${fname}) exported.`}</div>`;
     }
 
     function importSnapshot(ev) {
@@ -3572,7 +3772,7 @@
       const fb = document.getElementById('snapshot-feedback');
       if (!file) return;
       if (file.size > 4 * 1024 * 1024) {
-        if (fb) fb.innerHTML = `<div class="inline-notice is-err">Datei zu groß (>4 MB). Zustand unverändert.</div>`;
+        if (fb) fb.innerHTML = `<div class="inline-notice is-err">${locale === 'de' ? 'Datei zu groß (>4 MB). Zustand unverändert.' : 'File is too large (>4 MB). State unchanged.'}</div>`;
         return;
       }
       const reader = new FileReader();
@@ -3580,18 +3780,18 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!parsed || parsed.format !== 'doqs.snapshot' || parsed.schema_version !== '0.1' || !parsed.state || !parsed.state.rng || !parsed.state.accounts) {
-            throw new Error('Ungültiges DOQS-Schema oder fehlende Felder.');
+            throw new Error(locale === 'de' ? 'Ungültiges DOQS-Schema oder fehlende Felder.' : 'Invalid DOQS schema or missing fields.');
           }
           if (Object.values(parsed.state.accounts).some((v) => typeof v !== 'number' || !Number.isFinite(v) || v < 0)) {
-            throw new Error('Ungültige oder negative Bestände im Snapshot.');
+            throw new Error(locale === 'de' ? 'Ungültige oder negative Bestände im Snapshot.' : 'Invalid or negative stock values in snapshot.');
           }
           if (isPlaying) togglePlay();
           simState = parsed.state;
           renderAll();
           savePersistedState();
-          if (fb) fb.innerHTML = `<div class="inline-notice is-ok">Snapshot geladen (Tick ${simState.tick}, pausiert).</div>`;
+          if (fb) fb.innerHTML = `<div class="inline-notice is-ok">${locale === 'de' ? `Snapshot geladen (Tick ${simState.tick}, pausiert).` : `Snapshot loaded (tick ${simState.tick}, paused).`}</div>`;
         } catch (err) {
-          if (fb) fb.innerHTML = `<div class="inline-notice is-err">Import abgelehnt: ${err.message}. Aktueller Zustand bleibt intakt.</div>`;
+          if (fb) fb.innerHTML = `<div class="inline-notice is-err">${locale === 'de' ? `Import abgelehnt: ${err.message}. Aktueller Zustand bleibt intakt.` : `Import rejected: ${err.message}. Current state remains intact.`}</div>`;
         }
       };
       reader.readAsText(file);
@@ -3661,6 +3861,7 @@
         await window.notebookAppApi.setAppState({
           locale,
           playMode,
+          theme,
           simState: {
             ...simState,
             events: simState.events.slice(-400),
@@ -3674,12 +3875,19 @@
       if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
         try {
           const saved = await window.notebookAppApi.getAppState();
-          if (saved && saved.simState && saved.simState.rng) {
-            simState = saved.simState;
+          if (saved) {
+            if (saved.simState && saved.simState.rng) simState = saved.simState;
             if (saved.locale) locale = saved.locale;
             if (saved.playMode) playMode = saved.playMode;
+            if (saved.theme === 'light' || saved.theme === 'dark') theme = saved.theme;
           }
         } catch (e) { /* fallback to fresh seed */ }
+      }
+      if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== 'function') {
+        try {
+          const savedTheme = localStorage.getItem('longhouse-theme');
+          if (savedTheme === 'light' || savedTheme === 'dark') theme = savedTheme;
+        } catch (e) { /* use the dark default */ }
       }
       setLocale(locale);
       setMode(playMode);
@@ -3693,3 +3901,4 @@
   </script>
 </body>
 </html>
+
