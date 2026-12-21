@@ -397,18 +397,67 @@
       position: relative;
       width: 100%;
       border-radius: var(--rounded);
-      overflow-x: auto;
-      overflow-y: hidden;
+      overflow: hidden;
       background: var(--sky-day);
     }
     #longhouse-svg {
       display: block;
       width: 100%;
-      min-width: 780px;
+      max-width: 100%;
+      min-width: 0;
       height: auto;
       user-select: none;
       transition: transform var(--dur-short) var(--ease-out);
     }
+    body.scene-expanded { overflow: hidden; }
+    .scene-card.is-expanded {
+      position: fixed;
+      inset: 10px;
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 16px 60px rgb(0 0 0 / 0.5);
+    }
+    .scene-card.is-expanded .scene-viewport {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+    }
+    .scene-card.is-expanded #longhouse-svg {
+      width: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      min-width: 0;
+      align-self: center;
+    }
+    .economy-board { margin-top: var(--space-md); }
+    .economy-stock-grid, .economy-supply-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .economy-item {
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: var(--border-soft);
+    }
+    .economy-item strong { display: block; margin-bottom: 4px; }
+    .economy-item small { color: var(--on-surface-variant); }
+    .economy-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .economy-feedback { min-height: 1.4em; color: var(--on-surface-variant); }
+
     .svg-clickable {
       cursor: pointer;
     }
@@ -823,7 +872,10 @@
                   <option value="all">Gesamtes Langhaus</option>
                 </select>
               </div>
-              <div class="btn-row" id="live-summary-badges"></div>
+              <div class="btn-row">
+                <div class="btn-row" id="live-summary-badges"></div>
+                <button class="btn btn-sm" id="btn-expand-scene" onclick="toggleExpandedScene()" aria-pressed="false">⛶ Expand view</button>
+              </div>
             </div>
 
             <div class="scene-viewport" id="scene-viewport">
@@ -890,6 +942,21 @@
           <div id="suggest-result" aria-live="polite"></div>
         </aside>
       </div>
+      <section class="card economy-board" aria-labelledby="economy-title">
+        <div class="economy-header">
+          <div>
+            <span class="mono-label" id="economy-kicker">HOUSEHOLD ECONOMY</span>
+            <h2 class="card-title" id="economy-title">Treasury, supplies &amp; shipments</h2>
+          </div>
+          <strong class="badge badge-leaf" id="economy-treasury"></strong>
+        </div>
+        <div class="economy-stock-grid" id="economy-stock"></div>
+        <h3 class="card-title" id="supply-title" style="margin-top:var(--space-md);">Order a supply bundle</h3>
+        <div class="economy-supply-grid" id="supply-catalog"></div>
+        <p class="economy-feedback" id="economy-feedback" aria-live="polite"></p>
+        <h3 class="card-title" id="shipments-title">Inbound shipments</h3>
+        <div id="supply-shipments"></div>
+      </section>
     </section>
 
     <!-- FROG'S DESK / AMTSSTUBE -->
@@ -1419,6 +1486,15 @@
       'Emmentaler AOP'
     ];
 
+    const SUPPLY_CATALOG = Object.freeze({
+      timber: { labelEn: 'Timber', labelDe: 'Bauholz', stockKey: 'timber', amount: 4, unitEn: 'planks', unitDe: 'Bretter', priceCentimes: 1200, delayTicks: 6 },
+      rawhide: { labelEn: 'Rawhide', labelDe: 'Rohleder', stockKey: 'rawhide', amount: 2, unitEn: 'skins', unitDe: 'Häute', priceCentimes: 1100, delayTicks: 6 },
+      fittings: { labelEn: 'Iron fittings', labelDe: 'Eisenbeschläge', stockKey: 'fittings', amount: 4, unitEn: 'pieces', unitDe: 'Stück', priceCentimes: 800, delayTicks: 5 },
+      coffee_g: { labelEn: 'Coffee', labelDe: 'Kaffee', stockKey: 'coffee_g', amount: 200, unitEn: 'g', unitDe: 'g', priceCentimes: 450, delayTicks: 4 },
+      water_ml: { labelEn: 'Water', labelDe: 'Wasser', stockKey: 'water_ml', amount: 4000, unitEn: 'ml', unitDe: 'ml', priceCentimes: 200, delayTicks: 3 },
+      cheese_g: { labelEn: 'Market cheese', labelDe: 'Marktkäse', stockKey: null, amount: 400, unitEn: 'g', unitDe: 'g', priceCentimes: 650, delayTicks: 4 }
+    });
+
     const AGENT_PROFILES = [
       { id: 'fels', name: 'Fels (Rix)', home: 'workshop', role: 'craftsman', startRoom: 'workshop' },
       { id: 'quokkastar', name: 'Quokkastar (Liora)', home: 'lounge', role: 'tinkerer', startRoom: 'lounge' },
@@ -1467,7 +1543,7 @@
           rauhnaechteActive: preset === 'rauhnaechte'
         }, customParams),
         weather: { seasonIdx: 0, tempC: 4, kind: 'clear' },
-        counters: { event: 0, ledger: 0, case: 0, permit: 0, batch: 0, shield: 1, memory: 0, custom: 0 },
+        counters: { event: 0, ledger: 0, case: 0, permit: 0, batch: 0, shield: 1, shipment: 0, memory: 0, custom: 0 },
         accounts: {
           household_centimes: 20000,
           timber: 12,
@@ -1486,9 +1562,13 @@
           external_centimes: 0,
           consumed_cheese_g: 0,
           spoiled_cheese_g: 0,
+          purchased_cheese_g: 0,
           consumed_coffee_cups: 0
         },
-        reservations: [],
+        reservations: [
+          { id: 'RES-SHIELD-001', kind: 'shield_materials', jobId: 'SHIELD-001', materials: { timber: 2, rawhide: 1, fittings: 1 }, status: 'active', createdTick: 0 }
+        ],
+        shipments: [],
         objects: {
           clamp_1: { id: 'clamp_1', kind: 'clamp', label: 'Schraubzwinge C-01', location: 'workshop', reservedBy: null, history: [`Tick 0: Auf Werkbank eingehängt`] },
           clamp_2: { id: 'clamp_2', kind: 'clamp', label: 'Schraubzwinge C-02', location: 'workshop', reservedBy: null, history: [`Tick 0: Bereit im Werkzeugregal`] },
@@ -1607,6 +1687,14 @@
       // Initial baseline ledger & event
       recordLedger(state, 'initial_seed', 'cheese_g', 2520, 'external_origin', 'household', 'fels', 'B-ALL');
       recordLedger(state, 'initial_seed', 'centimes', 20000, 'external_origin', 'household', 'fels', 'WALLET');
+      recordLedger(state, 'initial_seed', 'timber', 12, 'external_origin', 'household:timber', 'fels', 'STOCK');
+      recordLedger(state, 'initial_seed', 'rawhide', 4, 'external_origin', 'household:rawhide', 'fels', 'STOCK');
+      recordLedger(state, 'initial_seed', 'fittings', 6, 'external_origin', 'household:fittings', 'fels', 'STOCK');
+      recordLedger(state, 'initial_seed', 'coffee_g', 300, 'external_origin', 'household:coffee_g', 'fels', 'STOCK');
+      recordLedger(state, 'initial_seed', 'water_ml', 12000, 'external_origin', 'household:water_ml', 'fels', 'STOCK');
+      recordLedger(state, 'initial_seed', 'timber', 2, 'household:timber', 'reservation:SHIELD-001', 'fels', 'SHIELD-001');
+      recordLedger(state, 'initial_seed', 'rawhide', 1, 'household:rawhide', 'reservation:SHIELD-001', 'fels', 'SHIELD-001');
+      recordLedger(state, 'initial_seed', 'fittings', 1, 'household:fittings', 'reservation:SHIELD-001', 'fels', 'SHIELD-001');
       commitEvent(state, 'house_wake', ['fels', 'anima', 'frog', 'viv'], 'hall', { seed: s, preset }, 'recorded', []);
 
       return state;
@@ -1654,6 +1742,182 @@
         conditions: [], result: 'ALLOW', requiredFormId: null, decisionAuthority: 'fels', appealAuthority: 'fels', status: 'active'
       });
       state.rules = rules;
+    }
+
+
+    const SHIELD_MATERIALS = Object.freeze({ timber: 2, rawhide: 1, fittings: 1 });
+
+    function getActiveReservation(state, jobId) {
+      return state.reservations.find((r) => r.kind === 'shield_materials' && r.jobId === jobId && r.status === 'active') || null;
+    }
+
+    function getReservedStock(state, stockKey) {
+      return state.reservations
+        .filter((r) => r.kind === 'shield_materials' && r.status === 'active')
+        .reduce((sum, r) => sum + Math.max(0, Number((r.materials || {})[stockKey]) || 0), 0);
+    }
+
+    function getAvailableStock(state, stockKey) {
+      return Math.max(0, (Number(state.accounts[stockKey]) || 0) - getReservedStock(state, stockKey));
+    }
+
+    function getSupplyStock(state, sku) {
+      const item = SUPPLY_CATALOG[sku];
+      if (!item) return 0;
+      if (sku === 'cheese_g') return state.batches
+        .filter((batch) => batch.status === 'active' && ['cheese_vault', 'communal_bowl'].includes(batch.location))
+        .reduce((sum, batch) => sum + Math.max(0, Number(batch.grams) || 0), 0);
+      return getAvailableStock(state, item.stockKey);
+    }
+
+    function reserveShieldMaterials(state, job) {
+      const existing = getActiveReservation(state, job.id);
+      if (existing) { job.materialsReserved = true; return existing; }
+      if (Object.entries(SHIELD_MATERIALS).some(([key, qty]) => getAvailableStock(state, key) < qty)) return null;
+
+      const reservation = {
+        id: `RES-${job.id}`,
+        kind: 'shield_materials',
+        jobId: job.id,
+        materials: { ...SHIELD_MATERIALS },
+        status: 'active',
+        createdTick: state.tick
+      };
+      state.reservations.push(reservation);
+      job.materialsReserved = true;
+      const ev = commitEvent(state, 'shield_materials_reserved', ['fels'], 'workshop', { shieldId: job.id, materials: { ...SHIELD_MATERIALS } });
+      Object.entries(SHIELD_MATERIALS).forEach(([key, qty]) => {
+        recordLedger(state, ev.id, key, qty, `household:${key}`, `reservation:${job.id}`, 'fels', job.id);
+      });
+      return reservation;
+    }
+
+    function consumeShieldMaterials(state, job) {
+      const reservation = getActiveReservation(state, job.id) || reserveShieldMaterials(state, job);
+      if (!reservation) return false;
+      const entries = Object.entries(reservation.materials || {});
+      if (entries.some(([key, qty]) => (Number(state.accounts[key]) || 0) < Number(qty))) return false;
+      entries.forEach(([key, qty]) => { state.accounts[key] -= Number(qty); });
+      reservation.status = 'consumed';
+      reservation.consumedTick = state.tick;
+      job.materialsReserved = false;
+      const ev = commitEvent(state, 'shield_materials_consumed', ['fels'], 'workshop', { shieldId: job.id, materials: reservation.materials });
+      entries.forEach(([key, qty]) => {
+        recordLedger(state, ev.id, key, qty, `reservation:${job.id}`, `shield_product:${job.id}`, 'fels', job.id);
+      });
+      return true;
+    }
+
+    function startNextShieldCommission(state) {
+      if (state.commissions.some((job) => job.status === 'in_progress' || job.status === 'awaiting_materials')) return null;
+      state.counters.shield += 1;
+      const job = {
+        id: `SHIELD-${String(state.counters.shield).padStart(3, '0')}`,
+        customer: 'Runa vom See (synthetic)',
+        design: state.counters.shield % 2 === 0 ? 'triple_spiral' : 'raven',
+        priceCentimes: 4800,
+        dueDay: Math.floor((480 + state.tick * 10) / 1440) + 8,
+        stage: 1,
+        progressTicks: 0,
+        stageTicksNeeded: 5,
+        status: 'in_progress',
+        quality: 0.88,
+        materialsReserved: false,
+        clampId: 'clamp_1',
+        history: ['Accepted; materials awaiting reservation.']
+      };
+      if (!reserveShieldMaterials(state, job)) {
+        state.counters.shield -= 1;
+        return null;
+      }
+      state.commissions.push(job);
+      job.history.push('Materials reserved from household stock.');
+      return job;
+    }
+
+    function resumeShieldCommissions(state) {
+      state.commissions.filter((job) => job.status === 'awaiting_materials').forEach((job) => {
+        if (reserveShieldMaterials(state, job)) {
+          job.status = 'in_progress';
+          job.history.push(`Materials reserved on tick ${state.tick}; production resumed.`);
+          commitEvent(state, 'shield_production_resumed', ['fels'], 'workshop', { shieldId: job.id });
+        }
+      });
+      startNextShieldCommission(state);
+    }
+
+    function deliverSupplyShipment(state, shipment) {
+      const item = SUPPLY_CATALOG[shipment.sku];
+      if (!item || shipment.status !== 'in_transit') return false;
+      if (shipment.sku === 'cheese_g') {
+        state.counters.batch += 1;
+        state.batches.push({
+          id: `B-${String(state.counters.batch).padStart(3, '0')}`,
+          variety: 'Market Alpine Cheese',
+          grams: shipment.amount,
+          location: 'cheese_vault',
+          custodian: 'fels',
+          quality: 0.9,
+          createdTick: state.tick,
+          maxAgeTicks: 144 * 20,
+          status: 'active'
+        });
+        state.recordedVaultGrams += shipment.amount;
+        state.accounts.purchased_cheese_g = (Number(state.accounts.purchased_cheese_g) || 0) + shipment.amount;
+      } else {
+        state.accounts[item.stockKey] = (Number(state.accounts[item.stockKey]) || 0) + shipment.amount;
+      }
+      shipment.status = 'delivered';
+      shipment.deliveredTick = state.tick;
+      const ev = commitEvent(state, 'supply_delivered', ['fels'], 'treasury', { shipmentId: shipment.id, sku: shipment.sku, amount: shipment.amount });
+      recordLedger(state, ev.id, shipment.sku, shipment.amount, 'external_supplier', shipment.sku === 'cheese_g' ? 'cheese_vault' : `household:${item.stockKey}`, 'fels', shipment.id);
+      return true;
+    }
+
+    function processSupplyShipments(state) {
+      const dueShipments = state.shipments.filter((shipment) => shipment.status === 'in_transit' && shipment.arrivalTick <= state.tick)
+        .sort((a, b) => a.arrivalTick - b.arrivalTick || a.id.localeCompare(b.id));
+      const deliveredAny = dueShipments.reduce((delivered, shipment) => deliverSupplyShipment(state, shipment) || delivered, false);
+      resumeShieldCommissions(state);
+      if (deliveredAny && !state.commissions.some((job) => job.status === 'in_progress' || job.status === 'awaiting_materials')) {
+        startNextShieldCommission(state);
+      }
+      if (state.shipments.length > 120) {
+        state.shipments = state.shipments.filter((shipment) => shipment.status === 'in_transit').concat(
+          state.shipments.filter((shipment) => shipment.status !== 'in_transit').slice(-80)
+        );
+      }
+    }
+
+    function placeSupplyOrder(sku) {
+      const item = SUPPLY_CATALOG[sku];
+      const feedback = document.getElementById('economy-feedback');
+      const fail = (message) => { if (feedback) feedback.textContent = message; };
+      if (!item) return fail(locale === 'de' ? 'Unbekannter Artikel.' : 'Unknown supply item.');
+      if (simState.accounts.household_centimes < item.priceCentimes) {
+        return fail(locale === 'de' ? 'Nicht genug Geld in der Haushaltskasse.' : 'The household treasury cannot cover that order.');
+      }
+      simState.accounts.household_centimes -= item.priceCentimes;
+      simState.accounts.external_centimes = (Number(simState.accounts.external_centimes) || 0) + item.priceCentimes;
+      simState.counters.shipment = (Number(simState.counters.shipment) || 0) + 1;
+      const shipment = {
+        id: `SUP-${String(simState.counters.shipment).padStart(3, '0')}`,
+        sku,
+        amount: item.amount,
+        priceCentimes: item.priceCentimes,
+        createdTick: simState.tick,
+        arrivalTick: simState.tick + item.delayTicks,
+        status: 'in_transit'
+      };
+      simState.shipments.push(shipment);
+      const ev = commitEvent(simState, 'supply_ordered', ['fels'], 'treasury', { shipmentId: shipment.id, sku, amount: item.amount, priceCentimes: item.priceCentimes });
+      recordLedger(simState, ev.id, 'centimes', item.priceCentimes, 'household', 'external_supplier', 'fels', shipment.id);
+      if (feedback) feedback.textContent = locale === 'de'
+        ? `${shipment.id} bestellt; Ankunft in ${item.delayTicks} Ticks.`
+        : `${shipment.id} ordered; arriving in ${item.delayTicks} ticks.`;
+      renderAll();
+      savePersistedState();
+      return shipment;
     }
 
     function recordLedger(state, reasonEventId, commodity, qty, fromAcc, toAcc, actorId, refId) {
@@ -1825,6 +2089,7 @@
 
       const prevDay = Math.floor((480 + state.tick * 10) / 1440) + 1;
       state.tick += 1;
+      processSupplyShipments(state);
       const totalMins = 480 + state.tick * 10;
       const curDay = Math.floor(totalMins / 1440) + 1;
       const minsOfDay = totalMins % 1440;
@@ -2287,39 +2552,26 @@
     }
 
     function completeShieldCommission(state, job) {
-      job.status = 'delivered';
       const clamp = state.objects[job.clampId];
-      if (clamp) clamp.reservedBy = null;
-      if (state.accounts.timber >= 2 && state.accounts.rawhide >= 1 && state.accounts.fittings >= 1) {
-        state.accounts.timber -= 2;
-        state.accounts.rawhide -= 1;
-        state.accounts.fittings -= 1;
+      if (!consumeShieldMaterials(state, job)) {
+        job.status = 'awaiting_materials';
+        job.stage = 4;
+        job.progressTicks = 0;
+        job.history.push(`Tick ${state.tick}: Delivery paused; required workshop materials are unavailable.`);
+        if (clamp) clamp.reservedBy = null;
+        commitEvent(state, 'shield_delivery_blocked', ['fels'], 'workshop', { shieldId: job.id, reason: 'materials_unavailable' });
+        return false;
       }
+      job.status = 'delivered';
+      if (clamp) clamp.reservedBy = null;
       state.accounts.household_centimes += job.priceCentimes;
       job.history.push(`Tag ${Math.floor((480 + state.tick * 10) / 1440) + 1}: Fertiggestellt & ausgeliefert an ${job.customer} (+${(job.priceCentimes / 100).toFixed(2)}).`);
       state.shieldArchive.push({ ...job });
       const ev = commitEvent(state, 'shield_delivered', ['fels'], 'yard', { shieldId: job.id, design: job.design, customer: job.customer, price: job.priceCentimes });
       recordLedger(state, ev.id, 'centimes', job.priceCentimes, 'external_buyer', 'household', 'fels', job.id);
 
-      // Start next commission if rawhide exists
-      if (state.accounts.rawhide >= 1 && state.accounts.timber >= 2) {
-        state.counters.shield += 1;
-        state.commissions.push({
-          id: `SHIELD-${String(state.counters.shield).padStart(3, '0')}`,
-          customer: 'Runa vom See (synthetisch)',
-          design: state.counters.shield % 2 === 0 ? 'triple_spiral' : 'raven',
-          priceCentimes: 4800,
-          dueDay: Math.floor((480 + state.tick * 10) / 1440) + 8,
-          stage: 1,
-          progressTicks: 0,
-          stageTicksNeeded: 5,
-          status: 'in_progress',
-          quality: 0.88,
-          materialsReserved: true,
-          clampId: 'clamp_1',
-          history: [`In Arbeit genommen.`]
-        });
-      }
+      startNextShieldCommission(state);
+      return true;
     }
 
     // =========================================================================
@@ -2700,6 +2952,23 @@
       setTheme(theme === 'dark' ? 'light' : 'dark');
     }
 
+
+    let sceneExpanded = false;
+
+    function setExpandedScene(expanded) {
+      sceneExpanded = Boolean(expanded);
+      const card = document.querySelector('.scene-card');
+      const button = document.getElementById('btn-expand-scene');
+      if (card) card.classList.toggle('is-expanded', sceneExpanded);
+      document.body.classList.toggle('scene-expanded', sceneExpanded);
+      if (button) button.setAttribute('aria-pressed', String(sceneExpanded));
+      renderClockAndLabels();
+    }
+
+    function toggleExpandedScene() {
+      setExpandedScene(!sceneExpanded);
+    }
+
     function handleReset(btn) {
       if (btn.dataset.armed !== 'true') {
         btn.dataset.armed = 'true';
@@ -2984,6 +3253,14 @@
       setTxt('clock-season', seasons[simState.weather.seasonIdx]);
       setTxt('clock-weather', `${wMap[simState.weather.kind] || t('weatherClear')} (${simState.weather.tempC}°C)`);
       setTxt('btn-play', isPlaying ? t('pause') : t('play'));
+      const expandButton = document.getElementById('btn-expand-scene');
+      if (expandButton) {
+        const label = sceneExpanded
+          ? (locale === 'de' ? 'Ansicht schließen' : 'Close view')
+          : (locale === 'de' ? 'Ansicht erweitern' : 'Expand view');
+        expandButton.textContent = `${sceneExpanded ? '↙' : '⛶'} ${label}`;
+        expandButton.setAttribute('aria-pressed', String(sceneExpanded));
+      }
       setTheme(theme, false);
       setTxt('btn-step', t('step'));
       setTxt('btn-hour', t('hour'));
@@ -3092,11 +3369,57 @@
         renderSceneSVG();
         renderHomeRoster();
         renderDrawer();
+        renderEconomy();
       } else if (currentView === 'desk') renderDesk();
       else if (currentView === 'gazette') renderGazette();
       else if (currentView === 'archive') renderArchive();
       else if (currentView === 'lab') renderLab();
       else if (currentView === 'about') renderAbout();
+    }
+
+
+    function renderEconomy() {
+      const setText = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
+      setText('economy-kicker', locale === 'de' ? 'HAUSHALTSWIRTSCHAFT' : 'HOUSEHOLD ECONOMY');
+      setText('economy-title', locale === 'de' ? 'Kasse, Vorräte & Lieferungen' : 'Treasury, supplies & shipments');
+      setText('supply-title', locale === 'de' ? 'Vorratspaket bestellen' : 'Order a supply bundle');
+      setText('shipments-title', locale === 'de' ? 'Eingehende Lieferungen' : 'Inbound shipments');
+      setText('economy-treasury', `CHF ${(simState.accounts.household_centimes / 100).toFixed(2)}`);
+
+      const stock = document.getElementById('economy-stock');
+      if (stock) {
+        stock.innerHTML = Object.entries(SUPPLY_CATALOG).map(([sku, item]) => {
+          const value = getSupplyStock(simState, sku);
+          const unit = locale === 'de' ? item.unitDe : item.unitEn;
+          const name = locale === 'de' ? item.labelDe : item.labelEn;
+          const reserved = item.stockKey ? getReservedStock(simState, item.stockKey) : 0;
+          const reserveNote = reserved > 0 ? `<small>${locale === 'de' ? `Davon ${reserved} reserviert` : `${reserved} reserved`}</small>` : '';
+          return `<div class="economy-item"><strong>${name}</strong><span>${value} ${unit}</span>${reserveNote}</div>`;
+        }).join('');
+      }
+
+      const catalog = document.getElementById('supply-catalog');
+      if (catalog) {
+        catalog.innerHTML = Object.entries(SUPPLY_CATALOG).map(([sku, item]) => {
+          const name = locale === 'de' ? item.labelDe : item.labelEn;
+          const quantity = locale === 'de' ? item.unitDe : item.unitEn;
+          const price = `CHF ${(item.priceCentimes / 100).toFixed(2)}`;
+          return `<div class="economy-item"><strong>${name} · +${item.amount} ${quantity}</strong><small>${price} · ${locale === 'de' ? `Ankunft in ${item.delayTicks} Ticks` : `arrives in ${item.delayTicks} ticks`}</small><div style="margin-top:8px;"><button class="btn btn-sm" onclick="placeSupplyOrder('${sku}')" ${simState.accounts.household_centimes < item.priceCentimes ? 'disabled' : ''}>${locale === 'de' ? 'Bestellen' : 'Order'}</button></div></div>`;
+        }).join('');
+      }
+
+      const arrivals = document.getElementById('supply-shipments');
+      if (arrivals) {
+        const pending = simState.shipments.filter((shipment) => shipment.status === 'in_transit');
+        const recent = simState.shipments.filter((shipment) => shipment.status === 'delivered').slice(-4).reverse();
+        const orderLabel = (shipment) => {
+          const item = SUPPLY_CATALOG[shipment.sku];
+          return item ? `${locale === 'de' ? item.labelDe : item.labelEn} · ${shipment.amount} ${locale === 'de' ? item.unitDe : item.unitEn}` : shipment.sku;
+        };
+        const pendingMarkup = pending.map((shipment) => `<div class="event-item"><strong>${shipment.id}</strong> · ${orderLabel(shipment)}<br><small>${locale === 'de' ? 'Ankunft in' : 'Arrives in'} ${Math.max(0, shipment.arrivalTick - simState.tick)} ${locale === 'de' ? 'Ticks' : 'ticks'}</small></div>`).join('');
+        const recentMarkup = recent.map((shipment) => `<div class="event-item"><strong>${shipment.id}</strong> · ${orderLabel(shipment)}<br><small>${locale === 'de' ? 'Eingetroffen bei Tick' : 'Delivered at tick'} ${shipment.deliveredTick}</small></div>`).join('');
+        arrivals.innerHTML = pendingMarkup + recentMarkup || `<p>${locale === 'de' ? 'Keine Lieferungen unterwegs.' : 'No shipments in transit.'}</p>`;
+      }
     }
 
     function renderHomeRoster() {
@@ -3553,7 +3876,7 @@
       }
 
       if (el('shields-list')) {
-        const all = [...simState.commissions, ...simState.shieldArchive];
+        const all = [...simState.commissions.filter((job) => job.status !== 'delivered'), ...simState.shieldArchive];
         el('shields-list').innerHTML = all.map((s) => `
           <div class="event-item" style="margin-bottom:8px;">
             <strong>${s.id}</strong> · ${s.design} · <span class="badge">${s.status}</span>
@@ -3604,7 +3927,7 @@
       const vaultG = simState.batches.filter((b) => b.location === 'cheese_vault').reduce((s, b) => s + b.grams, 0);
       const bowlG = simState.batches.filter((b) => b.location === 'communal_bowl').reduce((s, b) => s + b.grams, 0);
       const totalAccounted = vaultG + bowlG + simState.accounts.consumed_cheese_g + simState.accounts.spoiled_cheese_g;
-      const residual = totalAccounted - 2520 - (simState.interventions.filter(i=>i.kind==='deliver_cheese').reduce((s,i)=>s+i.grams,0));
+      const residual = totalAccounted - 2520 - (simState.interventions.filter(i=>i.kind==='deliver_cheese').reduce((s,i)=>s+i.grams,0)) - (Number(simState.accounts.purchased_cheese_g) || 0);
 
       const tc = el('telemetry-cards');
       if (tc) {
@@ -3786,7 +4109,7 @@
             throw new Error(locale === 'de' ? 'Ungültige oder negative Bestände im Snapshot.' : 'Invalid or negative stock values in snapshot.');
           }
           if (isPlaying) togglePlay();
-          simState = parsed.state;
+          simState = normalizeEconomyState(parsed.state);
           renderAll();
           savePersistedState();
           if (fb) fb.innerHTML = `<div class="inline-notice is-ok">${locale === 'de' ? `Snapshot geladen (Tick ${simState.tick}, pausiert).` : `Snapshot loaded (tick ${simState.tick}, paused).`}</div>`;
@@ -3871,12 +4194,36 @@
       } catch (e) { /* non-fatal in preview */ }
     }
 
+
+    function normalizeEconomyState(state) {
+      if (!state || typeof state !== 'object') return state;
+      if (!state.counters || typeof state.counters !== 'object') state.counters = {};
+      if (!state.accounts || typeof state.accounts !== 'object') state.accounts = {};
+      if (!Array.isArray(state.reservations)) state.reservations = [];
+      if (!Array.isArray(state.shipments)) state.shipments = [];
+      const maxShipmentNumber = state.shipments.reduce((max, shipment) => {
+        const match = String(shipment.id || '').match(/^SUP-(\d+)$/);
+        return match ? Math.max(max, Number(match[1])) : max;
+      }, 0);
+      state.counters.shipment = Math.max(Number(state.counters.shipment) || 0, maxShipmentNumber);
+      if (typeof state.accounts.purchased_cheese_g !== 'number') state.accounts.purchased_cheese_g = 0;
+      (state.commissions || []).filter((job) => job.status === 'in_progress' && job.materialsReserved && !getActiveReservation(state, job.id)).forEach((job) => {
+        if (Object.entries(SHIELD_MATERIALS).every(([key, qty]) => getAvailableStock(state, key) >= qty)) {
+          state.reservations.push({ id: `RES-${job.id}`, kind: 'shield_materials', jobId: job.id, materials: { ...SHIELD_MATERIALS }, status: 'active', createdTick: state.tick || 0 });
+        } else {
+          job.status = 'awaiting_materials';
+          job.materialsReserved = false;
+        }
+      });
+      return state;
+    }
+
     async function initApp() {
       if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
         try {
           const saved = await window.notebookAppApi.getAppState();
           if (saved) {
-            if (saved.simState && saved.simState.rng) simState = saved.simState;
+            if (saved.simState && saved.simState.rng) simState = normalizeEconomyState(saved.simState);
             if (saved.locale) locale = saved.locale;
             if (saved.playMode) playMode = saved.playMode;
             if (saved.theme === 'light' || saved.theme === 'dark') theme = saved.theme;
@@ -3891,6 +4238,9 @@
       }
       setLocale(locale);
       setMode(playMode);
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && sceneExpanded) setExpandedScene(false);
+      });
       renderAll();
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
         window.notebookAppApi.notifyAppReady();
