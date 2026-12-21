@@ -1,0 +1,3320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="nocturne">
+<title>GHOST TOWN — The Archaeology of Questionable Intentions</title>
+<style>
+:root {
+  color-scheme: dark;
+
+  /* 1. Nocturne palette & surfaces */
+  --background: #0a101d;
+  --surface-container-low: #0e1626;
+  --surface-container: #111b2e;
+  --surface-container-high: #17243c;
+
+  /* Text */
+  --on-surface: #f2ece1;
+  --on-surface-variant: #9ba8bf;
+
+  /* Borders */
+  --outline: #384d73;
+  --outline-variant: #21304d;
+
+  /* Accents */
+  --primary: #dfaa5b;
+  --on-primary: #0a101d;
+  --primary-container: #2b261c;
+  --on-primary-container: #f5dcb0;
+  --secondary: #687a99;
+  --tertiary: #7cc4e8;
+  --error: #f27474;
+  --on-error: #1a0606;
+
+  /* Data series */
+  --data-1: #dfaa5b;
+  --data-2: #7cc4e8;
+  --data-3: #52d19c;
+  --data-4: #e07a5f;
+  --data-context: #4a5d80;
+
+  /* Fonts (local offline-safe system stack, zero network dependencies) */
+  --font-headline: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-label: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Shape */
+  --rounded: 0.25rem;
+  --rounded-lg: 0.375rem;
+  --rounded-full: 9999px;
+
+  /* Style effects */
+  --hairline: 1px solid var(--outline-variant);
+  --hairline-strong: 1px solid var(--outline);
+  --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+  --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 46%);
+  --heading-tracking: -0.015em;
+  --label-tracking: 0.06em;
+  --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+  --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+  --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+  --coral-tint: color-mix(in srgb, var(--data-4) 15%, transparent);
+  --error-tint: color-mix(in srgb, var(--error) 16%, transparent);
+
+  /* 3. Shared tokens */
+  --positive: #52d19c;
+  --warning: #dfaa5b;
+  --focus: #dfaa5b;
+
+  /* Type scale (Focused Tool) */
+  --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Spacing scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.5;
+}
+header { position: static !important; }
+
+.page-grid {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: 1320px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Focus rings */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Typography & Header */
+.hero-header {
+  background-color: var(--background);
+  background-image: var(--brass-glow);
+  border-bottom: var(--hairline);
+  padding-bottom: var(--space-md);
+}
+.hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-md);
+}
+.title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-weight: 500;
+  font-size: var(--display-size);
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.08;
+  color: var(--on-surface);
+}
+.title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--primary);
+}
+.deck-brass {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-top: var(--space-xs);
+}
+.disclaimer-note {
+  margin: var(--space-sm) 0 0;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  max-width: 65ch;
+}
+
+/* Panels */
+.panel {
+  background: var(--surface-container);
+  border: var(--hairline);
+  box-shadow: var(--panel-highlight);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+}
+.panel-tight {
+  background: var(--surface-container);
+  border: var(--hairline);
+  box-shadow: var(--panel-highlight);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+}
+.section-title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-weight: 500;
+  font-size: var(--headline-size);
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.15;
+  color: var(--on-surface);
+}
+.coord-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--tertiary);
+}
+.muted-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+/* Telemetry Strip & Transport Bar */
+.control-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  box-shadow: var(--panel-highlight);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+}
+.telemetry-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-sm);
+  border-bottom: var(--hairline);
+  padding-bottom: var(--space-md);
+}
+.telemetry-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.telemetry-val {
+  font-family: var(--font-label);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+.telemetry-val.brass { color: var(--primary); }
+.telemetry-val.sky { color: var(--tertiary); }
+.telemetry-val.mint { color: var(--positive); }
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.control-group label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+/* Inputs & Buttons */
+button, input, select {
+  font-family: inherit;
+  font-size: var(--body-size);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border-radius: var(--rounded);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: var(--hairline-strong);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.btn:active:not(:disabled) {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--on-primary-container);
+  color: var(--on-primary);
+}
+.btn-toggle[aria-pressed="true"] {
+  background: var(--sky-tint);
+  color: var(--tertiary);
+  box-shadow: 0 0 0 1px var(--tertiary);
+}
+.btn-toggle-brass[aria-pressed="true"] {
+  background: var(--brass-tint);
+  color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.btn-danger {
+  background: var(--error-tint);
+  color: var(--error);
+  border-color: var(--error);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--error);
+  color: var(--on-error);
+}
+.btn-sm {
+  min-height: 36px;
+  padding: 0 var(--space-sm);
+}
+
+.field-input, .field-select {
+  min-height: 44px;
+  background: var(--background);
+  color: var(--on-surface);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded);
+  padding: var(--space-xs) var(--space-sm);
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+}
+.field-select {
+  padding-right: var(--space-lg);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background: var(--sky-tint);
+  color: var(--tertiary);
+  border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+  border-radius: var(--rounded);
+  padding: 2px var(--space-sm);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: 0.03em;
+}
+.badge-brass {
+  background: var(--brass-tint);
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+}
+.badge-mint {
+  background: var(--mint-tint);
+  color: var(--positive);
+  border-color: color-mix(in srgb, var(--positive) 35%, transparent);
+}
+.badge-coral {
+  background: var(--coral-tint);
+  color: var(--data-4);
+  border-color: color-mix(in srgb, var(--data-4) 35%, transparent);
+}
+.badge-error {
+  background: var(--error-tint);
+  color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 40%, transparent);
+}
+
+/* Main Workspace Grid: Map + Inspector */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.left-column, .right-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* Observation Well & Map */
+.observation-well {
+  position: relative;
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.well-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.canvas-frame {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  aspect-ratio: 16 / 12;
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  overflow: hidden;
+}
+#world-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.swatch-brass { background: var(--data-1); }
+.swatch-sky { background: var(--data-2); }
+.swatch-mint { background: var(--data-3); }
+.swatch-coral { background: var(--data-4); }
+
+/* Haunt Overlay Scrubber */
+.haunt-bar {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-xs);
+  background: var(--surface-container-low);
+  border: 1px solid color-mix(in srgb, var(--tertiary) 45%, transparent);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+}
+.haunt-bar.active { display: flex; }
+.haunt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.haunt-slider {
+  width: 100%;
+  accent-color: var(--tertiary);
+}
+
+/* Discovery Toast (genuine event only) */
+.discovery-toast {
+  display: none;
+  background: var(--primary-container);
+  border: 1px solid var(--primary);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  gap: var(--space-sm);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  animation: fadeSlide var(--dur-short) var(--ease-out);
+}
+.discovery-toast.visible { display: flex; }
+.discovery-toast-text {
+  font-size: 0.9rem;
+  color: var(--on-primary-container);
+}
+.discovery-toast-text strong {
+  font-family: var(--font-label);
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Interventions & Event Log */
+.intervention-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: var(--space-sm);
+}
+.event-log {
+  max-height: 290px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-right: var(--space-xs);
+}
+.event-item {
+  border-left: 2px solid var(--outline);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--background);
+  border-radius: 0 var(--rounded) var(--rounded) 0;
+  font-size: 0.875rem;
+}
+.event-item.type-discovery { border-left-color: var(--primary); background: var(--primary-container); }
+.event-item.type-intervention { border-left-color: var(--error); }
+.event-item.type-strata { border-left-color: var(--tertiary); }
+.event-item.type-knowledge { border-left-color: var(--positive); }
+.event-meta {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+.inline-link-btn {
+  background: none;
+  border: none;
+  padding: 0 2px;
+  color: var(--tertiary);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.inline-link-btn:hover { color: var(--primary); }
+
+/* Inspector Rail */
+.inspector-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  border-bottom: var(--hairline);
+  padding-bottom: var(--space-sm);
+}
+.tab-btn {
+  min-height: 40px;
+  padding: 0 var(--space-sm);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--rounded);
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.tab-btn:hover { color: var(--on-surface); background: var(--surface-container-high); }
+.tab-btn[aria-selected="true"] {
+  background: var(--surface-container-high);
+  color: var(--primary);
+  border-color: var(--outline);
+}
+
+.inspector-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.bio-layer {
+  border-top: var(--hairline);
+  padding-top: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.bio-layer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.truth-sealed {
+  background: var(--background);
+  border: 1px dashed var(--outline);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+.truth-open {
+  background: var(--primary-container);
+  border: 1px solid color-mix(in srgb, var(--primary) 50%, transparent);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  color: var(--on-primary-container);
+  font-size: 0.875rem;
+}
+
+.mini-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.mini-list li {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.84rem;
+}
+
+/* Tables & Metrics */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.data-table th {
+  text-align: left;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  border-bottom: var(--hairline-strong);
+  padding: var(--space-xs) var(--space-xs);
+}
+.data-table td {
+  border-bottom: var(--hairline);
+  padding: var(--space-xs) var(--space-xs);
+  vertical-align: top;
+}
+.data-table td.num, .data-table th.num {
+  text-align: right;
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Continuity grid */
+.continuity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-sm);
+}
+.metric-card {
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.metric-big {
+  font-family: var(--font-headline);
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+
+/* Inline status message */
+.status-banner {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--tertiary);
+  min-height: 1.2em;
+}
+
+.seed-input { width: 7rem; }
+.log-filter-select {
+  min-height: 36px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.btn-push-right { margin-left: auto; }
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.flex-between-start {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.mb-sm { margin-bottom: var(--space-sm); }
+.mt-xs { margin-top: var(--space-xs); }
+.section-subhead { font-size: var(--subhead-size); }
+.agent-epithet {
+  font-size: 0.9rem;
+  color: var(--on-surface-variant);
+}
+.cohort-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.cohort-bar-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: var(--space-sm);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+}
+.cohort-track {
+  height: 10px;
+  background: var(--background);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  overflow: hidden;
+}
+.cohort-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: var(--rounded);
+}
+.cohort-fill.sky { background: var(--tertiary); }
+.cohort-fill.mint { background: var(--positive); }
+.cohort-fill.coral { background: var(--data-4); }
+
+/* Responsive */
+@media (max-width: 960px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .page-grid {
+    padding: var(--space-sm);
+    gap: var(--space-md);
+  }
+  .panel { padding: var(--space-md); }
+  .canvas-frame { min-height: 260px; }
+  .btn { min-height: 44px; }
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="page-grid">
+  <!-- HEADER -->
+  <header class="hero-header">
+    <div class="hero-top">
+      <div>
+        <h1 class="title">GHOST TOWN: <em>The Archaeology of Questionable Intentions</em></h1>
+        <div class="deck-brass">VESTIGIA Department of Questionable Sciences · Toy-Model Observatory v0.1</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-sm" id="btn-export-json" onclick="exportSimulationJson()">Export Chronology JSON</button>
+        <button type="button" class="btn btn-sm btn-toggle" id="btn-calm-motion" aria-pressed="false" onclick="toggleCalmMotion()">Calm Motion: Off</button>
+      </div>
+    </div>
+    <p class="disclaimer-note">
+      A playful, deterministic toy-model experiment in material decay, buried strata, and incomplete knowledge. Fictional cryptids inhabit an after-hours mall, leave traces, depart, and return to interpret surviving evidence without access to observer ground truth. Not a scientific claim about real societies or archaeology.
+    </p>
+  </header>
+
+  <!-- CONTROLS & WORLD CLOCK -->
+  <section class="control-bar" aria-label="Simulation controls and world clock">
+    <div class="telemetry-row">
+      <div class="telemetry-item">
+        <span class="muted-label">Tick / Clock</span>
+        <span class="telemetry-val brass" id="stat-tick">0</span>
+      </div>
+      <div class="telemetry-item">
+        <span class="muted-label">Phase / Era</span>
+        <span class="telemetry-val sky" id="stat-phase">Habitation</span>
+      </div>
+      <div class="telemetry-item">
+        <span class="muted-label">Active Cryptids</span>
+        <span class="telemetry-val" id="stat-pop">0 / 0</span>
+      </div>
+      <div class="telemetry-item">
+        <span class="muted-label">Surviving Objects</span>
+        <span class="telemetry-val mint" id="stat-objs">0 / 0</span>
+      </div>
+      <div class="telemetry-item">
+        <span class="muted-label">Hidden Courtyard Rule</span>
+        <span class="telemetry-val" id="stat-rule">[Hidden]</span>
+      </div>
+      <div class="telemetry-item">
+        <span class="muted-label">PRNG Seed</span>
+        <span class="telemetry-val" id="stat-seed">1994</span>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btn-play" onclick="togglePlay()">Pause</button>
+        <button type="button" class="btn" id="btn-step" onclick="stepOnce()">Step +1</button>
+        <button type="button" class="btn" id="btn-speed" onclick="cycleSpeed()">Speed: 1×</button>
+      </div>
+
+      <div class="control-group">
+        <label for="select-preset">Scenario Preset</label>
+        <select id="select-preset" class="field-select" onchange="onPresetChange()">
+          <option value="spoon_heresy">The Spoon Heresy (Default)</option>
+          <option value="last_librarian">The Last Librarian</option>
+          <option value="city_never_died">The City That Never Died</option>
+          <option value="kindness_strangers">The Kindness of Strangers</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="input-seed">Seed</label>
+        <input type="number" id="input-seed" class="field-input seed-input" value="1994" min="1" max="99999999">
+      </div>
+
+      <button type="button" class="btn" id="btn-reset" onclick="handleResetClick(this)">Reset Run</button>
+
+      <div class="btn-row btn-push-right">
+        <button type="button" class="btn btn-toggle-brass" id="btn-follow-spoon" aria-pressed="false" onclick="followSpoon()">Follow Spoon (OBJ-001)</button>
+        <button type="button" class="btn btn-toggle" id="btn-haunt" aria-pressed="false" onclick="toggleHaunt()">HAUNT THE MAP</button>
+        <button type="button" class="btn btn-toggle-brass" id="btn-truth" aria-pressed="false" onclick="toggleTruthReveal()">Reveal Ground Truth</button>
+      </div>
+    </div>
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace-grid">
+    <!-- LEFT: FIELD MAP, HAUNT OVERLAY, INTERVENTIONS, FEED -->
+    <div class="left-column">
+      <div class="observation-well">
+        <div class="well-header">
+          <div>
+            <span class="coord-label">Field View · After-Hours Mall Grid (16×12)</span>
+            <div class="muted-label" id="map-subtitle">Tap any tile, cryptid, or glittering artifact to inspect</div>
+          </div>
+          <div class="map-legend" aria-label="Map legend">
+            <span class="legend-chip"><span class="legend-swatch swatch-brass"></span>Founder / Artifact</span>
+            <span class="legend-chip"><span class="legend-swatch swatch-sky"></span>Newcomer / Water</span>
+            <span class="legend-chip"><span class="legend-swatch swatch-mint"></span>Moss / Shelter</span>
+            <span class="legend-chip"><span class="legend-swatch swatch-coral"></span>Claim / Alert</span>
+          </div>
+        </div>
+
+        <!-- Genuine Event Toast -->
+        <div id="discovery-toast" class="discovery-toast" role="alert">
+          <div class="discovery-toast-text" id="discovery-toast-msg"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm btn-primary" onclick="inspectToastObject()">Inspect Object</button>
+            <button type="button" class="btn btn-sm" onclick="dismissToast()">Dismiss</button>
+          </div>
+        </div>
+
+        <!-- Haunt the Map Snapshot Scrubber -->
+        <div id="haunt-bar" class="haunt-bar">
+          <div class="haunt-row">
+            <span class="coord-label">Tracing-Paper Overlay · Recorded Past State Only</span>
+            <span class="badge" id="haunt-snap-label">Tick 0</span>
+          </div>
+          <label for="haunt-slider" class="muted-label" id="haunt-range-note">Earliest retained snapshot: Tick 0</label>
+          <input type="range" id="haunt-slider" class="haunt-slider" min="0" max="0" value="0" oninput="onHauntScrub(this.value)">
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="world-canvas" aria-label="Ghost Town 16 by 12 settlement map"></canvas>
+        </div>
+
+        <div class="flex-between">
+          <span class="muted-label" id="selected-summary">Selected: Skylight Courtyard (7, 5)</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" onclick="cycleSelectedObject()">Next Active Object</button>
+            <button type="button" class="btn btn-sm" onclick="cycleSelectedAgent()">Next Cryptid</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERVENTIONS -->
+      <section class="panel-tight" aria-label="Observer interventions">
+        <div class="flex-between mb-sm">
+          <h2 class="section-title section-subhead">Observer Interventions &amp; Population Shifts</h2>
+          <span class="muted-label">All interventions logged with tick &amp; parameters; RNG-clean when inspecting</span>
+        </div>
+        <div class="intervention-grid">
+          <button type="button" class="btn btn-sm" onclick="interveneAbandon(0.75)">Partial Abandonment (75%)</button>
+          <button type="button" class="btn btn-sm" onclick="interveneAbandon(1.0)">Full Departure (100%)</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="interveneNewcomers()">Arrive Newcomers (+7)</button>
+          <button type="button" class="btn btn-sm" onclick="intervenePlantSpoon()">Plant Inscribed Spoon</button>
+          <button type="button" class="btn btn-sm" onclick="interveneWeather('rain')">Skylight Rainstorm</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btn-fire" onclick="interveneFire(this)">Archive Fire (Confirm)</button>
+        </div>
+      </section>
+
+      <!-- EVENT FEED -->
+      <section class="panel-tight" aria-label="Chronological event feed">
+        <div class="flex-between mb-sm">
+          <h2 class="section-title section-subhead">Chronicle &amp; Provenance Log</h2>
+          <div class="control-group btn-row">
+            <label for="select-log-filter">Filter</label>
+            <select id="select-log-filter" class="field-select log-filter-select" onchange="renderEventLog()">
+              <option value="all">All Events</option>
+              <option value="discovery">Discoveries &amp; Claims</option>
+              <option value="knowledge">Observations &amp; Hearsay</option>
+              <option value="strata">Strata &amp; Decay</option>
+              <option value="intervention">Interventions</option>
+            </select>
+          </div>
+        </div>
+        <div id="event-log" class="event-log"></div>
+      </section>
+    </div>
+
+    <!-- RIGHT: INSPECTOR RAIL -->
+    <aside class="right-column panel" aria-label="Archaeological and observatory inspector">
+      <div class="inspector-tabs" role="tablist" aria-label="Inspector sections">
+        <button type="button" class="tab-btn" role="tab" id="tab-object" aria-selected="true" onclick="setInspectorTab('object')">Object Bio</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-agent" aria-selected="false" onclick="setInspectorTab('agent')">Cryptid Mind</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-cell" aria-selected="false" onclick="setInspectorTab('cell')">Tile &amp; Strata</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-observatory" aria-selected="false" onclick="setInspectorTab('observatory')">Observatory</button>
+      </div>
+
+      <div id="inspector-content" class="inspector-body"></div>
+    </aside>
+  </div>
+</div>
+
+<api-shim></api-shim>
+<script>
+// ============================================================================
+// GHOST TOWN: The Archaeology of Questionable Intentions (v0.1)
+// Single-file deterministic simulation. Zero network/external dependencies.
+// ============================================================================
+
+const IMPLEMENTATION_VERSION = '0.1.0';
+const GRID_W = 16;
+const GRID_H = 12;
+const MAX_BURIAL_LAYERS = 3;
+const MAX_AGENT_MEMORY = 16;
+const MAX_SNAPSHOTS = 24;
+const MAX_EVENT_LOG = 140;
+const SNAPSHOT_INTERVAL = 20;
+
+const MATERIAL_SPECS = {
+  paper:   { label: `Paper`,   baseDecay: 0.34, moistureMult: 2.5, shelterFactor: 0.35, burialFactor: 0.55 },
+  wood:    { label: `Wood`,    baseDecay: 0.14, moistureMult: 1.8, shelterFactor: 0.50, burialFactor: 0.65 },
+  metal:   { label: `Metal`,   baseDecay: 0.06, moistureMult: 1.7, shelterFactor: 0.60, burialFactor: 0.80 },
+  ceramic: { label: `Ceramic`, baseDecay: 0.05, moistureMult: 1.0, shelterFactor: 0.70, burialFactor: 0.75 },
+  stone:   { label: `Stone`,   baseDecay: 0.015, moistureMult: 1.1, shelterFactor: 0.85, burialFactor: 0.90 }
+};
+
+const ZONE_DEFS = {
+  courtyard: { name: `Skylight Courtyard`, affordance: `Water & Gathering`, sheltered: true },
+  concourse: { name: `Unshaded Concourse`, affordance: `Open Passage`, sheltered: false },
+  kitchen:   { name: `Cinnamon Spiral Café`, affordance: `Food & Hearth`, sheltered: true },
+  archive:   { name: `Palimpsest Archive`, affordance: `Paper Preservation`, sheltered: true },
+  workshop:  { name: `Maintenance Workshop`, affordance: `Repair & Craft`, sheltered: true },
+  museum:    { name: `Museum of Oddities`, affordance: `Catalog & Exhibit`, sheltered: true },
+  quarters_n:{ name: `North Alcove Nooks`, affordance: `Rest & Shelter`, sheltered: true },
+  quarters_s:{ name: `South Alcove Nooks`, affordance: `Rest & Shelter`, sheltered: true },
+  hall:      { name: `Obsidian Corridor`, affordance: `Transit`, sheltered: true },
+  wall:      { name: `Mall Partition`, affordance: `Impassable`, sheltered: true }
+};
+
+const CRYPTID_NAMES = [
+  { name: `Pip`, epithet: `Kitchen Prowler` },
+  { name: `Mote`, epithet: `Lantern-Watcher` },
+  { name: `Bramble`, epithet: `Bench-Collector` },
+  { name: `Vesper`, epithet: `Margin-Reader` },
+  { name: `Pebble`, epithet: `Tile-Counter` },
+  { name: `Thistle`, epithet: `Skylight Listener` },
+  { name: `Loom`, epithet: `Thread-Mender` },
+  { name: `Cinder`, epithet: `Kettle-Keeper` },
+  { name: `Sprout`, epithet: `Moss-Cataloger` },
+  { name: `Kestrel`, epithet: `Roof-Lookout` },
+  { name: `Tallow`, epithet: `Wax-Scribe` },
+  { name: `Wren`, epithet: `Drawer-Sorter` },
+  { name: `Umber`, epithet: `Dust-Sweeper` },
+  { name: `Mossy`, epithet: `Fountain-Sitter` },
+  { name: `Quill`, epithet: `Index-Hopper` },
+  { name: `Rivet`, epithet: `Hinge-Tinkerer` },
+  { name: `Velvet`, epithet: `Curtain-Lurker` },
+  { name: `Fenn`, epithet: `Silt-Sifter` },
+  { name: `Clover`, epithet: `Cup-Counter` },
+  { name: `Lichen`, epithet: `Plinth-Guardian` },
+  { name: `Sable`, epithet: `Hall-Mapper` },
+  { name: `Ochre`, epithet: `Receipt-Folder` },
+  { name: `Mallow`, epithet: `Tea-Taster` },
+  { name: `Glimmer`, epithet: `Prism-Polisher` }
+];
+
+const HYPOTHESIS_TEMPLATES = {
+  spoon: [
+    { key: `kitchen_utensil`, label: `Ordinary kitchen stirring spoon`, elevated: false },
+    { key: `ceremonial_deposit`, label: `Ceremonial fountain-offering spoon`, elevated: true },
+    { key: `eccentric_hoard`, label: `Eccentric collector's hoard`, elevated: false },
+    { key: `solar_gauge`, label: `Royal solstice porridge gauge`, elevated: true }
+  ],
+  mug: [
+    { key: `daily_drinkware`, label: `Daily café coffee mug`, elevated: false },
+    { key: `ritual_chalice`, label: `Vigil chalice of the Night Shift`, elevated: true },
+    { key: `measuring_cup`, label: `Workshop resin measure`, elevated: false }
+  ],
+  lantern: [
+    { key: `utility_lamp`, label: `After-hours corridor lamp`, elevated: false },
+    { key: `beacon_shrine`, label: `Sacred Threshold Beacon`, elevated: true }
+  ],
+  notebook: [
+    { key: `inventory_ledger`, label: `Mundane stock & recipe notebook`, elevated: false },
+    { key: `secret_codex`, label: `Encrypted Founder Prophecy`, elevated: true }
+  ],
+  gear: [
+    { key: `machine_part`, label: `Escalator or clock repair gear`, elevated: false },
+    { key: `astrolabe_core`, label: `Celestial observatory astrolabe gear`, elevated: true }
+  ],
+  figurine: [
+    { key: `souvenir_toy`, label: `Arcade prize frog figurine`, elevated: false },
+    { key: `patron_totem`, label: `Civic Guardian Totem`, elevated: true }
+  ]
+};
+
+const MUSHROOM_HYPOTHESES = [
+  { key: `moisture`, label: `Moisture drives mushroom sprouting` },
+  { key: `glow`, label: `Lantern glow causes mushrooms` },
+  { key: `seasonal`, label: `Seasonal drift (independent of lamps)` },
+  { key: `unknown`, label: `Unknown / insufficient observations` }
+];
+
+// UI / Observer-only state (never affects simulation RNG)
+let uiState = {
+  playing: true,
+  speed: 1,
+  calmMotion: false,
+  inspectorTab: `object`,
+  selectedObjectId: `OBJ-001`,
+  selectedAgentId: `AGT-001`,
+  selectedCell: { x: 7, y: 5 },
+  followObjectId: null,
+  hauntMode: false,
+  hauntSnapshotIdx: 0,
+  truthRevealed: false,
+  toastObjectId: null,
+  lastSaveTick: -1
+};
+
+let sim = null;
+let loopTimer = null;
+let themeCache = null;
+
+// ============================================================================
+// DETERMINISTIC PRNG (Mulberry32) — only called by simulation mechanics
+// ============================================================================
+function simRand() {
+  let t = (sim.rngState += 0x6D2B79F5);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+function simInt(min, max) {
+  return Math.floor(simRand() * (max - min + 1)) + min;
+}
+
+function simPick(arr) {
+  if (!arr || arr.length === 0) return null;
+  return arr[Math.floor(simRand() * arr.length)];
+}
+
+// ============================================================================
+// WORLD INITIALIZATION & PRESETS
+// ============================================================================
+function buildZoneMap() {
+  const cells = [];
+  for (let y = 0; y < GRID_H; y++) {
+    for (let x = 0; x < GRID_W; x++) {
+      let zoneId = `hall`;
+      let passable = true;
+      let moisture = 0.14;
+
+      if (x === 0 || y === 0 || x === GRID_W - 1 || y === GRID_H - 1) {
+        zoneId = `wall`;
+        passable = false;
+      } else if (x >= 5 && x <= 9 && y >= 4 && y <= 6) {
+        zoneId = `courtyard`;
+        moisture = (x === 7 && y === 5) ? 0.85 : 0.42;
+      } else if (x >= 5 && x <= 9 && y >= 8 && y <= 10) {
+        zoneId = `concourse`;
+        moisture = 0.34;
+      } else if (x >= 1 && x <= 4 && y >= 1 && y <= 4) {
+        zoneId = `kitchen`;
+        moisture = 0.25;
+      } else if (x >= 11 && x <= 14 && y >= 1 && y <= 4) {
+        zoneId = `archive`;
+        moisture = 0.08;
+      } else if (x >= 1 && x <= 4 && y >= 7 && y <= 10) {
+        zoneId = `workshop`;
+        moisture = 0.18;
+      } else if (x >= 11 && x <= 14 && y >= 7 && y <= 10) {
+        zoneId = `museum`;
+        moisture = 0.12;
+      } else if (x >= 6 && x <= 9 && y >= 1 && y <= 2) {
+        zoneId = `quarters_n`;
+        moisture = 0.12;
+      } else if (x >= 5 && x <= 10 && y === 3) {
+        zoneId = `hall`;
+      }
+
+      // Internal partitions with doorways
+      if ((x === 4 || x === 11) && (y === 5 || y === 6)) {
+        zoneId = `hall`;
+      }
+      if (x === 4 && (y === 2 || y === 8)) {
+        zoneId = `wall`; passable = false;
+      }
+      if (x === 11 && (y === 2 || y === 8)) {
+        zoneId = `wall`; passable = false;
+      }
+
+      const zDef = ZONE_DEFS[zoneId];
+      cells.push({
+        x, y,
+        zoneId,
+        passable,
+        sheltered: zDef.sheltered,
+        moisture,
+        glow: zoneId === `courtyard` ? 0.82 : (zoneId === `concourse` ? 0.18 : 0.35),
+        mushrooms: zoneId === `courtyard` ? 3 : 0,
+        condition: zoneId === `wall` ? 100 : 92,
+        surfaceObjects: [],
+        strata: [],
+        visitTicks: 0,
+        visitEvents: 0
+      });
+    }
+  }
+  return cells;
+}
+
+function getCell(x, y) {
+  if (x < 0 || y < 0 || x >= GRID_W || y >= GRID_H) return null;
+  return sim.cells[y * GRID_W + x];
+}
+
+function findZoneCells(zoneId) {
+  return sim.cells.filter(c => c.zoneId === zoneId && c.passable);
+}
+
+function nextId(prefix, counterKey) {
+  sim.counters[counterKey] = (sim.counters[counterKey] || 0) + 1;
+  return `${prefix}-${String(sim.counters[counterKey]).padStart(3, '0')}`;
+}
+
+function createObject({
+  name, kind, material, makerId, makerName, intendedUse, purposeCategory,
+  x, y, ownerId = null, condition = 95, createdCohort = true, buriedLayer = 0,
+  inscription = null
+}) {
+  const id = nextId(`OBJ`, `obj`);
+  const obj = {
+    id,
+    name,
+    kind,
+    material,
+    createdCohort,
+    condition,
+    destroyed: false,
+    destroyedTick: null,
+    origin: {
+      tick: sim.tick,
+      makerId,
+      makerName,
+      intendedUse,
+      purposeCategory,
+      contextNote: inscription || `Created during ${sim.phase} at (${x}, ${y})`
+    },
+    location: buriedLayer > 0
+      ? { type: `buried`, x, y, agentId: null, layer: buriedLayer }
+      : (ownerId ? { type: `agent`, x, y, agentId: ownerId, layer: 0 } : { type: `cell`, x, y, agentId: null, layer: 0 }),
+    ownerId,
+    presentUse: ownerId ? `Carried by ${makerName}` : `Resting on surface`,
+    physicalHistory: [
+      { tick: sim.tick, type: `MADE`, detail: `Crafted (${material}) for: ${intendedUse}`, x, y }
+    ],
+    recordedHistory: [],
+    attributedHistory: []
+  };
+  sim.objects[id] = obj;
+  sim.objectOrder.push(id);
+
+  const cell = getCell(x, y);
+  if (buriedLayer > 0 && cell) {
+    pushToStratum(cell, id, `Early fill`, false);
+  } else if (!ownerId && cell) {
+    cell.surfaceObjects.push(id);
+  }
+  return obj;
+}
+
+function pushToStratum(cell, objId, label, markMerged = false) {
+  const obj = sim.objects[objId];
+  if (cell.strata.length < MAX_BURIAL_LAYERS) {
+    const depth = cell.strata.length + 1;
+    cell.strata.push({
+      depth,
+      label,
+      buriedTick: sim.tick,
+      mergedLoss: markMerged,
+      objects: [objId]
+    });
+    if (obj) {
+      obj.location = { type: `buried`, x: cell.x, y: cell.y, agentId: null, layer: depth };
+      obj.ownerId = null;
+      obj.presentUse = `Buried in Layer L${depth}`;
+    }
+  } else {
+    // Merge oldest two strata at depth limit, explicitly flagging information loss
+    const deepest = cell.strata[cell.strata.length - 1];
+    const above = cell.strata[cell.strata.length - 2];
+    above.objects = above.objects.concat(deepest.objects);
+    above.mergedLoss = true;
+    above.label = `Merged Stratum (context compressed)`;
+    cell.strata.pop();
+    const depth = cell.strata.length + 1;
+    cell.strata.push({
+      depth,
+      label,
+      buriedTick: sim.tick,
+      mergedLoss: true,
+      objects: [objId]
+    });
+    if (obj) {
+      obj.location = { type: `buried`, x: cell.x, y: cell.y, agentId: null, layer: depth };
+      obj.ownerId = null;
+      obj.presentUse = `Buried in Layer L${depth} (merged context)`;
+    }
+    addLog(`strata`, `Depth cap reached at (${cell.x},${cell.y}); deepest layers merged with flagged context loss.`, { x: cell.x, y: cell.y });
+  }
+}
+
+function createAgent({ name, epithet, generation, x, y, curiosity, skepticism, eccentric = false }) {
+  const id = nextId(`AGT`, `agt`);
+  const colorPalette = [`data-1`, `data-2`, `data-3`, `data-4`];
+  const colorKey = generation === `Newcomers` ? `data-2` : colorPalette[(sim.counters.agt - 1) % 3 === 1 ? 2 : (sim.counters.agt - 1) % 4];
+  const agent = {
+    id,
+    name,
+    epithet,
+    generation,
+    colorKey,
+    departed: false,
+    departedTick: null,
+    x,
+    y,
+    energy: simInt(65, 95),
+    hunger: simInt(10, 35),
+    social: simInt(40, 80),
+    curiosity,
+    skepticism,
+    eccentric,
+    holdingObjId: null,
+    actionLabel: `Arriving in ${ZONE_DEFS[getCell(x, y)?.zoneId || `hall`].name}`,
+    memory: [],
+    beliefs: {},
+    trust: {},
+    mushroomBelief: { key: `unknown`, confidence: 0.25, originIds: [] }
+  };
+  sim.agents[id] = agent;
+  sim.agentOrder.push(id);
+  return agent;
+}
+
+function addAgentMemory(agent, obsOrReportId) {
+  if (agent.memory.includes(obsOrReportId)) return;
+  agent.memory.push(obsOrReportId);
+  if (agent.memory.length > MAX_AGENT_MEMORY) {
+    agent.memory.shift(); // Documented FIFO forgetting rule
+  }
+}
+
+function initSimulation(seed, presetKey) {
+  const cleanSeed = Math.max(1, Math.floor(Number(seed) || 1994));
+  sim = {
+    version: IMPLEMENTATION_VERSION,
+    seed: cleanSeed,
+    rngState: cleanSeed,
+    preset: presetKey,
+    tick: 0,
+    phase: `Habitation`,
+    era: `First Habitation`,
+    hiddenMushroomRule: `moisture`, // Confounder: glow co-occurs in Courtyard
+    counters: { obj: 0, agt: 0, obs: 0, doc: 0, log: 0 },
+    cells: buildZoneMap(),
+    objects: {},
+    objectOrder: [],
+    agents: {},
+    agentOrder: [],
+    observations: {},
+    documents: {},
+    events: [],
+    snapshots: [],
+    truncatedSnapshots: 0,
+    earliestRetainedTick: 0,
+    comparison: {
+      courtyardVisits: 0,
+      courtyardTicks: 0,
+      concourseVisits: 0,
+      concourseTicks: 0,
+      totalTests: 0
+    }
+  };
+
+  // Preset configuration (sets initial conditions only, never forces outcomes)
+  const agentCount = presetKey === `last_librarian` ? 12 : 14;
+  const passableCells = sim.cells.filter(c => c.passable);
+
+  for (let i = 0; i < agentCount; i++) {
+    const profile = CRYPTID_NAMES[i % CRYPTID_NAMES.length];
+    const spawnCell = simPick(passableCells);
+    createAgent({
+      name: profile.name,
+      epithet: i === 0 && presetKey === `spoon_heresy` ? `Spoon Collector` : profile.epithet,
+      generation: `Founders`,
+      x: spawnCell.x,
+      y: spawnCell.y,
+      curiosity: Number((0.45 + simRand() * 0.5).toFixed(2)),
+      skepticism: Number((0.25 + simRand() * 0.6).toFixed(2)),
+      eccentric: (i === 0 && presetKey === `spoon_heresy`) || simRand() < 0.22
+    });
+  }
+
+  // Primary followable spoon (OBJ-001)
+  const kitchenCell = findZoneCells(`kitchen`)[0] || getCell(2, 2);
+  const collector = sim.agents[`AGT-001`];
+  const spoon = createObject({
+    name: `Tarnished Brass Stirring Spoon`,
+    kind: `spoon`,
+    material: `metal`,
+    makerId: collector.id,
+    makerName: collector.name,
+    intendedUse: `Stirring cinnamon batter & café soup`,
+    purposeCategory: `kitchen_utensil`,
+    x: kitchenCell.x,
+    y: kitchenCell.y,
+    ownerId: collector.id,
+    condition: 94,
+    inscription: `Stamped "Cinnamon Spiral Café"`
+  });
+  collector.holdingObjId = spoon.id;
+
+  // Create initial settlement objects (including Spoon Heresy cache if selected)
+  const spoonCount = presetKey === `spoon_heresy` ? 5 : 2;
+  for (let s = 1; s < spoonCount; s++) {
+    const c = simPick(findZoneCells(s % 2 === 0 ? `courtyard` : `kitchen`));
+    createObject({
+      name: s % 2 === 0 ? `Carved Wooden Soup Spoon #${s}` : `Bent Pewter Tasting Spoon #${s}`,
+      kind: `spoon`,
+      material: s % 2 === 0 ? `wood` : `metal`,
+      makerId: collector.id,
+      makerName: collector.name,
+      intendedUse: presetKey === `spoon_heresy` ? `Eccentric spoon collection item` : `Café utility spoon`,
+      purposeCategory: presetKey === `spoon_heresy` ? `eccentric_hoard` : `kitchen_utensil`,
+      x: c.x,
+      y: c.y,
+      condition: 88
+    });
+  }
+
+  // Other authentic mall objects across materials
+  const starterItems = [
+    { name: `Chipped Ceramic Coffee Mug`, kind: `mug`, material: `ceramic`, zone: `kitchen`, use: `Morning coffee service`, cat: `daily_drinkware` },
+    { name: `Marigold Hurricane Lantern`, kind: `lantern`, material: `metal`, zone: `courtyard`, use: `Lighting the Skylight Courtyard`, cat: `utility_lamp` },
+    { name: `Spiral-Bound Dough Ledger`, kind: `notebook`, material: `paper`, zone: `archive`, use: `Recording café recipes & shift notes`, cat: `inventory_ledger` },
+    { name: `Brass Escalator Pinion Gear`, kind: `gear`, material: `metal`, zone: `workshop`, use: `Repairing silent mall escalator`, cat: `machine_part` },
+    { name: `Glazed Green Frog Figurine`, kind: `figurine`, material: `ceramic`, zone: `museum`, use: `Arcade counter prize display`, cat: `souvenir_toy` },
+    { name: `Wooden Receipt Spindle`, kind: `spoon`, material: `wood`, zone: `archive`, use: `Holding café paper slips`, cat: `kitchen_utensil` },
+    { name: `Carved Limestone Plinth`, kind: `figurine`, material: `stone`, zone: `museum`, use: `Holding display jars`, cat: `patron_totem` },
+    { name: `Annotated Mall Directory Map`, kind: `notebook`, material: `paper`, zone: `archive`, use: `Showing kiosk locations`, cat: `inventory_ledger` }
+  ];
+
+  for (const item of starterItems) {
+    const zCell = simPick(findZoneCells(item.zone)) || kitchenCell;
+    const maker = simPick(Object.values(sim.agents));
+    const obj = createObject({
+      name: item.name,
+      kind: item.kind,
+      material: item.material,
+      makerId: maker.id,
+      makerName: maker.name,
+      intendedUse: item.use,
+      purposeCategory: item.cat,
+      x: zCell.x,
+      y: zCell.y,
+      condition: simInt(82, 98)
+    });
+    if (item.kind === `notebook`) {
+      createDocument({
+        authorId: maker.id,
+        authorName: maker.name,
+        targetObjId: obj.id,
+        claim: `Stock note: "${obj.name}" stored in ${ZONE_DEFS[item.zone].name}.`,
+        x: zCell.x,
+        y: zCell.y
+      });
+    }
+  }
+
+  // Deep pre-settlement buried layer (demonstrates stratigraphy on load)
+  const buriedSpot = getCell(7, 6);
+  if (buriedSpot) {
+    createObject({
+      name: `Pre-Renovation Brass Key`,
+      kind: `gear`,
+      material: `metal`,
+      makerId: `HISTORIC`,
+      makerName: `Earlier Mall Crew`,
+      intendedUse: `Unlocking skylight maintenance hatch`,
+      purposeCategory: `machine_part`,
+      x: 7, y: 6,
+      condition: 74,
+      createdCohort: false,
+      buriedLayer: 1,
+      inscription: `Tag stamped "SKYLIGHT HATCH 1989"`
+    });
+  }
+
+  // Preset-specific initial adjustments
+  if (presetKey === `kindness_strangers`) {
+    // Reinforce courtyard structures
+    for (const c of findZoneCells(`courtyard`)) {
+      c.condition = 100;
+    }
+  } else if (presetKey === `last_librarian`) {
+    // Partial early departure leaving 3 archivists behind
+    const ids = [...sim.agentOrder];
+    for (let i = 3; i < ids.length - 2; i++) {
+      const a = sim.agents[ids[i]];
+      a.departed = true;
+      a.departedTick = 0;
+    }
+    sim.phase = `Quiet Remnant`;
+  }
+
+  addLog(`intervention`, `Initialized "${getPresetLabel(presetKey)}" (Seed ${cleanSeed}). Follow ${spoon.id} (${spoon.name}) or inspect any cryptid.`);
+  recordSnapshot();
+
+  uiState.selectedObjectId = spoon.id;
+  uiState.selectedAgentId = collector.id;
+  uiState.selectedCell = { x: 7, y: 5 };
+  uiState.followObjectId = spoon.id;
+  uiState.hauntSnapshotIdx = 0;
+  uiState.toastObjectId = null;
+}
+
+function getPresetLabel(key) {
+  const map = {
+    spoon_heresy: `The Spoon Heresy`,
+    last_librarian: `The Last Librarian`,
+    city_never_died: `The City That Never Died`,
+    kindness_strangers: `The Kindness of Strangers`
+  };
+  return map[key] || key;
+}
+
+// ============================================================================
+// DOCUMENTS, OBSERVATIONS, HYPOTHESES & ARCHAEOLOGY
+// ============================================================================
+function createDocument({ authorId, authorName, targetObjId, claim, x, y }) {
+  const id = nextId(`DOC`, `doc`);
+  const doc = {
+    id,
+    tick: sim.tick,
+    authorId,
+    authorName,
+    targetObjId,
+    claim,
+    x, y,
+    intact: true,
+    condition: 90
+  };
+  sim.documents[id] = doc;
+  const obj = sim.objects[targetObjId];
+  if (obj) {
+    obj.recordedHistory.push({
+      docId: id,
+      tick: sim.tick,
+      authorName,
+      claim,
+      intact: true,
+      originId: id
+    });
+  }
+  return doc;
+}
+
+function addLog(category, text, links = {}) {
+  const id = nextId(`LOG`, `log`);
+  sim.events.unshift({
+    id,
+    tick: sim.tick,
+    category,
+    text,
+    objId: links.objId || null,
+    agentId: links.agentId || null,
+    x: links.x !== undefined ? links.x : null,
+    y: links.y !== undefined ? links.y : null
+  });
+  if (sim.events.length > MAX_EVENT_LOG) {
+    sim.events.length = MAX_EVENT_LOG;
+  }
+}
+
+function recordObservation(agent, targetType, targetId, visibleTrait, x, y) {
+  const id = nextId(`OBS`, `obs`);
+  const obs = {
+    id,
+    originId: id,
+    tick: sim.tick,
+    observerId: agent.id,
+    observerName: agent.name,
+    targetType,
+    targetId,
+    visibleTrait,
+    x, y
+  };
+  sim.observations[id] = obs;
+  addAgentMemory(agent, id);
+  return obs;
+}
+
+function interpretObject(agent, obj) {
+  if (!obj || obj.destroyed) return;
+  const cell = getCell(agent.x, agent.y);
+  const locZone = cell ? ZONE_DEFS[cell.zoneId].name : `Mall`;
+  const trait = `${obj.material} ${obj.kind}, cond ${Math.round(obj.condition)}% at ${locZone}`;
+  const obs = recordObservation(agent, `object`, obj.id, trait, agent.x, agent.y);
+
+  // Check if readable intact documents exist for this object
+  const readableDocs = obj.recordedHistory.filter(r => {
+    const doc = sim.documents[r.docId];
+    return doc && doc.intact;
+  });
+
+  const candidates = HYPOTHESIS_TEMPLATES[obj.kind] || HYPOTHESIS_TEMPLATES.spoon;
+  let chosen = null;
+  let ruleUsed = `Direct physical inspection (${trait})`;
+  let conf = 0.48 + simRand() * 0.22;
+
+  if (readableDocs.length > 0 && simRand() < 0.65) {
+    // Surviving paper document nudges toward documented clue, unless Newcomer misreads
+    const mundane = candidates.find(c => !c.elevated) || candidates[0];
+    const elevated = candidates.find(c => c.elevated) || candidates[candidates.length - 1];
+    chosen = (agent.generation === `Newcomers` && simRand() < 0.4) ? elevated : mundane;
+    ruleUsed = `Consulted surviving record ${readableDocs[0].docId}`;
+    conf = Math.min(0.92, conf + 0.18);
+  } else {
+    // Without intact records (or when curious/Newcomer), may form elevated questionable hypothesis
+    const elevatedPool = candidates.filter(c => c.elevated);
+    const mundanePool = candidates.filter(c => !c.elevated);
+    const preferElevated = (agent.generation === `Newcomers` ? 0.55 : 0.28) * (1 - agent.skepticism * 0.45);
+    if (elevatedPool.length > 0 && simRand() < preferElevated) {
+      chosen = simPick(elevatedPool);
+      ruleUsed = `Inferred from surviving form & context (${locZone}) without origin record`;
+      conf = Math.min(0.91, 0.58 + agent.curiosity * 0.28);
+    } else {
+      chosen = simPick(mundanePool) || simPick(candidates);
+    }
+  }
+
+  // Record in agent beliefs (bounded, tracking originIdsUsed so hearsay never double-counts)
+  const existing = agent.beliefs[obj.id];
+  if (!existing) {
+    agent.beliefs[obj.id] = {
+      hypothesisKey: chosen.key,
+      hypothesisLabel: chosen.label,
+      confidence: Number(conf.toFixed(2)),
+      evidenceIds: [obs.id],
+      originIdsUsed: [obs.originId],
+      rule: ruleUsed,
+      tick: sim.tick
+    };
+  } else if (!existing.originIdsUsed.includes(obs.originId)) {
+    existing.evidenceIds.push(obs.id);
+    existing.originIdsUsed.push(obs.originId);
+    if (existing.hypothesisKey === chosen.key) {
+      existing.confidence = Number(Math.min(0.96, existing.confidence + 0.08).toFixed(2));
+      existing.rule = `Corroborated by independent ${obs.id}`;
+    } else if (agent.skepticism > 0.45 || simRand() < 0.45) {
+      existing.hypothesisKey = chosen.key;
+      existing.hypothesisLabel = chosen.label;
+      existing.confidence = Number(conf.toFixed(2));
+      existing.rule = `Revised on ${obs.id}: ${ruleUsed}`;
+    }
+    existing.tick = sim.tick;
+  }
+
+  // Store on object's attributed history (replacing proposer's latest entry)
+  const prevAttrIdx = obj.attributedHistory.findIndex(a => a.proposerId === agent.id);
+  const attrEntry = {
+    id: obs.id,
+    proposerId: agent.id,
+    proposerName: agent.name,
+    generation: agent.generation,
+    hypothesisKey: agent.beliefs[obj.id].hypothesisKey,
+    hypothesis: agent.beliefs[obj.id].hypothesisLabel,
+    confidence: agent.beliefs[obj.id].confidence,
+    evidenceIds: [...agent.beliefs[obj.id].evidenceIds],
+    rule: agent.beliefs[obj.id].rule,
+    tick: sim.tick,
+    elevated: chosen.elevated
+  };
+  if (prevAttrIdx >= 0) {
+    obj.attributedHistory[prevAttrIdx] = attrEntry;
+  } else {
+    obj.attributedHistory.push(attrEntry);
+  }
+
+  // Genuine QUESTIONABLE DISCOVERY! trigger when an elevated claim arises on a mundane-origin object
+  const originWasMundane = [`kitchen_utensil`, `daily_drinkware`, `utility_lamp`, `inventory_ledger`, `machine_part`, `souvenir_toy`, `eccentric_hoard`].includes(obj.origin.purposeCategory);
+  if (chosen.elevated && originWasMundane && attrEntry.confidence >= 0.62) {
+    const msg = obj.kind === `spoon`
+      ? `QUESTIONABLE DISCOVERY! The archaeological community is very excited about this spoon (${obj.id}: "${attrEntry.hypothesis}").`
+      : `QUESTIONABLE DISCOVERY! ${agent.name} declared ${obj.id} (${obj.name}) to be: "${attrEntry.hypothesis}".`;
+    addLog(`discovery`, msg, { objId: obj.id, agentId: agent.id, x: agent.x, y: agent.y });
+    uiState.toastObjectId = obj.id;
+    showDiscoveryToast(msg);
+  } else {
+    addLog(`knowledge`, `${agent.name} inspected ${obj.id} (${obs.id}) → "${attrEntry.hypothesis}" (${Math.round(attrEntry.confidence * 100)}%).`, { objId: obj.id, agentId: agent.id });
+  }
+}
+
+function shareReport(speaker, listener) {
+  const knownObjIds = Object.keys(speaker.beliefs);
+  if (knownObjIds.length === 0) return;
+  const targetObjId = simPick(knownObjIds);
+  const sBelief = speaker.beliefs[targetObjId];
+  if (!sBelief || sBelief.originIdsUsed.length === 0) return;
+
+  const sharedOriginId = sBelief.originIdsUsed[0];
+  const lBelief = listener.beliefs[targetObjId];
+  const trustScore = listener.trust[speaker.id] ?? 0.55;
+
+  // Check if listener already has this origin ID -> DO NOT double-count hearsay!
+  if (lBelief && lBelief.originIdsUsed.includes(sharedOriginId)) {
+    listener.actionLabel = `Heard repeat of ${sharedOriginId} from ${speaker.name} (ignored)`;
+    addLog(`knowledge`, `${speaker.name} repeated a claim about ${targetObjId} to ${listener.name}, who recognized duplicate origin ${sharedOriginId} and held confidence steady.`, { objId: targetObjId, agentId: listener.id });
+    return;
+  }
+
+  // Novel report from another source
+  if (!lBelief) {
+    listener.beliefs[targetObjId] = {
+      hypothesisKey: sBelief.hypothesisKey,
+      hypothesisLabel: sBelief.hypothesisLabel,
+      confidence: Number((sBelief.confidence * trustScore).toFixed(2)),
+      evidenceIds: [`HEARSAY(${speaker.name}:${sharedOriginId})`],
+      originIdsUsed: [sharedOriginId],
+      rule: `Reported by ${speaker.name} (trust ${Math.round(trustScore * 100)}%)`,
+      tick: sim.tick
+    };
+  } else {
+    lBelief.originIdsUsed.push(sharedOriginId);
+    lBelief.evidenceIds.push(`HEARSAY(${speaker.name}:${sharedOriginId})`);
+    if (lBelief.hypothesisKey === sBelief.hypothesisKey) {
+      lBelief.confidence = Number(Math.min(0.95, lBelief.confidence + 0.06 * trustScore).toFixed(2));
+    }
+    lBelief.rule = `Updated via report from ${speaker.name} (${sharedOriginId})`;
+    lBelief.tick = sim.tick;
+  }
+  listener.actionLabel = `Heard ${speaker.name}'s theory on ${targetObjId}`;
+}
+
+function observeCourtyardPhenomenon(agent, cell) {
+  const obs = recordObservation(
+    agent,
+    `courtyard`,
+    cell.zoneId,
+    `mushrooms:${cell.mushrooms}, glow:${cell.glow.toFixed(2)}, damp:${cell.moisture.toFixed(2)}`,
+    cell.x,
+    cell.y
+  );
+
+  // Simple evidence-updating rule on mushrooms vs glow vs moisture
+  let key = `unknown`;
+  if (cell.mushrooms >= 2 && cell.glow > 0.6 && cell.moisture > 0.4) {
+    key = simRand() < 0.55 ? `glow` : `moisture`; // Confounded!
+  } else if (cell.mushrooms >= 1 && cell.moisture > 0.4 && cell.glow < 0.4) {
+    key = `moisture`; // Clean separation when glow is low!
+  } else if (cell.mushrooms === 0 && cell.glow > 0.65) {
+    key = `moisture`; // Glow without mushrooms challenges glow hypothesis
+  } else {
+    key = simPick([`moisture`, `glow`, `seasonal`]);
+  }
+
+  if (!agent.mushroomBelief.originIds.includes(obs.originId)) {
+    agent.mushroomBelief.originIds.push(obs.originId);
+    if (agent.mushroomBelief.key === key) {
+      agent.mushroomBelief.confidence = Number(Math.min(0.95, agent.mushroomBelief.confidence + 0.1).toFixed(2));
+    } else {
+      agent.mushroomBelief.key = key;
+      agent.mushroomBelief.confidence = Number((0.45 + simRand() * 0.25).toFixed(2));
+    }
+  }
+}
+
+// ============================================================================
+// SIMULATION STEP (Tick Execution)
+// ============================================================================
+function stepSimulation() {
+  sim.tick += 1;
+
+  // 1. Environmental dynamics (Courtyard vs Concourse, mushroom rule, decay)
+  for (const cell of sim.cells) {
+    if (!cell.passable) continue;
+    // Moisture drifts gently toward zone baseline
+    const baseMoist = cell.zoneId === `courtyard` && cell.x === 7 && cell.y === 5 ? 0.85 : (cell.sheltered ? 0.16 : 0.34);
+    cell.moisture = Number((cell.moisture * 0.96 + baseMoist * 0.04).toFixed(3));
+
+    // Courtyard glow vs mushrooms (actual hidden rule determines growth)
+    if (cell.zoneId === `courtyard` || cell.zoneId === `concourse`) {
+      let driver = 0;
+      if (sim.hiddenMushroomRule === `moisture`) driver = cell.moisture;
+      else if (sim.hiddenMushroomRule === `glow`) driver = cell.glow;
+      else driver = 0.35 + 0.25 * Math.sin(sim.tick / 18);
+
+      if (simRand() < 0.04) {
+        if (driver > 0.48 && cell.mushrooms < 5) cell.mushrooms += 1;
+        else if (driver < 0.32 && cell.mushrooms > 0) cell.mushrooms -= 1;
+      }
+    }
+
+    // Structure condition slow wear when unmaintained
+    if (cell.condition > 15 && simRand() < 0.015) {
+      cell.condition = Math.max(15, cell.condition - (cell.sheltered ? 0.2 : 0.5));
+    }
+
+    // Natural sediment / tile dust burial on abandoned surface items
+    if (cell.surfaceObjects.length > 0 && simRand() < 0.008) {
+      const buriedId = cell.surfaceObjects.pop();
+      const obj = sim.objects[buriedId];
+      if (obj && !obj.destroyed) {
+        pushToStratum(cell, buriedId, `Settled dust & tile`, false);
+        obj.physicalHistory.push({
+          tick: sim.tick,
+          type: `BURIED`,
+          detail: `Covered by mall dust & fallen ceiling tile at (${cell.x},${cell.y})`,
+          x: cell.x, y: cell.y
+        });
+        if (obj.physicalHistory.length > 32) obj.physicalHistory.shift();
+        addLog(`strata`, `${obj.id} (${obj.name}) became buried under dust at (${cell.x},${cell.y}).`, { objId: obj.id, x: cell.x, y: cell.y });
+      }
+    }
+  }
+
+  // 2. Material-specific decay on all active objects & documents
+  for (const objId of sim.objectOrder) {
+    const obj = sim.objects[objId];
+    if (!obj || obj.destroyed) continue;
+    const spec = MATERIAL_SPECS[obj.material] || MATERIAL_SPECS.wood;
+    const cell = getCell(obj.location.x, obj.location.y);
+    const moist = cell ? cell.moisture : 0.15;
+    const sheltered = cell ? cell.sheltered : true;
+    const buried = obj.location.type === `buried`;
+
+    let decay = spec.baseDecay * (1 + moist * spec.moistureMult);
+    if (sheltered) decay *= spec.shelterFactor;
+    if (buried) decay *= spec.burialFactor;
+    if (obj.location.type === `exhibit`) decay *= 0.25; // Museum care slows wear
+    if (cell && cell.zoneId === `archive` && obj.material === `paper` && cell.condition > 40) decay *= 0.35;
+
+    obj.condition = Math.max(0, Number((obj.condition - decay).toFixed(2)));
+
+    if (obj.condition <= 0) {
+      obj.destroyed = true;
+      obj.destroyedTick = sim.tick;
+      if (cell) {
+        cell.surfaceObjects = cell.surfaceObjects.filter(id => id !== obj.id);
+        for (const s of cell.strata) {
+          s.objects = s.objects.filter(id => id !== obj.id);
+        }
+      }
+      if (obj.ownerId && sim.agents[obj.ownerId]) {
+        sim.agents[obj.ownerId].holdingObjId = null;
+      }
+      obj.location = { type: `destroyed`, x: obj.location.x, y: obj.location.y, agentId: null, layer: 0 };
+      obj.ownerId = null;
+      obj.presentUse = `Destroyed (no longer intact)`;
+      obj.physicalHistory.push({
+        tick: sim.tick,
+        type: `DESTROYED`,
+        detail: `${spec.label} deteriorated completely (condition 0%).`,
+        x: obj.location.x, y: obj.location.y
+      });
+      addLog(`strata`, `${obj.id} (${obj.name}) decayed beyond survival and is now destroyed.`, { objId: obj.id });
+    }
+  }
+
+  for (const doc of Object.values(sim.documents)) {
+    if (!doc.intact) continue;
+    const cell = getCell(doc.x, doc.y);
+    const rate = cell && cell.zoneId === `archive` && cell.condition > 40 ? 0.08 : 0.28;
+    doc.condition = Math.max(0, doc.condition - rate);
+    if (doc.condition <= 0) {
+      doc.intact = false;
+      const obj = sim.objects[doc.targetObjId];
+      if (obj) {
+        const rec = obj.recordedHistory.find(r => r.docId === doc.id);
+        if (rec) rec.intact = false;
+      }
+      addLog(`strata`, `Paper record ${doc.id} crumbled away and is no longer readable.`, { objId: doc.targetObjId });
+    }
+  }
+
+  // 3. Agent movement, needs, object interaction, excavation, social exchange
+  const activeAgents = sim.agentOrder.map(id => sim.agents[id]).filter(a => a && !a.departed);
+  for (const agent of activeAgents) {
+    agent.energy = Math.max(5, agent.energy - 1);
+    agent.hunger = Math.min(100, agent.hunger + 1.2);
+    agent.social = Math.max(0, agent.social - 0.8);
+
+    // Choose target zone based on needs
+    let targetZone = null;
+    if (agent.energy < 25) targetZone = `quarters_n`;
+    else if (agent.hunger > 65) targetZone = `kitchen`;
+    else if (agent.social < 35) targetZone = `courtyard`;
+    else if (agent.holdingObjId && simRand() < 0.28) targetZone = `museum`;
+    else if (simRand() < 0.22 * agent.curiosity) targetZone = simPick([`courtyard`, `concourse`, `archive`, `workshop`, `museum`]);
+
+    if (targetZone) {
+      const zCells = findZoneCells(targetZone);
+      const goal = simPick(zCells);
+      if (goal) {
+        const dx = Math.sign(goal.x - agent.x);
+        const dy = Math.sign(goal.y - agent.y);
+        const tryX = getCell(agent.x + dx, agent.y);
+        const tryY = getCell(agent.x, agent.y + dy);
+        if (dx !== 0 && tryX && tryX.passable) agent.x += dx;
+        else if (dy !== 0 && tryY && tryY.passable) agent.y += dy;
+      }
+    } else {
+      // Gentle wander
+      const dirs = [[1,0],[-1,0],[0,1],[0,-1],[0,0]];
+      const d = simPick(dirs);
+      const nextC = getCell(agent.x + d[0], agent.y + d[1]);
+      if (nextC && nextC.passable) {
+        agent.x = nextC.x;
+        agent.y = nextC.y;
+      }
+    }
+
+    const cell = getCell(agent.x, agent.y);
+    if (!cell) continue;
+
+    // Update held object position
+    if (agent.holdingObjId) {
+      const hObj = sim.objects[agent.holdingObjId];
+      if (hObj && !hObj.destroyed) {
+        hObj.location.x = agent.x;
+        hObj.location.y = agent.y;
+      } else {
+        agent.holdingObjId = null;
+      }
+    }
+
+    // Track Sheltered Courtyard vs Unshaded Concourse visits
+    cell.visitTicks += 1;
+    if (cell.zoneId === `courtyard`) {
+      sim.comparison.courtyardTicks += 1;
+      if (simRand() < 0.25) sim.comparison.courtyardVisits += 1;
+    } else if (cell.zoneId === `concourse`) {
+      sim.comparison.concourseTicks += 1;
+      if (simRand() < 0.25) sim.comparison.concourseVisits += 1;
+    }
+
+    // Affordance actions
+    if (cell.zoneId === `kitchen` && cell.condition > 25 && agent.hunger > 40) {
+      agent.hunger = Math.max(0, agent.hunger - 45);
+      agent.actionLabel = `Eating at Cinnamon Spiral Café`;
+      if (agent.holdingObjId && sim.objects[agent.holdingObjId]?.kind === `spoon`) {
+        sim.objects[agent.holdingObjId].presentUse = `${agent.name} using spoon for soup`;
+      }
+    } else if (cell.zoneId === `quarters_n` && agent.energy < 50) {
+      agent.energy = Math.min(100, agent.energy + 45);
+      agent.actionLabel = `Resting in North Alcove`;
+    } else if (cell.zoneId === `workshop` && agent.holdingObjId && simRand() < 0.45) {
+      const obj = sim.objects[agent.holdingObjId];
+      if (obj && !obj.destroyed && obj.condition < 85) {
+        obj.condition = Math.min(100, obj.condition + 16);
+        obj.presentUse = `Repaired at Workshop by ${agent.name}`;
+        obj.physicalHistory.push({ tick: sim.tick, type: `REPAIRED`, detail: `Repaired by ${agent.name} (+16% cond)`, x: cell.x, y: cell.y });
+        agent.actionLabel = `Repairing ${obj.id}`;
+      }
+    } else if (cell.zoneId === `museum` && agent.holdingObjId && simRand() < 0.35) {
+      const obj = sim.objects[agent.holdingObjId];
+      if (obj && !obj.destroyed) {
+        agent.holdingObjId = null;
+        obj.ownerId = null;
+        obj.location = { type: `exhibit`, x: cell.x, y: cell.y, agentId: null, layer: 0 };
+        cell.surfaceObjects.push(obj.id);
+        obj.presentUse = `Exhibited in Museum of Oddities`;
+        obj.physicalHistory.push({ tick: sim.tick, type: `EXHIBITED`, detail: `Placed on Museum plinth by ${agent.name}`, x: cell.x, y: cell.y });
+        interpretObject(agent, obj);
+        if (simRand() < 0.5) {
+          const claimText = agent.beliefs[obj.id]?.hypothesisLabel || `Unclassified oddity`;
+          createDocument({ authorId: agent.id, authorName: agent.name, targetObjId: obj.id, claim: `Museum placard: "${claimText}"`, x: cell.x, y: cell.y });
+        }
+        agent.actionLabel = `Cataloging ${obj.id} at Museum`;
+      }
+    } else if (cell.strata.length > 0 && simRand() < 0.14 * agent.curiosity) {
+      // Excavate top buried layer!
+      const topStratum = cell.strata.pop();
+      if (topStratum && topStratum.objects.length > 0) {
+        const excId = topStratum.objects.pop();
+        if (topStratum.objects.length > 0) cell.strata.push(topStratum);
+        const excObj = sim.objects[excId];
+        if (excObj && !excObj.destroyed) {
+          excObj.location = { type: `cell`, x: cell.x, y: cell.y, agentId: null, layer: 0 };
+          cell.surfaceObjects.push(excObj.id);
+          excObj.presentUse = `Excavated by ${agent.name} from L${topStratum.depth}`;
+          const ctxNote = topStratum.mergedLoss ? `disturbed/merged stratum L${topStratum.depth}` : `intact stratum L${topStratum.depth}`;
+          excObj.physicalHistory.push({
+            tick: sim.tick,
+            type: `EXCAVATED`,
+            detail: `Excavated by ${agent.name} from ${ctxNote} at (${cell.x},${cell.y})`,
+            x: cell.x, y: cell.y
+          });
+          addLog(`strata`, `${agent.name} excavated ${excObj.id} (${excObj.name}) from ${ctxNote} at (${cell.x},${cell.y}).`, { objId: excObj.id, agentId: agent.id, x: cell.x, y: cell.y });
+          interpretObject(agent, excObj);
+          agent.actionLabel = `Excavated ${excObj.id}!`;
+        }
+      }
+    } else if (cell.surfaceObjects.length > 0 && simRand() < 0.28) {
+      const targetId = simPick(cell.surfaceObjects);
+      const obj = sim.objects[targetId];
+      if (obj && !obj.destroyed) {
+        if (!agent.holdingObjId && obj.location.type !== `exhibit` && simRand() < 0.4) {
+          cell.surfaceObjects = cell.surfaceObjects.filter(id => id !== obj.id);
+          agent.holdingObjId = obj.id;
+          obj.ownerId = agent.id;
+          obj.location = { type: `agent`, x: agent.x, y: agent.y, agentId: agent.id, layer: 0 };
+          obj.presentUse = `Carried by ${agent.name}`;
+          obj.physicalHistory.push({ tick: sim.tick, type: `MOVED`, detail: `Picked up by ${agent.name} at (${cell.x},${cell.y})`, x: cell.x, y: cell.y });
+          agent.actionLabel = `Picked up ${obj.id}`;
+        } else {
+          interpretObject(agent, obj);
+          agent.actionLabel = `Inspecting ${obj.id}`;
+        }
+      }
+    } else if ((cell.zoneId === `courtyard` || cell.zoneId === `concourse`) && simRand() < 0.18) {
+      observeCourtyardPhenomenon(agent, cell);
+      agent.actionLabel = `Observing ${ZONE_DEFS[cell.zoneId].name}`;
+    } else {
+      agent.actionLabel = `Wandering ${ZONE_DEFS[cell.zoneId].name}`;
+    }
+
+    // Drop held item occasionally or gift to nearby resident
+    if (agent.holdingObjId && simRand() < 0.06) {
+      const obj = sim.objects[agent.holdingObjId];
+      if (obj && !obj.destroyed) {
+        agent.holdingObjId = null;
+        obj.ownerId = null;
+        obj.location = { type: `cell`, x: cell.x, y: cell.y, agentId: null, layer: 0 };
+        cell.surfaceObjects.push(obj.id);
+        obj.presentUse = `Left in ${ZONE_DEFS[cell.zoneId].name}`;
+        obj.physicalHistory.push({ tick: sim.tick, type: `DISCARDED`, detail: `Set down by ${agent.name} at (${cell.x},${cell.y})`, x: cell.x, y: cell.y });
+      }
+    }
+
+    // Social interaction with another agent in radius 1
+    const neighbor = activeAgents.find(other => other.id !== agent.id && Math.abs(other.x - agent.x) <= 1 && Math.abs(other.y - agent.y) <= 1);
+    if (neighbor && simRand() < 0.25) {
+      agent.social = Math.min(100, agent.social + 15);
+      shareReport(agent, neighbor);
+    }
+
+    // City That Never Died: gradual generational turnover & memory limits
+    if (sim.preset === `city_never_died` && sim.tick > 0 && sim.tick % 45 === 0 && activeAgents.length > 6 && simRand() < 0.12) {
+      agent.departed = true;
+      agent.departedTick = sim.tick;
+      const newProf = CRYPTID_NAMES[sim.counters.agt % CRYPTID_NAMES.length];
+      const spawn = simPick(sim.cells.filter(c => c.passable));
+      if (spawn) {
+        createAgent({
+          name: newProf.name,
+          epithet: newProf.epithet,
+          generation: `Newcomers`,
+          x: spawn.x, y: spawn.y,
+          curiosity: Number((0.45 + simRand() * 0.5).toFixed(2)),
+          skepticism: Number((0.3 + simRand() * 0.5).toFixed(2))
+        });
+      }
+    }
+  }
+
+  // Periodic snapshot for HAUNT THE MAP (recorded actual past only)
+  if (sim.tick % SNAPSHOT_INTERVAL === 0) {
+    recordSnapshot();
+  }
+}
+
+function recordSnapshot() {
+  const snap = {
+    tick: sim.tick,
+    phase: sim.phase,
+    zones: sim.cells.filter(c => c.zoneId !== `wall` && c.zoneId !== `hall`).map(c => ({
+      x: c.x, y: c.y,
+      zoneId: c.zoneId,
+      condition: Math.round(c.condition),
+      objCount: c.surfaceObjects.length + c.strata.reduce((acc, s) => acc + s.objects.length, 0)
+    })),
+    agents: sim.agentOrder
+      .map(id => sim.agents[id])
+      .filter(a => a && !a.departed)
+      .map(a => ({ id: a.id, name: a.name, x: a.x, y: a.y }))
+  };
+  sim.snapshots.push(snap);
+  if (sim.snapshots.length > MAX_SNAPSHOTS) {
+    sim.snapshots.shift();
+    sim.truncatedSnapshots += 1;
+    sim.earliestRetainedTick = sim.snapshots[0].tick;
+  }
+}
+
+// ============================================================================
+// OBSERVER INTERVENTIONS (Explicitly Logged)
+// ============================================================================
+function interveneAbandon(fraction) {
+  recordSnapshot();
+  const active = sim.agentOrder.map(id => sim.agents[id]).filter(a => a && !a.departed);
+  if (active.length === 0) {
+    setStatus(`No active cryptids remain to depart.`);
+    return;
+  }
+  const toLeaveCount = Math.max(1, Math.round(active.length * fraction));
+  const departedNames = [];
+  for (let i = 0; i < toLeaveCount; i++) {
+    const a = active[i];
+    if (a.holdingObjId) {
+      const obj = sim.objects[a.holdingObjId];
+      const cell = getCell(a.x, a.y);
+      if (obj && !obj.destroyed && cell) {
+        obj.ownerId = null;
+        obj.location = { type: `cell`, x: a.x, y: a.y, agentId: null, layer: 0 };
+        obj.presentUse = `Left behind during departure`;
+        cell.surfaceObjects.push(obj.id);
+        obj.physicalHistory.push({ tick: sim.tick, type: `LEFT_BEHIND`, detail: `${a.name} departed and left ${obj.id} at (${a.x},${a.y})`, x: a.x, y: a.y });
+      }
+      a.holdingObjId = null;
+    }
+    a.departed = true;
+    a.departedTick = sim.tick;
+    departedNames.push(a.name);
+  }
+  sim.phase = fraction >= 1.0 ? `Abandonment` : `Partial Abandonment`;
+  sim.era = `Quiet Departure`;
+  addLog(`intervention`, `OBSERVER INTERVENTION: ${Math.round(fraction * 100)}% departure triggered (${departedNames.join(', ')}).`, {});
+  setStatus(`Triggered departure of ${departedNames.length} cryptids.`);
+  saveAppStateDebounced();
+  renderAll();
+}
+
+function interveneNewcomers() {
+  recordSnapshot();
+  const passable = sim.cells.filter(c => c.passable);
+  const currentActive = sim.agentOrder.map(id => sim.agents[id]).filter(a => a && !a.departed).length;
+  const slots = Math.max(0, 24 - currentActive);
+  const count = Math.min(7, slots);
+  if (count === 0) {
+    setStatus(`Population cap (24 active cryptids) reached.`);
+    return;
+  }
+  const arrivals = [];
+  for (let i = 0; i < count; i++) {
+    const prof = CRYPTID_NAMES[(sim.counters.agt + i) % CRYPTID_NAMES.length];
+    const spawn = simPick(passable);
+    const ag = createAgent({
+      name: `${prof.name} II`,
+      epithet: `Newcomer · ${prof.epithet}`,
+      generation: `Newcomers`,
+      x: spawn.x,
+      y: spawn.y,
+      curiosity: Number((0.6 + simRand() * 0.35).toFixed(2)),
+      skepticism: Number((0.2 + simRand() * 0.55).toFixed(2))
+    });
+    arrivals.push(ag.name);
+  }
+  sim.phase = `Rediscovery`;
+  sim.era = `Lantern Rediscovery`;
+  addLog(`intervention`, `OBSERVER INTERVENTION: ${count} Newcomers arrived (${arrivals.join(', ')}) with NO access to hidden origins.`, {});
+  setStatus(`${count} Newcomers arrived to interpret surviving traces.`);
+  saveAppStateDebounced();
+  renderAll();
+}
+
+function intervenePlantSpoon() {
+  const c = simPick(findZoneCells(`courtyard`)) || getCell(7, 5);
+  const planted = createObject({
+    name: `Inscribed Copper Spoon`,
+    kind: `spoon`,
+    material: `metal`,
+    makerId: `OBSERVER`,
+    makerName: `Observer Plant`,
+    intendedUse: `Misleading plant: inscribed "HIGH ORACLE SPOON"`,
+    purposeCategory: `kitchen_utensil`,
+    x: c.x,
+    y: c.y,
+    condition: 96,
+    createdCohort: false,
+    inscription: `Apparent claim: "HIGH ORACLE SPOON" (Observer-planted)`
+  });
+  addLog(`intervention`, `OBSERVER INTERVENTION: Planted ${planted.id} with apparent inscription "HIGH ORACLE SPOON" at (${c.x},${c.y}). Agents do not know Observer planted it.`, { objId: planted.id, x: c.x, y: c.y });
+  uiState.selectedObjectId = planted.id;
+  uiState.inspectorTab = `object`;
+  setStatus(`Planted ${planted.id} in Skylight Courtyard.`);
+  saveAppStateDebounced();
+  renderAll();
+}
+
+function interveneWeather(kind) {
+  if (kind === `rain`) {
+    for (const c of sim.cells) {
+      if (!c.passable) continue;
+      const boost = c.sheltered ? 0.08 : 0.42;
+      c.moisture = Math.min(1.0, Number((c.moisture + boost).toFixed(2)));
+    }
+    addLog(`intervention`, `OBSERVER INTERVENTION: Skylight Rainstorm soaked unshaded tiles (+0.42 moisture) while sheltered zones stayed mostly dry.`);
+    setStatus(`Skylight rainstorm increased exposure moisture.`);
+    saveAppStateDebounced();
+    renderAll();
+  }
+}
+
+function interveneFire(btn) {
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `Click again: Burn Archive`;
+    setTimeout(() => {
+      if (btn.dataset.armed === `true`) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Archive Fire (Confirm)`;
+      }
+    }, 3500);
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `Archive Fire (Confirm)`;
+  recordSnapshot();
+
+  let burnedCount = 0;
+  for (const doc of Object.values(sim.documents)) {
+    if (doc.intact && simRand() < 0.7) {
+      doc.intact = false;
+      doc.condition = 0;
+      burnedCount += 1;
+      const obj = sim.objects[doc.targetObjId];
+      if (obj) {
+        const rec = obj.recordedHistory.find(r => r.docId === doc.id);
+        if (rec) rec.intact = false;
+      }
+    }
+  }
+  for (const c of findZoneCells(`archive`)) {
+    c.condition = Math.max(20, c.condition - 40);
+  }
+  addLog(`intervention`, `OBSERVER INTERVENTION: Archive Fire destroyed ${burnedCount} paper records. Residents lose access to burned texts.`);
+  setStatus(`Archive Fire destroyed ${burnedCount} written records.`);
+  saveAppStateDebounced();
+  renderAll();
+}
+
+// ============================================================================
+// CONTINUITY & METRICS COMPUTATION (100% Real Computed Model Data)
+// ============================================================================
+function computeMetrics() {
+  const cohortObjs = sim.objectOrder.map(id => sim.objects[id]).filter(o => o && o.createdCohort);
+  const totalCohort = cohortObjs.length;
+  const surviving = cohortObjs.filter(o => !o.destroyed).length;
+  const discovered = cohortObjs.filter(o => !o.destroyed && o.attributedHistory.length > 0).length;
+  const cataloged = cohortObjs.filter(o => !o.destroyed && o.recordedHistory.some(r => sim.documents[r.docId]?.intact)).length;
+
+  // By material
+  const byMaterial = {};
+  for (const mat of Object.keys(MATERIAL_SPECS)) {
+    const group = cohortObjs.filter(o => o.material === mat);
+    byMaterial[mat] = {
+      created: group.length,
+      surviving: group.filter(o => !o.destroyed).length,
+      discovered: group.filter(o => !o.destroyed && o.attributedHistory.length > 0).length,
+      cataloged: group.filter(o => !o.destroyed && o.recordedHistory.some(r => sim.documents[r.docId]?.intact)).length
+    };
+  }
+
+  // Continuity without flattening
+  const allObjs = sim.objectOrder.map(id => sim.objects[id]);
+  const spoonsSurviving = allObjs.filter(o => !o.destroyed && o.kind === `spoon`).length;
+  const spoonRecurringUse = allObjs.filter(o => !o.destroyed && o.kind === `spoon` && (o.presentUse.includes(`soup`) || o.presentUse.includes(`Exhibited`) || o.presentUse.includes(`Carried`))).length;
+  const intactDocs = Object.values(sim.documents).filter(d => d.intact).length;
+  const totalDocs = Object.values(sim.documents).length;
+
+  // Cultural transmission vs Independent recurrence
+  let hearsayLinks = 0;
+  let independentCourtyardNewcomers = 0;
+  for (const id of sim.agentOrder) {
+    const a = sim.agents[id];
+    if (!a) continue;
+    for (const b of Object.values(a.beliefs)) {
+      hearsayLinks += b.evidenceIds.filter(e => String(e).startsWith(`HEARSAY`)).length;
+    }
+    if (a.generation === `Newcomers` && a.mushroomBelief.originIds.length > 0) {
+      independentCourtyardNewcomers += 1;
+    }
+  }
+
+  // Accuracy vs Ground Truth (only shown if Truth Revealed)
+  let assessedClaims = 0;
+  let accurateClaims = 0;
+  for (const o of allObjs) {
+    if (o.destroyed) continue;
+    for (const attr of o.attributedHistory) {
+      assessedClaims += 1;
+      if (attr.hypothesisKey === o.origin.purposeCategory) {
+        accurateClaims += 1;
+      }
+    }
+  }
+
+  return {
+    totalCohort,
+    surviving,
+    discovered,
+    cataloged,
+    byMaterial,
+    spoonsSurviving,
+    spoonRecurringUse,
+    intactDocs,
+    totalDocs,
+    hearsayLinks,
+    independentCourtyardNewcomers,
+    assessedClaims,
+    accurateClaims
+  };
+}
+
+// ============================================================================
+// CANVAS RENDERING (Reads CSS :root tokens dynamically)
+// ============================================================================
+function getThemeColors() {
+  if (themeCache) return themeCache;
+  const cs = getComputedStyle(document.documentElement);
+  const g = (v) => cs.getPropertyValue(v).trim();
+  themeCache = {
+    bg: g(`--background`),
+    surfaceLow: g(`--surface-container-low`),
+    surface: g(`--surface-container`),
+    surfaceHigh: g(`--surface-container-high`),
+    onSurface: g(`--on-surface`),
+    muted: g(`--on-surface-variant`),
+    outline: g(`--outline`),
+    outlineVar: g(`--outline-variant`),
+    primary: g(`--primary`),
+    tertiary: g(`--tertiary`),
+    mint: g(`--data-3`),
+    coral: g(`--data-4`),
+    error: g(`--error`)
+  };
+  return themeCache;
+}
+
+function renderMap() {
+  const canvas = document.getElementById(`world-canvas`);
+  if (!canvas) return;
+  const ctx = canvas.getContext(`2d`);
+  if (!ctx) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(240, Math.floor(rect.height));
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const T = getThemeColors();
+  const cw = w / GRID_W;
+  const ch = h / GRID_H;
+
+  ctx.fillStyle = T.bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Draw tiles
+  for (const cell of sim.cells) {
+    const px = cell.x * cw;
+    const py = cell.y * ch;
+
+    if (!cell.passable) {
+      ctx.fillStyle = T.surfaceLow;
+      ctx.fillRect(px, py, cw, ch);
+      ctx.strokeStyle = T.outlineVar;
+      ctx.strokeRect(px + 0.5, py + 0.5, cw - 1, ch - 1);
+      continue;
+    }
+
+    // Zone subtle floor fill
+    if (cell.zoneId === `courtyard`) {
+      ctx.fillStyle = T.surfaceHigh;
+    } else if (cell.zoneId === `concourse`) {
+      ctx.fillStyle = T.bg;
+    } else if (cell.zoneId !== `hall`) {
+      ctx.fillStyle = T.surface;
+    } else {
+      ctx.fillStyle = T.surfaceLow;
+    }
+    ctx.fillRect(px + 1, py + 1, cw - 2, ch - 2);
+
+    // Subtle moisture sheen
+    if (cell.moisture > 0.45) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.22, (cell.moisture - 0.35) * 0.35);
+      ctx.fillStyle = T.tertiary;
+      ctx.fillRect(px + 2, py + 2, cw - 4, ch - 4);
+      ctx.restore();
+    }
+
+    // Fountain center
+    if (cell.zoneId === `courtyard` && cell.x === 7 && cell.y === 5) {
+      ctx.strokeStyle = T.tertiary;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(px + cw / 2, py + ch / 2, Math.min(cw, ch) * 0.28, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Marigold lantern glow dots in courtyard
+    if (cell.zoneId === `courtyard` && (cell.x === 5 || cell.x === 9) && cell.y === 4) {
+      ctx.save();
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = T.primary;
+      ctx.beginPath();
+      ctx.arc(px + cw / 2, py + ch / 2, cw * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Mushrooms
+    if (cell.mushrooms > 0) {
+      ctx.fillStyle = T.mint;
+      for (let m = 0; m < Math.min(3, cell.mushrooms); m++) {
+        ctx.beginPath();
+        ctx.arc(px + 7 + m * 6, py + ch - 6, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Buried strata indicator dot (bottom-left)
+    if (cell.strata.length > 0) {
+      ctx.fillStyle = T.outline;
+      ctx.fillRect(px + 3, py + ch - 6, 5, 3);
+    }
+
+    // Surface objects (brass glints)
+    if (cell.surfaceObjects.length > 0) {
+      const hasFollowed = cell.surfaceObjects.includes(uiState.followObjectId);
+      ctx.fillStyle = hasFollowed ? T.primary : T.coral;
+      ctx.beginPath();
+      ctx.arc(px + cw - 7, py + 7, hasFollowed ? 4 : 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = T.outlineVar;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px + 0.5, py + 0.5, cw - 1, ch - 1);
+  }
+
+  // Zone labels (compact mono)
+  const labelAnchors = [
+    { x: 1.1, y: 1.35, text: `CAFÉ` },
+    { x: 11.1, y: 1.35, text: `ARCHIVE` },
+    { x: 5.1, y: 4.35, text: `COURTYARD` },
+    { x: 5.1, y: 8.35, text: `CONCOURSE` },
+    { x: 1.1, y: 7.35, text: `WORKSHOP` },
+    { x: 11.1, y: 7.35, text: `MUSEUM` }
+  ];
+  ctx.font = `600 9px ui-monospace, monospace`;
+  ctx.fillStyle = T.muted;
+  for (const la of labelAnchors) {
+    ctx.fillText(la.text, la.x * cw + 2, la.y * ch);
+  }
+
+  // HAUNT THE MAP overlay (ONLY recorded snapshots, translucent tracing paper)
+  if (uiState.hauntMode && sim.snapshots.length > 0) {
+    const snap = sim.snapshots[Math.min(uiState.hauntSnapshotIdx, sim.snapshots.length - 1)];
+    if (snap) {
+      ctx.save();
+      ctx.strokeStyle = T.tertiary;
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.2;
+      for (const z of snap.zones) {
+        ctx.globalAlpha = 0.35;
+        ctx.strokeRect(z.x * cw + 2, z.y * ch + 2, cw - 4, ch - 4);
+      }
+      ctx.setLineDash([]);
+      for (const ga of snap.agents) {
+        ctx.globalAlpha = 0.45;
+        ctx.strokeStyle = T.tertiary;
+        ctx.beginPath();
+        ctx.arc(ga.x * cw + cw / 2, ga.y * ch + ch / 2, Math.min(cw, ch) * 0.27, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = T.tertiary;
+        ctx.font = `9px ui-monospace, monospace`;
+        ctx.fillText(ga.name, ga.x * cw + 3, ga.y * ch + ch - 3);
+      }
+      ctx.restore();
+    }
+  }
+
+  // Draw Active Cryptids
+  const activeAgents = sim.agentOrder.map(id => sim.agents[id]).filter(a => a && !a.departed);
+  for (const a of activeAgents) {
+    const cx = a.x * cw + cw / 2;
+    const cy = a.y * ch + ch / 2;
+    const r = Math.min(cw, ch) * 0.24;
+
+    const agentColor = a.colorKey === `data-2` ? T.tertiary : (a.colorKey === `data-3` ? T.mint : T.primary);
+    ctx.fillStyle = agentColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Little cryptid ears
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.7, cy - r * 0.5);
+    ctx.lineTo(cx - r * 0.9, cy - r * 1.25);
+    ctx.lineTo(cx - r * 0.2, cy - r * 0.85);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx + r * 0.7, cy - r * 0.5);
+    ctx.lineTo(cx + r * 0.9, cy - r * 1.25);
+    ctx.lineTo(cx + r * 0.2, cy - r * 0.85);
+    ctx.fill();
+
+    // Selected cryptid ring
+    if (uiState.selectedAgentId === a.id && uiState.inspectorTab === `agent`) {
+      ctx.strokeStyle = T.onSurface;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Carrying object indicator
+    if (a.holdingObjId) {
+      ctx.fillStyle = a.holdingObjId === uiState.followObjectId ? T.primary : T.coral;
+      ctx.fillRect(cx + r * 0.4, cy - r * 0.2, 5, 5);
+    }
+  }
+
+  // Follow Object Brass Reticle + Label
+  if (uiState.followObjectId) {
+    const fObj = sim.objects[uiState.followObjectId];
+    if (fObj && !fObj.destroyed) {
+      const fx = fObj.location.x * cw;
+      const fy = fObj.location.y * ch;
+      ctx.save();
+      ctx.strokeStyle = T.primary;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(fx + 2, fy + 2, cw - 4, ch - 4);
+      ctx.fillStyle = T.primary;
+      ctx.font = `700 9px ui-monospace, monospace`;
+      const tagX = fObj.location.x > GRID_W - 4 ? fx - 44 : fx + 2;
+      const tagY = fObj.location.y === 0 ? fy + ch + 10 : fy - 3;
+      ctx.fillText(fObj.id, tagX, tagY);
+      ctx.restore();
+    }
+  }
+
+  // Selected Cell Highlight
+  const sc = uiState.selectedCell;
+  if (sc) {
+    ctx.save();
+    ctx.strokeStyle = T.tertiary;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 2]);
+    ctx.strokeRect(sc.x * cw + 1, sc.y * ch + 1, cw - 2, ch - 2);
+    ctx.restore();
+  }
+}
+
+// ============================================================================
+// UI RENDERING
+// ============================================================================
+function renderAll() {
+  renderTelemetry();
+  renderMap();
+  renderHauntBar();
+  renderEventLog();
+  renderInspector();
+  updateSelectedSummary();
+}
+
+function renderTelemetry() {
+  const elTick = document.getElementById(`stat-tick`);
+  const elPhase = document.getElementById(`stat-phase`);
+  const elPop = document.getElementById(`stat-pop`);
+  const elObjs = document.getElementById(`stat-objs`);
+  const elRule = document.getElementById(`stat-rule`);
+  const elSeed = document.getElementById(`stat-seed`);
+
+  const activeCount = sim.agentOrder.filter(id => !sim.agents[id].departed).length;
+  const totalAgents = sim.agentOrder.length;
+  const survivingObjs = sim.objectOrder.filter(id => !sim.objects[id].destroyed).length;
+
+  if (elTick) elTick.textContent = `${sim.tick}`;
+  if (elPhase) elPhase.textContent = `${sim.phase} (${sim.era})`;
+  if (elPop) elPop.textContent = `${activeCount} / ${totalAgents}`;
+  if (elObjs) elObjs.textContent = `${survivingObjs} / ${sim.objectOrder.length}`;
+  if (elRule) {
+    elRule.textContent = uiState.truthRevealed ? `Moisture (Glow = confounder)` : `[Hidden · Toggle Reveal]`;
+  }
+  if (elSeed) elSeed.textContent = `${sim.seed}`;
+
+  const btnPlay = document.getElementById(`btn-play`);
+  if (btnPlay) btnPlay.textContent = uiState.playing ? `Pause` : `Play`;
+
+  const btnSpeed = document.getElementById(`btn-speed`);
+  if (btnSpeed) btnSpeed.textContent = `Speed: ${uiState.speed}×`;
+
+  const btnFollow = document.getElementById(`btn-follow-spoon`);
+  if (btnFollow) btnFollow.setAttribute(`aria-pressed`, uiState.followObjectId === `OBJ-001` ? `true` : `false`);
+
+  const btnHaunt = document.getElementById(`btn-haunt`);
+  if (btnHaunt) btnHaunt.setAttribute(`aria-pressed`, uiState.hauntMode ? `true` : `false`);
+
+  const btnTruth = document.getElementById(`btn-truth`);
+  if (btnTruth) {
+    btnTruth.setAttribute(`aria-pressed`, uiState.truthRevealed ? `true` : `false`);
+    btnTruth.textContent = uiState.truthRevealed ? `Hide Ground Truth` : `Reveal Ground Truth`;
+  }
+}
+
+function renderHauntBar() {
+  const bar = document.getElementById(`haunt-bar`);
+  const slider = document.getElementById(`haunt-slider`);
+  const label = document.getElementById(`haunt-snap-label`);
+  const note = document.getElementById(`haunt-range-note`);
+  if (!bar || !slider || !label || !note) return;
+
+  if (!uiState.hauntMode) {
+    bar.classList.remove(`active`);
+    return;
+  }
+  bar.classList.add(`active`);
+  const maxIdx = Math.max(0, sim.snapshots.length - 1);
+  slider.max = `${maxIdx}`;
+  if (uiState.hauntSnapshotIdx > maxIdx) uiState.hauntSnapshotIdx = maxIdx;
+  slider.value = `${uiState.hauntSnapshotIdx}`;
+
+  const snap = sim.snapshots[uiState.hauntSnapshotIdx];
+  label.textContent = snap ? `Tick ${snap.tick} · ${snap.phase}` : `No snapshot`;
+  note.textContent = sim.truncatedSnapshots > 0
+    ? `Earliest retained snapshot: Tick ${sim.earliestRetainedTick} (${sim.truncatedSnapshots} older snapshots dropped at cap ${MAX_SNAPSHOTS})`
+    : `Complete snapshot log from Tick 0 (${sim.snapshots.length}/${MAX_SNAPSHOTS} retained)`;
+}
+
+function renderEventLog() {
+  const container = document.getElementById(`event-log`);
+  const filterEl = document.getElementById(`select-log-filter`);
+  if (!container) return;
+  const filter = filterEl ? filterEl.value : `all`;
+
+  const items = sim.events.filter(ev => filter === `all` || ev.category === filter).slice(0, 45);
+  if (items.length === 0) {
+    container.innerHTML = `<div class="muted-label">No events in this filter yet.</div>`;
+    return;
+  }
+
+  container.innerHTML = items.map(ev => {
+    const objBtn = ev.objId ? `<button type="button" class="inline-link-btn" onclick="selectObject('${ev.objId}')">${ev.objId}</button>` : ``;
+    const agBtn = ev.agentId ? `<button type="button" class="inline-link-btn" onclick="selectAgent('${ev.agentId}')">${ev.agentId}</button>` : ``;
+    return `<div class="event-item type-${ev.category}">
+      <div class="event-meta">
+        <span>TICK ${ev.tick}</span>
+        <span>${ev.category.toUpperCase()}</span>
+        ${objBtn} ${agBtn}
+      </div>
+      <div>${escapeHtml(ev.text)}</div>
+    </div>`;
+  }).join(``);
+}
+
+function updateSelectedSummary() {
+  const el = document.getElementById(`selected-summary`);
+  if (!el) return;
+  const c = getCell(uiState.selectedCell.x, uiState.selectedCell.y);
+  const zName = c ? ZONE_DEFS[c.zoneId].name : `Map`;
+  const fObj = uiState.followObjectId ? sim.objects[uiState.followObjectId] : null;
+  el.textContent = `Tile (${uiState.selectedCell.x}, ${uiState.selectedCell.y}) · ${zName}` + (fObj ? ` | Tracking ${fObj.id}` : ``);
+}
+
+function renderInspector() {
+  const container = document.getElementById(`inspector-content`);
+  if (!container) return;
+
+  for (const t of [`object`, `agent`, `cell`, `observatory`]) {
+    const btn = document.getElementById(`tab-${t}`);
+    if (btn) btn.setAttribute(`aria-selected`, uiState.inspectorTab === t ? `true` : `false`);
+  }
+
+  if (uiState.inspectorTab === `object`) renderObjectInspector(container);
+  else if (uiState.inspectorTab === `agent`) renderAgentInspector(container);
+  else if (uiState.inspectorTab === `cell`) renderCellInspector(container);
+  else renderObservatoryInspector(container);
+}
+
+function renderObjectInspector(container) {
+  const obj = sim.objects[uiState.selectedObjectId];
+  if (!obj) {
+    container.innerHTML = `<div class="muted-label">No object selected. Tap an item or click Follow Spoon.</div>`;
+    return;
+  }
+  const spec = MATERIAL_SPECS[obj.material] || MATERIAL_SPECS.wood;
+  const isFollowed = uiState.followObjectId === obj.id;
+  const statusBadge = obj.destroyed
+    ? `<span class="badge badge-error">DESTROYED (Tick ${obj.destroyedTick})</span>`
+    : `<span class="badge badge-mint">${Math.round(obj.condition)}% Cond · ${spec.label}</span>`;
+
+  const originBlock = uiState.truthRevealed
+    ? `<div class="truth-open">
+         <strong>Observer Ground Truth (Hidden from Residents):</strong><br>
+         Maker: ${escapeHtml(obj.origin.makerName)} (${obj.origin.makerId}) at Tick ${obj.origin.tick}<br>
+         Actual Intended Use: <em>${escapeHtml(obj.origin.intendedUse)}</em><br>
+         Note: ${escapeHtml(obj.origin.contextNote)}
+       </div>`
+    : `<div class="truth-sealed">
+         <strong>Ground Truth Sealed.</strong> Residents cannot read original intent unless surviving documents remain. Toggle <em>Reveal Ground Truth</em> above to compare observer truth against hypotheses.
+       </div>`;
+
+  const physItems = [...obj.physicalHistory].reverse().slice(0, 8).map(p =>
+    `<li><span class="coord-label">T${p.tick} · ${p.type}</span> — ${escapeHtml(p.detail)}</li>`
+  ).join(``);
+
+  const recItems = obj.recordedHistory.length > 0
+    ? obj.recordedHistory.map(r => {
+        const intact = sim.documents[r.docId]?.intact;
+        return `<li><span class="badge ${intact ? `badge-mint` : `badge-error`}">${r.docId} ${intact ? `INTACT` : `LOST`}</span> ${intact ? escapeHtml(r.claim) : `Record destroyed — unavailable to residents.`}</li>`;
+      }).join(``)
+    : `<li>No surviving written records mention this object.</li>`;
+
+  const attrItems = obj.attributedHistory.length > 0
+    ? obj.attributedHistory.map(a =>
+        `<li>
+          <div class="flex-between">
+            <strong>${escapeHtml(a.proposerName)} (${a.generation})</strong>
+            <span class="badge ${a.elevated ? `badge-brass` : ``}">${Math.round(a.confidence * 100)}% conf</span>
+          </div>
+          <div>Hypothesis: <em>${escapeHtml(a.hypothesis)}</em></div>
+          <div class="muted-label">Rule: ${escapeHtml(a.rule)} · Evidence: ${escapeHtml(a.evidenceIds.join(`, `))}</div>
+        </li>`
+      ).join(``)
+    : `<li>No resident has examined or theorized about this object yet.</li>`;
+
+  container.innerHTML = `
+    <div>
+      <div class="flex-between-start">
+        <div>
+          <div class="coord-label">Museum Accession Card · ${obj.id}</div>
+          <h3 class="section-title mt-xs">${escapeHtml(obj.name)}</h3>
+        </div>
+        <button type="button" class="btn btn-sm btn-toggle-brass" aria-pressed="${isFollowed}" onclick="toggleFollowObject('${obj.id}')">${isFollowed ? `Following` : `Follow`}</button>
+      </div>
+      <div class="btn-row mt-xs">
+        ${statusBadge}
+        <button type="button" class="btn btn-sm" onclick="inspectCell(${obj.location.x}, ${obj.location.y})">Tile (${obj.location.x}, ${obj.location.y}) · ${obj.location.type}</button>
+      </div>
+    </div>
+
+    <div class="bio-layer">
+      <div class="bio-layer-head"><span class="coord-label">5. Present Use</span></div>
+      <div>${escapeHtml(obj.presentUse)}</div>
+    </div>
+
+    <div class="bio-layer">
+      <div class="bio-layer-head"><span class="coord-label">1. Origin (Observer Only)</span></div>
+      ${originBlock}
+    </div>
+
+    <div class="bio-layer">
+      <div class="bio-layer-head"><span class="coord-label">4. Attributed History (Hypotheses)</span></div>
+      <ul class="mini-list">${attrItems}</ul>
+    </div>
+
+    <div class="bio-layer">
+      <div class="bio-layer-head"><span class="coord-label">3. Recorded History (Documents)</span></div>
+      <ul class="mini-list">${recItems}</ul>
+    </div>
+
+    <div class="bio-layer">
+      <div class="bio-layer-head"><span class="coord-label">2. Physical History (Recent)</span></div>
+      <ul class="mini-list">${physItems}</ul>
+    </div>
+  `;
+}
+
+function renderAgentInspector(container) {
+  const ag = sim.agents[uiState.selectedAgentId];
+  if (!ag) {
+    container.innerHTML = `<div class="muted-label">Select a cryptid on the map or click Next Cryptid.</div>`;
+    return;
+  }
+  const heldObj = ag.holdingObjId ? sim.objects[ag.holdingObjId] : null;
+  const beliefs = Object.entries(ag.beliefs);
+  const mushLabel = MUSHROOM_HYPOTHESES.find(m => m.key === ag.mushroomBelief.key)?.label || `Unknown`;
+
+  const beliefRows = beliefs.length > 0
+    ? beliefs.map(([oid, b]) =>
+        `<li>
+          <div class="flex-between">
+            <button type="button" class="inline-link-btn" onclick="selectObject('${oid}')">${oid}</button>
+            <span class="badge">${Math.round(b.confidence * 100)}%</span>
+          </div>
+          <div>${escapeHtml(b.hypothesisLabel)}</div>
+          <div class="muted-label">Origins (${b.originIdsUsed.length}): ${escapeHtml(b.originIdsUsed.join(`, `))}</div>
+        </li>`
+      ).join(``)
+    : `<li>No object hypotheses formed yet.</li>`;
+
+  const memRows = [...ag.memory].reverse().slice(0, 8).map(obsId => {
+    const obs = sim.observations[obsId];
+    return obs
+      ? `<li><span class="coord-label">${obs.id} (T${obs.tick})</span> — ${escapeHtml(obs.visibleTrait)}</li>`
+      : `<li>${obsId}</li>`;
+  }).join(``);
+
+  container.innerHTML = `
+    <div>
+      <div class="coord-label">${ag.id} · ${ag.generation}</div>
+      <h3 class="section-title">${escapeHtml(ag.name)} <span class="agent-epithet">(${escapeHtml(ag.epithet)})</span></h3>
+      <div class="btn-row mt-xs">
+        <span class="badge ${ag.departed ? `badge-error` : `badge-mint`}">${ag.departed ? `Departed Tick ${ag.departedTick}` : `Active at (${ag.x}, ${ag.y})`}</span>
+        <span class="badge">Curiosity ${ag.curiosity} · Skepticism ${ag.skepticism}</span>
+        ${ag.departed ? `` : `<button type="button" class="btn btn-sm" onclick="inspectCell(${ag.x}, ${ag.y})">Inspect Tile</button>`}
+      </div>
+    </div>
+
+    <div class="bio-layer">
+      <div class="coord-label">Current Activity &amp; Carried Item</div>
+      <div>${escapeHtml(ag.actionLabel)}</div>
+      <div>Carrying: ${heldObj ? `<button type="button" class="inline-link-btn" onclick="selectObject('${heldObj.id}')">${heldObj.id} (${escapeHtml(heldObj.name)})</button>` : `Nothing`}</div>
+    </div>
+
+    <div class="bio-layer">
+      <div class="coord-label">Courtyard Mushroom Theory</div>
+      <div>${escapeHtml(mushLabel)} <span class="badge badge-brass">${Math.round(ag.mushroomBelief.confidence * 100)}% conf</span></div>
+      <div class="muted-label">Independent obs count: ${ag.mushroomBelief.originIds.length}</div>
+    </div>
+
+    <div class="bio-layer">
+      <div class="coord-label">Held Object Hypotheses (${beliefs.length})</div>
+      <ul class="mini-list">${beliefRows}</ul>
+    </div>
+
+    <div class="bio-layer">
+      <div class="coord-label">Bounded Memory Buffer (${ag.memory.length} / ${MAX_AGENT_MEMORY})</div>
+      <div class="muted-label">Oldest observations drop when full; repeated hearsay shares origin ID and never double-counts.</div>
+      <ul class="mini-list">${memRows || `<li>Empty memory buffer.</li>`}</ul>
+    </div>
+  `;
+}
+
+function renderCellInspector(container) {
+  const c = getCell(uiState.selectedCell.x, uiState.selectedCell.y);
+  if (!c) return;
+  const zDef = ZONE_DEFS[c.zoneId];
+
+  const surfList = c.surfaceObjects.length > 0
+    ? c.surfaceObjects.map(oid => {
+        const o = sim.objects[oid];
+        return `<li><button type="button" class="inline-link-btn" onclick="selectObject('${oid}')">${oid}</button> — ${o ? escapeHtml(o.name) : `Object`} (${o ? Math.round(o.condition) : 0}%)</li>`;
+      }).join(``)
+    : `<li>No objects on the surface here.</li>`;
+
+  const strataList = c.strata.length > 0
+    ? [...c.strata].reverse().map(s =>
+        `<li>
+          <div class="flex-between">
+            <strong>Layer L${s.depth} · ${escapeHtml(s.label)}</strong>
+            ${s.mergedLoss ? `<span class="badge badge-coral">Merged Loss</span>` : `<span class="badge">Tick ${s.buriedTick}</span>`}
+          </div>
+          <div>Contains: ${s.objects.map(oid => `<button type="button" class="inline-link-btn" onclick="selectObject('${oid}')">${oid}</button>`).join(`, `) || `Empty`}</div>
+        </li>`
+      ).join(``)
+    : `<li>No buried strata recorded in this tile.</li>`;
+
+  container.innerHTML = `
+    <div>
+      <div class="coord-label">Tile &amp; Stratigraphy · (${c.x}, ${c.y})</div>
+      <h3 class="section-title">${escapeHtml(zDef.name)}</h3>
+      <div class="btn-row mt-xs">
+        <span class="badge ${c.sheltered ? `badge-mint` : `badge-coral`}">${c.sheltered ? `Sheltered` : `Unshaded`}</span>
+        <span class="badge">Affordance: ${escapeHtml(zDef.affordance)}</span>
+        <span class="badge">Cond ${Math.round(c.condition)}% · Moisture ${c.moisture.toFixed(2)}</span>
+      </div>
+    </div>
+
+    <div class="bio-layer">
+      <div class="flex-between">
+        <span class="coord-label">Buried Strata (${c.strata.length} / ${MAX_BURIAL_LAYERS})</span>
+        <button type="button" class="btn btn-sm" ${c.strata.length === 0 ? `disabled` : ``} onclick="manualExcavateCell(${c.x}, ${c.y})">Excavate Top Layer</button>
+      </div>
+      <ul class="mini-list">${strataList}</ul>
+    </div>
+
+    <div class="bio-layer">
+      <span class="coord-label">Surface Artifacts (${c.surfaceObjects.length})</span>
+      <ul class="mini-list">${surfList}</ul>
+    </div>
+  `;
+}
+
+function renderObservatoryInspector(container) {
+  const m = computeMetrics();
+  const matRows = Object.entries(m.byMaterial).map(([mat, d]) =>
+    `<tr>
+      <td>${MATERIAL_SPECS[mat].label}</td>
+      <td class="num">${d.created}</td>
+      <td class="num">${d.surviving}</td>
+      <td class="num">${d.discovered}</td>
+      <td class="num">${d.cataloged}</td>
+    </tr>`
+  ).join(``);
+
+  const truthRow = uiState.truthRevealed
+    ? `<div class="truth-open">
+         <strong>Observer Accuracy Check (Cohort &amp; All Active Claims):</strong><br>
+         Assessed claims: ${m.assessedClaims} · Matching origin category: ${m.accurateClaims} (${m.assessedClaims ? Math.round((m.accurateClaims / m.assessedClaims) * 100) : 0}%).<br>
+         Hidden Courtyard rule: <strong>Moisture drives mushroom sprouting</strong> (lantern glow is a confounder).
+       </div>`
+    : `<div class="truth-sealed">Toggle <em>Reveal Ground Truth</em> to compare resident attributions against simulated origin categories.</div>`;
+
+  container.innerHTML = `
+    <div>
+      <div class="coord-label">Observatory · Continuity Without Flattening</div>
+      <h3 class="section-title">Cohort Metrics &amp; Honest Limits</h3>
+      <div class="muted-label">Sample: Initial cohort N=${m.totalCohort} objects (non-additive stages; objects can belong to multiple stages)</div>
+    </div>
+
+    <div class="continuity-grid">
+      <div class="metric-card">
+        <span class="muted-label">Material Continuity</span>
+        <span class="metric-big">${m.surviving} / ${m.totalCohort}</span>
+        <span class="muted-label">Initial cohort physically surviving</span>
+      </div>
+      <div class="metric-card">
+        <span class="muted-label">Functional Continuity</span>
+        <span class="metric-big">${m.spoonRecurringUse} / ${m.spoonsSurviving}</span>
+        <span class="muted-label">Surviving spoons in active/exhibit use</span>
+      </div>
+      <div class="metric-card">
+        <span class="muted-label">Informational Continuity</span>
+        <span class="metric-big">${m.intactDocs} / ${m.totalDocs}</span>
+        <span class="muted-label">Intact surviving documents</span>
+      </div>
+      <div class="metric-card">
+        <span class="muted-label">Transmission vs Recurrence</span>
+        <span class="metric-big">${m.hearsayLinks} / ${m.independentCourtyardNewcomers}</span>
+        <span class="muted-label">Report links vs newcomer courtyard obs</span>
+      </div>
+    </div>
+
+    <div class="bio-layer">
+      <span class="coord-label">Affordance Comparison: Sheltered vs Unshaded</span>
+      <table class="data-table">
+        <thead><tr><th>Location</th><th class="num">Visit Events</th><th class="num">Occupied Ticks</th></tr></thead>
+        <tbody>
+          <tr><td>Skylight Courtyard (Sheltered)</td><td class="num">${sim.comparison.courtyardVisits}</td><td class="num">${sim.comparison.courtyardTicks}</td></tr>
+          <tr><td>Unshaded Concourse (Open)</td><td class="num">${sim.comparison.concourseVisits}</td><td class="num">${sim.comparison.concourseTicks}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bio-layer">
+      <span class="coord-label">Initial Cohort Pipeline (Non-Additive Stages · N=${m.totalCohort})</span>
+      <div class="cohort-bars">
+        <div class="cohort-bar-row">
+          <span>Created</span>
+          <div class="cohort-track"><div class="cohort-fill" style="width:100%"></div></div>
+          <span>${m.totalCohort}/${m.totalCohort}</span>
+        </div>
+        <div class="cohort-bar-row">
+          <span>Surviving</span>
+          <div class="cohort-track"><div class="cohort-fill mint" style="width:${m.totalCohort ? Math.round((m.surviving / m.totalCohort) * 100) : 0}%"></div></div>
+          <span>${m.surviving}/${m.totalCohort}</span>
+        </div>
+        <div class="cohort-bar-row">
+          <span>Interpreted</span>
+          <div class="cohort-track"><div class="cohort-fill sky" style="width:${m.totalCohort ? Math.round((m.discovered / m.totalCohort) * 100) : 0}%"></div></div>
+          <span>${m.discovered}/${m.totalCohort}</span>
+        </div>
+        <div class="cohort-bar-row">
+          <span>Documented</span>
+          <div class="cohort-track"><div class="cohort-fill coral" style="width:${m.totalCohort ? Math.round((m.cataloged / m.totalCohort) * 100) : 0}%"></div></div>
+          <span>${m.cataloged}/${m.totalCohort}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bio-layer">
+      <span class="coord-label">Initial Cohort Survival &amp; Collection Bias (N=${m.totalCohort})</span>
+      <table class="data-table">
+        <thead><tr><th>Material</th><th class="num">Init</th><th class="num">Surv</th><th class="num">Disc</th><th class="num">Cat</th></tr></thead>
+        <tbody>${matRows}</tbody>
+      </table>
+    </div>
+
+    <div class="bio-layer">
+      <span class="coord-label">Truth Comparison (Observer Only)</span>
+      ${truthRow}
+    </div>
+
+    <div class="bio-layer">
+      <span class="coord-label">Honest Scope &amp; Omitted Spec Features (v0.1)</span>
+      <div class="muted-label">
+        Implemented: Active settlement, persistent 5-layer biographies, material decay, bounded 3-layer strata with merged loss flags, origin-deduplicated hearsay, Courtyard confounder, HAUNT THE MAP from real snapshots.<br>
+        Omitted / Simplified in v0.1: Automated 4-branch state forking, deliberate forgery/counterfeiting economy, multi-language translation drift, and full state import (Export outputs a JSON chronology summary).
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// INTERACTION HANDLERS (Hoisted function declarations)
+// ============================================================================
+function togglePlay() {
+  uiState.playing = !uiState.playing;
+  syncLoop();
+  renderTelemetry();
+  saveAppStateDebounced();
+}
+
+function stepOnce() {
+  if (uiState.playing) {
+    uiState.playing = false;
+    syncLoop();
+  }
+  stepSimulation();
+  renderAll();
+  saveAppStateDebounced();
+}
+
+function cycleSpeed() {
+  const speeds = [1, 2, 5];
+  uiState.speed = speeds[(speeds.indexOf(uiState.speed) + 1) % speeds.length];
+  syncLoop();
+  renderTelemetry();
+}
+
+function onPresetChange() {
+  const sel = document.getElementById(`select-preset`);
+  const seedEl = document.getElementById(`input-seed`);
+  const preset = sel ? sel.value : `spoon_heresy`;
+  const seed = seedEl ? Number(seedEl.value) : 1994;
+  initSimulation(seed, preset);
+  setStatus(`Loaded preset "${getPresetLabel(preset)}" with seed ${seed}.`);
+  saveAppStateDebounced();
+  renderAll();
+}
+
+function handleResetClick(btn) {
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `Click again to reset`;
+    setTimeout(() => {
+      if (btn.dataset.armed === `true`) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reset Run`;
+      }
+    }, 3500);
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `Reset Run`;
+  const sel = document.getElementById(`select-preset`);
+  const seedEl = document.getElementById(`input-seed`);
+  initSimulation(seedEl ? seedEl.value : 1994, sel ? sel.value : `spoon_heresy`);
+  setStatus(`Simulation reset cleanly.`);
+  saveAppStateDebounced();
+  renderAll();
+}
+
+function followSpoon() {
+  const spoonId = `OBJ-001`;
+  uiState.followObjectId = spoonId;
+  uiState.selectedObjectId = spoonId;
+  uiState.inspectorTab = `object`;
+  setStatus(`Tracking ${spoonId} (${sim.objects[spoonId]?.name || `Spoon`}).`);
+  renderAll();
+}
+
+function toggleFollowObject(objId) {
+  uiState.followObjectId = uiState.followObjectId === objId ? null : objId;
+  renderAll();
+}
+
+function toggleHaunt() {
+  uiState.hauntMode = !uiState.hauntMode;
+  if (uiState.hauntMode) {
+    uiState.hauntSnapshotIdx = Math.max(0, sim.snapshots.length - 1);
+  }
+  renderTelemetry();
+  renderHauntBar();
+  renderMap();
+}
+
+function onHauntScrub(val) {
+  uiState.hauntSnapshotIdx = Number(val) || 0;
+  renderHauntBar();
+  renderMap();
+}
+
+function toggleTruthReveal() {
+  uiState.truthRevealed = !uiState.truthRevealed;
+  renderTelemetry();
+  renderInspector();
+}
+
+function toggleCalmMotion() {
+  uiState.calmMotion = !uiState.calmMotion;
+  const btn = document.getElementById(`btn-calm-motion`);
+  if (btn) {
+    btn.setAttribute(`aria-pressed`, uiState.calmMotion ? `true` : `false`);
+    btn.textContent = uiState.calmMotion ? `Calm Motion: On` : `Calm Motion: Off`;
+  }
+  if (uiState.calmMotion && uiState.speed > 1) {
+    uiState.speed = 1;
+    syncLoop();
+    renderTelemetry();
+  }
+}
+
+function setInspectorTab(tab) {
+  uiState.inspectorTab = tab;
+  renderInspector();
+  renderMap();
+}
+
+function selectObject(objId) {
+  if (!sim.objects[objId]) return;
+  uiState.selectedObjectId = objId;
+  uiState.inspectorTab = `object`;
+  renderInspector();
+  renderMap();
+}
+
+function selectAgent(agentId) {
+  if (!sim.agents[agentId]) return;
+  uiState.selectedAgentId = agentId;
+  uiState.inspectorTab = `agent`;
+  renderInspector();
+  renderMap();
+}
+
+function inspectCell(x, y) {
+  if (!getCell(x, y)) return;
+  uiState.selectedCell = { x, y };
+  uiState.inspectorTab = `cell`;
+  renderAll();
+}
+
+function cycleSelectedObject() {
+  const active = sim.objectOrder.filter(id => !sim.objects[id].destroyed);
+  if (active.length === 0) return;
+  const idx = (active.indexOf(uiState.selectedObjectId) + 1) % active.length;
+  selectObject(active[idx]);
+}
+
+function cycleSelectedAgent() {
+  const active = sim.agentOrder.filter(id => !sim.agents[id].departed);
+  if (active.length === 0) return;
+  const idx = (active.indexOf(uiState.selectedAgentId) + 1) % active.length;
+  selectAgent(active[idx]);
+}
+
+function manualExcavateCell(x, y) {
+  const cell = getCell(x, y);
+  if (!cell || cell.strata.length === 0) return;
+  const top = cell.strata.pop();
+  const oid = top.objects.pop();
+  if (top.objects.length > 0) cell.strata.push(top);
+  const obj = sim.objects[oid];
+  if (obj && !obj.destroyed) {
+    obj.location = { type: `cell`, x, y, agentId: null, layer: 0 };
+    cell.surfaceObjects.push(oid);
+    obj.presentUse = `Excavated at (${x},${y}) from L${top.depth}`;
+    obj.physicalHistory.push({ tick: sim.tick, type: `EXCAVATED`, detail: `Exposed from L${top.depth} during tile check`, x, y });
+    addLog(`strata`, `Exposed ${obj.id} (${obj.name}) from Layer L${top.depth} at (${x},${y}).`, { objId: obj.id, x, y });
+    uiState.selectedObjectId = obj.id;
+  }
+  renderAll();
+}
+
+function showDiscoveryToast(msg) {
+  const toast = document.getElementById(`discovery-toast`);
+  const txt = document.getElementById(`discovery-toast-msg`);
+  if (!toast || !txt) return;
+  txt.innerHTML = `<strong>Alert:</strong> ${escapeHtml(msg)}`;
+  toast.classList.add(`visible`);
+}
+
+function inspectToastObject() {
+  if (uiState.toastObjectId) {
+    selectObject(uiState.toastObjectId);
+  }
+  dismissToast();
+}
+
+function dismissToast() {
+  const toast = document.getElementById(`discovery-toast`);
+  if (toast) toast.classList.remove(`visible`);
+}
+
+function setStatus(msg) {
+  const el = document.getElementById(`status-banner`);
+  if (el) el.textContent = msg;
+}
+
+function exportSimulationJson() {
+  const payload = {
+    exportType: `summary_chronology_v0.1`,
+    note: `Summary export (contains current state, object biographies, metrics, and log; not a full resume file).`,
+    version: sim.version,
+    seed: sim.seed,
+    preset: sim.preset,
+    tick: sim.tick,
+    phase: sim.phase,
+    metrics: computeMetrics(),
+    objects: sim.objectOrder.map(id => sim.objects[id]),
+    events: sim.events
+  };
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+    window.notebookAppApi.triggerFileDownload({
+      content: JSON.stringify(payload, null, 2),
+      contentType: `text/plain`,
+      encoding: `UTF-8`,
+      filename: `ghost-town-seed-${sim.seed}-tick-${sim.tick}.json`
+    });
+    setStatus(`Exported chronology JSON at Tick ${sim.tick}.`);
+  }
+}
+
+// ============================================================================
+// CANVAS CLICK & LOOP MANAGEMENT
+// ============================================================================
+function handleCanvasClick(evt) {
+  const canvas = document.getElementById(`world-canvas`);
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const cx = Math.floor(((evt.clientX - rect.left) / rect.width) * GRID_W);
+  const cy = Math.floor(((evt.clientY - rect.top) / rect.height) * GRID_H);
+  if (cx < 0 || cy < 0 || cx >= GRID_W || cy >= GRID_H) return;
+
+  uiState.selectedCell = { x: cx, y: cy };
+  const agentHere = sim.agentOrder.map(id => sim.agents[id]).find(a => a && !a.departed && a.x === cx && a.y === cy);
+  const cell = getCell(cx, cy);
+
+  if (agentHere) {
+    uiState.selectedAgentId = agentHere.id;
+    uiState.inspectorTab = `agent`;
+  } else if (cell && cell.surfaceObjects.length > 0) {
+    uiState.selectedObjectId = cell.surfaceObjects[0];
+    uiState.inspectorTab = `object`;
+  } else {
+    uiState.inspectorTab = `cell`;
+  }
+  renderAll();
+}
+
+function syncLoop() {
+  if (loopTimer) {
+    clearInterval(loopTimer);
+    loopTimer = null;
+  }
+  if (!uiState.playing) return;
+  const intervalMs = uiState.speed === 5 ? 160 : (uiState.speed === 2 ? 360 : 750);
+  loopTimer = setInterval(() => {
+    stepSimulation();
+    renderAll();
+    if (sim.tick % 10 === 0) {
+      saveAppStateDebounced();
+    }
+  }, intervalMs);
+}
+
+function escapeHtml(str) {
+  return String(str ?? ``)
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+    .replace(/"/g, `&quot;`);
+}
+
+// ============================================================================
+// STATE PERSISTENCE (notebookAppApi) & STARTUP
+// ============================================================================
+let saveTimeout = null;
+function saveAppStateDebounced() {
+  if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+  if (saveTimeout) clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(async () => {
+    try {
+      const simCopy = JSON.parse(JSON.stringify(sim));
+      if (simCopy.events.length > 75) simCopy.events.length = 75;
+      if (simCopy.snapshots.length > 16) {
+        const dropped = simCopy.snapshots.length - 16;
+        simCopy.snapshots = simCopy.snapshots.slice(-16);
+        simCopy.truncatedSnapshots = (simCopy.truncatedSnapshots || 0) + dropped;
+        simCopy.earliestRetainedTick = simCopy.snapshots[0].tick;
+      }
+      const payload = {
+        version: IMPLEMENTATION_VERSION,
+        simState: simCopy,
+        ui: {
+          playing: uiState.playing,
+          inspectorTab: uiState.inspectorTab,
+          selectedObjectId: uiState.selectedObjectId,
+          selectedAgentId: uiState.selectedAgentId,
+          selectedCell: uiState.selectedCell,
+          followObjectId: uiState.followObjectId,
+          truthRevealed: uiState.truthRevealed
+        }
+      };
+      await window.notebookAppApi.setAppState(payload);
+    } catch (_) {
+      // Ignore transient host persistence errors
+    }
+  }, 450);
+}
+
+async function bootApp() {
+  const canvas = document.getElementById(`world-canvas`);
+  if (canvas) {
+    canvas.addEventListener(`click`, handleCanvasClick);
+  }
+  window.addEventListener(`resize`, () => { if (sim) renderMap(); });
+
+  let saved = null;
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+    try {
+      saved = await window.notebookAppApi.getAppState();
+    } catch (_) {
+      saved = null;
+    }
+  }
+
+  if (saved && saved.simState && saved.simState.version === IMPLEMENTATION_VERSION && Array.isArray(saved.simState.cells)) {
+    sim = saved.simState;
+    const sel = document.getElementById(`select-preset`);
+    const seedEl = document.getElementById(`input-seed`);
+    if (sel) sel.value = sim.preset;
+    if (seedEl) seedEl.value = sim.seed;
+    if (saved.ui) {
+      uiState.playing = typeof saved.ui.playing === `boolean` ? saved.ui.playing : true;
+      uiState.inspectorTab = saved.ui.inspectorTab || `object`;
+      if (saved.ui.selectedObjectId && sim.objects[saved.ui.selectedObjectId]) {
+        uiState.selectedObjectId = saved.ui.selectedObjectId;
+      }
+      if (saved.ui.selectedAgentId && sim.agents[saved.ui.selectedAgentId]) {
+        uiState.selectedAgentId = saved.ui.selectedAgentId;
+      }
+      if (saved.ui.selectedCell) uiState.selectedCell = saved.ui.selectedCell;
+      uiState.followObjectId = (`followObjectId` in saved.ui) ? saved.ui.followObjectId : `OBJ-001`;
+      uiState.truthRevealed = Boolean(saved.ui.truthRevealed);
+    }
+    setStatus(`Restored saved world: Seed ${sim.seed} (${getPresetLabel(sim.preset)}) at Tick ${sim.tick}.`);
+  } else {
+    initSimulation(1994, `spoon_heresy`);
+    // Run 6 initial ticks so the town opens immediately with lively motion & first observations
+    for (let t = 0; t < 6; t++) stepSimulation();
+  }
+
+  renderAll();
+  syncLoop();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, bootApp);
+</script>
+</body>
+</html>
