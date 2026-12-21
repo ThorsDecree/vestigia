@@ -993,10 +993,12 @@
           <div class="formula-block">Score(action) = UrgentNeedWeight + LeisureBaseAppeal + DispositionFit + HospitalityBonus - DistancePenalty - AffordabilityBlock + PRNG_Noise(0..0.14)</div>
           <ul>
             <li><strong>Genuine Loafing:</strong> Resting on couches, fountain-watching, reading zines, cassette listening, and solo sketching carry baseline appeal (<code>0.32–0.52</code>) even when hunger, thirst, and fatigue are low. Solitary cryptids do not lose health for skipping chatter.</li>
+            <li><strong>Food, Care, and Health:</strong> Moonpool Food Court sells meals and drinks while the public fountain stays free. Sustained hunger lowers a visible, recoverable health meter; eating and returning to safer need levels restores health. A generous cryptid with spare cash may treat a trusted, co-located hungry friend, with both memories and the shop ledger recording the gift.</li>
+            <li><strong>Community Reopening:</strong> Closed shops can attract cryptids whose needs, interests, and generosity fit that business. In the shop, they may voluntarily pool contributions toward its startup fund; successful reopening records its contributors as owners.</li>
             <li><strong>Two-Way Front Door:</strong> <code>depart_mall</code> competes directly with staying actions. High unmet needs without cash, persistent crowding above personal preference, fulfilled creative/social milestones, or high curiosity can raise departure above local options. When chosen, the agent walks visibly to the Front Entrance, logs a stated reason (or <code>unspecified</code>), transfers to <code>departedArchive</code>, and never re-enters under that ID.</li>
           </ul>
 
-          <p><strong>3. Economic Conservation &amp; Sources/Sinks:</strong> Currency and stock never appear from thin air. Every shop purchase checks <code>buyer.cash &gt;= price</code> and <code>shop.stock &gt;= 1</code>. Wages transfer from <code>shop.treasury</code> to <code>worker.cash</code> only upon completed shifts. Documented currency sources are limited to Arrival Pocket Money and Zine/Art Mail-Order exports at STATIC//CHOIR; documented sinks are Daily Shop Upkeep, the $3 Photo-Matic machine, and cash carried out the door by departing cryptids.</p>
+          <p><strong>3. Economic Conservation &amp; Sources/Sinks:</strong> Currency and stock never appear from thin air. Every shop purchase checks <code>buyer.cash &gt;= price</code> and <code>shop.stock &gt;= 1</code>. Wages transfer from <code>shop.treasury</code> to <code>worker.cash</code> only upon completed shifts. Friend-paid meals are ordinary purchases with a named recipient. Documented currency sources are limited to Arrival Pocket Money and Zine/Art Mail-Order exports at STATIC//CHOIR; documented sinks are Daily Shop Upkeep, the $3 Photo-Matic machine, and cash carried out the door by departing cryptids.</p>
 
           <p><strong>4. Horizontal Cultural Transmission &amp; Refusal:</strong> Co-located cryptids propose encounters (shared coffee, ribbon gifting, zine swap, apprenticeship, or pranks). Targets evaluate <code>trust</code>, <code>socialAppetite</code>, <code>distrust</code>, and global <code>refusalBias</code> and may decline without penalty. Fashion objects (ribbons, boot charms, hats) require real inventory ownership. Repeated exposure triggers habituation so pranks and fads do not automatically saturate the entire mall.</p>
 
@@ -1013,7 +1015,7 @@
        Deterministic Seeded Simulator — Zero external APIs or browser storage
        ========================================================================= */
 
-    const SIM_VERSION = `0.1.0`;
+    const SIM_VERSION = `0.2.0`;
     const MAX_LEDGER = 250;
     const MAX_HISTORY_SAMPLES = 90;
     const DAY_TICKS = 48; // 30 minutes per tick -> 48 ticks = 24h day
@@ -1082,7 +1084,7 @@
         tagline: `Emerald skylights, glowing cyan fountain & frog shrine`,
         x: 310, y: 205, w: 240, h: 150,
         capacity: 12, noise: 45, light: `Moonlight & Neon`, comfort: 78,
-        amenities: [`free water`, `couch-cushions`, `fountain-watching`, `frog shrine`],
+        amenities: [`free water`, `food court stalls`, `couch-cushions`, `fountain-watching`, `frog shrine`],
         schedule: `24h`,
         shopId: null,
         neighbors: [`entrance`, `diner`, `glamruin`, `palimpsest`, `arcade`, `garden`]
@@ -1221,7 +1223,27 @@
             hospitality: 84,
             reputation: 78,
             workersToday: [],
-            transactions: []
+            transactions: [],
+            reopenContributions: {}
+          },
+          shop_foodcourt: {
+            id: `shop_foodcourt`,
+            name: `Moonpool Food Court`,
+            roomId: `atrium`,
+            type: `foodcourt`,
+            open: true,
+            closeReason: null,
+            owners: [`Moonpool Stall Collective`],
+            treasury: 66,
+            stock: { food: 18, drinks: 22, supplies: 12 },
+            prices: { food: 4, drinks: 2 },
+            wage: 3,
+            upkeepPerDay: 4,
+            hospitality: 80,
+            reputation: 70,
+            workersToday: [],
+            transactions: [],
+            reopenContributions: {}
           },
           shop_glam: {
             id: `shop_glam`,
@@ -1239,7 +1261,8 @@
             hospitality: 72,
             reputation: 74,
             workersToday: [],
-            transactions: []
+            transactions: [],
+            reopenContributions: {}
           },
           shop_books: {
             id: `shop_books`,
@@ -1257,7 +1280,8 @@
             hospitality: 88,
             reputation: 82,
             workersToday: [],
-            transactions: []
+            transactions: [],
+            reopenContributions: {}
           },
           coop_garden: {
             id: `coop_garden`,
@@ -1275,7 +1299,8 @@
             hospitality: 94,
             reputation: 90,
             contributors: [],
-            transactions: []
+            transactions: [],
+            reopenContributions: {}
           }
         },
         cryptids: [],
@@ -1334,6 +1359,37 @@
       return state;
     }
 
+    // Upgrade saved v0.1 worlds in place so existing seeded runs keep their history.
+    // The new stall's starting treasury is recorded as initial capital for the ledger audit.
+    function migrateWorldState(state) {
+      if (!state || !state.shops || !Array.isArray(state.cryptids)) {
+        throw new Error(`Snapshot is missing world state required for migration.`);
+      }
+      if (!state.shops.shop_foodcourt) {
+        const treasury = 66;
+        state.shops.shop_foodcourt = {
+          id: `shop_foodcourt`, name: `Moonpool Food Court`, roomId: `atrium`, type: `foodcourt`,
+          open: true, closeReason: null, owners: [`Moonpool Stall Collective`], treasury,
+          stock: { food: 18, drinks: 22, supplies: 12 }, prices: { food: 4, drinks: 2 },
+          wage: 3, upkeepPerDay: 4, hospitality: 80, reputation: 70, workersToday: [],
+          transactions: [], reopenContributions: {}
+        };
+        state.metrics.sources.initialPool += treasury;
+      }
+      for (const shop of Object.values(state.shops)) {
+        if (!shop.reopenContributions) shop.reopenContributions = {};
+      }
+      for (const c of state.cryptids) {
+        if (!Number.isFinite(c.health)) c.health = 100;
+        if (!(`lastMealTick` in c)) c.lastMealTick = null;
+      }
+      if (![ `0.1.0`, SIM_VERSION ].includes(state.version)) {
+        throw new Error(`Unsupported snapshot version "${state.version}".`);
+      }
+      state.version = SIM_VERSION;
+      return state;
+    }
+
     function generateCryptidName(state) {
       const p = simPick(state, NAME_PREFIXES);
       const s = simPick(state, NAME_SUFFIXES);
@@ -1378,6 +1434,8 @@
         hat,
         bag,
         ribbon,
+        health: 100,
+        lastMealTick: null,
         needs: {
           hunger: simInt(state, 10, 42),
           thirst: simInt(state, 10, 40),
@@ -1526,6 +1584,9 @@
         // Passive needs drift
         c.needs.hunger = Math.min(100, c.needs.hunger + 1.4);
         c.needs.thirst = Math.min(100, c.needs.thirst + 1.7);
+        // Sustained starvation has a real but recoverable cost; this toy sim has no death state.
+        if (c.needs.hunger >= 92) c.health = Math.max(1, c.health - 0.04);
+        else if (c.needs.hunger < 60 && c.needs.thirst < 80) c.health = Math.min(100, c.health + 0.08);
         c.needs.fatigue = Math.min(100, c.needs.fatigue + (c.status === `sleeping` ? -14 : 1.2));
         c.needs.fatigue = Math.max(0, c.needs.fatigue);
         c.needs.boredom = Math.min(100, c.needs.boredom + (c.status === `loafing` ? -3 : 1.1));
@@ -1636,6 +1697,11 @@
             shop.treasury -= 6;
             state.metrics.sinks.shopUpkeep += 6;
             shop.stock.tea += 8;
+          } else if (shop.type === `foodcourt` && shop.stock.food < 10 && shop.treasury >= 10) {
+            shop.treasury -= 10;
+            state.metrics.sinks.shopUpkeep += 10;
+            shop.stock.food += 12;
+            shop.stock.drinks += 12;
           }
           logEvent(state, `economy`, shop.roomId, `${shop.name} settled daily upkeep & restock.`, `Treasury -$${shop.upkeepPerDay} (Upkeep Sink)`, []);
         } else {
@@ -1671,6 +1737,7 @@
       const roomDef = ROOM_DEFS.find(r => r.id === c.location);
       const occ = getRoomOccupants(state, c.location).length;
       const candidates = [];
+      const healthUrgency = Math.max(0, (55 - c.health) / 100) * 0.45;
 
       // 1. Eat / Drink from own inventory
       if (c.inventory.food > 0 && c.needs.hunger > 35) {
@@ -1683,6 +1750,19 @@
       // 2. Free Moonpool water (atrium)
       if (c.location === `atrium` && c.needs.thirst > 30) {
         candidates.push({ id: `drink_fountain`, label: `Drink at Moonpool fountain`, score: c.needs.thirst * 0.01 + 0.18 });
+      }
+
+      // The Moonpool is also a real food court, so the fountain stays public while the stalls trade.
+      if (c.location === `atrium` && isShopCurrentlyOpen(state, `shop_foodcourt`)) {
+        const s = state.shops.shop_foodcourt;
+        const foodPrice = Math.max(1, Math.round(s.prices.food * priceMult));
+        const drinkPrice = Math.max(1, Math.round(s.prices.drinks * priceMult));
+        if (c.needs.hunger > 32 && c.cash >= foodPrice && s.stock.food > 0) {
+          candidates.push({ id: `buy_foodcourt_food`, label: `Get a food-court meal ($${foodPrice})`, score: 0.43 + c.needs.hunger * 0.008 + healthUrgency });
+        }
+        if (c.needs.thirst > 35 && c.cash >= drinkPrice && s.stock.drinks > 0) {
+          candidates.push({ id: `buy_foodcourt_drink`, label: `Get a food-court drink ($${drinkPrice})`, score: 0.34 + c.needs.thirst * 0.007 + healthUrgency * 0.25 });
+        }
       }
 
       // 3. Porchlight Free Garden tea & rest
@@ -1725,10 +1805,24 @@
         const drinkPrice = Math.max(1, Math.round(s.prices.drinks * priceMult));
         const hospBonus = (s.hospitality * hospMult - 70) * 0.003;
         if (c.needs.hunger > 38 && c.cash >= foodPrice && s.stock.food > 0) {
-          candidates.push({ id: `buy_food`, label: `Order Booth 7 hash browns ($${foodPrice})`, score: 0.4 + c.needs.hunger * 0.008 + hospBonus });
+          candidates.push({ id: `buy_food`, label: `Order Booth 7 hash browns ($${foodPrice})`, score: 0.4 + c.needs.hunger * 0.008 + hospBonus + healthUrgency });
         }
         if (c.needs.thirst > 35 && c.cash >= drinkPrice && s.stock.drinks > 0) {
           candidates.push({ id: `buy_coffee`, label: `Buy Comet Queen coffee ($${drinkPrice})`, score: 0.35 + c.needs.thirst * 0.007 + hospBonus });
+        }
+      }
+
+      // A cryptid with spare cash may quietly cover a meal for a trusted, hungry friend nearby.
+      for (const shop of Object.values(state.shops)) {
+        if (shop.roomId !== c.location || !shop.open || !Number.isFinite(shop.stock.food) || shop.stock.food < 1) continue;
+        const price = Math.max(1, Math.round((shop.prices.food || 1) * priceMult));
+        if (c.needs.hunger >= 70 || c.dispositions.generosity < 45 || c.cash < price + 4) continue;
+        for (const friend of getRoomOccupants(state, c.location)) {
+          if (friend.id === c.id || friend.needs.hunger < 75 || friend.inventory.food > 0) continue;
+          const rel = c.relationships[friend.id];
+          if (!rel || rel.trust < 48 || rel.affection < 45) continue;
+          const careScore = 0.5 + (friend.needs.hunger - 70) * 0.008 + c.dispositions.generosity * 0.0035 + rel.trust * 0.0015 + rel.affection * 0.001 + (100 - friend.health) * 0.002;
+          candidates.push({ id: `buy_friend_food`, label: `Get ${friend.name} lunch at ${shop.name} ($${price})`, score: careScore, shopId: shop.id, friendId: friend.id });
         }
       }
 
@@ -1756,9 +1850,9 @@
         }
       }
 
-      // 8. Voluntary Work at Open Shop (can decline!)
-      if (roomDef.shopId && state.shops[roomDef.shopId].type !== `collective` && isShopCurrentlyOpen(state, roomDef.shopId)) {
-        const shop = state.shops[roomDef.shopId];
+      // 8. Voluntary work at any open shop in this room (can decline!).
+      for (const shop of Object.values(state.shops)) {
+        if (shop.roomId !== c.location || shop.type === `collective` || !isShopCurrentlyOpen(state, shop.id)) continue;
         if (shop.treasury >= shop.wage && shop.workersToday.length < 2) {
           const needCashBoost = c.cash < 10 ? 0.45 : c.cash < 18 ? 0.18 : 0.02;
           const workScore = 0.22 + needCashBoost + c.dispositions.craftsmanship * 0.002 - c.needs.fatigue * 0.006 - c.needs.stress * 0.004;
@@ -1766,7 +1860,35 @@
         }
       }
 
-      // 9. Walk to another connected room (for needs, curiosity, or movement preference)
+      // 9. Route toward food or a closed shop that could use voluntary startup support.
+      const foodShops = Object.values(state.shops).filter(shop => shop.open && shop.stock.food > 0 && c.cash >= Math.max(1, Math.round((shop.prices.food || 1) * priceMult)));
+      if (c.needs.hunger > 42) {
+        for (const shop of foodShops) {
+          if (shop.roomId === c.location) continue;
+          const nextRoom = nextRoomToward(c.location, shop.roomId);
+          const target = ROOM_DEFS.find(r => r.id === shop.roomId);
+          if (nextRoom) candidates.push({ id: `walk`, label: `Head to ${target.short} for food`, score: 0.31 + c.needs.hunger * 0.005 + healthUrgency, destId: nextRoom });
+        }
+      }
+      for (const shop of Object.values(state.shops)) {
+        if (shop.open || shop.roomId === c.location || c.cash <= 8) continue;
+        const appeal = shopAppeal(c, shop);
+        if (appeal < 0.44) continue;
+        const nextRoom = nextRoomToward(c.location, shop.roomId);
+        if (nextRoom) candidates.push({ id: `walk`, label: `Visit ${shop.name} about reopening`, score: 0.25 + appeal * 0.55, destId: nextRoom });
+      }
+
+      // A closed business is an opportunity to help restart, not an invisible destination.
+      for (const shop of Object.values(state.shops)) {
+        if (shop.open || shop.roomId !== c.location || c.cash <= 8) continue;
+        const appeal = shopAppeal(c, shop);
+        const reserve = shop.type === `diner` || shop.type === `foodcourt` ? 4 : 6;
+        if (c.cash - reserve > 0 && appeal >= 0.25) {
+          candidates.push({ id: `support_reopen`, label: `Contribute toward reopening ${shop.name}`, score: 0.34 + appeal * 0.62 + c.dispositions.generosity * 0.0018, shopId: shop.id });
+        }
+      }
+
+      // 10. General wandering remains available alongside purposeful routes.
       const destId = simPick(state, roomDef.neighbors);
       if (destId) {
         const destDef = ROOM_DEFS.find(r => r.id === destId);
@@ -1778,7 +1900,9 @@
       }
 
       // 10. Two-Way Front Door: Voluntary Departure comparison
-      const unmetDistress = ((c.needs.hunger > 80 || c.needs.thirst > 80) && c.cash < 3) ? 0.55 : 0;
+      const canBuyFood = c.inventory.food > 0 || Object.values(state.shops).some(shop => shop.open && shop.stock.food > 0 && c.cash >= Math.max(1, Math.round((shop.prices.food || 1) * priceMult)));
+      const hasFreeWater = true; // Moonpool water remains reachable from every connected mall room.
+      const unmetDistress = ((c.needs.hunger > 80 && c.cash < 3 && !canBuyFood) || (c.needs.thirst > 88 && c.cash < 2 && !hasFreeWater)) ? 0.55 : 0;
       const crowdingPush = (occ > roomDef.capacity + 1 && c.needs.socialAppetite < 40) ? 0.25 : 0;
       const fulfilledWanderlust = (c.stats.milestones >= 2 && c.dispositions.curiosity > 65 && (state.tick - c.arrivalTick) > 20) ? 0.48 : 0;
       const baseWander = (state.tick - c.arrivalTick > 36) ? 0.14 + c.dispositions.curiosity * 0.002 : 0.02;
@@ -1813,6 +1937,68 @@
       executeAction(state, c, chosen);
     }
 
+    function nextRoomToward(startId, targetId) {
+      if (startId === targetId) return null;
+      const queue = [{ roomId: startId, firstStep: null }];
+      const seen = new Set([startId]);
+      for (let i = 0; i < queue.length; i++) {
+        const current = ROOM_DEFS.find(r => r.id === queue[i].roomId);
+        if (!current) continue;
+        for (const nextId of current.neighbors) {
+          if (seen.has(nextId)) continue;
+          const firstStep = queue[i].firstStep || nextId;
+          if (nextId === targetId) return firstStep;
+          seen.add(nextId);
+          queue.push({ roomId: nextId, firstStep });
+        }
+      }
+      return null;
+    }
+
+    function shopAppeal(c, shop) {
+      const hunger = c.needs.hunger / 100;
+      const thirst = c.needs.thirst / 100;
+      const healthNeed = (100 - c.health) / 100;
+      const boredom = c.needs.boredom / 100;
+      const curiosity = c.dispositions.curiosity / 100;
+      const aesthetic = c.dispositions.aestheticPref / 100;
+      const generosity = c.dispositions.generosity / 100;
+      let value = 0.2;
+      if (shop.type === `diner`) value += hunger * 0.58 + healthNeed * 0.22;
+      else if (shop.type === `foodcourt`) value += hunger * 0.45 + thirst * 0.18 + healthNeed * 0.2;
+      else if (shop.type === `collective`) value += thirst * 0.32 + c.needs.stress / 100 * 0.2 + generosity * 0.18;
+      else if (shop.type === `boutique`) value += aesthetic * 0.38 + boredom * 0.2 + curiosity * 0.12;
+      else if (shop.type === `bookshop`) value += curiosity * 0.34 + boredom * 0.24 + aesthetic * 0.08;
+      if (shop.type === `diner` || shop.type === `foodcourt`) value += generosity * 0.12;
+      return Math.min(1, value);
+    }
+
+    function contributeToShopReopen(state, c, shop) {
+      const reserve = shop.type === `diner` || shop.type === `foodcourt` ? 4 : 6;
+      const needed = Math.max(0, COOP_STARTUP_COST - shop.treasury);
+      const amount = Math.min(12, Math.max(0, c.cash - reserve), needed);
+      if (amount <= 0) return false;
+      const cBefore = c.cash;
+      const sBefore = shop.treasury;
+      c.cash -= amount;
+      shop.treasury += amount;
+      if (!shop.reopenContributions) shop.reopenContributions = {};
+      if (!shop.reopenContributions[c.id]) shop.reopenContributions[c.id] = { name: c.name, amount: 0 };
+      shop.reopenContributions[c.id].amount += amount;
+      shop.transactions.unshift({ tick: state.tick, type: `pledge`, contributor: c.id, item: `Reopening fund`, amount, cBefore, cAfter: c.cash, sBefore, sAfter: shop.treasury });
+      if (shop.transactions.length > 14) shop.transactions.pop();
+      logEvent(state, `project`, shop.roomId, `${c.name} contributed $${amount} toward reopening ${shop.name}.`, `${c.id}: $${cBefore}→$${c.cash} · Treasury: $${sBefore}→$${shop.treasury} · Startup goal $${COOP_STARTUP_COST}`, [c.id]);
+      if (shop.treasury >= COOP_STARTUP_COST) {
+        shop.open = true;
+        shop.closeReason = null;
+        shop.owners = Object.values(shop.reopenContributions).map(owner => owner.name);
+        const owners = Object.keys(shop.reopenContributions);
+        logEvent(state, `project`, shop.roomId, `${shop.name} reopened through voluntary community pledges.`, `Treasury $${shop.treasury} · ${owners.length} contributor(s)`, owners);
+        shop.reopenContributions = {};
+      }
+      return true;
+    }
+
     function executeAction(state, c, chosen) {
       const priceMult = state.params.priceMult / 100;
       c.actionLabel = chosen.label;
@@ -1820,6 +2006,7 @@
       switch (chosen.id) {
         case `eat_own`:
           c.inventory.food -= 1;
+          c.lastMealTick = state.tick;
           c.needs.hunger = Math.max(0, c.needs.hunger - 45);
           c.status = `loafing`;
           c.actionTimer = 1;
@@ -1915,10 +2102,78 @@
             s.treasury += p;
             s.stock.food -= 1;
             c.needs.hunger = Math.max(0, c.needs.hunger - 55);
+            c.lastMealTick = state.tick;
             s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Hash Browns`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
             if (s.transactions.length > 14) s.transactions.pop();
             logEvent(state, `trade`, `diner`, `${c.name} bought Booth 7 hash browns at ${s.name}.`, `${c.id}: $${bc}→$${c.cash} · Shop: $${bt}→$${s.treasury} · Food: ${bs}→${s.stock.food}`, [c.id]);
           }
+          c.status = `loafing`;
+          c.actionTimer = 1;
+          break;
+        }
+        case `buy_foodcourt_food`: {
+          const s = state.shops.shop_foodcourt;
+          const p = Math.max(1, Math.round(s.prices.food * priceMult));
+          if (isShopCurrentlyOpen(state, s.id) && c.cash >= p && s.stock.food > 0) {
+            const bc = c.cash, bt = s.treasury, bs = s.stock.food;
+            c.cash -= p;
+            s.treasury += p;
+            s.stock.food -= 1;
+            c.needs.hunger = Math.max(0, c.needs.hunger - 42);
+            c.lastMealTick = state.tick;
+            s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Food Court Meal`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
+            if (s.transactions.length > 14) s.transactions.pop();
+            logEvent(state, `trade`, `atrium`, `${c.name} grabbed a meal from the Moonpool Food Court.`, `${c.id}: $${bc}→$${c.cash} · Shop: $${bt}→$${s.treasury} · Food: ${bs}→${s.stock.food}`, [c.id]);
+          }
+          c.status = `loafing`;
+          c.actionTimer = 1;
+          break;
+        }
+        case `buy_friend_food`: {
+          const shop = state.shops[chosen.shopId];
+          const friend = state.cryptids.find(other => other.id === chosen.friendId);
+          const p = shop ? Math.max(1, Math.round((shop.prices.food || 1) * priceMult)) : Infinity;
+          if (shop && friend && isShopCurrentlyOpen(state, shop.id) && shop.stock.food > 0 && c.cash >= p + 4 && friend.needs.hunger >= 75 && friend.inventory.food < 1) {
+            const beforeCash = c.cash, beforeTreasury = shop.treasury;
+            const hungerBefore = friend.needs.hunger;
+            const mealBenefit = shop.type === `diner` ? 55 : 42;
+            c.cash -= p;
+            shop.treasury += p;
+            shop.stock.food -= 1;
+            friend.needs.hunger = Math.max(0, friend.needs.hunger - mealBenefit);
+            friend.lastMealTick = state.tick;
+            shop.transactions.unshift({ tick: state.tick, type: `gift`, buyer: c.id, recipient: friend.id, item: shop.type === `diner` ? `Hash Browns for ${friend.name}` : `Food Court Meal for ${friend.name}`, amount: p, cBefore: beforeCash, cAfter: c.cash, sBefore: beforeTreasury, sAfter: shop.treasury });
+            if (shop.transactions.length > 14) shop.transactions.pop();
+            adjustRel(c, friend, state.tick, 2, 4);
+            adjustRel(friend, c, state.tick, 4, 6);
+            addMemory(c, state.tick, shop.roomId, `care`, `Bought lunch for ${friend.name}`, friend.id);
+            addMemory(friend, state.tick, shop.roomId, `care`, `${c.name} bought lunch for me`, c.id);
+            logEvent(state, `trade`, shop.roomId, `${c.name} treated ${friend.name} to lunch at ${shop.name}.`, `${c.id}: $${beforeCash}→$${c.cash} · Shop: $${beforeTreasury}→$${shop.treasury} · ${friend.id} hunger ${hungerBefore.toFixed(1)}→${friend.needs.hunger.toFixed(1)} · mutual affection increased`, [c.id, friend.id]);
+          }
+          c.status = `socializing`;
+          c.actionTimer = 1;
+          break;
+        }
+        case `buy_foodcourt_drink`: {
+          const s = state.shops.shop_foodcourt;
+          const p = Math.max(1, Math.round(s.prices.drinks * priceMult));
+          if (isShopCurrentlyOpen(state, s.id) && c.cash >= p && s.stock.drinks > 0) {
+            const bc = c.cash, bt = s.treasury, bs = s.stock.drinks;
+            c.cash -= p;
+            s.treasury += p;
+            s.stock.drinks -= 1;
+            c.needs.thirst = Math.max(0, c.needs.thirst - 44);
+            s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Food Court Drink`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
+            if (s.transactions.length > 14) s.transactions.pop();
+            logEvent(state, `trade`, `atrium`, `${c.name} picked up a drink at the Moonpool Food Court.`, `${c.id}: $${bc}→$${c.cash} · Shop: $${bt}→$${s.treasury} · Drinks: ${bs}→${s.stock.drinks}`, [c.id]);
+          }
+          c.status = `loafing`;
+          c.actionTimer = 1;
+          break;
+        }
+        case `support_reopen`: {
+          const shop = state.shops[chosen.shopId];
+          if (shop && !shop.open) contributeToShopReopen(state, c, shop);
           c.status = `loafing`;
           c.actionTimer = 1;
           break;
@@ -2693,6 +2948,7 @@
             ${needBar(`Fatigue`, c.needs.fatigue, `is-purple`)}
             ${needBar(`Stress`, c.needs.stress, c.needs.stress > 60 ? `is-pink` : ``)}
             ${needBar(`Social`, c.needs.socialAppetite, ``)}
+            ${needBar(`Health remaining`, c.health, c.health < 35 ? `is-pink` : `is-purple`)}
           </div>
         </div>
 
@@ -2731,28 +2987,32 @@
       if (!box) return;
       const r = ROOM_DEFS.find(x => x.id === ui.selectedRoomId) || ROOM_DEFS[1];
       const occ = getRoomOccupants(sim, r.id);
-      const shop = r.shopId ? sim.shops[r.shopId] : null;
+      const roomShops = Object.values(sim.shops).filter(shop => shop.roomId === r.id);
       const roomBtns = ROOM_DEFS.map(rd => `<button type="button" class="toggle-chip" aria-pressed="${rd.id === r.id}" onclick="selectRoom('${escHtml(rd.id)}')">${escHtml(rd.short)}</button>`).join(``);
 
       let shopHtml = `<div class="detail-item">Public mall space — no purchase required.</div>`;
-      if (shop) {
-        const stockStr = Object.entries(shop.stock).map(([k, v]) => `${k}: ${v}`).join(` · `);
-        const txStr = shop.transactions.slice(0, 4).map(tx => {
-          return `<li class="detail-item">T${tx.tick} [${escHtml(tx.type)}] ${escHtml(tx.item)} ($${tx.amount}) · Shop $${tx.sBefore}→$${tx.sAfter}</li>`;
-        }).join(``) || `<li class="detail-item">No verified transactions yet.</li>`;
-        shopHtml = `
-          <div class="detail-item">
-            <strong>${escHtml(shop.name)}</strong> — Status: <span class="${shop.open ? `neon-cyan` : `neon-pink`}">${shop.open ? `OPEN` : `CLOSED`}</span>
-            ${shop.closeReason ? `<div class="mono-label" style="color:var(--error);">${escHtml(shop.closeReason)}</div>` : ``}
-            <div class="mono-label" style="margin-top:var(--space-xs);">Treasury: $${shop.treasury} · Upkeep: $${shop.upkeepPerDay}/d · Wage: $${shop.wage}</div>
-            <div class="mono-label">Stock: ${escHtml(stockStr)}</div>
-            <div class="mono-label">Owners: ${escHtml(shop.owners.join(`, `))}</div>
-          </div>
-          <div>
-            <div class="mono-label" style="margin-bottom:var(--space-xs);">Verified Shop Ledger</div>
-            <ul class="detail-list">${txStr}</ul>
-          </div>
-        `;
+      if (roomShops.length) {
+        shopHtml = roomShops.map(shop => {
+          const stockStr = Object.entries(shop.stock).map(([k, v]) => `${k}: ${v}`).join(` · `);
+          const pooled = Object.values(shop.reopenContributions || {}).reduce((sum, item) => sum + item.amount, 0);
+          const txStr = shop.transactions.slice(0, 4).map(tx => {
+            return `<li class="detail-item">T${tx.tick} [${escHtml(tx.type)}] ${escHtml(tx.item)} ($${tx.amount}) · Shop $${tx.sBefore}→$${tx.sAfter}</li>`;
+          }).join(``) || `<li class="detail-item">No verified transactions yet.</li>`;
+          return `
+            <div class="detail-item">
+              <strong>${escHtml(shop.name)}</strong> — Status: <span class="${shop.open ? `neon-cyan` : `neon-pink`}">${shop.open ? `OPEN` : `CLOSED`}</span>
+              ${shop.closeReason ? `<div class="mono-label" style="color:var(--error);">${escHtml(shop.closeReason)}</div>` : ``}
+              <div class="mono-label" style="margin-top:var(--space-xs);">Treasury: $${shop.treasury} · Upkeep: $${shop.upkeepPerDay}/d · Wage: $${shop.wage}</div>
+              ${!shop.open ? `<div class="mono-label">Community reopening fund: $${pooled}/$${COOP_STARTUP_COST}</div>` : ``}
+              <div class="mono-label">Stock: ${escHtml(stockStr)}</div>
+              <div class="mono-label">Owners: ${escHtml(shop.owners.join(`, `))}</div>
+            </div>
+            <div>
+              <div class="mono-label" style="margin-bottom:var(--space-xs);">Verified Shop Ledger</div>
+              <ul class="detail-list">${txStr}</ul>
+            </div>
+          `;
+        }).join(``);
       }
 
       box.innerHTML = `
@@ -2892,7 +3152,7 @@
           <td class="mono-val">$${sh.treasury}</td>
           <td class="mono-val">$${sh.upkeepPerDay}/d</td>
           <td class="mono-val">$${sh.wage}</td>
-          <td class="mono-val">${stockText}</td>
+          <td class="mono-val">${stockText}${!sh.open ? ` · Restart pool $${Object.values(sh.reopenContributions || {}).reduce((sum, item) => sum + item.amount, 0)}/$${COOP_STARTUP_COST}` : ``}</td>
         </tr>`;
       }).join(``);
 
@@ -3278,7 +3538,7 @@
         if (!Array.isArray(parsed.cryptids) || typeof parsed.rngState !== `number`) {
           throw new Error(`Invalid cryptids array or rngState type.`);
         }
-        sim = parsed;
+        sim = migrateWorldState(parsed);
         ui.selectedCryptidId = sim.cryptids[0] ? sim.cryptids[0].id : null;
         showInlineMsg(`snapshot-feedback`, `Validated and resumed snapshot at Tick ${sim.tick} (seed "${sim.seed}").`, true);
         renderAll();
@@ -3381,8 +3641,8 @@
         }
       }
 
-      if (restored && restored.sim && restored.sim.version === SIM_VERSION) {
-        sim = restored.sim;
+      if (restored && restored.sim && [ `0.1.0`, SIM_VERSION ].includes(restored.sim.version)) {
+        sim = migrateWorldState(restored.sim);
         ui.favorites = restored.favorites || {};
         ui.selectedCryptidId = restored.selectedCryptidId || (sim.cryptids[0] ? sim.cryptids[0].id : null);
         ui.selectedRoomId = restored.selectedRoomId || `atrium`;
