@@ -1217,9 +1217,9 @@
             owners: [`Mall Trust (Original)`],
             treasury: 90,
             stock: { food: 18, drinks: 22, supplies: 14 },
-            prices: { food: 6, drinks: 3 },
-            wage: 7,
-            upkeepPerDay: 14,
+            prices: { food: 5, drinks: 3 },
+            wage: 5,
+            upkeepPerDay: 6,
             hospitality: 84,
             reputation: 78,
             workersToday: [],
@@ -1364,6 +1364,12 @@
     function migrateWorldState(state) {
       if (!state || !state.shops || !Array.isArray(state.cryptids)) {
         throw new Error(`Snapshot is missing world state required for migration.`);
+      }
+      const migratingFromV01 = state.version === `0.1.0`;
+      if (migratingFromV01 && state.shops.shop_diner) {
+        state.shops.shop_diner.prices.food = 5;
+        state.shops.shop_diner.wage = 5;
+        state.shops.shop_diner.upkeepPerDay = 6;
       }
       if (!state.shops.shop_foodcourt) {
         const treasury = 66;
@@ -1867,7 +1873,7 @@
           if (shop.roomId === c.location) continue;
           const nextRoom = nextRoomToward(c.location, shop.roomId);
           const target = ROOM_DEFS.find(r => r.id === shop.roomId);
-          if (nextRoom) candidates.push({ id: `walk`, label: `Head to ${target.short} for food`, score: 0.31 + c.needs.hunger * 0.005 + healthUrgency, destId: nextRoom });
+          if (nextRoom) candidates.push({ id: `walk`, label: `Head to ${target.short} for food`, score: 0.31 + c.needs.hunger * 0.005 + shopAppeal(c, shop) * 0.15 + healthUrgency, destId: nextRoom });
         }
       }
       for (const shop of Object.values(state.shops)) {
@@ -1960,11 +1966,12 @@
       const thirst = c.needs.thirst / 100;
       const healthNeed = (100 - c.health) / 100;
       const boredom = c.needs.boredom / 100;
+      const socialNeed = c.needs.socialAppetite / 100;
       const curiosity = c.dispositions.curiosity / 100;
       const aesthetic = c.dispositions.aestheticPref / 100;
       const generosity = c.dispositions.generosity / 100;
       let value = 0.2;
-      if (shop.type === `diner`) value += hunger * 0.58 + healthNeed * 0.22;
+      if (shop.type === `diner`) value += hunger * 0.58 + healthNeed * 0.22 + socialNeed * 0.22;
       else if (shop.type === `foodcourt`) value += hunger * 0.45 + thirst * 0.18 + healthNeed * 0.2;
       else if (shop.type === `collective`) value += thirst * 0.32 + c.needs.stress / 100 * 0.2 + generosity * 0.18;
       else if (shop.type === `boutique`) value += aesthetic * 0.38 + boredom * 0.2 + curiosity * 0.12;
