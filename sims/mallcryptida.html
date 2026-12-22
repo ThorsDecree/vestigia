@@ -783,9 +783,10 @@
             </div>
 
             <div class="canvas-stage">
-              <canvas id="mall-canvas" aria-label="Top-down interactive map of VESTIGIA Mall"></canvas>
+              <canvas id="mall-canvas" aria-label="Top-down interactive map of VESTIGIA Mall" aria-describedby="glitter-legend"></canvas>
               <div id="map-tooltip" class="hover-tooltip" role="status"></div>
             </div>
+            <p id="glitter-legend" class="mono-label" style="margin:var(--space-xs) 0 0 0;">Map cues: a speech bubble marks socializing; bowl food, cup drink, page zine/art, bag shopping, controller arcade, briefcase work, and crescent rest show recent recorded actions.</p>
 
             <div style="margin-top:var(--space-md);">
               <div class="mono-label" style="margin-bottom:var(--space-xs);">Active Cryptids (click to follow &amp; inspect)</div>
@@ -1018,11 +1019,13 @@
   <api-shim></api-shim>
   <script>
     /* =========================================================================
-       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.4)
+       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.5)
        Deterministic Seeded Simulator — Zero external APIs or browser storage
        ========================================================================= */
 
-    const SIM_VERSION = `0.4.0`;
+    const SIM_VERSION = `0.5.0`;
+    const MAX_RELATIONSHIP_MOMENTS = 8;
+    const RELATIONSHIP_ATTACHMENT_DAILY_DECAY = 0.18;
     const MAX_LEDGER = 250;
     const MAX_HISTORY_SAMPLES = 90;
     const MAX_ECONOMY_FLOWS = 2000;
@@ -1416,8 +1419,13 @@
         if (!Number.isFinite(c.dispositions.financialCaution)) c.dispositions.financialCaution = 50;
         if (!Array.isArray(c.recentActions)) c.recentActions = [];
         if (!c.placeAffinity) c.placeAffinity = { [c.location]: 25 };
+        if (!c.relationships || typeof c.relationships !== `object`) c.relationships = {};
+        for (const [otherId, relationship] of Object.entries(c.relationships)) {
+          const other = state.cryptids.find(candidate => candidate.id === otherId) || null;
+          c.relationships[otherId] = normalizeRelationshipRecord(c, other, relationship, state.tick);
+        }
       }
-      if (![ `0.1.0`, `0.2.0`, `0.3.0`, SIM_VERSION ].includes(state.version)) {
+      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, SIM_VERSION ].includes(state.version)) {
         throw new Error(`Unsupported snapshot version "${state.version}".`);
       }
       state.version = SIM_VERSION;
@@ -1747,14 +1755,124 @@
       if (c.memories.length > 16) c.memories.pop();
     }
 
-    function adjustRel(a, b, tick, dTrust, dAff, dFam) {
-      if (!a.relationships[b.id]) {
-        a.relationships[b.id] = { name: b.name, trust: 45, affection: 40, familiarity: 5, lastTick: tick };
+    const RELATIONSHIP_DISPOSITION_KEYS = [`curiosity`, `movementPref`, `fairness`, `generosity`, `craftsmanship`, `financialCaution`, `mischief`, `aestheticPref`];
+
+    function clampRelationship(value, fallback = 0) {
+      const score = Number.isFinite(value) ? value : fallback;
+      return Math.max(0, Math.min(100, score));
+    }
+
+    function initialRelationshipAffinity(a, b) {
+      const keys = RELATIONSHIP_DISPOSITION_KEYS;
+      const similarity = keys.reduce((sum, key) => {
+        const av = Number.isFinite(a.dispositions?.[key]) ? a.dispositions[key] : 50;
+        const bv = Number.isFinite(b.dispositions?.[key]) ? b.dispositions[key] : 50;
+        return sum + (100 - Math.abs(av - bv));
+      }, 0) / keys.length;
+      const aTraits = new Set(Object.keys(a.culturalTraits || {}));
+      const bTraits = new Set(Object.keys(b.culturalTraits || {}));
+      const union = new Set([...aTraits, ...bTraits]);
+      const overlap = union.size ? [...aTraits].filter(id => bTraits.has(id)).length / union.size : 0;
+      return clampRelationship(Math.round(35 + similarity * 0.55 + overlap * 10), 68);
+    }
+
+    function normalizeRelationshipRecord(owner, other, relationship, tick) {
+      const source = relationship && typeof relationship === `object` ? relationship : {};
+      return {
+        ...source,
+        name: source.name || other?.name || `Unknown Cryptid`,
+        trust: clampRelationship(source.trust, 45),
+        affection: clampRelationship(source.affection, 40),
+        familiarity: clampRelationship(source.familiarity, 5),
+        affinity: clampRelationship(source.affinity, other ? initialRelationshipAffinity(owner, other) : 50),
+        attraction: clampRelationship(source.attraction, 0),
+        attachment: clampRelationship(source.attachment, 0),
+        lastTick: Number.isFinite(source.lastTick) ? source.lastTick : tick,
+        lastPositiveTick: Number.isFinite(source.lastPositiveTick) ? source.lastPositiveTick : Number.isFinite(source.lastTick) ? source.lastTick : null,
+        moments: Array.isArray(source.moments) ? source.moments.slice(0, MAX_RELATIONSHIP_MOMENTS) : []
+      };
+    }
+
+    function ensureRelationship(a, b, tick) {
+      if (!a.relationships || typeof a.relationships !== `object`) a.relationships = {};
+      a.relationships[b.id] = normalizeRelationshipRecord(a, b, a.relationships[b.id], tick);
+      return a.relationships[b.id];
+    }
+
+    function applyRelationshipDecay(relationship, tick) {
+      const decayBase = Number.isFinite(relationship.lastPositiveTick) ? relationship.lastPositiveTick : relationship.lastTick;
+      const elapsed = Math.max(0, tick - (Number.isFinite(decayBase) ? decayBase : tick));
+      const wholeDays = Math.floor(elapsed / DAY_TICKS);
+      if (wholeDays > 0) {
+        relationship.attachment = Math.max(0, relationship.attachment - wholeDays * RELATIONSHIP_ATTACHMENT_DAILY_DECAY);
       }
-      const r = a.relationships[b.id];
-      r.trust = Math.max(0, Math.min(100, r.trust + dTrust));
-      r.affection = Math.max(0, Math.min(100, r.affection + dAff));
-      r.familiarity = Math.min(100, r.familiarity + (dFam || 4));
+    }
+
+    function relationshipRecency(relationship, tick) {
+      if (!Number.isFinite(relationship?.lastPositiveTick)) return 0;
+      const elapsed = Math.max(0, tick - relationship.lastPositiveTick);
+      return Math.max(0, 1 - elapsed / (DAY_TICKS * 30));
+    }
+
+    function effectiveRelationshipAttachment(relationship, tick) {
+      const decayBase = Number.isFinite(relationship?.lastPositiveTick) ? relationship.lastPositiveTick : relationship?.lastTick;
+      const elapsed = Math.max(0, tick - (Number.isFinite(decayBase) ? decayBase : tick));
+      const wholeDays = Math.floor(elapsed / DAY_TICKS);
+      return Math.max(0, (relationship?.attachment || 0) - wholeDays * RELATIONSHIP_ATTACHMENT_DAILY_DECAY);
+    }
+
+    function relationshipPull(a, b, tick) {
+      const relationship = a.relationships?.[b.id];
+      const affinity = relationship?.affinity ?? initialRelationshipAffinity(a, b);
+      return (affinity - 50) * 0.08 + (relationship?.familiarity || 0) * 0.025 +
+        effectiveRelationshipAttachment(relationship, tick) * 0.04 + relationshipRecency(relationship, tick) * 3;
+    }
+
+    function pickSocialPartner(state, source, candidates) {
+      if (!candidates.length) return null;
+      const weighted = candidates.map(candidate => ({
+        candidate,
+        weight: Math.max(0.25, 1 + relationshipPull(source, candidate, state.tick) / 12)
+      }));
+      const totalWeight = weighted.reduce((sum, item) => sum + item.weight, 0);
+      let roll = nextSimRand(state) * totalWeight;
+      for (const item of weighted) {
+        roll -= item.weight;
+        if (roll < 0) return item.candidate;
+      }
+      return weighted[weighted.length - 1].candidate;
+    }
+
+    function recordRelationshipMoment(a, b, tick, roomId, type, outcomeA, outcomeB, options = {}) {
+      const relA = ensureRelationship(a, b, tick);
+      const relB = ensureRelationship(b, a, tick);
+      applyRelationshipDecay(relA, tick);
+      applyRelationshipDecay(relB, tick);
+      relA.affinity = clampRelationship(relA.affinity + (options.affinityA ?? options.affinity ?? 0));
+      relB.affinity = clampRelationship(relB.affinity + (options.affinityB ?? options.affinity ?? 0));
+      relA.attachment = clampRelationship(relA.attachment + (options.attachmentA ?? options.attachment ?? 0));
+      relB.attachment = clampRelationship(relB.attachment + (options.attachmentB ?? options.attachment ?? 0));
+      relA.lastTick = tick;
+      relB.lastTick = tick;
+      if (options.positive !== false) {
+        relA.lastPositiveTick = tick;
+        relB.lastPositiveTick = tick;
+      }
+      relA.moments.unshift({ tick, roomId, type, outcome: String(outcomeA), otherId: b.id });
+      relB.moments.unshift({ tick, roomId, type, outcome: String(outcomeB), otherId: a.id });
+      if (relA.moments.length > MAX_RELATIONSHIP_MOMENTS) relA.moments.length = MAX_RELATIONSHIP_MOMENTS;
+      if (relB.moments.length > MAX_RELATIONSHIP_MOMENTS) relB.moments.length = MAX_RELATIONSHIP_MOMENTS;
+    }
+
+    function adjustRel(a, b, tick, dTrust, dAff, dFam, changes = {}) {
+      const r = ensureRelationship(a, b, tick);
+      applyRelationshipDecay(r, tick);
+      r.trust = clampRelationship(r.trust + dTrust, 45);
+      r.affection = clampRelationship(r.affection + dAff, 40);
+      r.familiarity = clampRelationship(r.familiarity + (dFam || 4), 5);
+      r.affinity = clampRelationship(r.affinity + (changes.affinity || 0), 50);
+      r.attraction = clampRelationship(r.attraction + (changes.attraction || 0), 0);
+      r.attachment = clampRelationship(r.attachment + (changes.attachment || 0), 0);
       r.lastTick = tick;
     }
 
@@ -2244,7 +2362,7 @@
           if (friend.id === c.id || friend.needs.hunger < 75 || friend.inventory.food > 0) continue;
           const rel = c.relationships[friend.id];
           if (!rel || rel.trust < 48 || rel.affection < 45) continue;
-          const careScore = 0.5 + (friend.needs.hunger - 70) * 0.008 + c.dispositions.generosity * 0.0035 + rel.trust * 0.0015 + rel.affection * 0.001 + (100 - friend.health) * 0.002;
+          const careScore = 0.5 + (friend.needs.hunger - 70) * 0.008 + c.dispositions.generosity * 0.0035 + rel.trust * 0.0015 + rel.affection * 0.001 + rel.affinity * 0.0005 + rel.attachment * 0.001 + (100 - friend.health) * 0.002;
           candidates.push({ id: `buy_friend_food`, label: `Get ${friend.name} lunch at ${shop.name} (${price})`, score: careScore, shopId: shop.id, friendId: friend.id });
         }
       }
@@ -2258,7 +2376,7 @@
         candidates.push({
           id: `gift_cash`,
           label: `Share $5 with ${friend.name}`,
-          score: 0.26 + friend.needs.financialAnxiety * 0.004 + c.dispositions.generosity * 0.002 + rel.affection * 0.001,
+          score: 0.26 + friend.needs.financialAnxiety * 0.004 + c.dispositions.generosity * 0.002 + rel.affection * 0.001 + rel.affinity * 0.0005 + rel.attachment * 0.001,
           friendId: friend.id
         });
       }
@@ -2629,6 +2747,7 @@
             if (shop.transactions.length > 14) shop.transactions.pop();
             adjustRel(c, friend, state.tick, 2, 4);
             adjustRel(friend, c, state.tick, 4, 6);
+            recordRelationshipMoment(c, friend, state.tick, shop.roomId, `care`, `Bought lunch for ${friend.name}`, `${c.name} bought lunch for me`, { affinity: 0.25, attachmentA: 1.2, attachmentB: 1.8 });
             addMemory(c, state.tick, shop.roomId, `care`, `Bought lunch for ${friend.name}`, friend.id);
             addMemory(friend, state.tick, shop.roomId, `care`, `${c.name} bought lunch for me`, c.id);
             logEvent(state, `trade`, shop.roomId, `${c.name} treated ${friend.name} to lunch at ${shop.name}.`, `${c.id}: $${beforeCash}→$${c.cash} · Shop: $${beforeTreasury}→$${shop.treasury} · ${friend.id} hunger ${hungerBefore.toFixed(1)}→${friend.needs.hunger.toFixed(1)} · mutual affection increased`, [c.id, friend.id]);
@@ -2646,6 +2765,7 @@
             creditCryptidCash(friend, amount);
             adjustRel(c, friend, state.tick, 1, 2);
             adjustRel(friend, c, state.tick, 2, 3);
+            recordRelationshipMoment(c, friend, state.tick, c.location, `care`, `Shared $${amount} with ${friend.name}`, `${c.name} shared $${amount} with me`, { affinity: 0.15, attachmentA: 0.8, attachmentB: 1.3 });
             addMemory(c, state.tick, c.location, `care`, `Shared $${amount} with ${friend.name}`, friend.id);
             addMemory(friend, state.tick, c.location, `care`, `${c.name} shared $${amount} with me`, c.id);
             recordEconomicFlow(state, `friend_gift`, amount, c.id, friend.id);
@@ -2850,7 +2970,7 @@
 
         const a = simPick(state, occ);
         const others = occ.filter(x => x.id !== a.id);
-        const b = simPick(state, others);
+        const b = pickSocialPartner(state, a, others);
         if (!a || !b) continue;
 
         // Proposal type based on room & dispositions
@@ -2866,14 +2986,16 @@
         }
 
         // Voluntary consent / refusal check by B
-        const relBtoA = b.relationships[a.id] ? b.relationships[a.id].trust : 45;
-        const acceptScore = (b.needs.socialAppetite * 0.6) + (relBtoA * 0.5) - (b.needs.stress * 0.45) - (b.dispositions.distrust * 0.4) - (state.params.refusalBias * 0.45) + 35;
+        const relBtoA = b.relationships[a.id] || { trust: 45 };
+        const acceptancePull = relationshipPull(b, a, state.tick);
+        const acceptScore = (b.needs.socialAppetite * 0.6) + (relBtoA.trust * 0.5) - (b.needs.stress * 0.45) - (b.dispositions.distrust * 0.4) - (state.params.refusalBias * 0.45) + 35 + acceptancePull * 0.35;
         const roll = nextSimRand(state) * 100;
 
         if (roll > acceptScore) {
           state.metrics.encountersDeclined += 1;
           if (kind === `prank`) state.metrics.pranksRejected += 1;
           addMemory(b, state.tick, room.id, `declined`, `Declined ${kind} from ${a.name}`, a.id);
+          recordRelationshipMoment(a, b, state.tick, room.id, `declined`, `${b.name} declined my ${kind.replace(`_`, ` `)} invitation`, `Declined ${kind.replace(`_`, ` `)} from ${a.name}`, { positive: false });
           logEvent(state, `social`, room.id, `${b.name} politely declined ${a.name}'s ${kind.replace(`_`, ` `)} proposal.`, `Encounter Declined (No State Penalty)`, [a.id, b.id]);
           continue;
         }
@@ -2887,7 +3009,9 @@
         if (kind === `shared_coffee`) {
           const shop = state.shops.shop_diner;
           const p = Math.max(1, Math.round(shop.prices.drinks * (state.params.priceMult / 100)));
+          let coffeeWasBought = false;
           if (a.cash >= p && shop.stock.drinks > 0) {
+            coffeeWasBought = true;
             const ba = a.cash, bs = shop.treasury;
             a.cash -= p;
             shop.treasury += p;
@@ -2896,8 +3020,14 @@
             b.needs.thirst = Math.max(0, b.needs.thirst - 35);
             adjustRel(a, b, state.tick, 6, 8);
             adjustRel(b, a, state.tick, 8, 10);
+            recordRelationshipMoment(a, b, state.tick, room.id, `shared_coffee`, `Bought coffee for ${b.name}`, `${a.name} bought me coffee`, { affinity: 0.5, attachmentA: 0.8, attachmentB: 1.2 });
             addMemory(b, state.tick, room.id, `coffee`, `Shared coffee bought by ${a.name}`, a.id);
             logEvent(state, `trade`, room.id, `${a.name} treated ${b.name} to Comet Queen coffee.`, `${a.id}: $${ba}→$${a.cash} · Diner: $${bs}→$${shop.treasury} · ${b.id} Trust +8`, [a.id, b.id]);
+          }
+          if (!coffeeWasBought) {
+            adjustRel(a, b, state.tick, 3, 3);
+            adjustRel(b, a, state.tick, 3, 3);
+            recordRelationshipMoment(a, b, state.tick, room.id, `shared_coffee`, `Shared a diner conversation with ${b.name}`, `${a.name} shared a diner conversation with me`, { affinity: 0.25, attachment: 0.4 });
           }
         } else if (kind === `apprenticeship`) {
           // Knowledge shared without teacher losing it!
@@ -2907,10 +3037,12 @@
             b.skills[skillKey] = Math.min(100, b.skills[skillKey] + 5);
             adjustRel(a, b, state.tick, 5, 5);
             adjustRel(b, a, state.tick, 7, 6);
+            recordRelationshipMoment(a, b, state.tick, room.id, `apprenticeship`, `Shared ${skillKey} knowledge with ${b.name}`, `${a.name} shared ${skillKey} knowledge with me`, { affinity: 0.6, attachmentA: 0.8, attachmentB: 1.1 });
             logEvent(state, `culture`, room.id, `${a.name} mentored ${b.name} in ${skillKey} at Palimpsest.`, `${b.id} ${skillKey}: ${beforeSkill}→${b.skills[skillKey]} (${a.id} kept ${a.skills[skillKey]})`, [a.id, b.id]);
           } else {
             adjustRel(a, b, state.tick, 4, 4);
             adjustRel(b, a, state.tick, 4, 4);
+            recordRelationshipMoment(a, b, state.tick, room.id, `apprenticeship`, `Shared a skill conversation with ${b.name}`, `${a.name} shared a skill conversation with me`, { affinity: 0.25, attachment: 0.5 });
           }
         } else if (kind === `prank`) {
           state.metrics.pranksProposed += 1;
@@ -2918,11 +3050,13 @@
           if (bLikesPranks) {
             adjustRel(a, b, state.tick, 3, 6);
             adjustRel(b, a, state.tick, 3, 6);
+            recordRelationshipMoment(a, b, state.tick, room.id, `prank`, `Shared a prank with ${b.name}`, `${a.name}'s prank landed for me`, { affinity: 0.3, attachment: 0.45 });
             trySpreadTrait(state, a, b, `prank_spark`, room.id);
           } else {
             state.metrics.pranksRejected += 1;
             b.needs.stress = Math.min(100, b.needs.stress + 8);
             adjustRel(b, a, state.tick, -6, -4);
+            recordRelationshipMoment(a, b, state.tick, room.id, `prank`, `Pulled a prank on ${b.name}`, `Resisted ${a.name}'s prank`, { positive: false, affinity: -0.4 });
             logEvent(state, `prank`, room.id, `${a.name} pulled a googly-eye prank; ${b.name} rolled their eyes and resisted the fad.`, `${b.id} Trust -6 · Stress +8 · Prank Resisted`, [a.id, b.id]);
           }
         } else {
@@ -2936,6 +3070,7 @@
           } else {
             logEvent(state, `social`, room.id, `${a.name} and ${b.name} traded quiet mall rumors.`, `Mutual Trust +4 · Affection +5`, [a.id, b.id]);
           }
+          recordRelationshipMoment(a, b, state.tick, room.id, `cultural_exchange`, `Shared mall culture with ${b.name}`, `${a.name} shared mall culture with me`, { affinity: 0.6, attachment: 0.65 });
         }
       }
     }
@@ -3222,6 +3357,77 @@
       ctx.restore();
     }
 
+    const GLITTER_ACTION_GROUPS = {
+      food: [`eat_own`, `buy_food`, `buy_foodcourt_food`, `buy_friend_food`],
+      drink: [`drink_own`, `drink_fountain`, `garden_tea`, `buy_coffee`, `buy_foodcourt_drink`],
+      zine: [`make_art`, `sell_art_mailorder`, `buy_zine`],
+      shop: [`buy_fashion`, `support_reopen`],
+      game: [`play_arcade`],
+      work: [`work_shift`],
+      rest: [`sleep`, `loaf_fountain`, `loaf_tapes`, `loaf_couch`, `use_photomatic`]
+    };
+
+    function getGlitterActivity(cryptid, tick) {
+      const latest = cryptid?.recentActions?.[0];
+      if (!latest || !Number.isFinite(latest.tick) || tick < latest.tick || tick - latest.tick > 3) return null;
+      for (const [activity, actions] of Object.entries(GLITTER_ACTION_GROUPS)) {
+        if (actions.includes(latest.action)) return activity;
+      }
+      return null;
+    }
+
+    function getGlitterCue(cryptid, tick) {
+      return { speech: cryptid?.status === `socializing`, activity: getGlitterActivity(cryptid, tick) };
+    }
+
+    function drawGlitterActivityCue(ctx, cryptid, tick) {
+      const cue = getGlitterCue(cryptid, tick);
+      if (cue.speech) {
+        ctx.save();
+        ctx.translate(0, -23);
+        ctx.fillStyle = THEME[`surface-container-high`];
+        ctx.strokeStyle = THEME[`secondary`];
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-8, -5); ctx.lineTo(8, -5); ctx.lineTo(8, 4); ctx.lineTo(1, 4); ctx.lineTo(-2, 8); ctx.lineTo(-2, 4); ctx.lineTo(-8, 4);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = THEME[`on-surface`];
+        ctx.beginPath(); ctx.arc(-3, 0, 1, 0, Math.PI * 2); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.arc(3, 0, 1, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      if (!cue.activity) return;
+      const palette = {
+        food: THEME[`primary`], drink: THEME[`secondary`], zine: THEME[`data-4`],
+        shop: THEME[`tertiary`], game: THEME[`data-3`], work: THEME[`data-2`], rest: THEME[`on-surface-variant`]
+      };
+      ctx.save();
+      ctx.translate(12, 0);
+      ctx.fillStyle = THEME[`surface-container-high`];
+      ctx.strokeStyle = palette[cue.activity];
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = palette[cue.activity];
+      ctx.fillStyle = palette[cue.activity];
+      ctx.lineWidth = 1;
+      if (cue.activity === `food`) {
+        ctx.beginPath(); ctx.moveTo(-3, 1); ctx.quadraticCurveTo(0, 4, 3, 1); ctx.moveTo(-3, 1); ctx.lineTo(3, 1); ctx.moveTo(-2, -1); ctx.lineTo(-2, -3); ctx.moveTo(0, -1); ctx.lineTo(0, -3); ctx.stroke();
+      } else if (cue.activity === `drink`) {
+        ctx.beginPath(); ctx.moveTo(-3, -2); ctx.lineTo(3, -2); ctx.lineTo(2, 3); ctx.lineTo(-2, 3); ctx.closePath(); ctx.stroke();
+      } else if (cue.activity === `zine`) {
+        ctx.strokeRect(-2.5, -3.5, 5, 7); ctx.beginPath(); ctx.moveTo(-1, -1); ctx.lineTo(1, -1); ctx.moveTo(-1, 1); ctx.lineTo(1, 1); ctx.stroke();
+      } else if (cue.activity === `shop`) {
+        ctx.strokeRect(-3, -1, 6, 4); ctx.beginPath(); ctx.arc(0, -1, 2, Math.PI, 0); ctx.stroke();
+      } else if (cue.activity === `game`) {
+        ctx.beginPath(); ctx.moveTo(-3, -1); ctx.lineTo(-2, 2); ctx.lineTo(2, 2); ctx.lineTo(3, -1); ctx.closePath(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-1.5, -0.5); ctx.lineTo(-1.5, 1); ctx.moveTo(-2.25, 0.25); ctx.lineTo(-0.75, 0.25); ctx.arc(1.5, 0, 0.45, 0, Math.PI * 2); ctx.stroke();
+      } else if (cue.activity === `work`) {
+        ctx.strokeRect(-3, -2, 6, 5); ctx.beginPath(); ctx.moveTo(-1.5, -2); ctx.lineTo(-1.5, -3); ctx.lineTo(1.5, -3); ctx.lineTo(1.5, -2); ctx.moveTo(-3, 0); ctx.lineTo(3, 0); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(0, 0, 3, -Math.PI * 0.7, Math.PI * 0.7); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     function drawCryptidSprite(ctx, c, isSelected) {
       const toneMap = {
         pink: THEME[`primary`],
@@ -3311,6 +3517,8 @@
         ctx.fillStyle = THEME[`tertiary`];
         ctx.fillText(`EXIT→`, 10, -8);
       }
+
+      drawGlitterActivityCue(ctx, c, sim.tick);
 
       // Optional micro needs bar above sprite
       if (ui.overlays.needs) {
@@ -3445,9 +3653,13 @@
         return `<li class="detail-item"><strong>${meta ? meta.label : tid}</strong> (${info.level}%)<br><span class="mono-label">${info.origin}</span></li>`;
       }).join(``);
 
-      const relsHtml = Object.entries(c.relationships).slice(0, 4).map(([oid, r]) => {
-        return `<li class="detail-item">${r.name} (${oid}) — Trust ${Math.round(r.trust)} · Affection ${Math.round(r.affection)}</li>`;
-      }).join(``) || `<li class="detail-item">No close ties recorded yet.</li>`;
+      const relsHtml = Object.entries(c.relationships).sort(([, a], [, b]) =>
+        (effectiveRelationshipAttachment(b, sim.tick) + b.affection * 0.35 + b.trust * 0.25) - (effectiveRelationshipAttachment(a, sim.tick) + a.affection * 0.35 + a.trust * 0.25))
+        .slice(0, 4).map(([oid, r]) => {
+          const moment = r.moments?.[0];
+          const memory = moment ? `Last shared moment T${moment.tick}: ${escHtml(moment.outcome)}` : `No shared moment recorded`;
+          return `<li class="detail-item"><strong>${escHtml(r.name)} (${escHtml(oid)})</strong><br>Familiarity ${Math.round(r.familiarity)} · Affinity ${Math.round(r.affinity)} · Trust ${Math.round(r.trust)} · Affection ${Math.round(r.affection)}<br>Attachment ${Math.round(effectiveRelationshipAttachment(r, sim.tick))} · Attraction ${Math.round(r.attraction)}<br><span class="mono-label">${memory}</span></li>`;
+        }).join(``) || `<li class="detail-item">No close ties recorded yet.</li>`;
 
       const decHtml = c.decisions.slice(0, 3).map(d => {
         return `<li class="detail-item"><strong>T${d.tick}: ${d.chosen}</strong><br><span class="mono-label">${d.top3.join(` | `)}</span></li>`;
@@ -3511,6 +3723,7 @@
 
         <div>
           <div class="mono-label" style="margin-bottom:var(--space-xs);">Relationships</div>
+          <p class="mono-label">Affinity reflects shared disposition and culture; attachment fades with time apart. Attraction is separate from friendship and remains unassigned until courtship is modeled.</p>
           <ul class="detail-list">${relsHtml}</ul>
         </div>
 
@@ -4263,7 +4476,7 @@
         }
       }
 
-      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, SIM_VERSION ].includes(restored.sim.version)) {
+      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, SIM_VERSION ].includes(restored.sim.version)) {
         sim = migrateWorldState(restored.sim);
         ui.favorites = restored.favorites || {};
         ui.selectedCryptidId = restored.selectedCryptidId || (sim.cryptids[0] ? sim.cryptids[0].id : null);
