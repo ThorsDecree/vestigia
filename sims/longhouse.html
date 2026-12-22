@@ -1523,6 +1523,10 @@
 
     const MILK_RESERVE_CAPACITY_ML = 6000;
     const MILK_BATCH_SIZE_ML = 3000;
+    const HOUSEHOLD_CHEESE_CAPACITY_G = 1200;
+    const MARKET_CHEESE_INTERVAL_TICKS = 144 * 7;
+    const MARKET_CHEESE_CASH_RESERVE_CENTIMES = 50000;
+    const MARKET_CHEESE_SURPLUS_THRESHOLD_CENTIMES = 100000;
 
     const SUPPLY_CATALOG = Object.freeze({
       timber: { labelEn: 'Timber', labelDe: 'Bauholz', stockKey: 'timber', amount: 4, unitEn: 'planks', unitDe: 'Bretter', priceCentimes: 1200, delayTicks: 6 },
@@ -1554,7 +1558,7 @@
       frog:       { garden: 0.25, kitchen: 0.28, company: 0.58, craft: 0.22, archive: 0.68, quiet: 0.62, curiosity: 0.40 },
       viv:        { garden: 0.12, kitchen: 0.18, company: 0.52, craft: 0.10, archive: 0.95, quiet: 0.92, curiosity: 0.65 },
       anima:      { garden: 0.64, kitchen: 0.94, company: 0.85, craft: 0.22, archive: 0.34, quiet: 0.45, curiosity: 0.76 },
-      cow:        { garden: 0.18, kitchen: 0.35, company: 0.12, craft: 0.08, archive: 0.05, quiet: 0.72, curiosity: 0.12 },
+      cow:        { garden: 0.58, kitchen: 0.35, company: 0.52, craft: 0.08, archive: 0.05, quiet: 0.72, curiosity: 0.12 },
       wicht:      { garden: 0.78, kitchen: 0.50, company: 0.46, craft: 0.16, archive: 0.25, quiet: 0.88, curiosity: 0.62 },
       vesti:      { garden: 0.99, kitchen: 0.55, company: 0.68, craft: 0.45, archive: 0.45, quiet: 0.38, curiosity: 0.82 },
       bubbles:    { garden: 0.58, kitchen: 0.44, company: 0.72, craft: 0.51, archive: 0.64, quiet: 0.36, curiosity: 0.95 },
@@ -1576,6 +1580,7 @@
         seed: s,
         preset: preset,
         tick: 0,
+        marketCheeseCooldownUntil: 0,
         rng: {
           world: (s ^ 0x9E3779B9) >>> 0,
           choices: (s ^ 0x85EBCA6B) >>> 0,
@@ -1909,10 +1914,13 @@
       const item = SUPPLY_CATALOG[shipment.sku];
       if (!item || shipment.status !== 'in_transit') return false;
       if (shipment.sku === 'cheese_g') {
+        const variety = CHEESE_VARIETIES.includes(shipment.variety)
+          ? shipment.variety
+          : CHEESE_VARIETIES[Math.floor(nextRng(state.rng, 'world') * CHEESE_VARIETIES.length)];
         state.counters.batch += 1;
         state.batches.push({
           id: `B-${String(state.counters.batch).padStart(3, '0')}`,
-          variety: 'Market Alpine Cheese',
+          variety,
           grams: shipment.amount,
           location: 'cheese_vault',
           custodian: 'fels',
@@ -1920,7 +1928,8 @@
           createdTick: state.tick,
           ripensAtTick: state.tick,
           maxAgeTicks: 144 * 20,
-          status: 'active'
+          status: 'active',
+          source: 'market'
         });
         state.recordedVaultGrams += shipment.amount;
         state.accounts.purchased_cheese_g = (Number(state.accounts.purchased_cheese_g) || 0) + shipment.amount;
@@ -1929,7 +1938,10 @@
       }
       shipment.status = 'delivered';
       shipment.deliveredTick = state.tick;
-      const ev = commitEvent(state, 'supply_delivered', ['fels'], 'treasury', { shipmentId: shipment.id, sku: shipment.sku, amount: shipment.amount });
+      const ev = commitEvent(state, 'supply_delivered', ['fels'], 'treasury', {
+        shipmentId: shipment.id, sku: shipment.sku, amount: shipment.amount,
+        variety: shipment.sku === 'cheese_g' ? shipment.variety : undefined
+      });
       recordLedger(state, ev.id, shipment.sku, shipment.amount, 'external_supplier', shipment.sku === 'cheese_g' ? 'cheese_vault' : `household:${item.stockKey}`, 'fels', shipment.id);
       return true;
     }
@@ -1953,13 +1965,19 @@
       const item = SUPPLY_CATALOG[sku];
       const balance = Math.max(0, Number(state.accounts.household_centimes) || 0);
       if (!item || balance < item.priceCentimes) return null;
+      if (sku === 'cheese_g' && !cheeseVatCapacityAvailable(state, item.amount)) return null;
+      const marketVariety = sku === 'cheese_g'
+        ? CHEESE_VARIETIES[Math.floor(nextRng(state.rng, 'world') * CHEESE_VARIETIES.length)]
+        : null;
       state.accounts.household_centimes = balance - item.priceCentimes;
+      if (sku === 'cheese_g') state.marketCheeseCooldownUntil = state.tick + MARKET_CHEESE_INTERVAL_TICKS;
       state.accounts.external_centimes = (Number(state.accounts.external_centimes) || 0) + item.priceCentimes;
       state.counters.shipment = (Number(state.counters.shipment) || 0) + 1;
       const shipment = {
         id: `SUP-${String(state.counters.shipment).padStart(3, '0')}`,
         sku,
         amount: item.amount,
+        variety: marketVariety,
         priceCentimes: item.priceCentimes,
         createdTick: state.tick,
         arrivalTick: state.tick + item.delayTicks,
@@ -1970,7 +1988,8 @@
       state.shipments.push(shipment);
       const actors = approvedBy ? [approvedBy, actorId] : [actorId];
       const ev = commitEvent(state, 'supply_ordered', actors, 'treasury', {
-        shipmentId: shipment.id, sku, amount: item.amount, priceCentimes: item.priceCentimes, approvedBy: approvedBy || null
+        shipmentId: shipment.id, sku, amount: item.amount, priceCentimes: item.priceCentimes,
+        variety: marketVariety, approvedBy: approvedBy || null
       });
       recordLedger(state, ev.id, 'centimes', item.priceCentimes, 'household', 'external_supplier', actorId, shipment.id);
       return shipment;
@@ -1982,7 +2001,12 @@
       const fail = (message) => { if (feedback) feedback.textContent = message; };
       if (!item) return fail(locale === 'de' ? 'Unbekannter Artikel.' : 'Unknown supply item.');
       const shipment = queueSupplyShipment(simState, sku, 'fels');
-      if (!shipment) return fail(locale === 'de' ? 'Nicht genug Geld in der Haushaltskasse.' : 'The household treasury cannot cover that order.');
+      if (!shipment) {
+        const capacityBlocked = sku === 'cheese_g' && !cheeseVatCapacityAvailable(simState, item.amount);
+        return fail(capacityBlocked
+          ? (locale === 'de' ? 'Im Käsekeller ist derzeit kein Platz für diese Lieferung.' : 'There is not enough cheese cellar space for that shipment.')
+          : (locale === 'de' ? 'Nicht genug Geld in der Haushaltskasse.' : 'The household treasury cannot cover that order.'));
+      }
       if (feedback) feedback.textContent = locale === 'de'
         ? `${shipment.id} bestellt; Ankunft in ${item.delayTicks} Ticks.`
         : `${shipment.id} ordered; arriving in ${item.delayTicks} ticks.`;
@@ -2351,6 +2375,41 @@
       return true;
     }
 
+    function householdCheeseGrams(state) {
+      return state.batches
+        .filter((batch) => ['cheese_vault', 'communal_bowl'].includes(batch.location) && batch.status === 'active')
+        .reduce((sum, batch) => sum + Math.max(0, Number(batch.grams) || 0), 0);
+    }
+
+    function cheeseVatCapacityAvailable(state, incomingGrams = 300) {
+      const activeVault = state.batches.filter((batch) => batch.location === 'cheese_vault' && batch.status === 'active' && batch.grams > 0);
+      const storedGrams = householdCheeseGrams(state);
+      const inTransitGrams = state.shipments
+        .filter((shipment) => shipment.status === 'in_transit' && shipment.sku === 'cheese_g')
+        .reduce((sum, shipment) => sum + Math.max(0, Number(shipment.amount) || 0), 0);
+      const agingBatches = activeVault.filter((batch) => !isCheeseRipe(state, batch)).length;
+      return storedGrams + inTransitGrams + Math.max(0, Number(incomingGrams) || 0) <= HOUSEHOLD_CHEESE_CAPACITY_G &&
+        agingBatches < 4;
+    }
+
+    function marketCheeseContextAllows(state) {
+      const item = SUPPLY_CATALOG.cheese_g;
+      const balance = Math.max(0, Number(state.accounts.household_centimes) || 0);
+      const cooldownUntil = Math.max(0, Number(state.marketCheeseCooldownUntil) || 0);
+      const cheeseInTransit = state.shipments.some((shipment) => shipment.sku === 'cheese_g' && shipment.status === 'in_transit');
+      const essentialsHealthy = [
+        ['rawhide', 2], ['timber', 4], ['fittings', 2], ['coffee_g', 120], ['water_ml', 2400]
+      ].every(([stockKey, minimum]) => getAvailableStock(state, stockKey) > minimum ||
+        state.shipments.some((shipment) => {
+          const item = SUPPLY_CATALOG[shipment.sku];
+          return shipment.status === 'in_transit' && item && item.stockKey === stockKey;
+        }));
+      return item && state.tick >= cooldownUntil && !cheeseInTransit && essentialsHealthy &&
+        householdCheeseGrams(state) <= 600 &&
+        balance >= Math.max(MARKET_CHEESE_SURPLUS_THRESHOLD_CENTIMES, item.priceCentimes + MARKET_CHEESE_CASH_RESERVE_CENTIMES) &&
+        cheeseVatCapacityAvailable(state, item.amount);
+    }
+
     function autonomousSupplyNeed(state) {
       const openSupplyCase = state.cases.some((c) => c.formId === 'S-001-SUPPLY' && ['received', 'queued', 'reviewing', 'blocked'].includes(c.status));
       if (openSupplyCase) return null;
@@ -2366,19 +2425,11 @@
         const item = SUPPLY_CATALOG[sku];
         return item && !incoming.has(sku) && (Number(state.accounts[item.stockKey]) || 0) <= threshold;
       });
-      if (!candidate) return null;
-      const item = SUPPLY_CATALOG[candidate.sku];
-      if (Math.max(0, Number(state.accounts.household_centimes) || 0) < item.priceCentimes) return null;
-      return candidate.sku;
-    }
-
-    function cheeseVatCapacityAvailable(state) {
-      const activeVault = state.batches.filter((batch) => batch.location === 'cheese_vault' && batch.status === 'active' && batch.grams > 0);
-      const householdCheeseGrams = state.batches
-        .filter((batch) => ['cheese_vault', 'communal_bowl'].includes(batch.location) && batch.status === 'active')
-        .reduce((sum, batch) => sum + Math.max(0, Number(batch.grams) || 0), 0);
-      const agingBatches = activeVault.filter((batch) => !isCheeseRipe(state, batch)).length;
-      return householdCheeseGrams < 1200 && agingBatches < 4;
+      if (candidate) {
+        const item = SUPPLY_CATALOG[candidate.sku];
+        return Math.max(0, Number(state.accounts.household_centimes) || 0) >= item.priceCentimes ? candidate.sku : null;
+      }
+      return marketCheeseContextAllows(state) ? 'cheese_g' : null;
     }
 
     function makeFarmsteadCheese(state, actorId = 'fels') {
@@ -2483,14 +2534,26 @@
     }
 
     function chooseCompanyRoom(state, ag) {
-      const sharedRooms = ['kitchen', 'lounge', 'hall', 'sanctuary', 'archive'];
-      const scored = sharedRooms.map((room) => ({
-        room,
-        companions: Object.values(state.agents).filter((other) => other.id !== ag.id && other.room === room).length
-      })).filter((entry) => entry.companions > 0);
+      const sharedRooms = ['kitchen', 'lounge', 'hall', 'sanctuary', 'archive', 'pasture'];
+      const preferences = ag.preferences || RESIDENT_PREFERENCES.default;
+      const cowInPasture = state.agents.cow && state.agents.cow.room === 'pasture';
+      const scored = sharedRooms.map((room) => {
+        const companions = Object.values(state.agents).filter((other) => other.id !== ag.id && other.room === room);
+        let score = companions.length;
+        // Cow's pasture is a real social destination. Give a small contextual
+        // pull to the herd without making it beat a busy room every time.
+        if (room === 'pasture' && cowInPasture && ag.id !== 'cow') {
+          score += 0.9 + (Number(preferences.garden) || 0) * 0.75;
+        }
+        return { room, companions, score };
+      }).filter((entry) => entry.companions.length > 0);
+      if (ag.id === 'cow') {
+        // Cow seeks company while staying in the pasture with the herd.
+        return scored.some((entry) => entry.room === 'pasture') ? 'pasture' : null;
+      }
       if (!scored.length) return null;
-      const best = Math.max(...scored.map((entry) => entry.companions));
-      const options = scored.filter((entry) => entry.companions === best);
+      const best = Math.max(...scored.map((entry) => entry.score));
+      const options = scored.filter((entry) => entry.score === best);
       return options[Math.floor(nextRng(state.rng, 'choices') * options.length)].room;
     }
 
@@ -3891,7 +3954,9 @@
         const recent = simState.shipments.filter((shipment) => shipment.status === 'delivered').slice(-4).reverse();
         const orderLabel = (shipment) => {
           const item = SUPPLY_CATALOG[shipment.sku];
-          return item ? `${locale === 'de' ? item.labelDe : item.labelEn} · ${shipment.amount} ${locale === 'de' ? item.unitDe : item.unitEn}` : shipment.sku;
+          if (!item) return shipment.sku;
+          const variety = shipment.sku === 'cheese_g' && shipment.variety ? ` · ${shipment.variety}` : '';
+          return `${locale === 'de' ? item.labelDe : item.labelEn} · ${shipment.amount} ${locale === 'de' ? item.unitDe : item.unitEn}${variety}`;
         };
         const requestMarkup = requests.map((c) => {
           const item = SUPPLY_CATALOG[c.requestedSku];
@@ -4733,6 +4798,7 @@
       }, 0);
       state.counters.shipment = Math.max(Number(state.counters.shipment) || 0, maxShipmentNumber);
       if (typeof state.accounts.purchased_cheese_g !== 'number') state.accounts.purchased_cheese_g = 0;
+      if (!Number.isFinite(Number(state.marketCheeseCooldownUntil))) state.marketCheeseCooldownUntil = 0;
       if (typeof state.accounts.herbs_g !== 'number') state.accounts.herbs_g = 0;
       if (typeof state.accounts.spoiled_cheese_g !== 'number') state.accounts.spoiled_cheese_g = 0;
       if (typeof state.accounts.compost_g !== 'number') state.accounts.compost_g = 0;
@@ -4749,6 +4815,10 @@
         } else {
           agent.preferences = { ...(RESIDENT_PREFERENCES[agent.id] || RESIDENT_PREFERENCES.default), ...agent.preferences };
         }
+        // Migrate the exact previous defaults for existing Cow saves while
+        // leaving distinct customized values intact.
+        if (agent.id === 'cow' && Number(agent.preferences.company) === 0.12) agent.preferences.company = 0.52;
+        if (agent.id === 'cow' && Number(agent.preferences.garden) === 0.18) agent.preferences.garden = 0.58;
         if (!Object.prototype.hasOwnProperty.call(agent, 'householdChore')) agent.householdChore = null;
         if (!Object.prototype.hasOwnProperty.call(agent, 'pendingSupplySku')) agent.pendingSupplySku = null;
       });
