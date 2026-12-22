@@ -115,6 +115,8 @@
       --pond-lily: #548a5b;
       --ink-iron: #24211f;
       --paper-cream: #fbf7ed;
+      --gazette-ink: #2a302b;
+      --gazette-muted: #4a524b;
       --stamp-red: #b22e2a;
 
       /* Cast Colors */
@@ -175,6 +177,8 @@
       --focus-glow: 0 0 0 3px rgb(137 201 155 / 0.28);
       --ink-iron: #121712;
       --paper-cream: #e8efe8;
+      --gazette-ink: #2a302b;
+      --gazette-muted: #4a524b;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -648,6 +652,7 @@
     /* Gazette Broadsheet styling within Canopy warmth */
     .gazette-sheet {
       background: var(--paper-cream);
+      color: var(--gazette-ink);
       border: 1px solid var(--outline-variant);
       border-radius: var(--rounded-lg);
       padding: var(--space-xl);
@@ -664,6 +669,7 @@
       align-items: baseline;
       gap: var(--space-sm);
     }
+    .gazette-sheet .mono-label { color: var(--gazette-muted); }
     .gazette-title {
       font-family: var(--font-headline);
       font-size: clamp(1.6rem, 2.5vw, 2.25rem);
@@ -1509,6 +1515,9 @@
       'Emmentaler AOP'
     ];
 
+    const MILK_RESERVE_CAPACITY_ML = 6000;
+    const MILK_BATCH_SIZE_ML = 3000;
+
     const SUPPLY_CATALOG = Object.freeze({
       timber: { labelEn: 'Timber', labelDe: 'Bauholz', stockKey: 'timber', amount: 4, unitEn: 'planks', unitDe: 'Bretter', priceCentimes: 1200, delayTicks: 6 },
       rawhide: { labelEn: 'Rawhide', labelDe: 'Rohleder', stockKey: 'rawhide', amount: 2, unitEn: 'skins', unitDe: 'Häute', priceCentimes: 1100, delayTicks: 6 },
@@ -2181,6 +2190,15 @@
       const prevDay = Math.floor((480 + state.tick * 10) / 1440) + 1;
       state.tick += 1;
       processSupplyShipments(state);
+      const storedMilkMl = Math.max(0, Number(state.accounts.milk_ml) || 0);
+      if (storedMilkMl > MILK_RESERVE_CAPACITY_ML) {
+        const spilledMilkMl = storedMilkMl - MILK_RESERVE_CAPACITY_ML;
+        state.accounts.milk_ml = MILK_RESERVE_CAPACITY_ML;
+        const spillEv = commitEvent(state, 'milk_spilled', ['cow'], 'pasture', {
+          milkMl: spilledMilkMl, totalMilkMl: state.accounts.milk_ml, reason: 'reserve_capacity'
+        });
+        recordLedger(state, spillEv.id, 'milk_ml', spilledMilkMl, 'household:dairy', 'milk_spill', 'cow', `MILK-SPILL-T${state.tick}`);
+      }
       const totalMins = 480 + state.tick * 10;
       const curDay = Math.floor(totalMins / 1440) + 1;
       const minsOfDay = totalMins % 1440;
@@ -2341,7 +2359,7 @@
     }
 
     function makeFarmsteadCheese(state, actorId = 'fels') {
-      const milkMl = 3000;
+      const milkMl = MILK_BATCH_SIZE_ML;
       const cheeseGrams = 300;
       if ((Number(state.accounts.milk_ml) || 0) < milkMl || !cheeseVatCapacityAvailable(state)) return false;
       state.accounts.milk_ml -= milkMl;
@@ -2492,7 +2510,7 @@
           ag.actionTicksLeft = 1;
           return;
         }
-        if ((Number(state.accounts.milk_ml) || 0) >= 3000 && cheeseVatCapacityAvailable(state) && r < 0.36) {
+        if ((Number(state.accounts.milk_ml) || 0) >= MILK_BATCH_SIZE_ML && cheeseVatCapacityAvailable(state) && r < 0.36) {
           if (ag.room !== 'treasury') { moveAgentTo(state, ag, 'treasury'); return; }
           ag.action = 'make_cheese';
           ag.actionTicksLeft = 3;
@@ -2710,13 +2728,21 @@
         state.accounts.grass_g -= 60;
         ag.needs.hunger = Math.max(0, ag.needs.hunger - 12);
         if (nextRng(state.rng, 'world') < 0.25) {
-          state.accounts.milk_ml += 250;
+          const producedMilkMl = 250;
+          const currentMilkMl = Math.max(0, Number(state.accounts.milk_ml) || 0);
+          const milkMl = Math.min(producedMilkMl, Math.max(0, MILK_RESERVE_CAPACITY_ML - currentMilkMl));
+          const spilledMilkMl = producedMilkMl - milkMl;
+          state.accounts.milk_ml = currentMilkMl + milkMl;
           state.accounts.compost_g += 40;
           const ev = commitEvent(state, 'milk_collected', ['cow'], 'pasture', {
-            milkMl: 250, totalMilkMl: state.accounts.milk_ml, compostGrams: 40
+            milkMl, producedMilkMl, spilledMilkMl, totalMilkMl: state.accounts.milk_ml, compostGrams: 40
           });
-          recordLedger(state, ev.id, 'milk_ml', 250, 'pasture', 'household:dairy', 'cow', `MILK-T${state.tick}`);
+          if (milkMl > 0) recordLedger(state, ev.id, 'milk_ml', milkMl, 'pasture', 'household:dairy', 'cow', `MILK-T${state.tick}`);
           recordLedger(state, ev.id, 'compost_g', 40, 'pasture', 'compost', 'cow', `GRAZE-T${state.tick}`);
+          if (spilledMilkMl > 0) {
+            const spillEv = commitEvent(state, 'milk_spilled', ['cow'], 'pasture', { milkMl: spilledMilkMl, totalMilkMl: state.accounts.milk_ml, reason: 'reserve_capacity' });
+            recordLedger(state, spillEv.id, 'milk_ml', spilledMilkMl, 'pasture', 'milk_spill', 'cow', `MILK-SPILL-T${state.tick}`);
+          }
         }
       }
       if (ag.action === 'craft') {
@@ -3656,22 +3682,25 @@
       const bowlCard = '<article class="chore-item"><strong>' + (de ? 'Käseschale auffüllen' : 'Restock the cheese bowl') +
         '</strong><p>' + bowlDetail + '</p><span class="badge chore-state">' + bowlStatus + '</span>' +
         '<span class="chore-meta">' + (de ? 'Es wird nur reifer Kellerkäse verwendet.' : 'Only ripened cellar cheese is moved to the bowl.') + '</span></article>';
-      const dairyStatus = milk >= 3000 && cheeseVatCapacityAvailable(simState)
+      const dairyStatus = milk >= MILK_BATCH_SIZE_ML && cheeseVatCapacityAvailable(simState)
         ? (de ? 'Bereit für einen Käseansatz' : 'Enough milk for a cheese batch')
-        : milk >= 3000
-          ? (de ? 'Käsekeller ausreichend gefüllt' : 'Cellar stock is sufficient')
-          : (de ? 'Milch sammelt sich für den Käseansatz' : 'Milk is accumulating for the next cheese batch');
+        : milk >= MILK_RESERVE_CAPACITY_ML
+          ? (de ? 'Milchreserve voll; Käsekeller braucht Platz' : 'Milk reserve full; the cheese rack needs room')
+          : milk >= MILK_BATCH_SIZE_ML
+            ? (de ? 'Käsekeller ausreichend gefüllt' : 'Cellar stock is sufficient')
+            : (de ? 'Milch sammelt sich für den Käseansatz' : 'Milk is accumulating for the next cheese batch');
       const rackCard = '<article class="chore-item"><strong>' + (de ? 'Käsekeller & Reifegestell' : 'Cheese cellar & aging rack') +
-        '</strong><p>' + rack + ' · ' + (de ? 'Milchreserve: ' : 'Milk reserve: ') + Math.floor(milk) + ' / 3000 ml' +
-        ' · ' + (de ? 'Schimmel wird protokolliert und teilweise kompostiert.' : 'Spoilage is logged and partly returned as compost.') + '</p>' +
+        '</strong><p>' + rack + ' · ' + (de ? 'Milchreserve: ' : 'Milk reserve: ') + Math.floor(milk) + ' / ' + MILK_RESERVE_CAPACITY_ML + ' ml' +
+        ' · ' + (de ? MILK_BATCH_SIZE_ML + ' ml je Ansatz; Überlauf wird protokolliert.' : MILK_BATCH_SIZE_ML + ' ml per batch; overflow is logged.') + '</p>' +
         '<span class="badge chore-state">' + dairyStatus + '</span></article>';
-      const recent = (simState.events || []).filter((event) => ['herbs_harvested', 'cheese_bowl_refilled', 'cheese_spoiled', 'milk_collected', 'cheese_made'].includes(event.kind)).slice(-3).reverse();
+      const recent = (simState.events || []).filter((event) => ['herbs_harvested', 'cheese_bowl_refilled', 'cheese_spoiled', 'milk_collected', 'milk_spilled', 'cheese_made'].includes(event.kind)).slice(-3).reverse();
       const history = recent.length ? '<div class="chore-history"><strong>' + (de ? 'Zuletzt:' : 'Recent:') + '</strong> ' +
         recent.map((event) => {
           const actor = event.actors && event.actors.length ? nameOf(event.actors[0]) : (de ? 'Haushalt' : 'Household');
           if (event.kind === 'herbs_harvested') return actor + ' ' + (de ? 'erntete ' : 'harvested ') + event.payload.grams + ' g';
           if (event.kind === 'cheese_bowl_refilled') return actor + ' ' + (de ? 'füllte die Schale mit ' : 'restocked the bowl with ') + event.payload.grams + ' g';
-          if (event.kind === 'milk_collected') return actor + ' ' + (de ? 'gab ' : 'produced ') + event.payload.milkMl + ' ml Milch';
+          if (event.kind === 'milk_collected') return actor + ' ' + (de ? 'produzierte ' : 'produced ') + (event.payload.producedMilkMl || event.payload.milkMl) + ' ml Milch';
+          if (event.kind === 'milk_spilled') return (de ? 'Milchüberlauf: ' : 'Milk overflow: ') + event.payload.milkMl + ' ml';
           if (event.kind === 'cheese_made') return nameOf(event.actors && event.actors[1]) + ' ' + (de ? 'setzte ' : 'made ') + event.payload.cheeseGrams + ' g Käse an';
           return (de ? 'Käse verdorben: ' : 'Cheese spoiled: ') + event.payload.grams + ' g';
         }).join(' · ') + '</div>' : '';
@@ -3803,7 +3832,8 @@
           case 'shield_delivered': return `${d}: Schild ${p.shieldId} an ${p.customer} geliefert.`;
           case 'shared_coffee': return `${d}: Gemeinsame Tasse Kaffee (${ev.actors.join(' & ')}).`;
           case 'coffee_brewed': return `${d}: ${ev.actors[0]} kochte frischen Kaffee.`;
-          case 'milk_collected': return `${d}: Kuh produzierte ${p.milkMl} ml Milch.`;
+          case 'milk_collected': return `${d}: Kuh produzierte ${p.producedMilkMl || p.milkMl} ml Milch; ${p.milkMl} ml wurden eingelagert.`;
+          case 'milk_spilled': return `${d}: ${p.milkMl} ml Milch liefen wegen voller Reserve über.`;
           case 'cheese_made': return `${d}: Fels setzte ${p.cheeseGrams}g ${p.variety} aus ${p.milkMl} ml Milch an.`;
           case 'supply_ordered': return p.approvedBy ? `${d}: Frosch genehmigte ${p.sku}; ${p.amount} Einheiten sind unterwegs (${p.shipmentId}).` : `${d}: ${ev.actors[0]} bestellte ${p.sku} (${p.shipmentId}).`;
           case 'supply_delivered': return `${d}: Lieferung ${p.shipmentId} (${p.sku}) traf ein.`;
@@ -3830,7 +3860,8 @@
           case 'shield_delivered': return `${d}: Shield ${p.shieldId} delivered to ${p.customer}.`;
           case 'shared_coffee': return `${d}: Shared cup of coffee (${ev.actors.join(' & ')}).`;
           case 'coffee_brewed': return `${d}: ${ev.actors[0]} brewed fresh coffee.`;
-          case 'milk_collected': return `${d}: Cow produced ${p.milkMl} ml of milk.`;
+          case 'milk_collected': return `${d}: Cow produced ${p.producedMilkMl || p.milkMl} ml of milk; ${p.milkMl} ml stored.`;
+          case 'milk_spilled': return `${d}: ${p.milkMl} ml of milk spilled because the reserve was full.`;
           case 'cheese_made': return `${d}: Fels made ${p.cheeseGrams}g ${p.variety} from ${p.milkMl} ml of milk.`;
           case 'supply_ordered': return p.approvedBy ? `${d}: Frog approved ${p.sku}; ${p.amount} units are on the way (${p.shipmentId}).` : `${d}: ${ev.actors[0]} ordered ${p.sku} (${p.shipmentId}).`;
           case 'supply_delivered': return `${d}: Shipment ${p.shipmentId} (${p.sku}) arrived.`;
@@ -4178,7 +4209,7 @@
         <div class="gazette-masthead">
           <div>
             <h2 class="gazette-title">${t('gazetteTitle')}</h2>
-            <div style="font-size:0.875rem; color:var(--on-surface-variant);">${t('gazetteSubtitle')}</div>
+            <div style="font-size:0.875rem; color:var(--gazette-muted);">${t('gazetteSubtitle')}</div>
           </div>
           <div class="mono-label">${t('day')} ${iss.day} · ${iss.eventCount} ${locale==='de'?'Ereignisse':'events'}</div>
         </div>
