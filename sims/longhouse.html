@@ -1920,8 +1920,9 @@
 
     function queueSupplyShipment(state, sku, actorId = 'fels', approvedBy = null) {
       const item = SUPPLY_CATALOG[sku];
-      if (!item || Number(state.accounts.household_centimes) < item.priceCentimes) return null;
-      state.accounts.household_centimes -= item.priceCentimes;
+      const balance = Math.max(0, Number(state.accounts.household_centimes) || 0);
+      if (!item || balance < item.priceCentimes) return null;
+      state.accounts.household_centimes = balance - item.priceCentimes;
       state.accounts.external_centimes = (Number(state.accounts.external_centimes) || 0) + item.priceCentimes;
       state.counters.shipment = (Number(state.counters.shipment) || 0) + 1;
       const shipment = {
@@ -2326,7 +2327,7 @@
       });
       if (!candidate) return null;
       const item = SUPPLY_CATALOG[candidate.sku];
-      if (Number(state.accounts.household_centimes) < item.priceCentimes) return null;
+      if (Math.max(0, Number(state.accounts.household_centimes) || 0) < item.priceCentimes) return null;
       return candidate.sku;
     }
 
