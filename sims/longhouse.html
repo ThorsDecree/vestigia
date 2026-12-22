@@ -435,6 +435,13 @@
       align-self: center;
     }
     .economy-board { margin-top: var(--space-md); }
+    .chore-board { margin-top: var(--space-md); }
+    .chore-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: var(--space-sm); }
+    .chore-item { display: flex; flex-direction: column; gap: 8px; padding: var(--space-md); border: var(--border-soft); border-radius: var(--rounded); background: var(--surface-container); }
+    .chore-item p { margin: 0; color: var(--on-surface-variant); }
+    .chore-item .chore-state { align-self: flex-start; }
+    .chore-meta { font-family: var(--font-label); font-size: var(--label-size); color: var(--secondary); }
+    .chore-history { margin-top: var(--space-sm); color: var(--on-surface-variant); font-size: 0.9rem; }
     .economy-stock-grid, .economy-supply-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
@@ -942,6 +949,16 @@
           <div id="suggest-result" aria-live="polite"></div>
         </aside>
       </div>
+      <section class="card chore-board" aria-labelledby="chore-title">
+        <div class="economy-header">
+          <div>
+            <span class="mono-label" id="chore-kicker">HOUSEHOLD CARE</span>
+            <h2 class="card-title" id="chore-title">Voluntary task board</h2>
+          </div>
+          <span class="badge" id="cheese-rack-summary"></span>
+        </div>
+        <div class="chore-grid" id="household-chore-board" aria-live="polite"></div>
+      </section>
       <section class="card economy-board" aria-labelledby="economy-title">
         <div class="economy-header">
           <div>
@@ -1292,7 +1309,8 @@
           travel: `Unterwegs`,
           social_coffee: `Gemeinsame Tasse auf Sofa`,
           sweep_moon: `Mondstaub fegen`,
-          tend_garden: `Kräuter pflegen`
+          tend_garden: `Kräuter ernten`,
+          restock_bowl: `Käseschale auffüllen`
         },
         status: {
           received: `Eingegangen`,
@@ -1424,7 +1442,8 @@
           travel: `In transit`,
           social_coffee: `Shared cup on sofa`,
           sweep_moon: `Sweeping moon dust`,
-          tend_garden: `Tending garden herbs`
+          tend_garden: `Harvesting garden herbs`,
+          restock_bowl: `Restocking the cheese bowl`
         },
         status: {
           received: `Received`,
@@ -1565,6 +1584,7 @@
           purchased_cheese_g: 0,
           consumed_coffee_cups: 0
         },
+        garden: { herb_biomass_g: 540, capacity_g: 900, baseGrowthPerTick: 4.6 },
         reservations: [
           { id: 'RES-SHIELD-001', kind: 'shield_materials', jobId: 'SHIELD-001', materials: { timber: 2, rawhide: 1, fittings: 1 }, status: 'active', createdTick: 0 }
         ],
@@ -1624,6 +1644,7 @@
           custodian: 'fels',
           quality: 0.96,
           createdTick: 0,
+          ripensAtTick: idx < 2 ? 0 : (idx < 4 ? 144 : 288),
           maxAgeTicks: 144 * 24,
           status: 'active'
         });
@@ -1637,6 +1658,7 @@
         custodian: 'kitchen',
         quality: 0.95,
         createdTick: 0,
+        ripensAtTick: 0,
         maxAgeTicks: 144 * 10,
         status: 'active'
       });
@@ -1653,6 +1675,7 @@
           action: p.id === 'fels' ? 'craft' : p.id === 'frog' ? 'stamp_case' : p.id === 'cow' ? 'graze' : 'idle',
           actionTicksLeft: 0,
           needs: { hunger: 25, rest: 85, warmth: 80, patience: 85 },
+          householdChore: null,
           beliefs: { clamp_1: 'workshop', clamp_2: 'workshop' },
           timeBudget: { rest: 0, craft: 0, admin: 0, social: 0, transit: 0, wait: 0, other: 0 }
         };
@@ -1859,6 +1882,7 @@
           custodian: 'fels',
           quality: 0.9,
           createdTick: state.tick,
+          ripensAtTick: state.tick,
           maxAgeTicks: 144 * 20,
           status: 'active'
         });
@@ -2078,6 +2102,57 @@
       };
     }
 
+    function batchAgeTicks(state, batch) {
+      return Math.max(0, (Number(state.tick) || 0) - (Number(batch.createdTick) || 0));
+    }
+
+    function isCheeseRipe(state, batch) {
+      if (!batch || batch.status !== 'active' || batch.location !== 'cheese_vault') return false;
+      const readyAt = Number.isFinite(Number(batch.ripensAtTick))
+        ? Number(batch.ripensAtTick)
+        : (Number(batch.createdTick) || 0) + 144;
+      return state.tick >= readyAt;
+    }
+
+    function ripeVaultCheeseGrams(state) {
+      return state.batches
+        .filter((batch) => isCheeseRipe(state, batch) && Number(batch.grams) > 0)
+        .reduce((sum, batch) => sum + Math.max(0, Number(batch.grams) || 0), 0);
+    }
+
+    function growHerbGarden(state) {
+      if (!state.garden || typeof state.garden !== 'object') {
+        state.garden = { herb_biomass_g: 540, capacity_g: 900, baseGrowthPerTick: 4.6 };
+      }
+      const garden = state.garden;
+      const capacity = Math.max(0, Number(garden.capacity_g) || 900);
+      const current = Math.max(0, Number(garden.herb_biomass_g) || 0);
+      const seasonal = [0.85, 0.35, 1.1, 1.45][Math.max(0, Math.min(3, Number(state.weather.seasonIdx) || 0))];
+      const weather = state.weather.kind === 'snow' ? 0.45 : state.weather.kind === 'mist' ? 1.08 : 1;
+      const growth = Math.max(0, Number(garden.baseGrowthPerTick) || 4.6) * seasonal * weather;
+      garden.herb_biomass_g = Math.min(capacity, current + growth);
+    }
+
+    function ageCheeseBatches(state) {
+      state.batches.forEach((batch) => {
+        if (batch.status !== 'active' || !['cheese_vault', 'communal_bowl'].includes(batch.location)) return;
+        const grams = Math.max(0, Number(batch.grams) || 0);
+        const maxAge = Math.max(1, Number(batch.maxAgeTicks) || (batch.location === 'communal_bowl' ? 144 * 10 : 144 * 24));
+        if (grams <= 0 || batchAgeTicks(state, batch) < maxAge) return;
+        const from = batch.location;
+        batch.location = 'compost';
+        batch.status = 'spoiled';
+        if (from === 'cheese_vault') state.recordedVaultGrams = Math.max(0, (Number(state.recordedVaultGrams) || 0) - grams);
+        state.accounts.spoiled_cheese_g = (Number(state.accounts.spoiled_cheese_g) || 0) + grams;
+        const compostGrams = Math.floor(grams * 0.25);
+        state.accounts.compost_g = (Number(state.accounts.compost_g) || 0) + compostGrams;
+        const ev = commitEvent(state, 'cheese_spoiled', ['household'], from === 'communal_bowl' ? 'kitchen' : 'treasury', {
+          batchId: batch.id, variety: batch.variety, grams, ageTicks: batchAgeTicks(state, batch), compostGrams
+        });
+        recordLedger(state, ev.id, 'cheese_g', grams, from + ':' + batch.id, 'compost', 'household', batch.id);
+      });
+    }
+
     // =========================================================================
     // 5. SIMULATION TICK STEPPING
     // =========================================================================
@@ -2140,6 +2215,9 @@
         }
       }
 
+      ageCheeseBatches(state);
+      growHerbGarden(state);
+
       // 3. Update agent needs, complete ongoing travel/actions, choose next actions
       const agentIds = Object.keys(state.agents);
       agentIds.forEach((id) => {
@@ -2193,8 +2271,7 @@
         chooseAgentAction(state, ag, hour);
       });
 
-      // Refill the communal bowl from the household reserve after residents have eaten.
-      refillCommunalBowl(state);
+      // Residents refill the bowl only when someone volunteers for the open kitchen task.
 
       // 4. Process custom emergence & day boundary newspaper
       if (curDay > prevDay) {
@@ -2215,6 +2292,45 @@
       ag.travelTicksLeft = cost;
       ag.action = 'travel';
       return true;
+    }
+
+    function startHouseholdChore(state, ag, kind) {
+      const room = kind === 'garden' ? 'pasture' : 'kitchen';
+      ag.householdChore = kind;
+      if (ag.room !== room) {
+        moveAgentTo(state, ag, room);
+        return true;
+      }
+      ag.action = kind === 'garden' ? 'tend_garden' : 'restock_bowl';
+      ag.actionTicksLeft = kind === 'garden' ? 3 : 2;
+      return true;
+    }
+
+    function tryVolunteerHouseholdChore(state, ag) {
+      if (ag.needs.hunger > 70 || ag.needs.rest < 32 || ag.householdChore) return false;
+      const agents = Object.values(state.agents);
+      const gardenBusy = agents.some((other) => other.householdChore === 'garden');
+      const bowlBusy = agents.some((other) => other.householdChore === 'bowl');
+      const gardenReady = Math.max(0, Number(state.garden && state.garden.herb_biomass_g) || 0);
+      const pantry = Math.max(0, Number(state.accounts.herbs_g) || 0);
+
+      if (!gardenBusy && pantry < 220 && gardenReady >= 70) {
+        const willingness = {
+          vesti: 0.62, vix: 0.18, anima: 0.12, bubbles: 0.08, palim: 0.06,
+          quokkastar: 0.05, wicht: 0.07, frog: 0.04, viv: 0.03, fels: 0.03
+        }[ag.id] || 0.02;
+        if (nextRng(state.rng, 'choices') < willingness) return startHouseholdChore(state, ag, 'garden');
+      }
+
+      const bowlStock = state.batches
+        .filter((batch) => batch.location === 'communal_bowl' && batch.status === 'active')
+        .reduce((sum, batch) => sum + Math.max(0, Number(batch.grams) || 0), 0);
+      if (!bowlBusy && bowlStock < 60 && ripeVaultCheeseGrams(state) > 0) {
+        let willingness = ({ fels: 0.62, anima: 0.28, vix: 0.16, bubbles: 0.08, quokkastar: 0.06 }[ag.id] || 0.025);
+        if (ag.id === 'fels' && state.commissions.some((job) => job.status === 'in_progress')) willingness *= 0.45;
+        if (nextRng(state.rng, 'choices') < willingness) return startHouseholdChore(state, ag, 'bowl');
+      }
+      return false;
     }
 
     function chooseAgentAction(state, ag, hour) {
@@ -2255,6 +2371,10 @@
           return;
         }
       }
+
+      // A claimed chore resumes after urgent food or rest needs are met.
+      if (ag.householdChore) return startHouseholdChore(state, ag, ag.householdChore);
+      if (tryVolunteerHouseholdChore(state, ag)) return;
 
       // Role-specific autonomous routines
       if (ag.id === 'fels') {
@@ -2350,12 +2470,6 @@
         return;
       }
 
-      if (ag.id === 'vesti') {
-        if (ag.room !== 'pasture') { moveAgentTo(state, ag, 'pasture'); return; }
-        ag.action = 'tend_garden';
-        ag.actionTicksLeft = 3;
-        return;
-      }
 
       if (ag.id === 'bubbles') {
         const lostClamp = Object.values(state.objects).find((o) => o.kind === 'clamp' && o.location !== 'workshop' && !o.reservedBy);
@@ -2399,45 +2513,44 @@
       }
     }
 
-    function refillCommunalBowl(state) {
+    function refillCommunalBowl(state, actorId = 'fels') {
       const target = Math.max(0, Number(state.params.bowlTargetGrams) || 120);
       if (target <= 0) return 0;
       const bowlStock = state.batches.filter((b) => b.location === 'communal_bowl').reduce((sum, b) => sum + b.grams, 0);
-      if (bowlStock >= Math.min(30, target)) return 0;
+      if (bowlStock >= Math.min(60, target)) return 0;
 
       let needed = Math.max(0, target - bowlStock);
       const transfers = [];
-      state.batches.filter((b) => b.location === 'cheese_vault' && b.grams > 0).forEach((source) => {
+      state.batches.filter((b) => isCheeseRipe(state, b) && b.grams > 0).sort((a, b) => a.createdTick - b.createdTick).forEach((source) => {
         if (needed <= 0) return;
         const moved = Math.min(needed, source.grams);
         if (moved <= 0) return;
         source.grams -= moved;
         state.recordedVaultGrams -= moved;
-        let bowl = state.batches.find((b) => b.location === 'communal_bowl' && b.variety === source.variety);
-        if (!bowl) {
-          state.counters.batch += 1;
-          bowl = {
-            id: `B-${String(state.counters.batch).padStart(3, '0')}`,
-            variety: source.variety,
-            grams: 0,
-            location: 'communal_bowl',
-            custodian: 'kitchen',
-            quality: source.quality,
-            createdTick: state.tick,
-            maxAgeTicks: 144 * 10,
-            status: 'active'
-          };
-          state.batches.push(bowl);
-        }
-        bowl.grams += moved;
+        // Keep each refill as its own dated bowl batch so fresh cheese does not
+        // silently extend the shelf life of an older portion already in the bowl.
+        state.counters.batch += 1;
+        const bowl = {
+          id: `B-${String(state.counters.batch).padStart(3, '0')}`,
+          variety: source.variety,
+          grams: moved,
+          location: 'communal_bowl',
+          custodian: 'kitchen',
+          quality: source.quality,
+          createdTick: state.tick,
+          ripensAtTick: state.tick,
+          maxAgeTicks: 144 * 10,
+          status: 'active'
+        };
+        state.batches.push(bowl);
         transfers.push({ sourceId: source.id, bowlId: bowl.id, variety: source.variety, grams: moved });
         needed -= moved;
       });
 
       const movedGrams = transfers.reduce((sum, item) => sum + item.grams, 0);
       if (movedGrams > 0) {
-        const ev = commitEvent(state, 'cheese_bowl_refilled', ['fels'], 'kitchen', { grams: movedGrams, transfers });
-        transfers.forEach((item) => recordLedger(state, ev.id, 'cheese_g', item.grams, `cheese_vault:${item.sourceId}`, `communal_bowl:${item.bowlId}`, 'fels', item.sourceId));
+        const ev = commitEvent(state, 'cheese_bowl_refilled', [actorId], 'kitchen', { grams: movedGrams, transfers });
+        transfers.forEach((item) => recordLedger(state, ev.id, 'cheese_g', item.grams, `cheese_vault:${item.sourceId}`, `communal_bowl:${item.bowlId}`, actorId, item.sourceId));
       }
       return movedGrams;
     }
@@ -2516,12 +2629,16 @@
         const ev = commitEvent(state, 'herbs_eaten', [ag.id], 'kitchen', { grams: 20 });
         recordLedger(state, ev.id, 'herbs_g', 20, 'pantry', `consumed:${ag.id}`, ag.id, 'HERB-RATION');
       } else if (ag.action === 'tend_garden') {
-        const harvested = Math.min(6, Math.max(0, 300 - state.accounts.herbs_g));
+        const garden = state.garden || (state.garden = { herb_biomass_g: 0, capacity_g: 900, baseGrowthPerTick: 4.6 });
+        const harvested = Math.min(70, Math.max(0, 600 - state.accounts.herbs_g), Math.max(0, Number(garden.herb_biomass_g) || 0));
+        garden.herb_biomass_g = Math.max(0, (Number(garden.herb_biomass_g) || 0) - harvested);
         state.accounts.herbs_g += harvested;
         if (harvested > 0) {
-          const ev = commitEvent(state, 'herbs_harvested', [ag.id], 'pasture', { grams: harvested, totalGrams: state.accounts.herbs_g });
+          const ev = commitEvent(state, 'herbs_harvested', [ag.id], 'pasture', { grams: harvested, totalGrams: state.accounts.herbs_g, gardenRemainingGrams: Math.floor(garden.herb_biomass_g) });
           recordLedger(state, ev.id, 'herbs_g', harvested, 'garden', 'pantry', ag.id, 'HERB-GARDEN');
         }
+      } else if (ag.action === 'restock_bowl') {
+        refillCommunalBowl(state, ag.id);
       } else if (ag.action === 'brew_coffee' && state.accounts.coffee_g >= 12 && state.accounts.water_ml >= 200) {
         state.accounts.coffee_g -= 12;
         state.accounts.water_ml -= 200;
@@ -2548,6 +2665,7 @@
       } else if (ag.action === 'sweep_moon') {
         commitEvent(state, 'moon_dust_swept', [ag.id], 'archive', { broom: 'moon_broom' });
       }
+      if (ag.action === 'tend_garden' || ag.action === 'restock_bowl') ag.householdChore = null;
       ag.action = 'idle';
     }
 
@@ -3364,12 +3482,73 @@
       }
     }
 
+    function renderChoreBoard() {
+      const host = document.getElementById('household-chore-board');
+      if (!host) return;
+      const de = locale === 'de';
+      const garden = simState.garden || {};
+      const pantry = Math.max(0, Number(simState.accounts.herbs_g) || 0);
+      const gardenReady = Math.max(0, Number(garden.herb_biomass_g) || 0);
+      const agents = Object.values(simState.agents || {});
+      const activeGarden = agents.find((agent) => agent.householdChore === 'garden');
+      const activeBowl = agents.find((agent) => agent.householdChore === 'bowl');
+      const bowl = simState.batches.filter((batch) => batch.location === 'communal_bowl' && batch.status === 'active')
+        .reduce((sum, batch) => sum + Math.max(0, Number(batch.grams) || 0), 0);
+      const ripe = ripeVaultCheeseGrams(simState);
+      const vault = simState.batches.filter((batch) => batch.location === 'cheese_vault' && batch.status === 'active' && batch.grams > 0);
+      const aging = vault.filter((batch) => !isCheeseRipe(simState, batch)).length;
+      const readyBatches = vault.filter((batch) => isCheeseRipe(simState, batch)).length;
+      const nameOf = (id) => (simState.agents[id] && simState.agents[id].name) || id;
+      const gardenStatus = activeGarden
+        ? (de ? 'Freiwillig übernommen · ' + activeGarden.name : 'Volunteered · ' + activeGarden.name)
+        : (pantry < 220 && gardenReady >= 70
+          ? (de ? 'Offen' : 'Open')
+          : (pantry < 220 ? (de ? 'Wächst nach' : 'Regrowing') : (de ? 'Versorgt' : 'Stocked')));
+      const bowlStatus = activeBowl
+        ? (de ? 'Freiwillig übernommen · ' + activeBowl.name : 'Volunteered · ' + activeBowl.name)
+        : (bowl < 60 && ripe > 0
+          ? (de ? 'Offen' : 'Open')
+          : (bowl < 60 ? (de ? 'Käse reift' : 'Cheese aging') : (de ? 'Versorgt' : 'Stocked')));
+      const gardenDetail = (de ? 'Vorratsschrank: ' : 'Pantry: ') + pantry + ' g · ' +
+        (de ? 'erntereif im Garten: ' : 'ready in garden: ') + Math.floor(gardenReady) + ' g';
+      const bowlDetail = (de ? 'Gemeinschaftsschale: ' : 'Shared bowl: ') + Math.floor(bowl) + ' g · ' +
+        (de ? 'reifer Käse im Keller: ' : 'ripe cellar cheese: ') + Math.floor(ripe) + ' g';
+      const rack = de
+        ? readyBatches + ' reif · ' + aging + ' in Reifung'
+        : readyBatches + ' ready · ' + aging + ' aging';
+      const gardenCard = '<article class="chore-item"><strong>' + (de ? 'Kräutergarten' : 'Herb garden') +
+        '</strong><p>' + gardenDetail + '</p><span class="badge chore-state">' + gardenStatus + '</span>' +
+        '<span class="chore-meta">' + (de ? 'Nur bei Bedarf; jede helfende Pfote entscheidet selbst.' : 'Only when needed; each helpful paw chooses freely.') + '</span></article>';
+      const bowlCard = '<article class="chore-item"><strong>' + (de ? 'Käseschale auffüllen' : 'Restock the cheese bowl') +
+        '</strong><p>' + bowlDetail + '</p><span class="badge chore-state">' + bowlStatus + '</span>' +
+        '<span class="chore-meta">' + (de ? 'Es wird nur reifer Kellerkäse verwendet.' : 'Only ripened cellar cheese is moved to the bowl.') + '</span></article>';
+      const rackCard = '<article class="chore-item"><strong>' + (de ? 'Käsekeller & Reifegestell' : 'Cheese cellar & aging rack') +
+        '</strong><p>' + rack + ' · ' + (de ? 'Schimmel wird protokolliert und teilweise kompostiert.' : 'Spoilage is logged and partly returned as compost.') + '</p>' +
+        '<span class="badge chore-state">' + (de ? 'Reifung läuft natürlich' : 'Aging runs naturally') + '</span></article>';
+      const recent = (simState.events || []).filter((event) => ['herbs_harvested', 'cheese_bowl_refilled', 'cheese_spoiled'].includes(event.kind)).slice(-3).reverse();
+      const history = recent.length ? '<div class="chore-history"><strong>' + (de ? 'Zuletzt:' : 'Recent:') + '</strong> ' +
+        recent.map((event) => {
+          const actor = event.actors && event.actors.length ? nameOf(event.actors[0]) : (de ? 'Haushalt' : 'Household');
+          if (event.kind === 'herbs_harvested') return actor + ' ' + (de ? 'erntete ' : 'harvested ') + event.payload.grams + ' g';
+          if (event.kind === 'cheese_bowl_refilled') return actor + ' ' + (de ? 'füllte die Schale mit ' : 'restocked the bowl with ') + event.payload.grams + ' g';
+          return (de ? 'Käse verdorben: ' : 'Cheese spoiled: ') + event.payload.grams + ' g';
+        }).join(' · ') + '</div>' : '';
+      const kicker = document.getElementById('chore-kicker');
+      const title = document.getElementById('chore-title');
+      const summary = document.getElementById('cheese-rack-summary');
+      if (kicker) kicker.textContent = de ? 'HAUSHALTSPFLEGE' : 'HOUSEHOLD CARE';
+      if (title) title.textContent = de ? 'Freiwillige Aufgaben' : 'Voluntary task board';
+      if (summary) summary.textContent = (de ? 'Käsegestell: ' : 'Cheese rack: ') + rack;
+      host.innerHTML = gardenCard + bowlCard + rackCard + history;
+    }
+
     function renderCurrentView() {
       if (currentView === 'home') {
         renderSceneSVG();
         renderHomeRoster();
         renderDrawer();
         renderEconomy();
+        renderChoreBoard();
       } else if (currentView === 'desk') renderDesk();
       else if (currentView === 'gazette') renderGazette();
       else if (currentView === 'archive') renderArchive();
@@ -3461,7 +3640,8 @@
         switch (ev.kind) {
           case 'house_wake': return `${d}: Langhaus erwacht (Seed ${p.seed}).`;
           case 'cheese_taken_permitted': return `${d}: ${ev.actors[0]} nahm ${p.grams}g ${p.variety} (erlaubt).`;
-          case 'cheese_bowl_refilled': return `${d}: Fels füllte die Käseschale mit ${p.grams}g aus dem Tresor auf.`;
+          case 'cheese_bowl_refilled': return `${d}: ${ev.actors[0]} füllte die Käseschale mit ${p.grams}g aus dem Tresor auf.`;
+          case 'cheese_spoiled': return `${d}: ${p.grams}g ${p.variety} verdarben und wurden kompostiert.`;
           case 'herbs_harvested': return `${d}: ${ev.actors[0]} erntete ${p.grams}g Gartenkräuter.`;
           case 'herbs_eaten': return `${d}: ${ev.actors[0]} aß eine Kräuterration (${p.grams}g).`;
           case 'cheese_taken_unpermitted': return `${d}: ${ev.actors[0]} entnahm ${p.grams}g im Tresor (${p.detected ? 'gemeldet' : 'unbemerkt'}).`;
@@ -3483,7 +3663,8 @@
         switch (ev.kind) {
           case 'house_wake': return `${d}: Longhouse awake (seed ${p.seed}).`;
           case 'cheese_taken_permitted': return `${d}: ${ev.actors[0]} took ${p.grams}g ${p.variety} (permitted).`;
-          case 'cheese_bowl_refilled': return `${d}: Fels refilled the communal bowl with ${p.grams}g from the reserve.`;
+          case 'cheese_bowl_refilled': return `${d}: ${ev.actors[0]} refilled the communal bowl with ${p.grams}g from the reserve.`;
+          case 'cheese_spoiled': return `${d}: ${p.grams}g of ${p.variety} spoiled and was sent to compost.`;
           case 'herbs_harvested': return `${d}: ${ev.actors[0]} harvested ${p.grams}g of garden herbs.`;
           case 'herbs_eaten': return `${d}: ${ev.actors[0]} ate a ${p.grams}g herb ration.`;
           case 'cheese_taken_unpermitted': return `${d}: ${ev.actors[0]} took ${p.grams}g from vault (${p.detected ? 'reported' : 'unnoticed'}).`;
@@ -4201,12 +4382,26 @@
       if (!state.accounts || typeof state.accounts !== 'object') state.accounts = {};
       if (!Array.isArray(state.reservations)) state.reservations = [];
       if (!Array.isArray(state.shipments)) state.shipments = [];
+      if (!Array.isArray(state.batches)) state.batches = [];
+      if (!state.weather || typeof state.weather !== 'object') state.weather = { seasonIdx: 0, tempC: 4, kind: 'clear' };
       const maxShipmentNumber = state.shipments.reduce((max, shipment) => {
         const match = String(shipment.id || '').match(/^SUP-(\d+)$/);
         return match ? Math.max(max, Number(match[1])) : max;
       }, 0);
       state.counters.shipment = Math.max(Number(state.counters.shipment) || 0, maxShipmentNumber);
       if (typeof state.accounts.purchased_cheese_g !== 'number') state.accounts.purchased_cheese_g = 0;
+      if (typeof state.accounts.herbs_g !== 'number') state.accounts.herbs_g = 0;
+      if (typeof state.accounts.spoiled_cheese_g !== 'number') state.accounts.spoiled_cheese_g = 0;
+      if (typeof state.accounts.compost_g !== 'number') state.accounts.compost_g = 0;
+      if (!state.garden || typeof state.garden !== 'object') state.garden = { herb_biomass_g: 540, capacity_g: 900, baseGrowthPerTick: 4.6 };
+      if (!Number.isFinite(Number(state.garden.herb_biomass_g))) state.garden.herb_biomass_g = 540;
+      if (!Number.isFinite(Number(state.garden.capacity_g))) state.garden.capacity_g = 900;
+      if (!Number.isFinite(Number(state.garden.baseGrowthPerTick))) state.garden.baseGrowthPerTick = 4.6;
+      Object.values(state.agents || {}).forEach((agent) => { if (!Object.prototype.hasOwnProperty.call(agent, 'householdChore')) agent.householdChore = null; });
+      state.batches.forEach((batch) => {
+        if (!Number.isFinite(Number(batch.ripensAtTick))) batch.ripensAtTick = batch.location === 'communal_bowl' ? (Number(batch.createdTick) || 0) : (Number(batch.createdTick) || 0) + 144;
+        if (!Number.isFinite(Number(batch.maxAgeTicks))) batch.maxAgeTicks = batch.location === 'communal_bowl' ? 144 * 10 : 144 * 24;
+      });
       (state.commissions || []).filter((job) => job.status === 'in_progress' && job.materialsReserved && !getActiveReservation(state, job.id)).forEach((job) => {
         if (Object.entries(SHIELD_MATERIALS).every(([key, qty]) => getAvailableStock(state, key) >= qty)) {
           state.reservations.push({ id: `RES-${job.id}`, kind: 'shield_materials', jobId: job.id, materials: { ...SHIELD_MATERIALS }, status: 'active', createdTick: state.tick || 0 });
