@@ -1310,7 +1310,9 @@
           social_coffee: `Gemeinsame Tasse auf Sofa`,
           sweep_moon: `Mondstaub fegen`,
           tend_garden: `Kräuter ernten`,
-          restock_bowl: `Käseschale auffüllen`
+          restock_bowl: `Käseschale auffüllen`,
+          make_cheese: `Käse aus Kuhmilch ansetzen`,
+          file_supply_request: `Materialbestellung bei Frosch beantragen`
         },
         status: {
           received: `Eingegangen`,
@@ -1443,7 +1445,9 @@
           social_coffee: `Shared cup on sofa`,
           sweep_moon: `Sweeping moon dust`,
           tend_garden: `Harvesting garden herbs`,
-          restock_bowl: `Restocking the cheese bowl`
+          restock_bowl: `Restocking the cheese bowl`,
+          make_cheese: `Making farmstead cheese`,
+          file_supply_request: `Requesting supplies from Frog`
         },
         status: {
           received: `Received`,
@@ -1676,6 +1680,7 @@
           actionTicksLeft: 0,
           needs: { hunger: 25, rest: 85, warmth: 80, patience: 85 },
           householdChore: null,
+          pendingSupplySku: null,
           beliefs: { clamp_1: 'workshop', clamp_2: 'workshop' },
           timeBudget: { rest: 0, craft: 0, admin: 0, social: 0, transit: 0, wait: 0, other: 0 }
         };
@@ -1913,29 +1918,40 @@
       }
     }
 
+    function queueSupplyShipment(state, sku, actorId = 'fels', approvedBy = null) {
+      const item = SUPPLY_CATALOG[sku];
+      const balance = Math.max(0, Number(state.accounts.household_centimes) || 0);
+      if (!item || balance < item.priceCentimes) return null;
+      state.accounts.household_centimes = balance - item.priceCentimes;
+      state.accounts.external_centimes = (Number(state.accounts.external_centimes) || 0) + item.priceCentimes;
+      state.counters.shipment = (Number(state.counters.shipment) || 0) + 1;
+      const shipment = {
+        id: `SUP-${String(state.counters.shipment).padStart(3, '0')}`,
+        sku,
+        amount: item.amount,
+        priceCentimes: item.priceCentimes,
+        createdTick: state.tick,
+        arrivalTick: state.tick + item.delayTicks,
+        status: 'in_transit',
+        requestedBy: actorId,
+        approvedBy: approvedBy || null
+      };
+      state.shipments.push(shipment);
+      const actors = approvedBy ? [approvedBy, actorId] : [actorId];
+      const ev = commitEvent(state, 'supply_ordered', actors, 'treasury', {
+        shipmentId: shipment.id, sku, amount: item.amount, priceCentimes: item.priceCentimes, approvedBy: approvedBy || null
+      });
+      recordLedger(state, ev.id, 'centimes', item.priceCentimes, 'household', 'external_supplier', actorId, shipment.id);
+      return shipment;
+    }
+
     function placeSupplyOrder(sku) {
       const item = SUPPLY_CATALOG[sku];
       const feedback = document.getElementById('economy-feedback');
       const fail = (message) => { if (feedback) feedback.textContent = message; };
       if (!item) return fail(locale === 'de' ? 'Unbekannter Artikel.' : 'Unknown supply item.');
-      if (simState.accounts.household_centimes < item.priceCentimes) {
-        return fail(locale === 'de' ? 'Nicht genug Geld in der Haushaltskasse.' : 'The household treasury cannot cover that order.');
-      }
-      simState.accounts.household_centimes -= item.priceCentimes;
-      simState.accounts.external_centimes = (Number(simState.accounts.external_centimes) || 0) + item.priceCentimes;
-      simState.counters.shipment = (Number(simState.counters.shipment) || 0) + 1;
-      const shipment = {
-        id: `SUP-${String(simState.counters.shipment).padStart(3, '0')}`,
-        sku,
-        amount: item.amount,
-        priceCentimes: item.priceCentimes,
-        createdTick: simState.tick,
-        arrivalTick: simState.tick + item.delayTicks,
-        status: 'in_transit'
-      };
-      simState.shipments.push(shipment);
-      const ev = commitEvent(simState, 'supply_ordered', ['fels'], 'treasury', { shipmentId: shipment.id, sku, amount: item.amount, priceCentimes: item.priceCentimes });
-      recordLedger(simState, ev.id, 'centimes', item.priceCentimes, 'household', 'external_supplier', 'fels', shipment.id);
+      const shipment = queueSupplyShipment(simState, sku, 'fels');
+      if (!shipment) return fail(locale === 'de' ? 'Nicht genug Geld in der Haushaltskasse.' : 'The household treasury cannot cover that order.');
       if (feedback) feedback.textContent = locale === 'de'
         ? `${shipment.id} bestellt; Ankunft in ${item.delayTicks} Ticks.`
         : `${shipment.id} ordered; arriving in ${item.delayTicks} ticks.`;
@@ -2294,6 +2310,95 @@
       return true;
     }
 
+    function autonomousSupplyNeed(state) {
+      const openSupplyCase = state.cases.some((c) => c.formId === 'S-001-SUPPLY' && ['received', 'queued', 'reviewing', 'blocked'].includes(c.status));
+      if (openSupplyCase) return null;
+      const incoming = new Set(state.shipments.filter((shipment) => shipment.status === 'in_transit').map((shipment) => shipment.sku));
+      const candidates = [
+        { sku: 'rawhide', threshold: 2 },
+        { sku: 'timber', threshold: 4 },
+        { sku: 'fittings', threshold: 2 },
+        { sku: 'coffee_g', threshold: 120 },
+        { sku: 'water_ml', threshold: 2400 }
+      ];
+      const candidate = candidates.find(({ sku, threshold }) => {
+        const item = SUPPLY_CATALOG[sku];
+        return item && !incoming.has(sku) && (Number(state.accounts[item.stockKey]) || 0) <= threshold;
+      });
+      if (!candidate) return null;
+      const item = SUPPLY_CATALOG[candidate.sku];
+      if (Math.max(0, Number(state.accounts.household_centimes) || 0) < item.priceCentimes) return null;
+      return candidate.sku;
+    }
+
+    function cheeseVatCapacityAvailable(state) {
+      const activeVault = state.batches.filter((batch) => batch.location === 'cheese_vault' && batch.status === 'active' && batch.grams > 0);
+      const householdCheeseGrams = state.batches
+        .filter((batch) => ['cheese_vault', 'communal_bowl'].includes(batch.location) && batch.status === 'active')
+        .reduce((sum, batch) => sum + Math.max(0, Number(batch.grams) || 0), 0);
+      const agingBatches = activeVault.filter((batch) => !isCheeseRipe(state, batch)).length;
+      return householdCheeseGrams < 1200 && agingBatches < 4;
+    }
+
+    function makeFarmsteadCheese(state, actorId = 'fels') {
+      const milkMl = 3000;
+      const cheeseGrams = 300;
+      if ((Number(state.accounts.milk_ml) || 0) < milkMl || !cheeseVatCapacityAvailable(state)) return false;
+      state.accounts.milk_ml -= milkMl;
+      state.counters.batch += 1;
+      const batch = {
+        id: `B-${String(state.counters.batch).padStart(3, '0')}`,
+        variety: 'Longhouse Farmstead Cheese',
+        grams: cheeseGrams,
+        location: 'cheese_vault',
+        custodian: actorId,
+        quality: 0.9,
+        createdTick: state.tick,
+        ripensAtTick: state.tick + 144 * 3,
+        maxAgeTicks: 144 * 24,
+        status: 'active',
+        source: 'cow_milk'
+      };
+      state.batches.push(batch);
+      state.recordedVaultGrams = (Number(state.recordedVaultGrams) || 0) + cheeseGrams;
+      const ev = commitEvent(state, 'cheese_made', ['cow', actorId], 'treasury', {
+        batchId: batch.id, variety: batch.variety, milkMl, cheeseGrams, ripensAtTick: batch.ripensAtTick
+      });
+      recordLedger(state, ev.id, 'milk_ml', milkMl, 'household:dairy', `cheese_vat:${batch.id}`, actorId, batch.id);
+      recordLedger(state, ev.id, 'cheese_g', cheeseGrams, `cheese_vat:${batch.id}`, `cheese_vault:${batch.id}`, actorId, batch.id);
+      return true;
+    }
+
+    function submitFelsSupplyRequest(state, sku) {
+      if (!sku || autonomousSupplyNeed(state) !== sku) return null;
+      const item = SUPPLY_CATALOG[sku];
+      return createCase(state, 'S-001-SUPPLY', 'fels', {
+        requestedSku: sku,
+        reason: `Supply request: ${item.labelEn} (+${item.amount} ${item.unitEn})`
+      });
+    }
+
+    function approveSupplyCase(state, c) {
+      const item = SUPPLY_CATALOG[c.requestedSku];
+      const shipment = item ? queueSupplyShipment(state, c.requestedSku, c.actorId || 'fels', 'frog') : null;
+      if (!shipment) {
+        c.status = 'denied';
+        c.decision = 'DENY';
+        c.note = item
+          ? 'Frog declined the request because the household treasury cannot cover it.'
+          : 'Frog declined the request because the supply item is unknown.';
+        commitEvent(state, 'case_decided', ['frog', c.actorId], 'office', { caseId: c.id, decision: 'DENY', sku: c.requestedSku || null });
+        return false;
+      }
+      c.status = 'approved';
+      c.decision = 'APPROVED';
+      c.shipmentId = shipment.id;
+      commitEvent(state, 'case_decided', ['frog', c.actorId], 'office', {
+        caseId: c.id, decision: 'APPROVED', sku: c.requestedSku, shipmentId: shipment.id
+      });
+      return true;
+    }
+
     function startHouseholdChore(state, ag, kind) {
       const room = kind === 'garden' ? 'pasture' : 'kitchen';
       ag.householdChore = kind;
@@ -2379,6 +2484,20 @@
       // Role-specific autonomous routines
       if (ag.id === 'fels') {
         const activeJob = state.commissions.find((c) => c.status === 'in_progress');
+        const supplySku = autonomousSupplyNeed(state);
+        if (supplySku && r < 0.18) {
+          if (ag.room !== 'workshop') { moveAgentTo(state, ag, 'workshop'); return; }
+          ag.pendingSupplySku = supplySku;
+          ag.action = 'file_supply_request';
+          ag.actionTicksLeft = 1;
+          return;
+        }
+        if ((Number(state.accounts.milk_ml) || 0) >= 3000 && cheeseVatCapacityAvailable(state) && r < 0.36) {
+          if (ag.room !== 'treasury') { moveAgentTo(state, ag, 'treasury'); return; }
+          ag.action = 'make_cheese';
+          ag.actionTicksLeft = 3;
+          return;
+        }
         if (activeJob && r < 0.65) {
           const clamp = state.objects[activeJob.clampId];
           if (clamp && clamp.location !== 'workshop' && !clamp.reservedBy) {
@@ -2593,6 +2712,11 @@
         if (nextRng(state.rng, 'world') < 0.25) {
           state.accounts.milk_ml += 250;
           state.accounts.compost_g += 40;
+          const ev = commitEvent(state, 'milk_collected', ['cow'], 'pasture', {
+            milkMl: 250, totalMilkMl: state.accounts.milk_ml, compostGrams: 40
+          });
+          recordLedger(state, ev.id, 'milk_ml', 250, 'pasture', 'household:dairy', 'cow', `MILK-T${state.tick}`);
+          recordLedger(state, ev.id, 'compost_g', 40, 'pasture', 'compost', 'cow', `GRAZE-T${state.tick}`);
         }
       }
       if (ag.action === 'craft') {
@@ -2639,6 +2763,12 @@
         }
       } else if (ag.action === 'restock_bowl') {
         refillCommunalBowl(state, ag.id);
+      } else if (ag.action === 'make_cheese') {
+        makeFarmsteadCheese(state, ag.id);
+      } else if (ag.action === 'file_supply_request') {
+        const sku = ag.pendingSupplySku;
+        ag.pendingSupplySku = null;
+        submitFelsSupplyRequest(state, sku);
       } else if (ag.action === 'brew_coffee' && state.accounts.coffee_g >= 12 && state.accounts.water_ml >= 200) {
         state.accounts.coffee_g -= 12;
         state.accounts.water_ml -= 200;
@@ -2701,6 +2831,7 @@
         id: `CASE-${String(state.counters.case).padStart(3, '0')}`,
         formId,
         actorId,
+        requestedSku: opts.requestedSku || null,
         variety: opts.variety || 'Schangnauer Rahmkäse',
         requestedGrams: opts.requestedGrams || 30,
         reason: opts.reason || formId,
@@ -2709,7 +2840,7 @@
         status: 'queued',
         serviceTicksDone: 0,
         serviceTicksNeeded: state.params.frogServiceTicks,
-        evidenceIds: formId === 'M-404' ? [] : ['doc_d12'],
+        evidenceIds: ['M-404', 'S-001-SUPPLY'].includes(formId) ? [] : ['doc_d12'],
         blockedReason: null,
         citedRules: [],
         decision: null,
@@ -2718,7 +2849,7 @@
         note: ''
       };
       state.cases.push(c);
-      commitEvent(state, 'case_submitted', [actorId], 'office', { caseId: c.id, formId });
+      commitEvent(state, 'case_submitted', [actorId], 'office', { caseId: c.id, formId, sku: c.requestedSku || null });
       return c;
     }
 
@@ -2770,6 +2901,8 @@
           return;
         }
         issuePermitForCase(state, c);
+      } else if (c.formId === 'S-001-SUPPLY') {
+        approveSupplyCase(state, c);
       } else {
         c.status = 'approved';
         c.decision = 'APPROVED';
@@ -3495,6 +3628,7 @@
       const bowl = simState.batches.filter((batch) => batch.location === 'communal_bowl' && batch.status === 'active')
         .reduce((sum, batch) => sum + Math.max(0, Number(batch.grams) || 0), 0);
       const ripe = ripeVaultCheeseGrams(simState);
+      const milk = Math.max(0, Number(simState.accounts.milk_ml) || 0);
       const vault = simState.batches.filter((batch) => batch.location === 'cheese_vault' && batch.status === 'active' && batch.grams > 0);
       const aging = vault.filter((batch) => !isCheeseRipe(simState, batch)).length;
       const readyBatches = vault.filter((batch) => isCheeseRipe(simState, batch)).length;
@@ -3522,15 +3656,23 @@
       const bowlCard = '<article class="chore-item"><strong>' + (de ? 'Käseschale auffüllen' : 'Restock the cheese bowl') +
         '</strong><p>' + bowlDetail + '</p><span class="badge chore-state">' + bowlStatus + '</span>' +
         '<span class="chore-meta">' + (de ? 'Es wird nur reifer Kellerkäse verwendet.' : 'Only ripened cellar cheese is moved to the bowl.') + '</span></article>';
+      const dairyStatus = milk >= 3000 && cheeseVatCapacityAvailable(simState)
+        ? (de ? 'Bereit für einen Käseansatz' : 'Enough milk for a cheese batch')
+        : milk >= 3000
+          ? (de ? 'Käsekeller ausreichend gefüllt' : 'Cellar stock is sufficient')
+          : (de ? 'Milch sammelt sich für den Käseansatz' : 'Milk is accumulating for the next cheese batch');
       const rackCard = '<article class="chore-item"><strong>' + (de ? 'Käsekeller & Reifegestell' : 'Cheese cellar & aging rack') +
-        '</strong><p>' + rack + ' · ' + (de ? 'Schimmel wird protokolliert und teilweise kompostiert.' : 'Spoilage is logged and partly returned as compost.') + '</p>' +
-        '<span class="badge chore-state">' + (de ? 'Reifung läuft natürlich' : 'Aging runs naturally') + '</span></article>';
-      const recent = (simState.events || []).filter((event) => ['herbs_harvested', 'cheese_bowl_refilled', 'cheese_spoiled'].includes(event.kind)).slice(-3).reverse();
+        '</strong><p>' + rack + ' · ' + (de ? 'Milchreserve: ' : 'Milk reserve: ') + Math.floor(milk) + ' / 3000 ml' +
+        ' · ' + (de ? 'Schimmel wird protokolliert und teilweise kompostiert.' : 'Spoilage is logged and partly returned as compost.') + '</p>' +
+        '<span class="badge chore-state">' + dairyStatus + '</span></article>';
+      const recent = (simState.events || []).filter((event) => ['herbs_harvested', 'cheese_bowl_refilled', 'cheese_spoiled', 'milk_collected', 'cheese_made'].includes(event.kind)).slice(-3).reverse();
       const history = recent.length ? '<div class="chore-history"><strong>' + (de ? 'Zuletzt:' : 'Recent:') + '</strong> ' +
         recent.map((event) => {
           const actor = event.actors && event.actors.length ? nameOf(event.actors[0]) : (de ? 'Haushalt' : 'Household');
           if (event.kind === 'herbs_harvested') return actor + ' ' + (de ? 'erntete ' : 'harvested ') + event.payload.grams + ' g';
           if (event.kind === 'cheese_bowl_refilled') return actor + ' ' + (de ? 'füllte die Schale mit ' : 'restocked the bowl with ') + event.payload.grams + ' g';
+          if (event.kind === 'milk_collected') return actor + ' ' + (de ? 'gab ' : 'produced ') + event.payload.milkMl + ' ml Milch';
+          if (event.kind === 'cheese_made') return nameOf(event.actors && event.actors[1]) + ' ' + (de ? 'setzte ' : 'made ') + event.payload.cheeseGrams + ' g Käse an';
           return (de ? 'Käse verdorben: ' : 'Cheese spoiled: ') + event.payload.grams + ' g';
         }).join(' · ') + '</div>' : '';
       const kicker = document.getElementById('chore-kicker');
@@ -3590,14 +3732,20 @@
       const arrivals = document.getElementById('supply-shipments');
       if (arrivals) {
         const pending = simState.shipments.filter((shipment) => shipment.status === 'in_transit');
+        const requests = simState.cases.filter((c) => c.formId === 'S-001-SUPPLY' && ['received', 'queued', 'reviewing', 'blocked'].includes(c.status));
         const recent = simState.shipments.filter((shipment) => shipment.status === 'delivered').slice(-4).reverse();
         const orderLabel = (shipment) => {
           const item = SUPPLY_CATALOG[shipment.sku];
           return item ? `${locale === 'de' ? item.labelDe : item.labelEn} · ${shipment.amount} ${locale === 'de' ? item.unitDe : item.unitEn}` : shipment.sku;
         };
+        const requestMarkup = requests.map((c) => {
+          const item = SUPPLY_CATALOG[c.requestedSku];
+          const requested = item ? (locale === 'de' ? item.labelDe : item.labelEn) + ' · +' + item.amount + ' ' + (locale === 'de' ? item.unitDe : item.unitEn) : c.requestedSku;
+          return '<div class="event-item"><strong>' + c.id + '</strong> · ' + (locale === 'de' ? 'Froschs Freigabe ausstehend' : 'Awaiting Frog approval') + '<br><small>' + requested + '</small></div>';
+        }).join('');
         const pendingMarkup = pending.map((shipment) => `<div class="event-item"><strong>${shipment.id}</strong> · ${orderLabel(shipment)}<br><small>${locale === 'de' ? 'Ankunft in' : 'Arrives in'} ${Math.max(0, shipment.arrivalTick - simState.tick)} ${locale === 'de' ? 'Ticks' : 'ticks'}</small></div>`).join('');
         const recentMarkup = recent.map((shipment) => `<div class="event-item"><strong>${shipment.id}</strong> · ${orderLabel(shipment)}<br><small>${locale === 'de' ? 'Eingetroffen bei Tick' : 'Delivered at tick'} ${shipment.deliveredTick}</small></div>`).join('');
-        arrivals.innerHTML = pendingMarkup + recentMarkup || `<p>${locale === 'de' ? 'Keine Lieferungen unterwegs.' : 'No shipments in transit.'}</p>`;
+        arrivals.innerHTML = requestMarkup + pendingMarkup + recentMarkup || `<p>${locale === 'de' ? 'Keine Lieferungen unterwegs.' : 'No shipments in transit.'}</p>`;
       }
     }
 
@@ -3646,7 +3794,7 @@
           case 'herbs_eaten': return `${d}: ${ev.actors[0]} aß eine Kräuterration (${p.grams}g).`;
           case 'cheese_taken_unpermitted': return `${d}: ${ev.actors[0]} entnahm ${p.grams}g im Tresor (${p.detected ? 'gemeldet' : 'unbemerkt'}).`;
           case 'viv_occupied_doc': return `${d}: Viv schlummert auf Dokument D-12.`;
-          case 'case_submitted': return `${d}: ${ev.actors[0]} reichte ${p.formId} ein (${p.caseId}).`;
+          case 'case_submitted': return p.formId === 'S-001-SUPPLY' ? `${d}: Fels beantragte Nachschub (${p.sku}, ${p.caseId}).` : `${d}: ${ev.actors[0]} reichte ${p.formId} ein (${p.caseId}).`;
           case 'case_decided': return `${d}: ${p.caseId} entschieden: ${p.decision}.`;
           case 'permit_issued': return `${d}: Genehmigung ${p.permitId} (${p.grams}g) erteilt.`;
           case 'permit_expired': return `${d}: Genehmigung ${p.permitId} abgelaufen.`;
@@ -3655,6 +3803,10 @@
           case 'shield_delivered': return `${d}: Schild ${p.shieldId} an ${p.customer} geliefert.`;
           case 'shared_coffee': return `${d}: Gemeinsame Tasse Kaffee (${ev.actors.join(' & ')}).`;
           case 'coffee_brewed': return `${d}: ${ev.actors[0]} kochte frischen Kaffee.`;
+          case 'milk_collected': return `${d}: Kuh produzierte ${p.milkMl} ml Milch.`;
+          case 'cheese_made': return `${d}: Fels setzte ${p.cheeseGrams}g ${p.variety} aus ${p.milkMl} ml Milch an.`;
+          case 'supply_ordered': return p.approvedBy ? `${d}: Frosch genehmigte ${p.sku}; ${p.amount} Einheiten sind unterwegs (${p.shipmentId}).` : `${d}: ${ev.actors[0]} bestellte ${p.sku} (${p.shipmentId}).`;
+          case 'supply_delivered': return `${d}: Lieferung ${p.shipmentId} (${p.sku}) traf ein.`;
           case 'custom_detected': return `${d}: Neuer Hausbrauch beobachtet (${p.customId}).`;
           case 'moon_dust_swept': return `${d}: ${ev.actors[0]} fegte harmlosen Mondstaub.`;
           default: return `${d}: ${ev.kind} (${ev.actors.join(', ')})`;
@@ -3669,7 +3821,7 @@
           case 'herbs_eaten': return `${d}: ${ev.actors[0]} ate a ${p.grams}g herb ration.`;
           case 'cheese_taken_unpermitted': return `${d}: ${ev.actors[0]} took ${p.grams}g from vault (${p.detected ? 'reported' : 'unnoticed'}).`;
           case 'viv_occupied_doc': return `${d}: Viv settled for a nap on Document D-12.`;
-          case 'case_submitted': return `${d}: ${ev.actors[0]} filed ${p.formId} (${p.caseId}).`;
+          case 'case_submitted': return p.formId === 'S-001-SUPPLY' ? `${d}: Fels requested supplies (${p.sku}, ${p.caseId}).` : `${d}: ${ev.actors[0]} filed ${p.formId} (${p.caseId}).`;
           case 'case_decided': return `${d}: ${p.caseId} decided: ${p.decision}.`;
           case 'permit_issued': return `${d}: Permit ${p.permitId} (${p.grams}g) issued.`;
           case 'permit_expired': return `${d}: Permit ${p.permitId} expired.`;
@@ -3678,6 +3830,10 @@
           case 'shield_delivered': return `${d}: Shield ${p.shieldId} delivered to ${p.customer}.`;
           case 'shared_coffee': return `${d}: Shared cup of coffee (${ev.actors.join(' & ')}).`;
           case 'coffee_brewed': return `${d}: ${ev.actors[0]} brewed fresh coffee.`;
+          case 'milk_collected': return `${d}: Cow produced ${p.milkMl} ml of milk.`;
+          case 'cheese_made': return `${d}: Fels made ${p.cheeseGrams}g ${p.variety} from ${p.milkMl} ml of milk.`;
+          case 'supply_ordered': return p.approvedBy ? `${d}: Frog approved ${p.sku}; ${p.amount} units are on the way (${p.shipmentId}).` : `${d}: ${ev.actors[0]} ordered ${p.sku} (${p.shipmentId}).`;
+          case 'supply_delivered': return `${d}: Shipment ${p.shipmentId} (${p.sku}) arrived.`;
           case 'custom_detected': return `${d}: Emergent custom observed (${p.customId}).`;
           case 'moon_dust_swept': return `${d}: ${ev.actors[0]} swept harmless moon dust.`;
           default: return `${d}: ${ev.kind} (${ev.actors.join(', ')})`;
@@ -3921,10 +4077,14 @@
         const canStamp = playMode !== 'witness' && ['received', 'queued', 'reviewing', 'blocked'].includes(selCase.status);
         const vivAlert = selCase.blockedReason === 'cat_occupied' ? `<div class="inline-notice">${t('blockedByCat')}</div>`
           : selCase.blockedReason === 'circular_dependency' ? `<div class="inline-notice is-err">${t('circularDetected')}</div>` : '';
+        const supplyItem = selCase.formId === 'S-001-SUPPLY' ? SUPPLY_CATALOG[selCase.requestedSku] : null;
+        const requestDetail = supplyItem
+          ? (locale === 'de' ? supplyItem.labelDe : supplyItem.labelEn) + ' · +' + supplyItem.amount + ' ' + (locale === 'de' ? supplyItem.unitDe : supplyItem.unitEn) + ' · CHF ' + (supplyItem.priceCentimes / 100).toFixed(2)
+          : (selCase.requestedGrams || 0) + 'g ' + selCase.variety;
         detEl.innerHTML = `
           <div><strong>${selCase.id}</strong> (${selCase.formId}) · <span class="badge">${I18N[locale].status[selCase.status] || selCase.status}</span></div>
           <div style="font-size:0.875rem; margin-top:6px;">
-            <div><strong>${locale==='de'?'Antrag':'Applicant'}:</strong> ${selCase.actorId} · ${selCase.requestedGrams || 0}g ${selCase.variety}</div>
+            <div><strong>${locale==='de'?'Antrag':'Applicant'}:</strong> ${selCase.actorId} · ${requestDetail}</div>
             <div><strong>${locale==='de'?'Fortschritt':'Service'}:</strong> ${selCase.serviceTicksDone}/${selCase.serviceTicksNeeded} Ticks</div>
             <div><strong>${locale==='de'?'Belege':'Evidence'}:</strong> ${selCase.evidenceIds.join(', ') || '—'}</div>
             ${selCase.note ? `<div><strong>${locale === 'de' ? 'Notiz' : 'Note'}:</strong> ${selCase.note}</div>` : ''}
@@ -3955,11 +4115,15 @@
     function manualStampCase(caseId, action) {
       const c = simState.cases.find((cs) => cs.id === caseId);
       if (!c) return;
+      let decisionLogged = false;
       if (action === 'approve') {
         if (c.formId === 'M-404') {
           c.status = 'referred'; c.decision = 'NO_JURISDICTION';
         } else if (c.formId === 'K-001-ANTRAG') {
           issuePermitForCase(simState, c);
+        } else if (c.formId === 'S-001-SUPPLY') {
+          approveSupplyCase(simState, c);
+          decisionLogged = true;
         } else {
           c.status = 'approved'; c.decision = 'APPROVED';
         }
@@ -3971,7 +4135,7 @@
         c.status = 'reviewing';
         c.note = locale === 'de' ? 'Ersatzbeleg durch Palim bestätigt' : 'Alternative evidence attested by Palim';
       }
-      commitEvent(simState, 'case_decided', ['frog', c.actorId], 'office', { caseId: c.id, decision: c.decision || 'UPDATED' });
+      if (!decisionLogged) commitEvent(simState, 'case_decided', ['frog', c.actorId], 'office', { caseId: c.id, decision: c.decision || 'UPDATED' });
       renderAll();
       savePersistedState();
     }
@@ -4393,11 +4557,15 @@
       if (typeof state.accounts.herbs_g !== 'number') state.accounts.herbs_g = 0;
       if (typeof state.accounts.spoiled_cheese_g !== 'number') state.accounts.spoiled_cheese_g = 0;
       if (typeof state.accounts.compost_g !== 'number') state.accounts.compost_g = 0;
+      if (typeof state.accounts.milk_ml !== 'number') state.accounts.milk_ml = 0;
       if (!state.garden || typeof state.garden !== 'object') state.garden = { herb_biomass_g: 540, capacity_g: 900, baseGrowthPerTick: 4.6 };
       if (!Number.isFinite(Number(state.garden.herb_biomass_g))) state.garden.herb_biomass_g = 540;
       if (!Number.isFinite(Number(state.garden.capacity_g))) state.garden.capacity_g = 900;
       if (!Number.isFinite(Number(state.garden.baseGrowthPerTick))) state.garden.baseGrowthPerTick = 4.6;
-      Object.values(state.agents || {}).forEach((agent) => { if (!Object.prototype.hasOwnProperty.call(agent, 'householdChore')) agent.householdChore = null; });
+      Object.values(state.agents || {}).forEach((agent) => {
+        if (!Object.prototype.hasOwnProperty.call(agent, 'householdChore')) agent.householdChore = null;
+        if (!Object.prototype.hasOwnProperty.call(agent, 'pendingSupplySku')) agent.pendingSupplySku = null;
+      });
       state.batches.forEach((batch) => {
         if (!Number.isFinite(Number(batch.ripensAtTick))) batch.ripensAtTick = batch.location === 'communal_bowl' ? (Number(batch.createdTick) || 0) : (Number(batch.createdTick) || 0) + 144;
         if (!Number.isFinite(Number(batch.maxAgeTicks))) batch.maxAgeTicks = batch.location === 'communal_bowl' ? 144 * 10 : 144 * 24;
