@@ -1524,6 +1524,11 @@
     const MILK_RESERVE_CAPACITY_ML = 6000;
     const MILK_BATCH_SIZE_ML = 3000;
     const HOUSEHOLD_CHEESE_CAPACITY_G = 1200;
+    const CHEESE_RACK_MAX_BATCHES = 8;
+    const LONGHOUSE_FEAST_COST_CENTIMES = 1800;
+    const LONGHOUSE_FEAST_CASH_RESERVE_CENTIMES = 50000;
+    const LONGHOUSE_FEAST_CHEESE_G = 120;
+    const LONGHOUSE_FEAST_HERBS_G = 40;
     const MARKET_CHEESE_INTERVAL_TICKS = 144 * 7;
     const MARKET_CHEESE_CASH_RESERVE_CENTIMES = 50000;
     const MARKET_CHEESE_SURPLUS_THRESHOLD_CENTIMES = 100000;
@@ -1581,6 +1586,9 @@
         preset: preset,
         tick: 0,
         marketCheeseCooldownUntil: 0,
+        occasionCooldownUntil: 0,
+        nextOccasionCheckTick: 144 * 5,
+        occasion: null,
         rng: {
           world: (s ^ 0x9E3779B9) >>> 0,
           choices: (s ^ 0x85EBCA6B) >>> 0,
@@ -1601,7 +1609,7 @@
           rauhnaechteActive: preset === 'rauhnaechte'
         }, customParams),
         weather: { seasonIdx: 0, tempC: 4, kind: 'clear' },
-        counters: { event: 0, ledger: 0, case: 0, permit: 0, batch: 0, shield: 1, shipment: 0, memory: 0, custom: 0 },
+        counters: { event: 0, ledger: 0, case: 0, permit: 0, batch: 0, shield: 1, shipment: 0, memory: 0, custom: 0, occasion: 0 },
         accounts: {
           household_centimes: 20000,
           timber: 12,
@@ -2353,6 +2361,7 @@
       });
 
       // Residents refill the bowl only when someone volunteers for the open kitchen task.
+      advanceLonghouseOccasion(state);
 
       // 4. Process custom emergence & day boundary newspaper
       if (curDay > prevDay) {
@@ -2381,6 +2390,15 @@
         .reduce((sum, batch) => sum + Math.max(0, Number(batch.grams) || 0), 0);
     }
 
+    function communalBowlTargetGrams(state) {
+      const base = Math.max(0, Number(state.params.bowlTargetGrams) || 120);
+      const milk = Math.max(0, Number(state.accounts.milk_ml) || 0);
+      const rack = state.batches.filter((batch) => batch.location === 'cheese_vault' && batch.status === 'active' && batch.grams > 0);
+      const ripeOnRack = rack.filter((batch) => isCheeseRipe(state, batch)).length;
+      const backpressure = milk >= MILK_RESERVE_CAPACITY_ML * 0.75 && ripeOnRack > 0 && rack.length >= CHEESE_RACK_MAX_BATCHES - 2;
+      return backpressure ? Math.min(300, Math.max(base, base * 2)) : base;
+    }
+
     function cheeseVatCapacityAvailable(state, incomingGrams = 300) {
       const activeVault = state.batches.filter((batch) => batch.location === 'cheese_vault' && batch.status === 'active' && batch.grams > 0);
       const storedGrams = householdCheeseGrams(state);
@@ -2389,7 +2407,7 @@
         .reduce((sum, shipment) => sum + Math.max(0, Number(shipment.amount) || 0), 0);
       const agingBatches = activeVault.filter((batch) => !isCheeseRipe(state, batch)).length;
       return storedGrams + inTransitGrams + Math.max(0, Number(incomingGrams) || 0) <= HOUSEHOLD_CHEESE_CAPACITY_G &&
-        agingBatches < 4;
+        activeVault.length < CHEESE_RACK_MAX_BATCHES && agingBatches < 4;
     }
 
     function marketCheeseContextAllows(state) {
@@ -2461,6 +2479,227 @@
       return true;
     }
 
+    function longhouseFeastReadiness(state) {
+      const residents = Object.values(state.agents || {});
+      const avg = (key) => residents.length
+        ? residents.reduce((sum, resident) => sum + (Number(resident.needs && resident.needs[key]) || 0), 0) / residents.length
+        : 100;
+      const balance = Math.max(0, Number(state.accounts.household_centimes) || 0);
+      const foodGrams = ripeVaultCheeseGrams(state) + state.batches
+        .filter((batch) => batch.location === 'communal_bowl' && batch.status === 'active')
+        .reduce((sum, batch) => sum + Math.max(0, Number(batch.grams) || 0), 0);
+      return residents.length >= 3 &&
+        balance >= LONGHOUSE_FEAST_CASH_RESERVE_CENTIMES + LONGHOUSE_FEAST_COST_CENTIMES &&
+        foodGrams >= LONGHOUSE_FEAST_CHEESE_G &&
+        Math.max(0, Number(state.accounts.herbs_g) || 0) >= LONGHOUSE_FEAST_HERBS_G &&
+        avg('hunger') < 74 && avg('rest') > 34 && avg('warmth') > 38;
+    }
+
+    function proposeLonghouseFeast(state) {
+      const residents = Object.values(state.agents || {});
+      if (!residents.length) return false;
+      const weights = residents.map((resident) => {
+        const prefs = resident.preferences || RESIDENT_PREFERENCES.default;
+        return Math.max(0.1, (Number(prefs.company) || 0) + (Number(prefs.kitchen) || 0) * 0.55 + (Number(prefs.curiosity) || 0) * 0.25);
+      });
+      const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+      let pick = nextRng(state.rng, 'choices') * totalWeight;
+      let proposer = residents[residents.length - 1];
+      for (let index = 0; index < residents.length; index += 1) {
+        pick -= weights[index];
+        if (pick <= 0) { proposer = residents[index]; break; }
+      }
+      state.counters.occasion = (Number(state.counters.occasion) || 0) + 1;
+      const occasion = {
+        id: `FEAST-${String(state.counters.occasion).padStart(3, '0')}`,
+        kind: 'longhouse_feast',
+        phase: 'proposed',
+        proposedBy: proposer.id,
+        proposedTick: state.tick,
+        responseDeadlineTick: state.tick + 72,
+        attendees: [proposer.id],
+        contributors: [],
+        contributionTypes: [],
+        prepEndsAtTick: null,
+        celebrationEndsAtTick: null,
+        afterglowEndsAtTick: null,
+        spentCentimes: 0,
+        cheeseGrams: 0,
+        herbGrams: 0
+      };
+      state.occasion = occasion;
+      const ev = commitEvent(state, 'feast_proposed', [proposer.id], 'hall', {
+        occasionId: occasion.id,
+        label: 'A Longhouse feast was proposed',
+        responseDeadlineTick: occasion.responseDeadlineTick
+      });
+      occasion.proposalEventId = ev.id;
+      return true;
+    }
+
+    function beginLonghouseFeast(state, occasion) {
+      if (!occasion || !longhouseFeastReadiness(state)) return false;
+      const attendees = (occasion.attendees || []).filter((id) => state.agents[id]);
+      if (attendees.length < 2) return false;
+      let cheeseRemaining = LONGHOUSE_FEAST_CHEESE_G;
+      const used = [];
+      const foodBatches = state.batches
+        .filter((batch) => batch.status === 'active' && batch.grams > 0 &&
+          (batch.location === 'communal_bowl' || isCheeseRipe(state, batch)))
+        .sort((a, b) => (a.location === 'communal_bowl' ? -1 : 0) - (b.location === 'communal_bowl' ? -1 : 0) || a.createdTick - b.createdTick);
+      foodBatches.forEach((batch) => {
+        if (cheeseRemaining <= 0) return;
+        const grams = Math.min(cheeseRemaining, Math.max(0, Number(batch.grams) || 0));
+        if (grams <= 0) return;
+        batch.grams -= grams;
+        if (batch.location === 'cheese_vault') state.recordedVaultGrams = Math.max(0, (Number(state.recordedVaultGrams) || 0) - grams);
+        used.push({ batchId: batch.id, location: batch.location, grams });
+        cheeseRemaining -= grams;
+      });
+      if (cheeseRemaining > 0) return false;
+      const herbGrams = LONGHOUSE_FEAST_HERBS_G;
+      const cost = LONGHOUSE_FEAST_COST_CENTIMES;
+      state.accounts.herbs_g = Math.max(0, (Number(state.accounts.herbs_g) || 0) - herbGrams);
+      state.accounts.household_centimes = Math.max(0, (Number(state.accounts.household_centimes) || 0) - cost);
+      state.accounts.consumed_cheese_g = (Number(state.accounts.consumed_cheese_g) || 0) + LONGHOUSE_FEAST_CHEESE_G;
+      const ev = commitEvent(state, 'feast_started', attendees, 'hall', {
+        occasionId: occasion.id,
+        label: 'The Longhouse feast began',
+        cheeseGrams: LONGHOUSE_FEAST_CHEESE_G,
+        herbGrams,
+        costCentimes: cost,
+        attendees: attendees.slice()
+      });
+      used.forEach((batch) => recordLedger(state, ev.id, 'cheese_g', batch.grams, `${batch.location}:${batch.batchId}`, `feast:${occasion.id}`, occasion.proposedBy, batch.batchId));
+      recordLedger(state, ev.id, 'herbs_g', herbGrams, 'pantry', `feast:${occasion.id}`, occasion.proposedBy, occasion.id);
+      recordLedger(state, ev.id, 'centimes', cost, 'household', `feast:${occasion.id}`, occasion.proposedBy, occasion.id);
+      attendees.forEach((id) => {
+        const resident = state.agents[id];
+        resident.needs.social = Math.max(0, (Number(resident.needs.social) || 0) - 18);
+        resident.needs.warmth = Math.min(100, (Number(resident.needs.warmth) || 0) + 3);
+      });
+      occasion.phase = 'celebrating';
+      occasion.startedTick = state.tick;
+      occasion.celebrationEndsAtTick = state.tick + 24;
+      occasion.spentCentimes = cost;
+      occasion.cheeseGrams = LONGHOUSE_FEAST_CHEESE_G;
+      occasion.herbGrams = herbGrams;
+      occasion.foodBatches = used;
+      occasion.contributors = (occasion.contributors || []).filter((id) => attendees.includes(id));
+      return true;
+    }
+
+    function advanceLonghouseOccasion(state) {
+      const current = state.occasion;
+      if (!current || ['completed', 'cancelled'].includes(current.phase)) {
+        const cooldownUntil = Math.max(0, Number(state.occasionCooldownUntil) || 0);
+        const nextCheck = Math.max(0, Number(state.nextOccasionCheckTick) || 0);
+        if (state.tick < cooldownUntil || state.tick < nextCheck) return;
+        state.nextOccasionCheckTick = state.tick + 144 * 4;
+        if (!longhouseFeastReadiness(state) || nextRng(state.rng, 'world') >= 0.34) return;
+        proposeLonghouseFeast(state);
+        return;
+      }
+
+      if (current.phase === 'proposed') {
+        const residents = Object.values(state.agents || {});
+        residents.forEach((resident) => {
+          if (current.attendees.includes(resident.id) || resident.needs.hunger > 88 || resident.needs.rest < 18) return;
+          const prefs = resident.preferences || RESIDENT_PREFERENCES.default;
+          const willingness = Math.min(0.48,
+            0.012 + (Number(prefs.company) || 0) * 0.11 +
+            (Number(resident.needs.social) || 0) * 0.001 +
+            (Number(prefs.curiosity) || 0) * 0.025);
+          if (nextRng(state.rng, 'choices') < willingness) {
+            current.attendees.push(resident.id);
+            commitEvent(state, 'feast_rsvp', [resident.id], 'hall', {
+              occasionId: current.id,
+              label: `${resident.name} chose to join the proposed feast`
+            });
+          }
+        });
+        const quorum = Math.max(2, Math.ceil(residents.length * 0.22));
+        if (current.attendees.length >= quorum) {
+          current.phase = 'preparing';
+          current.prepEndsAtTick = state.tick + 24;
+          commitEvent(state, 'feast_preparation_started', current.attendees, 'hall', {
+            occasionId: current.id,
+            label: 'Volunteers began preparing the Longhouse feast',
+            attendees: current.attendees.slice()
+          });
+          return;
+        }
+        if (state.tick >= current.responseDeadlineTick) {
+          current.phase = 'cancelled';
+          state.occasionCooldownUntil = state.tick + 144 * 4;
+          commitEvent(state, 'feast_cancelled', current.attendees, 'hall', {
+            occasionId: current.id,
+            label: 'The feast proposal ended without enough willing company',
+            reason: 'not_enough_attendees'
+          });
+        }
+        return;
+      }
+
+      if (current.phase === 'preparing') {
+        const contributors = current.contributors || (current.contributors = []);
+        (current.attendees || []).forEach((id) => {
+          if (contributors.includes(id)) return;
+          const resident = state.agents[id];
+          if (!resident || resident.needs.hunger > 88 || resident.needs.rest < 18) return;
+          const prefs = resident.preferences || RESIDENT_PREFERENCES.default;
+          const chance = Math.min(0.32, 0.025 + (Number(prefs.kitchen) || 0) * 0.09 +
+            (Number(prefs.garden) || 0) * 0.04 + (Number(prefs.craft) || 0) * 0.035);
+          if (nextRng(state.rng, 'choices') < chance) {
+            contributors.push(id);
+            const options = ['set the table', 'bring flowers', 'prepare snacks', 'make music'];
+            const contribution = options[Math.floor(nextRng(state.rng, 'choices') * options.length)];
+            (current.contributionTypes || (current.contributionTypes = [])).push({ actorId: id, kind: contribution });
+            commitEvent(state, 'feast_contribution', [id], 'hall', {
+              occasionId: current.id,
+              label: `${resident.name} helped prepare the feast`,
+              contribution
+            });
+          }
+        });
+        if (state.tick >= current.prepEndsAtTick) {
+          if (!beginLonghouseFeast(state, current)) {
+            current.phase = 'cancelled';
+            state.occasionCooldownUntil = state.tick + 144 * 4;
+            commitEvent(state, 'feast_cancelled', current.attendees || [], 'hall', {
+              occasionId: current.id,
+              label: 'The feast was postponed because the pantry or reserve changed',
+              reason: 'resources_changed'
+            });
+          }
+        }
+        return;
+      }
+
+      if (current.phase === 'celebrating' && state.tick >= current.celebrationEndsAtTick) {
+        current.phase = 'afterglow';
+        current.afterglowEndsAtTick = state.tick + 18;
+        commitEvent(state, 'feast_afterglow', current.attendees || [], 'hall', {
+          occasionId: current.id,
+          label: 'The feast gave way to a quiet afterglow'
+        });
+        return;
+      }
+
+      if (current.phase === 'afterglow' && state.tick >= current.afterglowEndsAtTick) {
+        current.phase = 'completed';
+        current.completedTick = state.tick;
+        state.occasionCooldownUntil = state.tick + 144 * 14;
+        state.nextOccasionCheckTick = state.occasionCooldownUntil;
+        commitEvent(state, 'feast_completed', current.attendees || [], 'hall', {
+          occasionId: current.id,
+          label: 'The Longhouse feast and afterglow concluded',
+          attendees: (current.attendees || []).slice(),
+          costCentimes: current.spentCentimes || 0
+        });
+      }
+    }
+
     function submitFelsSupplyRequest(state, sku) {
       if (!sku || autonomousSupplyNeed(state) !== sku) return null;
       const item = SUPPLY_CATALOG[sku];
@@ -2523,10 +2762,14 @@
       const bowlStock = state.batches
         .filter((batch) => batch.location === 'communal_bowl' && batch.status === 'active')
         .reduce((sum, batch) => sum + Math.max(0, Number(batch.grams) || 0), 0);
-      if (!bowlBusy && bowlStock < 60 && ripeVaultCheeseGrams(state) > 0) {
+      const milkBackpressure = (Number(state.accounts.milk_ml) || 0) >= MILK_RESERVE_CAPACITY_ML * 0.75 &&
+        agents.filter((other) => other.id !== 'cow').length > 0 &&
+        state.batches.filter((batch) => batch.location === 'cheese_vault' && batch.status === 'active' && batch.grams > 0).length >= CHEESE_RACK_MAX_BATCHES - 2;
+      const bowlTarget = communalBowlTargetGrams(state);
+      if (!bowlBusy && bowlStock < bowlTarget && ripeVaultCheeseGrams(state) > 0 && (bowlStock < 60 || milkBackpressure)) {
         const preference = Number((ag.preferences || RESIDENT_PREFERENCES.default).kitchen) || 0;
-        const urgency = bowlStock < 30 ? 0.15 : 0.05;
-        let willingness = Math.min(0.64, 0.025 + preference * 0.30 + urgency);
+        const urgency = milkBackpressure ? 0.38 : bowlStock < 30 ? 0.15 : 0.05;
+        let willingness = Math.min(milkBackpressure ? 0.88 : 0.64, 0.025 + preference * 0.30 + urgency);
         if (ag.id === 'fels' && state.commissions.some((job) => job.status === 'in_progress')) willingness *= 0.45;
         if (nextRng(state.rng, 'choices') < willingness) return startHouseholdChore(state, ag, 'bowl');
       }
@@ -2784,10 +3027,10 @@
     }
 
     function refillCommunalBowl(state, actorId = 'fels') {
-      const target = Math.max(0, Number(state.params.bowlTargetGrams) || 120);
+      const target = communalBowlTargetGrams(state);
       if (target <= 0) return 0;
       const bowlStock = state.batches.filter((b) => b.location === 'communal_bowl').reduce((sum, b) => sum + b.grams, 0);
-      if (bowlStock >= Math.min(60, target)) return 0;
+      if (bowlStock >= target) return 0;
 
       let needed = Math.max(0, target - bowlStock);
       const transfers = [];
@@ -3104,7 +3347,7 @@
     // =========================================================================
     function detectCustoms(state) {
       const windowStart = Math.max(0, state.tick - 144 * 14);
-      const recent = state.events.filter((e) => e.tick >= windowStart && ['shared_coffee', 'clamp_recovered', 'tend_sage', 'coffee_brewed', 'company_kept', 'herbs_harvested', 'cheese_bowl_refilled'].includes(e.kind));
+      const recent = state.events.filter((e) => e.tick >= windowStart && ['shared_coffee', 'clamp_recovered', 'tend_sage', 'coffee_brewed', 'company_kept', 'herbs_harvested', 'cheese_bowl_refilled', 'feast_started'].includes(e.kind));
       const grouped = {};
       recent.forEach((ev) => {
         if (!grouped[ev.kind]) grouped[ev.kind] = { days: new Set(), actors: new Set(), eventIds: [] };
@@ -3125,7 +3368,8 @@
               coffee_brewed: { de: 'Kaffeeduft am Herd', en: 'Hearth Coffee Habit' },
               company_kept: { de: 'Zusammen am selben Herd', en: 'Finding One Another at Home' },
               herbs_harvested: { de: 'Gartenpflege im Wechsel', en: 'Shared Garden Tending' },
-              cheese_bowl_refilled: { de: 'Die Schale bleibt gefüllt', en: 'Keeping the Shared Bowl Ready' }
+              cheese_bowl_refilled: { de: 'Die Schale bleibt gefüllt', en: 'Keeping the Shared Bowl Ready' },
+              feast_started: { de: 'Fest am Herd', en: 'Feast at the Hearth' }
             };
             const n = names[kind] || { de: `Hausbrauch ${kind}`, en: `Household Custom ${kind}` };
             state.customs.push({
@@ -3154,7 +3398,7 @@
       const dayEvents = state.events.filter((event) => event.day === day);
       const careEvents = dayEvents.filter((event) => ['herbs_harvested', 'cheese_bowl_refilled', 'company_kept'].includes(event.kind));
       const careParticipants = new Set(careEvents.flatMap((event) => event.actors || []));
-      const sharedMoments = dayEvents.filter((event) => ['company_kept', 'shared_coffee'].includes(event.kind)).length;
+      const sharedMoments = dayEvents.filter((event) => ['company_kept', 'shared_coffee', 'feast_started'].includes(event.kind)).length;
       const meanSocialNeed = Object.values(state.agents).length
         ? Object.values(state.agents).reduce((sum, agent) => sum + (Number(agent.needs && agent.needs.social) || 0), 0) / Object.values(state.agents).length
         : 0;
@@ -3185,6 +3429,7 @@
       const clamps = dayEvs.filter((e) => e.kind === 'clamp_recovered');
       const m404 = dayEvs.filter((e) => e.kind === 'case_decided' && e.payload.decision === 'NO_JURISDICTION');
       const coffees = dayEvs.filter((e) => e.kind === 'shared_coffee' || e.kind === 'coffee_brewed');
+      const feastEvents = dayEvs.filter((e) => ['feast_proposed', 'feast_started', 'feast_completed'].includes(e.kind));
       const householdCare = dayEvs.filter((e) => ['herbs_harvested', 'cheese_bowl_refilled', 'company_kept'].includes(e.kind));
 
       if (unperm.length > 0) {
@@ -3268,6 +3513,23 @@
           bodyEn: `Recorded participants: ${participants.join(', ') || '—'}. This reports logged actions without inferring motives.`,
           confidence: 'recorded',
           sourceEventIds: householdCare.slice(0, 8).map((event) => event.id)
+        });
+      }
+      if (feastEvents.length > 0) {
+        const started = feastEvents.find((event) => event.kind === 'feast_started');
+        const actors = started ? started.actors : feastEvents[0].actors;
+        articles.push({
+          sectionDe: 'Hausleben & Pflege', sectionEn: 'Household & Care',
+          titleDe: started ? 'Ein freiwilliges Fest am Herd' : 'Ein Festvorschlag liegt auf dem Tisch',
+          titleEn: started ? 'An opt-in feast at the hearth' : 'A feast proposal is on the table',
+          bodyDe: started
+            ? actors.length + ' Bewohner sagten zu. Verwendet wurden ' + started.payload.cheeseGrams + ' g Käse, ' + started.payload.herbGrams + ' g Kräuter und CHF ' + (started.payload.costCentimes / 100).toFixed(2) + '.'
+            : 'Die Einladung bleibt freiwillig; niemand muss teilnehmen.',
+          bodyEn: started
+            ? actors.length + ' residents opted in. The gathering used ' + started.payload.cheeseGrams + ' g cheese, ' + started.payload.herbGrams + ' g herbs, and CHF ' + (started.payload.costCentimes / 100).toFixed(2) + '.'
+            : 'The invitation remains voluntary; no one is expected to attend.',
+          confidence: 'recorded',
+          sourceEventIds: feastEvents.map((event) => event.id)
         });
       }
       const cowGrazed = dayEvs.some((e) => e.actors.includes('cow'));
@@ -3815,6 +4077,51 @@
       }
     }
 
+    function renderOccasionCard() {
+      const de = locale === 'de';
+      const occasion = simState.occasion;
+      const nameOf = (id) => (simState.agents[id] && simState.agents[id].name) || id;
+      const participants = occasion && Array.isArray(occasion.attendees) ? occasion.attendees.map(nameOf) : [];
+      const money = (centimes) => 'CHF ' + (Math.max(0, Number(centimes) || 0) / 100).toFixed(2);
+      let status;
+      let detail;
+      if (!occasion) {
+        const wait = Math.max(0, (Number(simState.nextOccasionCheckTick) || simState.tick) - simState.tick);
+        status = de ? 'Noch kein Fest vorgeschlagen' : 'No gathering proposed yet';
+        detail = de ? 'Die nächste Prüfung erfolgt in ' + wait + ' Ticks; Vorräte, Kasse und Wohlbefinden müssen passen.' :
+          'Next readiness check in ' + wait + ' ticks; pantry, treasury, and household wellbeing all matter.';
+      } else if (occasion.phase === 'proposed') {
+        const quorum = Math.max(2, Math.ceil(Object.keys(simState.agents || {}).length * 0.22));
+        status = (de ? nameOf(occasion.proposedBy) + ' schlug ein Fest vor' : nameOf(occasion.proposedBy) + ' proposed a feast');
+        detail = participants.length + '/' + quorum + (de ? ' haben freiwillig zugesagt · Antwortfenster: noch ' : ' chose to join · replies open for ') +
+          Math.max(0, (Number(occasion.responseDeadlineTick) || simState.tick) - simState.tick) + (de ? ' Ticks' : ' ticks');
+      } else if (occasion.phase === 'preparing') {
+        status = de ? 'Das Langhausfest wird vorbereitet' : 'Preparing a Longhouse feast';
+        detail = participants.join(', ') + (de ? ' sind dabei · ' : ' opted in · ') + occasion.contributors.length +
+          (de ? ' freiwillige Beiträge bisher.' : ' voluntary contributions so far.');
+      } else if (occasion.phase === 'celebrating') {
+        status = de ? 'Das Fest ist im Gange' : 'The feast is underway';
+        detail = participants.join(', ') + (de ? ' · noch ' : ' · ') +
+          Math.max(0, (Number(occasion.celebrationEndsAtTick) || simState.tick) - simState.tick) +
+          (de ? ' Ticks · ' : ' ticks · ') + (occasion.cheeseGrams || 0) + ' g ' + (de ? 'Käse · ' : 'cheese · ') + (occasion.herbGrams || 0) + ' g ' + (de ? 'Kräuter' : 'herbs');
+      } else if (occasion.phase === 'afterglow') {
+        status = de ? 'Ruhiger Ausklang' : 'A quiet afterglow';
+        detail = participants.join(', ') + (de ? ' · noch ' : ' · ') +
+          Math.max(0, (Number(occasion.afterglowEndsAtTick) || simState.tick) - simState.tick) + (de ? ' Ticks' : ' ticks');
+      } else if (occasion.phase === 'completed') {
+        status = de ? 'Letztes Fest: ' + participants.length + ' freiwillige Gäste' : 'Last feast: ' + participants.length + ' willing guests';
+        detail = (de ? 'Gemeinsame Vorräte: ' : 'Shared supplies: ') + (occasion.cheeseGrams || 0) + ' g cheese · ' +
+          (occasion.herbGrams || 0) + ' g ' + (de ? 'Kräuter · Kasse: ' : 'herbs · treasury: ') + money(occasion.spentCentimes);
+      } else {
+        status = de ? 'Festvorschlag vertagt' : 'Feast proposal was postponed';
+        detail = de ? 'Niemand wurde gedrängt; Vorräte und Kasse blieben unangetastet.' :
+          'No one was pressured; pantry and treasury were left untouched.';
+      }
+      return '<article class="chore-item"><strong>' + (de ? 'Gemeinsame Tafel' : 'Longhouse gathering') +
+        '</strong><p>' + status + '</p><span class="badge chore-state">' +
+        (de ? 'Freiwillige Teilnahme' : 'Opt-in attendance') + '</span><span class="chore-meta">' + detail + '</span></article>';
+    }
+
     function renderChoreBoard() {
       const host = document.getElementById('household-chore-board');
       if (!host) return;
@@ -3846,10 +4153,11 @@
       const gardenDetail = (de ? 'Vorratsschrank: ' : 'Pantry: ') + pantry + ' g · ' +
         (de ? 'erntereif im Garten: ' : 'ready in garden: ') + Math.floor(gardenReady) + ' g';
       const bowlDetail = (de ? 'Gemeinschaftsschale: ' : 'Shared bowl: ') + Math.floor(bowl) + ' g · ' +
+        (de ? 'Ziel: ' : 'target: ') + communalBowlTargetGrams(simState) + ' g · ' +
         (de ? 'reifer Käse im Keller: ' : 'ripe cellar cheese: ') + Math.floor(ripe) + ' g';
       const rack = de
-        ? readyBatches + ' reif · ' + aging + ' in Reifung'
-        : readyBatches + ' ready · ' + aging + ' aging';
+        ? readyBatches + ' reif · ' + aging + ' in Reifung · Gestell ' + vault.length + '/' + CHEESE_RACK_MAX_BATCHES
+        : readyBatches + ' ready · ' + aging + ' aging · rack ' + vault.length + '/' + CHEESE_RACK_MAX_BATCHES;
       const gardenCard = '<article class="chore-item"><strong>' + (de ? 'Kräutergarten' : 'Herb garden') +
         '</strong><p>' + gardenDetail + '</p><span class="badge chore-state">' + gardenStatus + '</span>' +
         '<span class="chore-meta">' + (de ? 'Nur bei Bedarf; jede helfende Pfote entscheidet selbst.' : 'Only when needed; each helpful paw chooses freely.') + '</span></article>';
@@ -3880,7 +4188,7 @@
           ? (de ? 'Suchen Gesellschaft: ' : 'Seeking company: ') + companySeeking.join(', ')
           : (de ? 'Niemand sucht gerade Gesellschaft' : 'No one is seeking company right now')) + '</span>' +
         '<span class="chore-meta">' + (de ? 'Bewohner entscheiden selbst, ob sie Gesellschaft suchen.' : 'Residents choose for themselves whether to seek company.') + '</span></article>';
-      const recent = (simState.events || []).filter((event) => ['herbs_harvested', 'cheese_bowl_refilled', 'cheese_spoiled', 'milk_collected', 'milk_spilled', 'cheese_made', 'company_kept', 'shared_coffee'].includes(event.kind)).slice(-4).reverse();
+      const recent = (simState.events || []).filter((event) => ['herbs_harvested', 'cheese_bowl_refilled', 'cheese_spoiled', 'milk_collected', 'milk_spilled', 'cheese_made', 'company_kept', 'shared_coffee', 'feast_proposed', 'feast_started', 'feast_completed'].includes(event.kind)).slice(-4).reverse();
       const history = recent.length ? '<div class="chore-history"><strong>' + (de ? 'Zuletzt:' : 'Recent:') + '</strong> ' +
         recent.map((event) => {
           const actor = event.actors && event.actors.length ? nameOf(event.actors[0]) : (de ? 'Haushalt' : 'Household');
@@ -3890,6 +4198,9 @@
           if (event.kind === 'milk_spilled') return (de ? 'Milchüberlauf: ' : 'Milk overflow: ') + event.payload.milkMl + ' ml';
           if (event.kind === 'company_kept') return event.actors.map(nameOf).join(' & ') + (de ? ' verbrachten Zeit zusammen' : ' spent time together');
           if (event.kind === 'shared_coffee') return (de ? 'Kaffee gemeinsam mit ' : 'Shared coffee with ') + event.actors.filter((id) => id !== event.actors[0]).map(nameOf).join(', ');
+          if (event.kind === 'feast_proposed') return nameOf(event.payload.proposer || event.actors[0]) + (de ? ' schlug ein Fest vor' : ' proposed a feast');
+          if (event.kind === 'feast_started') return (de ? 'Langhausfest mit ' : 'Longhouse feast with ') + event.actors.map(nameOf).join(', ');
+          if (event.kind === 'feast_completed') return de ? 'Das Langhausfest klang aus' : 'The Longhouse feast concluded';
           if (event.kind === 'cheese_made') return nameOf(event.actors && event.actors[1]) + ' ' + (de ? 'setzte ' : 'made ') + event.payload.cheeseGrams + ' g Käse an';
           return (de ? 'Käse verdorben: ' : 'Cheese spoiled: ') + event.payload.grams + ' g';
         }).join(' · ') + '</div>' : '';
@@ -3899,7 +4210,7 @@
       if (kicker) kicker.textContent = de ? 'HAUSHALTSPFLEGE' : 'HOUSEHOLD CARE';
       if (title) title.textContent = de ? 'Freiwillige Aufgaben' : 'Voluntary task board';
       if (summary) summary.textContent = (de ? 'Käsegestell: ' : 'Cheese rack: ') + rack;
-      host.innerHTML = gardenCard + bowlCard + rackCard + companyCard + history;
+      host.innerHTML = gardenCard + bowlCard + rackCard + companyCard + renderOccasionCard() + history;
     }
 
     function renderCurrentView() {
@@ -4023,6 +4334,14 @@
           case 'shield_delivered': return `${d}: Schild ${p.shieldId} an ${p.customer} geliefert.`;
           case 'shared_coffee': return `${d}: Gemeinsame Tasse Kaffee (${ev.actors.join(' & ')}).`;
           case 'company_kept': return `${d}: ${ev.actors.join(' & ')} verbrachten gemeinsam Zeit.`;
+          case 'feast_proposed': return `${d}: ${ev.actors[0]} schlug ein freiwilliges Langhausfest vor.`;
+          case 'feast_rsvp': return `${d}: ${ev.actors[0]} sagte freiwillig für das Fest zu.`;
+          case 'feast_preparation_started': return `${d}: ${ev.actors.join(' & ')} begannen mit den Vorbereitungen.`;
+          case 'feast_contribution': return `${d}: ${ev.actors[0]} half beim Fest (${p.contribution}).`;
+          case 'feast_started': return `${d}: Langhausfest mit ${ev.actors.join(' & ')}; ${p.cheeseGrams}g Käse und ${p.herbGrams}g Kräuter.`;
+          case 'feast_afterglow': return `${d}: Das Langhausfest ging in einen ruhigen Ausklang über.`;
+          case 'feast_completed': return `${d}: Das freiwillige Langhausfest ist beendet.`;
+          case 'feast_cancelled': return `${d}: Der Festvorschlag wurde ohne Druck vertagt.`;
           case 'coffee_brewed': return `${d}: ${ev.actors[0]} kochte frischen Kaffee.`;
           case 'milk_collected': return `${d}: Kuh produzierte ${p.producedMilkMl || p.milkMl} ml Milch; ${p.milkMl} ml wurden eingelagert.`;
           case 'milk_spilled': return `${d}: ${p.milkMl} ml Milch liefen wegen voller Reserve über.`;
@@ -4052,6 +4371,14 @@
           case 'shield_delivered': return `${d}: Shield ${p.shieldId} delivered to ${p.customer}.`;
           case 'shared_coffee': return `${d}: Shared cup of coffee (${ev.actors.join(' & ')}).`;
           case 'company_kept': return `${d}: ${ev.actors.join(' & ')} spent time together.`;
+          case 'feast_proposed': return `${d}: ${ev.actors[0]} proposed an opt-in Longhouse feast.`;
+          case 'feast_rsvp': return `${d}: ${ev.actors[0]} chose to join the feast.`;
+          case 'feast_preparation_started': return `${d}: ${ev.actors.join(' & ')} began preparing the feast.`;
+          case 'feast_contribution': return `${d}: ${ev.actors[0]} helped prepare the feast (${p.contribution}).`;
+          case 'feast_started': return `${d}: Longhouse feast with ${ev.actors.join(' & ')}; ${p.cheeseGrams}g cheese and ${p.herbGrams}g herbs.`;
+          case 'feast_afterglow': return `${d}: The Longhouse feast settled into a quiet afterglow.`;
+          case 'feast_completed': return `${d}: The opt-in Longhouse feast concluded.`;
+          case 'feast_cancelled': return `${d}: The feast proposal was postponed without pressure.`;
           case 'coffee_brewed': return `${d}: ${ev.actors[0]} brewed fresh coffee.`;
           case 'milk_collected': return `${d}: Cow produced ${p.producedMilkMl || p.milkMl} ml of milk; ${p.milkMl} ml stored.`;
           case 'milk_spilled': return `${d}: ${p.milkMl} ml of milk spilled because the reserve was full.`;
@@ -4799,6 +5126,15 @@
       state.counters.shipment = Math.max(Number(state.counters.shipment) || 0, maxShipmentNumber);
       if (typeof state.accounts.purchased_cheese_g !== 'number') state.accounts.purchased_cheese_g = 0;
       if (!Number.isFinite(Number(state.marketCheeseCooldownUntil))) state.marketCheeseCooldownUntil = 0;
+      if (!Number.isFinite(Number(state.counters.occasion))) state.counters.occasion = 0;
+      if (!Number.isFinite(Number(state.occasionCooldownUntil))) state.occasionCooldownUntil = 0;
+      if (!Number.isFinite(Number(state.nextOccasionCheckTick))) state.nextOccasionCheckTick = (Number(state.tick) || 0) + 144 * 3;
+      if (state.occasion && typeof state.occasion === 'object') {
+        if (!Array.isArray(state.occasion.attendees)) state.occasion.attendees = [];
+        if (!Array.isArray(state.occasion.contributors)) state.occasion.contributors = [];
+        if (!Array.isArray(state.occasion.contributionTypes)) state.occasion.contributionTypes = [];
+        if (!['proposed', 'preparing', 'celebrating', 'afterglow', 'completed', 'cancelled'].includes(state.occasion.phase)) state.occasion.phase = 'proposed';
+      } else state.occasion = null;
       if (typeof state.accounts.herbs_g !== 'number') state.accounts.herbs_g = 0;
       if (typeof state.accounts.spoiled_cheese_g !== 'number') state.accounts.spoiled_cheese_g = 0;
       if (typeof state.accounts.compost_g !== 'number') state.accounts.compost_g = 0;
