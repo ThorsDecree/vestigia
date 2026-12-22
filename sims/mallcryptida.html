@@ -1000,7 +1000,7 @@
           <ul>
             <li><strong>Genuine Loafing:</strong> Resting on couches, fountain-watching, reading zines, cassette listening, and solo sketching carry baseline appeal (<code>0.32–0.52</code>) even when hunger, thirst, and fatigue are low. Solitary cryptids do not lose health for skipping chatter.</li>
             <li><strong>Food, Care, and Health:</strong> Moonpool Food Court sells meals and drinks while the public fountain stays free. Sustained hunger lowers a visible, recoverable health meter; eating and returning to safer need levels restores health. A generous cryptid with spare cash may treat a trusted, co-located hungry friend, with both memories and the shop ledger recording the gift.</li>
-            <li><strong>Financial Security:</strong> Low cash raises financial anxiety. Wages, profit shares, dividends, art sales, and trusted-friend gifts ease it immediately, with a larger lift when hunger and thirst are already manageable. The Observatory shows the current average and elevated-anxiety count.</li>
+            <li><strong>Financial Security:</strong> Anxiety moves toward a bounded target based on meal purchasing power, hunger and thirst, recent reliable income, personal caution, and trusted support. Pay and gifts ease it immediately, with more relief when basic needs are manageable. The Observatory tracks average and elevated anxiety, meal runway, and income reliability.</li>
             <li><strong>Community Reopening:</strong> Closed shops can attract cryptids whose needs, interests, and generosity fit that business. In the shop, they may voluntarily pool contributions toward its startup fund; successful reopening records its contributors as owners.</li>
             <li><strong>Two-Way Front Door:</strong> <code>depart_mall</code> competes directly with staying actions. High unmet needs without cash, persistent crowding above personal preference, fulfilled creative/social milestones, or high curiosity can raise departure above local options. When chosen, the agent walks visibly to the Front Entrance, logs a stated reason (or <code>unspecified</code>), transfers to <code>departedArchive</code>, and never re-enters under that ID.</li>
           </ul>
@@ -1018,11 +1018,11 @@
   <api-shim></api-shim>
   <script>
     /* =========================================================================
-       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.3)
+       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.4)
        Deterministic Seeded Simulator — Zero external APIs or browser storage
        ========================================================================= */
 
-    const SIM_VERSION = `0.3.0`;
+    const SIM_VERSION = `0.4.0`;
     const MAX_LEDGER = 250;
     const MAX_HISTORY_SAMPLES = 90;
     const MAX_ECONOMY_FLOWS = 2000;
@@ -1412,10 +1412,12 @@
         if (!(`lastMealTick` in c)) c.lastMealTick = null;
         if (!Number.isFinite(c.needs.creativeUrge)) c.needs.creativeUrge = Math.max(15, c.needs.boredom * 0.45);
         if (!Number.isFinite(c.needs.financialAnxiety)) c.needs.financialAnxiety = Math.max(0, Math.min(75, (32 - c.cash) * 2.5));
+        if (!c.dispositions || typeof c.dispositions !== `object`) c.dispositions = {};
+        if (!Number.isFinite(c.dispositions.financialCaution)) c.dispositions.financialCaution = 50;
         if (!Array.isArray(c.recentActions)) c.recentActions = [];
         if (!c.placeAffinity) c.placeAffinity = { [c.location]: 25 };
       }
-      if (![ `0.1.0`, `0.2.0`, SIM_VERSION ].includes(state.version)) {
+      if (![ `0.1.0`, `0.2.0`, `0.3.0`, SIM_VERSION ].includes(state.version)) {
         throw new Error(`Unsupported snapshot version "${state.version}".`);
       }
       state.version = SIM_VERSION;
@@ -1501,6 +1503,7 @@
           generosity: simInt(state, 20, 85),
           craftsmanship: simInt(state, 20, 90),
           distrust: simInt(state, 10, 75),
+          financialCaution: simInt(state, 20, 80),
           mischief: simInt(state, 10, 85),
           aestheticPref: simInt(state, 25, 95)
         },
@@ -1591,6 +1594,75 @@
       const relief = Math.min(15, amount * (0.5 + needSecurity));
       const currentAnxiety = Number.isFinite(cryptid.needs.financialAnxiety) ? cryptid.needs.financialAnxiety : 0;
       cryptid.needs.financialAnxiety = Math.max(0, currentAnxiety - relief);
+    }
+
+    function getFinancialSecurityProfile(state, cryptid) {
+      const priceMultiplier = (Number(state.params?.priceMult) || 100) / 100;
+      const mealPrices = Object.values(state.shops)
+        .filter(shop => isShopCurrentlyOpen(state, shop.id) && Number.isFinite(shop.prices?.food))
+        .map(shop => Math.max(1, Math.round(shop.prices.food * priceMultiplier)));
+      const mealPrice = mealPrices.length ? Math.min(...mealPrices) : Math.max(1, Math.round(4 * priceMultiplier));
+      const mealRunway = Math.min(3, Math.max(cryptid.inventory?.food > 0 ? 1 : 0, Math.max(0, cryptid.cash) / mealPrice));
+      const cashShortfall = 1 - Math.min(1, mealRunway / 2);
+      const needPressure = Math.max(Number(cryptid.needs.hunger) || 0, Number(cryptid.needs.thirst) || 0) / 100;
+      const windowStart = state.tick - DAY_TICKS * 4;
+      const flows = state.metrics.economy?.flows || [];
+      const reliableIncomeCategories = new Set([ `wage`, `profit_share`, `dividend` ]);
+      const incomeDays = new Set(flows
+        .filter(flow => flow.to === cryptid.id && reliableIncomeCategories.has(flow.category) &&
+          flow.tick > windowStart && flow.tick <= state.tick)
+        .map(flow => Math.floor(flow.tick / DAY_TICKS)));
+      const recentHelpTicks = new Set(flows
+        .filter(flow => flow.category === `friend_gift` && flow.to === cryptid.id &&
+          flow.tick > windowStart && flow.tick <= state.tick)
+        .map(flow => flow.tick));
+      const trustedSupportCount = state.cryptids.filter(friend => {
+        if (friend.id === cryptid.id || friend.status === `departed` || friend.cash < Math.max(12, cryptid.cash + 5)) return false;
+        const rel = cryptid.relationships?.[friend.id];
+        return rel && rel.trust >= 55 && rel.affection >= 50;
+      }).length;
+      const financialCaution = Number.isFinite(cryptid.dispositions?.financialCaution)
+        ? cryptid.dispositions.financialCaution
+        : 50;
+      const incomeRelief = Math.min(12, incomeDays.size * 3);
+      const socialSupport = Math.min(10, trustedSupportCount * 2 + Math.min(2, recentHelpTicks.size) * 3);
+      const target = Math.max(0, Math.min(70,
+        6 + cashShortfall * 24 + needPressure * cashShortfall * 18 +
+        (financialCaution - 50) * 0.2 - incomeRelief - socialSupport));
+      return {
+        target,
+        mealRunway,
+        incomeDays: incomeDays.size,
+        trustedSupportCount,
+        recentHelpCount: recentHelpTicks.size,
+        hasTrustedSupport: trustedSupportCount > 0 || recentHelpTicks.size > 0
+      };
+    }
+
+    function updateFinancialAnxiety(state, cryptid) {
+      const profile = getFinancialSecurityProfile(state, cryptid);
+      const current = Number.isFinite(cryptid.needs.financialAnxiety)
+        ? Math.max(0, Math.min(100, cryptid.needs.financialAnxiety))
+        : 0;
+      cryptid.needs.financialAnxiety = Math.max(0, Math.min(100, current + (profile.target - current) * 0.06));
+      return profile;
+    }
+
+    function getFinancialSecurityAudit(state) {
+      const cryptids = state.cryptids.filter(c => c.status !== `departed`);
+      const profiles = cryptids.map(c => getFinancialSecurityProfile(state, c));
+      return {
+        activeResidents: cryptids.length,
+        averageFinancialAnxiety: cryptids.length
+          ? cryptids.reduce((sum, c) => sum + (Number(c.needs.financialAnxiety) || 0), 0) / cryptids.length
+          : 0,
+        elevatedFinancialAnxiety: cryptids.filter(c => (Number(c.needs.financialAnxiety) || 0) >= 60).length,
+        averageMealRunway: profiles.length
+          ? profiles.reduce((sum, profile) => sum + profile.mealRunway, 0) / profiles.length
+          : 0,
+        reliableIncomeResidents: profiles.filter(profile => profile.incomeDays >= 2).length,
+        supportedResidents: profiles.filter(profile => profile.hasTrustedSupport).length
+      };
     }
 
     function isRoomAccessible(state, roomId) {
@@ -1720,8 +1792,7 @@
         c.needs.attention = Math.min(100, c.needs.attention + (c.status === `sleeping` ? 12 : 1));
         c.needs.creativeUrge = Math.min(100,
           c.needs.creativeUrge + (c.needs.boredom > 55 ? 0.65 : 0.18) + (c.location === `staticchoir` ? 0.18 : 0));
-        c.needs.financialAnxiety = Math.max(0, Math.min(100,
-          c.needs.financialAnxiety + (c.cash < 12 ? 0.9 : c.cash < 24 ? 0.4 : -0.65)));
+        updateFinancialAnxiety(sim, c);
         if (!c.placeAffinity) c.placeAffinity = {};
         for (const room of ROOM_DEFS) {
           c.placeAffinity[room.id] = Math.max(0, (c.placeAffinity[room.id] || 0) * 0.999);
@@ -2938,7 +3009,16 @@
       if (state.tick % DAY_TICKS === 0) {
         const economy = state.metrics.economy || (state.metrics.economy = { flows: [], categories: {}, dailyHistory: [] });
         if (!Array.isArray(economy.dailyHistory)) economy.dailyHistory = [];
-        economy.dailyHistory.push({ day: getMallHour(state.tick).day, tick: state.tick, liquidity: liq.total, wealthConcentration, currencyVelocity });
+        const financialAudit = getFinancialSecurityAudit(state);
+        economy.dailyHistory.push({
+          day: getMallHour(state.tick).day, tick: state.tick, liquidity: liq.total,
+          wealthConcentration, currencyVelocity,
+          averageFinancialAnxiety: financialAudit.averageFinancialAnxiety,
+          elevatedFinancialAnxiety: financialAudit.elevatedFinancialAnxiety,
+          averageMealRunway: financialAudit.averageMealRunway,
+          reliableIncomeResidents: financialAudit.reliableIncomeResidents,
+          supportedResidents: financialAudit.supportedResidents
+        });
         if (economy.dailyHistory.length > MAX_DAILY_ECONOMY_SAMPLES) economy.dailyHistory.shift();
       }
     }
@@ -3505,13 +3585,7 @@
       const totalTicksSum = Math.max(1, totalLoaf + totalWork + totalSoc + totalOther);
       const loafPct = Math.round((totalLoaf / totalTicksSum) * 100);
       const workPct = Math.round((totalWork / totalTicksSum) * 100);
-      const activeAnxiety = sim.cryptids
-        .filter(c => c.status !== `departed`)
-        .map(c => Number.isFinite(c.needs.financialAnxiety) ? Math.max(0, Math.min(100, c.needs.financialAnxiety)) : 0);
-      const averageFinancialAnxiety = activeAnxiety.length
-        ? activeAnxiety.reduce((sum, value) => sum + value, 0) / activeAnxiety.length
-        : 0;
-      const elevatedFinancialAnxiety = activeAnxiety.filter(value => value >= 60).length;
+      const financialAudit = getFinancialSecurityAudit(sim);
 
       if (kpis) {
         kpis.innerHTML = `
@@ -3537,8 +3611,8 @@
           </div>
           <div class="kpi-card">
             <span class="mono-label">Financial Anxiety</span>
-            <div class="kpi-value neon-pink">${averageFinancialAnxiety.toFixed(1)} average</div>
-            <span class="mono-label">Elevated (≥60): ${elevatedFinancialAnxiety}/${activeAnxiety.length} active residents</span>
+            <div class="kpi-value neon-pink">${financialAudit.averageFinancialAnxiety.toFixed(1)} average</div>
+            <span class="mono-label">Elevated (≥60): ${financialAudit.elevatedFinancialAnxiety}/${financialAudit.activeResidents} · Meal runway: ${financialAudit.averageMealRunway.toFixed(1)} · Reliable income: ${financialAudit.reliableIncomeResidents}/${financialAudit.activeResidents} · Support: ${financialAudit.supportedResidents}</span>
           </div>
           <div class="kpi-card is-cyan">
             <span class="mono-label">Voluntary Encounters</span>
@@ -3620,31 +3694,39 @@
       const meta = document.getElementById(`chart-economy-meta`);
       if (!box) return;
       const samples = (sim.metrics.economy?.dailyHistory || []).slice(-MAX_DAILY_ECONOMY_SAMPLES);
-      if (meta) meta.textContent = `Daily samples: ${samples.length}/${MAX_DAILY_ECONOMY_SAMPLES} · Concentration is the top 20% share of all current cash holdings`;
-      const w = 520, h = 244, padL = 48, padR = 14, plotW = w - padL - padR;
-      const topY = 26, topH = 66, bottomY = 142, bottomH = 66;
+      if (meta) meta.textContent = `Daily samples: ${samples.length}/${MAX_DAILY_ECONOMY_SAMPLES} · includes wealth concentration, currency velocity, and average financial anxiety`;
+      const w = 520, h = 330, padL = 48, padR = 14, plotW = w - padL - padR;
+      const topY = 26, topH = 54, middleY = 128, middleH = 54, bottomY = 230, bottomH = 54;
       const maxVelocity = Math.max(1, ...samples.map(sample => sample.currencyVelocity || 0));
       const makeLine = (key, y, plotH, maxValue) => {
         if (samples.length < 2) return ``;
-        return samples.map((sample, index) => {
+        const points = samples.map((sample, index) =>
+          Number.isFinite(sample[key]) ? { sample, index } : null
+        ).filter(Boolean);
+        return points.map(({ sample, index }, pointIndex) => {
           const x = padL + (index / (samples.length - 1)) * plotW;
-          const value = Math.max(0, Math.min(maxValue, sample[key] || 0));
+          const value = Math.max(0, Math.min(maxValue, sample[key]));
           const py = y + plotH - (value / maxValue) * plotH;
-          return `${index === 0 ? `M` : `L`}${x.toFixed(1)},${py.toFixed(1)}`;
+          return `${pointIndex === 0 ? `M` : `L`}${x.toFixed(1)},${py.toFixed(1)}`;
         }).join(` `);
       };
       box.innerHTML = `
-        <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Daily wealth concentration and currency velocity">
+        <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Daily wealth concentration, currency velocity, and average financial anxiety">
           <text x="${padL}" y="16" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">TOP 20% HOLDING SHARE</text>
           <line x1="${padL}" y1="${topY + topH}" x2="${w - padR}" y2="${topY + topH}" stroke="var(--outline-variant)" stroke-width="1"/>
           <path d="${makeLine(`wealthConcentration`, topY, topH, 1)}" fill="none" stroke="var(--data-1)" stroke-width="2.2"/>
           <text x="6" y="${topY + 8}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">100%</text>
           <text x="17" y="${topY + topH}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">0%</text>
-          <text x="${padL}" y="132" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">CURRENCY VELOCITY (TURNOVERS / DAY)</text>
+          <text x="${padL}" y="118" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">CURRENCY VELOCITY (TURNOVERS / DAY)</text>
+          <line x1="${padL}" y1="${middleY + middleH}" x2="${w - padR}" y2="${middleY + middleH}" stroke="var(--outline-variant)" stroke-width="1"/>
+          <path d="${makeLine(`currencyVelocity`, middleY, middleH, maxVelocity)}" fill="none" stroke="var(--data-2)" stroke-width="2.2"/>
+          <text x="8" y="${middleY + 8}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">${maxVelocity.toFixed(1)}×</text>
+          <text x="17" y="${middleY + middleH}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">0×</text>
+          <text x="${padL}" y="220" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">AVERAGE FINANCIAL ANXIETY</text>
           <line x1="${padL}" y1="${bottomY + bottomH}" x2="${w - padR}" y2="${bottomY + bottomH}" stroke="var(--outline-variant)" stroke-width="1"/>
-          <path d="${makeLine(`currencyVelocity`, bottomY, bottomH, maxVelocity)}" fill="none" stroke="var(--data-2)" stroke-width="2.2"/>
-          <text x="8" y="${bottomY + 8}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">${maxVelocity.toFixed(1)}×</text>
-          <text x="17" y="${bottomY + bottomH}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">0×</text>
+          <path d="${makeLine(`averageFinancialAnxiety`, bottomY, bottomH, 100)}" fill="none" stroke="var(--data-3)" stroke-width="2.2"/>
+          <text x="8" y="${bottomY + 8}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">100</text>
+          <text x="17" y="${bottomY + bottomH}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">0</text>
           <text x="${padL}" y="${h - 5}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">${samples.length ? `Day ${samples[0].day} → Day ${samples[samples.length - 1].day}` : `Waiting for daily samples`}</text>
         </svg>
       `;
@@ -3667,6 +3749,7 @@
         .map(([name, amount]) => `${name}: $${amount}`).join(` · `) || `No recorded cash flows yet`;
       const wealthConcentration = Math.round(getWealthConcentration(sim) * 100);
       const velocity = getCurrencyVelocity(sim);
+      const financialAudit = getFinancialSecurityAudit(sim);
 
       const shopRows = Object.values(sim.shops).map(sh => {
         const stockText = Object.entries(sh.stock).map(([n, v]) => `${n}:${v}`).join(` `);
@@ -3686,6 +3769,9 @@
       box.innerHTML = `
         <div class="detail-item" style="margin-bottom:var(--space-md);">
           <strong>Conservation Audit:</strong> Sources ($${totalSources} = Init $${s.initialPool} + Arrivals $${s.arrivalCash} + Zine Export $${s.artMailOrder}) − Sinks ($${totalSinks} = Upkeep $${k.shopUpkeep} + Photo-Matic $${k.photoMatic} + Departures $${k.departureCash}) = <strong>$${expectedTotal}</strong> · Actual Liquidity: <strong>$${liq.total}</strong> · Audit Discrepancy: <strong class="neon-cyan">$${deltaCheck}</strong>
+        </div>
+        <div class="detail-item" style="margin-bottom:var(--space-md);">
+          <strong>Financial security:</strong> Average anxiety ${financialAudit.averageFinancialAnxiety.toFixed(1)} · ${financialAudit.elevatedFinancialAnxiety} residents elevated (≥60) · Average meal runway ${financialAudit.averageMealRunway.toFixed(1)} meals · Reliable income in at least 2 of the last 4 days: ${financialAudit.reliableIncomeResidents}/${financialAudit.activeResidents} · Trusted support: ${financialAudit.supportedResidents}.
         </div>
         <div class="detail-item" style="margin-bottom:var(--space-md);">
           <strong>Last 48 ticks:</strong> Top 20% of all holdings: ${wealthConcentration}% · Top 3 residents: ${Math.round(getTopThreeResidentWealthShare(sim) * 100)}% of resident cash · Velocity ${velocity.toFixed(2)}×. Replenishment can use its reserve allocation while preserving two days of upkeep and wages.
@@ -4177,7 +4263,7 @@
         }
       }
 
-      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, SIM_VERSION ].includes(restored.sim.version)) {
+      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, SIM_VERSION ].includes(restored.sim.version)) {
         sim = migrateWorldState(restored.sim);
         ui.favorites = restored.favorites || {};
         ui.selectedCryptidId = restored.selectedCryptidId || (sim.cryptids[0] ? sim.cryptids[0].id : null);
