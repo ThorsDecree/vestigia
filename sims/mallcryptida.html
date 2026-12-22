@@ -732,7 +732,7 @@
     <header class="masthead">
       <div class="masthead-top">
         <div>
-          <p class="kicker">VESTIGIA Dept. of Questionable Sciences // v0.1</p>
+          <p class="kicker">VESTIGIA Dept. of Questionable Sciences // v0.3</p>
           <h1 class="hero-title">MALLCRYPTIDA: The Ecology of Loafing</h1>
           <p class="hero-subtitle">After-hours 1990s mall habitat where autonomous mathematical cryptids rest, loaf, work, trade, adopt or reject fashions, and freely walk through the two-way front door.</p>
         </div>
@@ -830,6 +830,12 @@
           <p class="mono-label" id="chart-rooms-meta">Current occupancy vs capacity</p>
           <div class="chart-box" id="chart-rooms"></div>
         </div>
+      </div>
+
+      <div class="neon-panel is-cyan">
+        <h2 class="section-title">Economy Through Time</h2>
+        <p class="mono-label" id="chart-economy-meta">Daily wealth concentration and currency velocity · 365-day history</p>
+        <div class="chart-box" id="chart-economy"></div>
       </div>
 
       <div class="neon-panel is-neutral">
@@ -1011,13 +1017,16 @@
   <api-shim></api-shim>
   <script>
     /* =========================================================================
-       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.1)
+       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.3)
        Deterministic Seeded Simulator — Zero external APIs or browser storage
        ========================================================================= */
 
-    const SIM_VERSION = `0.2.0`;
+    const SIM_VERSION = `0.3.0`;
     const MAX_LEDGER = 250;
     const MAX_HISTORY_SAMPLES = 90;
+    const MAX_ECONOMY_FLOWS = 2000;
+    const MAX_DAILY_ECONOMY_SAMPLES = 365;
+    const MAX_RECENT_ACTIONS = 8;
     const DAY_TICKS = 48; // 30 minutes per tick -> 48 ticks = 24h day
     const COOP_STARTUP_COST = 45;
 
@@ -1224,7 +1233,8 @@
             reputation: 78,
             workersToday: [],
             transactions: [],
-            reopenContributions: {}
+            reopenContributions: {},
+            equity: {}
           },
           shop_foodcourt: {
             id: `shop_foodcourt`,
@@ -1243,7 +1253,8 @@
             reputation: 70,
             workersToday: [],
             transactions: [],
-            reopenContributions: {}
+            reopenContributions: {},
+            equity: {}
           },
           shop_glam: {
             id: `shop_glam`,
@@ -1262,7 +1273,8 @@
             reputation: 74,
             workersToday: [],
             transactions: [],
-            reopenContributions: {}
+            reopenContributions: {},
+            equity: {}
           },
           shop_books: {
             id: `shop_books`,
@@ -1281,7 +1293,8 @@
             reputation: 82,
             workersToday: [],
             transactions: [],
-            reopenContributions: {}
+            reopenContributions: {},
+            equity: {}
           },
           coop_garden: {
             id: `coop_garden`,
@@ -1300,7 +1313,8 @@
             reputation: 90,
             contributors: [],
             transactions: [],
-            reopenContributions: {}
+            reopenContributions: {},
+            equity: {}
           }
         },
         cryptids: [],
@@ -1320,7 +1334,8 @@
           workCompleted: 0,
           workDeclined: 0,
           sources: { arrivalCash: 0, artMailOrder: 0, initialPool: 0 },
-          sinks: { shopUpkeep: 0, photoMatic: 0, departureCash: 0 }
+          sinks: { shopUpkeep: 0, photoMatic: 0, departureCash: 0 },
+          economy: { flows: [], categories: {}, dailyHistory: [] }
         },
         history: [], // rolling telemetry snapshots
         params: {
@@ -1359,7 +1374,7 @@
       return state;
     }
 
-    // Upgrade saved v0.1 worlds in place so existing seeded runs keep their history.
+    // Upgrade saved v0.1/v0.2 worlds in place so existing seeded runs keep their history.
     // The new stall's starting treasury is recorded as initial capital for the ledger audit.
     function migrateWorldState(state) {
       if (!state || !state.shops || !Array.isArray(state.cryptids)) {
@@ -1378,18 +1393,28 @@
           open: true, closeReason: null, owners: [`Moonpool Stall Collective`], treasury,
           stock: { food: 18, drinks: 22, supplies: 12 }, prices: { food: 4, drinks: 2 },
           wage: 3, upkeepPerDay: 4, hospitality: 80, reputation: 70, workersToday: [],
-          transactions: [], reopenContributions: {}
+          transactions: [], reopenContributions: {},
+            equity: {}
         };
         state.metrics.sources.initialPool += treasury;
       }
       for (const shop of Object.values(state.shops)) {
         if (!shop.reopenContributions) shop.reopenContributions = {};
+        if (!shop.equity) shop.equity = {};
       }
+      if (!state.metrics.economy) state.metrics.economy = { flows: [], categories: {}, dailyHistory: [] };
+      if (!Array.isArray(state.metrics.economy.flows)) state.metrics.economy.flows = [];
+      if (!state.metrics.economy.categories) state.metrics.economy.categories = {};
+      if (!Array.isArray(state.metrics.economy.dailyHistory)) state.metrics.economy.dailyHistory = [];
       for (const c of state.cryptids) {
         if (!Number.isFinite(c.health)) c.health = 100;
         if (!(`lastMealTick` in c)) c.lastMealTick = null;
+        if (!Number.isFinite(c.needs.creativeUrge)) c.needs.creativeUrge = Math.max(15, c.needs.boredom * 0.45);
+        if (!Number.isFinite(c.needs.financialAnxiety)) c.needs.financialAnxiety = Math.max(0, Math.min(75, (32 - c.cash) * 2.5));
+        if (!Array.isArray(c.recentActions)) c.recentActions = [];
+        if (!c.placeAffinity) c.placeAffinity = { [c.location]: 25 };
       }
-      if (![ `0.1.0`, SIM_VERSION ].includes(state.version)) {
+      if (![ `0.1.0`, `0.2.0`, SIM_VERSION ].includes(state.version)) {
         throw new Error(`Unsupported snapshot version "${state.version}".`);
       }
       state.version = SIM_VERSION;
@@ -1449,6 +1474,8 @@
           stress: simInt(state, 5, 30),
           boredom: simInt(state, 15, 45),
           socialAppetite: simInt(state, 20, 80),
+          creativeUrge: simInt(state, 15, 45),
+          financialAnxiety: Math.max(0, Math.min(75, Math.round((32 - cash) * 2.5))),
           attention: 100
         },
         cash,
@@ -1481,6 +1508,8 @@
         },
         relationships: {},
         memories: [],
+        recentActions: [],
+        placeAffinity: { [room.id]: 25 },
         decisions: [],
         stats: {
           ticksLoafed: 0,
@@ -1550,6 +1579,68 @@
       return { cryptidCash, shopCash, total: cryptidCash + shopCash };
     }
 
+    function isRoomAccessible(state, roomId) {
+      if (roomId === `atrium`) return true; // The fountain and public concourse remain open when stalls close.
+      const roomShops = Object.values(state.shops).filter(shop => shop.roomId === roomId);
+      return roomShops.length === 0 || roomShops.some(shop => isShopCurrentlyOpen(state, shop.id));
+    }
+
+    function shopOperatingReserve(shop) {
+      const restockReserve = shop.type === `diner` ? 12
+        : shop.type === `foodcourt` ? 10
+        : shop.type === `boutique` ? 10
+        : shop.type === `bookshop` ? 8
+        : shop.type === `collective` ? 6
+        : 0;
+      return shop.upkeepPerDay * 2 + shop.wage * 2 + restockReserve;
+    }
+
+    function shopSurplus(shop) {
+      return Math.max(0, Math.floor(shop.treasury - shopOperatingReserve(shop)));
+    }
+
+    function recordEconomicFlow(state, category, amount, from, to) {
+      const value = Math.max(0, Math.floor(Number(amount) || 0));
+      if (!value) return;
+      if (!state.metrics.economy) state.metrics.economy = { flows: [], categories: {}, dailyHistory: [] };
+      if (!Array.isArray(state.metrics.economy.flows)) state.metrics.economy.flows = [];
+      if (!state.metrics.economy.categories) state.metrics.economy.categories = {};
+      if (!Array.isArray(state.metrics.economy.dailyHistory)) state.metrics.economy.dailyHistory = [];
+      state.metrics.economy.flows.push({ tick: state.tick, category, amount: value, from: from || null, to: to || null });
+      state.metrics.economy.categories[category] = (state.metrics.economy.categories[category] || 0) + value;
+      if (state.metrics.economy.flows.length > MAX_ECONOMY_FLOWS) state.metrics.economy.flows.shift();
+    }
+
+    function recordShopTransaction(shop, transaction) {
+      shop.transactions.unshift(transaction);
+      if (shop.transactions.length > 14) shop.transactions.pop();
+    }
+
+    function getWealthConcentration(state) {
+      const holdings = [
+        ...state.cryptids.filter(c => c.status !== `departed`).map(c => Math.max(0, c.cash)),
+        ...Object.values(state.shops).map(shop => Math.max(0, shop.treasury))
+      ].sort((a, b) => b - a);
+      const total = holdings.reduce((sum, value) => sum + value, 0);
+      if (total <= 0 || holdings.length === 0) return 0;
+      const topCount = Math.max(1, Math.ceil(holdings.length * 0.2));
+      return holdings.slice(0, topCount).reduce((sum, value) => sum + value, 0) / total;
+    }
+
+    function getCurrencyVelocity(state) {
+      const cutoff = state.tick - DAY_TICKS;
+      const turnover = (state.metrics.economy?.flows || [])
+        .filter(flow => flow.tick > cutoff && flow.tick <= state.tick)
+        .reduce((sum, flow) => sum + flow.amount, 0);
+      return turnover / Math.max(1, getTotalLiquidity(state).total);
+    }
+
+    function nearestAccessibleRoom(state, roomId) {
+      const room = ROOM_DEFS.find(r => r.id === roomId);
+      if (!room) return `atrium`;
+      return room.neighbors.find(id => isRoomAccessible(state, id)) || `atrium`;
+    }
+
     function addMemory(c, tick, roomId, type, outcome, otherId) {
       c.memories.unshift({ tick, roomId, type, outcome, otherId: otherId || null });
       if (c.memories.length > 16) c.memories.pop();
@@ -1598,6 +1689,23 @@
         c.needs.boredom = Math.min(100, c.needs.boredom + (c.status === `loafing` ? -3 : 1.1));
         c.needs.boredom = Math.max(0, c.needs.boredom);
         c.needs.attention = Math.min(100, c.needs.attention + (c.status === `sleeping` ? 12 : 1));
+        c.needs.creativeUrge = Math.min(100,
+          c.needs.creativeUrge + (c.needs.boredom > 55 ? 0.65 : 0.18) + (c.location === `staticchoir` ? 0.18 : 0));
+        c.needs.financialAnxiety = Math.max(0, Math.min(100,
+          c.needs.financialAnxiety + (c.cash < 12 ? 0.9 : c.cash < 24 ? 0.4 : -0.65)));
+        if (!c.placeAffinity) c.placeAffinity = {};
+        for (const room of ROOM_DEFS) {
+          c.placeAffinity[room.id] = Math.max(0, (c.placeAffinity[room.id] || 0) * 0.999);
+        }
+        c.placeAffinity[c.location] = Math.min(100, (c.placeAffinity[c.location] || 0) + 0.08);
+
+        // A scheduled or insolvent closure sends current occupants back to an accessible neighbor.
+        if (!isRoomAccessible(sim, c.location) && c.status !== `departing`) {
+          c.targetRoom = nearestAccessibleRoom(sim, c.location);
+          c.travelTicksLeft = 1;
+          c.status = `walking`;
+          c.actionLabel = `Leaving closed storefront`;
+        }
 
         // Crowding stress check
         const occ = getRoomOccupants(sim, c.location).length;
@@ -1630,6 +1738,11 @@
           }
           c.travelTicksLeft -= 1;
           if (c.travelTicksLeft <= 0) {
+            if (c.status === `walking` && !isRoomAccessible(sim, c.targetRoom)) {
+              c.targetRoom = nearestAccessibleRoom(sim, c.targetRoom);
+              c.travelTicksLeft = 1;
+              continue;
+            }
             c.location = c.targetRoom;
             c.targetRoom = null;
             if (dest) {
@@ -1677,47 +1790,251 @@
       recordTelemetrySample(sim);
     }
 
+    function procureShopStock(state, buyer) {
+      const targets = {
+        food: buyer.type === `diner` ? 12 : 10,
+        drinks: 8,
+        supplies: 4,
+        fashion: 8,
+        zines: 8,
+        tea: 6
+      };
+      const sellerFloors = { food: 8, drinks: 8, supplies: 4, fashion: 6, zines: 6, tea: 4 };
+      for (const [item, target] of Object.entries(targets)) {
+        if (!Number.isFinite(buyer.stock[item]) || buyer.stock[item] >= target) continue;
+        const suppliers = Object.values(state.shops)
+          .filter(shop => shop.id !== buyer.id && isShopCurrentlyOpen(state, shop.id) &&
+            Number.isFinite(shop.stock[item]) && shop.stock[item] > (sellerFloors[item] || 2))
+          .sort((a, b) => (b.stock[item] - (sellerFloors[item] || 2)) - (a.stock[item] - (sellerFloors[item] || 2)));
+        for (const supplier of suppliers) {
+          const unitCost = Math.max(1, Math.round((supplier.prices[item] || 2) * 0.55));
+          const spendable = Math.max(0, buyer.treasury - shopOperatingReserve(buyer));
+          const quantity = Math.min(
+            6,
+            target - buyer.stock[item],
+            supplier.stock[item] - (sellerFloors[item] || 2),
+            Math.floor(spendable / unitCost)
+          );
+          if (quantity <= 0) continue;
+          const amount = quantity * unitCost;
+          const buyerBefore = buyer.treasury;
+          const sellerBefore = supplier.treasury;
+          buyer.treasury -= amount;
+          supplier.treasury += amount;
+          buyer.stock[item] += quantity;
+          supplier.stock[item] -= quantity;
+          recordEconomicFlow(state, `procurement`, amount, buyer.id, supplier.id);
+          recordShopTransaction(buyer, {
+            tick: state.tick, type: `procurement`, partner: supplier.id,
+            item: `Bought ${quantity} ${item}`, amount,
+            sBefore: buyerBefore, sAfter: buyer.treasury
+          });
+          recordShopTransaction(supplier, {
+            tick: state.tick, type: `wholesale`, partner: buyer.id,
+            item: `Sold ${quantity} ${item}`, amount,
+            sBefore: sellerBefore, sAfter: supplier.treasury
+          });
+          logEvent(state, `economy`, buyer.roomId,
+            `${buyer.name} procured ${quantity} ${item} from ${supplier.name}.`,
+            `${buyer.id}: $${buyerBefore}→$${buyer.treasury} · ${supplier.id}: $${sellerBefore}→$${supplier.treasury}`,
+            []);
+          break;
+        }
+      }
+    }
+
+    function restockShopFromOutside(state, shop) {
+      let cost = 0;
+      if (shop.type === `diner` && shop.stock.food < 12 && shop.treasury - 12 >= shop.upkeepPerDay) {
+        cost = 12; shop.stock.food += 10; shop.stock.drinks += 10;
+      } else if (shop.type === `boutique` && shop.stock.fashion < 8 && shop.treasury - 10 >= shop.upkeepPerDay) {
+        cost = 10; shop.stock.fashion += 6;
+      } else if (shop.type === `bookshop` && shop.stock.zines < 8 && shop.treasury - 8 >= shop.upkeepPerDay) {
+        cost = 8; shop.stock.zines += 6;
+      } else if (shop.type === `collective` && shop.stock.tea < 6 && shop.treasury - 6 >= shop.upkeepPerDay) {
+        cost = 6; shop.stock.tea += 8;
+      } else if (shop.type === `foodcourt` && shop.stock.food < 10 && shop.treasury - 10 >= shop.upkeepPerDay) {
+        cost = 10; shop.stock.food += 12; shop.stock.drinks += 12;
+      }
+      if (cost > 0) {
+        shop.treasury -= cost;
+        state.metrics.sinks.shopUpkeep += cost;
+        recordEconomicFlow(state, `external_restock`, cost, shop.id, `outside_supplier`);
+      }
+      return cost;
+    }
+
+    function settleShopProfitSharing(state, shop) {
+      let surplus = shopSurplus(shop);
+      const workers = [...new Set(shop.workersToday || [])]
+        .map(id => state.cryptids.find(c => c.id === id && c.status !== `departed`))
+        .filter(Boolean);
+      if (workers.length && surplus > 0) {
+        const pool = Math.min(surplus, Math.floor(surplus * 0.12));
+        const each = Math.floor(pool / workers.length);
+        for (const worker of workers) {
+          if (each <= 0) break;
+          const shopBefore = shop.treasury, cashBefore = worker.cash;
+          shop.treasury -= each;
+          worker.cash += each;
+          recordEconomicFlow(state, `profit_share`, each, shop.id, worker.id);
+          recordShopTransaction(shop, {
+            tick: state.tick, type: `profit share`, worker: worker.id,
+            item: `Daily profit share`, amount: each,
+            cBefore: cashBefore, cAfter: worker.cash,
+            sBefore: shopBefore, sAfter: shop.treasury
+          });
+          logEvent(state, `wage`, shop.roomId,
+            `${shop.name} shared $${each} surplus with ${worker.name}.`,
+            `Shop $${shopBefore}→$${shop.treasury} · ${worker.id} $${cashBefore}→$${worker.cash}`,
+            [worker.id]);
+        }
+      }
+
+      surplus = shopSurplus(shop);
+      const owners = Object.entries(shop.equity || {}).map(([ownerId, share]) => {
+        if (ownerId.startsWith(`shop:`)) {
+          const recipient = state.shops[ownerId.slice(5)];
+          return recipient ? { ownerId, share, kind: `shop`, recipient } : null;
+        }
+        const recipient = state.cryptids.find(c => c.id === ownerId && c.status !== `departed`);
+        return recipient ? { ownerId, share, kind: `cryptid`, recipient } : null;
+      }).filter(owner => owner && Number(owner.share.amount) > 0);
+      const totalEquity = Object.values(shop.equity || {}).reduce((sum, share) => sum + Math.max(0, Number(share.amount) || 0), 0);
+      const dividendPool = owners.length && totalEquity > 0 ? Math.min(surplus, Math.floor(surplus * 0.08)) : 0;
+      if (dividendPool > 0) {
+        let remaining = dividendPool;
+        owners.forEach((owner, index) => {
+          const amount = Math.min(remaining, Math.floor(dividendPool * owner.share.amount / totalEquity));
+          if (amount <= 0) return;
+          const shopBefore = shop.treasury;
+          if (owner.kind === `cryptid`) {
+            const cashBefore = owner.recipient.cash;
+            owner.recipient.cash += amount;
+            recordShopTransaction(shop, {
+              tick: state.tick, type: `dividend`, recipient: owner.ownerId,
+              item: `Owner dividend`, amount, cBefore: cashBefore,
+              cAfter: owner.recipient.cash, sBefore: shopBefore, sAfter: shop.treasury - amount
+            });
+          } else {
+            const investorBefore = owner.recipient.treasury;
+            owner.recipient.treasury += amount;
+            recordShopTransaction(owner.recipient, {
+              tick: state.tick, type: `dividend`, partner: shop.id,
+              item: `Equity dividend`, amount, sBefore: investorBefore,
+              sAfter: owner.recipient.treasury
+            });
+          }
+          shop.treasury -= amount;
+          remaining -= amount;
+          recordEconomicFlow(state, `dividend`, amount, shop.id, owner.ownerId);
+          logEvent(state, `economy`, shop.roomId,
+            `${shop.name} paid a $${amount} ownership dividend to ${owner.share.name}.`,
+            `Treasury $${shopBefore}→$${shop.treasury}`, owner.kind === `cryptid` ? [owner.ownerId] : []);
+        });
+      }
+    }
+
+    function completeShopReopen(state, shop) {
+      if (shop.open || shop.treasury < COOP_STARTUP_COST) return false;
+      const pledges = Object.entries(shop.reopenContributions || {});
+      for (const [ownerId, pledge] of pledges) {
+        const type = ownerId.startsWith(`shop:`) ? `shop` : `cryptid`;
+        const current = shop.equity[ownerId] || { name: pledge.name, amount: 0, type };
+        current.name = pledge.name || current.name;
+        current.type = type;
+        current.amount += Number(pledge.amount) || 0;
+        shop.equity[ownerId] = current;
+      }
+      shop.open = true;
+      shop.closeReason = null;
+      const contributedNames = pledges.map(([, pledge]) => pledge.name).filter(Boolean);
+      shop.owners = [...new Set([...(shop.owners || []), ...contributedNames])];
+      const participants = pledges.map(([ownerId]) => ownerId).filter(id => !id.startsWith(`shop:`));
+      logEvent(state, `project`, shop.roomId,
+        `${shop.name} reopened with community and shop investment.`,
+        `Treasury $${shop.treasury} · ${pledges.length} investor(s)`, participants);
+      shop.reopenContributions = {};
+      return true;
+    }
+
+    function investInClosedShops(state) {
+      for (const donor of Object.values(state.shops).filter(shop => shop.open)) {
+        const available = shopSurplus(donor);
+        if (available <= 0) continue;
+        const closed = Object.values(state.shops).filter(shop => !shop.open && shop.id !== donor.id);
+        for (const target of closed) completeShopReopen(state, target);
+        const targets = closed.filter(shop => !shop.open && shop.treasury < COOP_STARTUP_COST).map(shop => {
+          const residents = state.cryptids.filter(c => c.status !== `departed`);
+          const demand = residents.length
+            ? residents.reduce((sum, c) => sum + shopAppeal(c, shop), 0) / residents.length
+            : 0.3;
+          const pledge = Object.values(shop.reopenContributions || {}).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+          const progress = pledge / COOP_STARTUP_COST;
+          const liquidityNeed = (COOP_STARTUP_COST - shop.treasury) / COOP_STARTUP_COST;
+          return { shop, score: demand + progress * 0.32 + liquidityNeed * 0.18 };
+        }).sort((a, b) => b.score - a.score);
+        const target = targets[0]?.shop;
+        if (!target) continue;
+        const amount = Math.min(10, available, COOP_STARTUP_COST - target.treasury);
+        if (amount <= 0) continue;
+        const donorBefore = donor.treasury, targetBefore = target.treasury;
+        donor.treasury -= amount;
+        target.treasury += amount;
+        const ownerId = `shop:${donor.id}`;
+        if (!target.reopenContributions) target.reopenContributions = {};
+        if (!target.reopenContributions[ownerId]) target.reopenContributions[ownerId] = { name: donor.name, amount: 0 };
+        target.reopenContributions[ownerId].amount += amount;
+        recordEconomicFlow(state, `reopen_investment`, amount, donor.id, target.id);
+        recordShopTransaction(donor, {
+          tick: state.tick, type: `reopen investment`, partner: target.id,
+          item: `Restart capital for ${target.name}`, amount,
+          sBefore: donorBefore, sAfter: donor.treasury
+        });
+        recordShopTransaction(target, {
+          tick: state.tick, type: `reopen investment`, partner: donor.id,
+          item: `Capital from ${donor.name}`, amount,
+          sBefore: targetBefore, sAfter: target.treasury
+        });
+        logEvent(state, `project`, target.roomId,
+          `${donor.name} invested $${amount} in reopening ${target.name}.`,
+          `${donor.id} $${donorBefore}→$${donor.treasury} · ${target.id} $${targetBefore}→$${target.treasury}`,
+          []);
+        completeShopReopen(state, target);
+      }
+    }
+
     function runDailyMaintenance(state) {
       for (const shop of Object.values(state.shops)) {
-        shop.workersToday = [];
-        if (!shop.open) continue;
-        // Deduct upkeep
+        if (!shop.open) completeShopReopen(state, shop);
+      }
+      for (const shop of Object.values(state.shops)) {
+        if (!shop.open) {
+          shop.workersToday = [];
+          continue;
+        }
         if (shop.treasury >= shop.upkeepPerDay) {
+          const before = shop.treasury;
           shop.treasury -= shop.upkeepPerDay;
           state.metrics.sinks.shopUpkeep += shop.upkeepPerDay;
-          // Replenish baseline stock using documented upkeep/wholesale rule if treasury permits
-          if (shop.type === `diner` && shop.stock.food < 12 && shop.treasury >= 12) {
-            shop.treasury -= 12;
-            state.metrics.sinks.shopUpkeep += 12;
-            shop.stock.food += 10;
-            shop.stock.drinks += 10;
-          } else if (shop.type === `boutique` && shop.stock.fashion < 8 && shop.treasury >= 10) {
-            shop.treasury -= 10;
-            state.metrics.sinks.shopUpkeep += 10;
-            shop.stock.fashion += 6;
-          } else if (shop.type === `bookshop` && shop.stock.zines < 8 && shop.treasury >= 8) {
-            shop.treasury -= 8;
-            state.metrics.sinks.shopUpkeep += 8;
-            shop.stock.zines += 6;
-          } else if (shop.type === `collective` && shop.stock.tea < 6 && shop.treasury >= 6) {
-            shop.treasury -= 6;
-            state.metrics.sinks.shopUpkeep += 6;
-            shop.stock.tea += 8;
-          } else if (shop.type === `foodcourt` && shop.stock.food < 10 && shop.treasury >= 10) {
-            shop.treasury -= 10;
-            state.metrics.sinks.shopUpkeep += 10;
-            shop.stock.food += 12;
-            shop.stock.drinks += 12;
-          }
-          logEvent(state, `economy`, shop.roomId, `${shop.name} settled daily upkeep & restock.`, `Treasury -$${shop.upkeepPerDay} (Upkeep Sink)`, []);
+          recordEconomicFlow(state, `upkeep`, shop.upkeepPerDay, shop.id, `outside_services`);
+          logEvent(state, `economy`, shop.roomId,
+            `${shop.name} settled daily upkeep.`,
+            `Treasury $${before}→$${shop.treasury} · Upkeep sink $${shop.upkeepPerDay}`, []);
         } else {
-          // Insolvency -> Shop closes with documented cause
           const deficit = shop.upkeepPerDay;
           shop.open = false;
           shop.closeReason = `Insolvent: unable to pay $${deficit} daily upkeep (Treasury $${shop.treasury})`;
           logEvent(state, `project`, shop.roomId, `${shop.name} closed due to insolvency.`, shop.closeReason, []);
+          shop.workersToday = [];
+          continue;
         }
+        procureShopStock(state, shop);
+        restockShopFromOutside(state, shop);
+        settleShopProfitSharing(state, shop);
+        shop.workersToday = [];
       }
+      investInClosedShops(state);
     }
 
     function evaluateArrival(state) {
@@ -1786,8 +2103,8 @@
         candidates.push({ id: `loaf_fountain`, label: `Watch Moonpool ripples & frogs`, score: loafBase + c.dispositions.aestheticPref * 0.002 });
       } else if (c.location === `staticchoir`) {
         candidates.push({ id: `loaf_tapes`, label: `Listen to 3AM cassette hiss`, score: loafBase + 0.08 + c.dispositions.aestheticPref * 0.002 });
-        if (c.needs.boredom > 25) {
-          candidates.push({ id: `make_art`, label: `Fold zines & stitch art`, score: 0.38 + c.dispositions.craftsmanship * 0.004 });
+        if (c.needs.boredom > 25 || c.needs.creativeUrge > 35) {
+          candidates.push({ id: `make_art`, label: `Fold zines & stitch art`, score: 0.3 + c.dispositions.craftsmanship * 0.003 + c.needs.creativeUrge * 0.005 });
         }
         if (c.inventory.craftedArt > 0) {
           candidates.push({ id: `sell_art_mailorder`, label: `Pin art to Take-One Mail-Order Rack`, score: 0.48 + (c.cash < 10 ? 0.3 : 0) });
@@ -1820,7 +2137,7 @@
 
       // A cryptid with spare cash may quietly cover a meal for a trusted, hungry friend nearby.
       for (const shop of Object.values(state.shops)) {
-        if (shop.roomId !== c.location || !shop.open || !Number.isFinite(shop.stock.food) || shop.stock.food < 1) continue;
+        if (shop.roomId !== c.location || !isShopCurrentlyOpen(state, shop.id) || !Number.isFinite(shop.stock.food) || shop.stock.food < 1) continue;
         const price = Math.max(1, Math.round((shop.prices.food || 1) * priceMult));
         if (c.needs.hunger >= 70 || c.dispositions.generosity < 45 || c.cash < price + 4) continue;
         for (const friend of getRoomOccupants(state, c.location)) {
@@ -1828,8 +2145,22 @@
           const rel = c.relationships[friend.id];
           if (!rel || rel.trust < 48 || rel.affection < 45) continue;
           const careScore = 0.5 + (friend.needs.hunger - 70) * 0.008 + c.dispositions.generosity * 0.0035 + rel.trust * 0.0015 + rel.affection * 0.001 + (100 - friend.health) * 0.002;
-          candidates.push({ id: `buy_friend_food`, label: `Get ${friend.name} lunch at ${shop.name} ($${price})`, score: careScore, shopId: shop.id, friendId: friend.id });
+          candidates.push({ id: `buy_friend_food`, label: `Get ${friend.name} lunch at ${shop.name} (${price})`, score: careScore, shopId: shop.id, friendId: friend.id });
         }
+      }
+
+      // Small mutual aid can respond to a friend's financial anxiety without scripting a fixed scene.
+      for (const friend of getRoomOccupants(state, c.location)) {
+        if (friend.id === c.id || friend.cash > 7 || friend.needs.financialAnxiety < 55 ||
+            c.cash < 18 || c.dispositions.generosity < 48) continue;
+        const rel = c.relationships[friend.id];
+        if (!rel || rel.trust < 52 || rel.affection < 48) continue;
+        candidates.push({
+          id: `gift_cash`,
+          label: `Share $5 with ${friend.name}`,
+          score: 0.26 + friend.needs.financialAnxiety * 0.004 + c.dispositions.generosity * 0.002 + rel.affection * 0.001,
+          friendId: friend.id
+        });
       }
 
       if (c.location === `glamruin` && isShopCurrentlyOpen(state, `shop_glam`)) {
@@ -1861,44 +2192,72 @@
         if (shop.roomId !== c.location || shop.type === `collective` || !isShopCurrentlyOpen(state, shop.id)) continue;
         if (shop.treasury >= shop.wage && shop.workersToday.length < 2) {
           const needCashBoost = c.cash < 10 ? 0.45 : c.cash < 18 ? 0.18 : 0.02;
-          const workScore = 0.22 + needCashBoost + c.dispositions.craftsmanship * 0.002 - c.needs.fatigue * 0.006 - c.needs.stress * 0.004;
+          const workScore = 0.22 + needCashBoost + c.needs.financialAnxiety * 0.003 + c.dispositions.craftsmanship * 0.002 - c.needs.fatigue * 0.006 - c.needs.stress * 0.004;
           candidates.push({ id: `work_shift`, label: `Take voluntary shift at ${shop.name} (+$${shop.wage})`, score: workScore, shopId: shop.id });
         }
       }
 
-      // 9. Route toward food or a closed shop that could use voluntary startup support.
-      const foodShops = Object.values(state.shops).filter(shop => shop.open && shop.stock.food > 0 && c.cash >= Math.max(1, Math.round((shop.prices.food || 1) * priceMult)));
+      // 9. Needs create goals that remain visible while agents move through the mall.
+      if (c.needs.creativeUrge > 55 && c.location !== `staticchoir`) {
+        const creativeStep = nextRoomToward(state, c.location, `staticchoir`);
+        if (creativeStep) candidates.push({
+          id: `walk`, label: `Head to STATIC//CHOIR to make something`,
+          score: 0.3 + c.needs.creativeUrge * 0.004 + c.dispositions.craftsmanship * 0.001,
+          destId: creativeStep
+        });
+      }
+      if (c.needs.financialAnxiety > 48) {
+        for (const shop of Object.values(state.shops)) {
+          if (shop.type === `collective` || !isShopCurrentlyOpen(state, shop.id) || shop.treasury < shop.wage || shop.roomId === c.location) continue;
+          const workStep = nextRoomToward(state, c.location, shop.roomId);
+          if (workStep) candidates.push({
+            id: `walk`, label: `Look for a shift at ${shop.name}`,
+            score: 0.22 + c.needs.financialAnxiety * 0.004 + c.dispositions.craftsmanship * 0.001,
+            destId: workStep
+          });
+        }
+      }
+
+      // Food access and voluntary reopening support.
+      const foodShops = Object.values(state.shops).filter(shop => isShopCurrentlyOpen(state, shop.id) && shop.stock.food > 0 && c.cash >= Math.max(1, Math.round((shop.prices.food || 1) * priceMult)));
       if (c.needs.hunger > 42) {
         for (const shop of foodShops) {
           if (shop.roomId === c.location) continue;
-          const nextRoom = nextRoomToward(c.location, shop.roomId);
+          const nextRoom = nextRoomToward(state, c.location, shop.roomId);
           const target = ROOM_DEFS.find(r => r.id === shop.roomId);
           if (nextRoom) candidates.push({ id: `walk`, label: `Head to ${target.short} for food`, score: 0.31 + c.needs.hunger * 0.005 + shopAppeal(c, shop) * 0.15 + healthUrgency, destId: nextRoom });
         }
       }
       for (const shop of Object.values(state.shops)) {
-        if (shop.open || shop.roomId === c.location || c.cash <= 8) continue;
-        const appeal = shopAppeal(c, shop);
-        if (appeal < 0.44) continue;
-        const nextRoom = nextRoomToward(c.location, shop.roomId);
-        if (nextRoom) candidates.push({ id: `walk`, label: `Visit ${shop.name} about reopening`, score: 0.25 + appeal * 0.55, destId: nextRoom });
-      }
-
-      // A closed business is an opportunity to help restart, not an invisible destination.
-      for (const shop of Object.values(state.shops)) {
-        if (shop.open || shop.roomId !== c.location || c.cash <= 8) continue;
+        if (shop.open || c.cash <= 8) continue;
         const appeal = shopAppeal(c, shop);
         const reserve = shop.type === `diner` || shop.type === `foodcourt` ? 4 : 6;
-        if (c.cash - reserve > 0 && appeal >= 0.25) {
-          candidates.push({ id: `support_reopen`, label: `Contribute toward reopening ${shop.name}`, score: 0.34 + appeal * 0.62 + c.dispositions.generosity * 0.0018, shopId: shop.id });
+        if (appeal < 0.44 || c.cash - reserve <= 0) continue;
+        const approaches = shopReopenApproaches(state, shop);
+        for (const approach of approaches) {
+          if (approach === c.location) continue;
+          const nextRoom = nextRoomToward(state, c.location, approach);
+          if (nextRoom) candidates.push({
+            id: `walk`, label: `Visit ${shop.name} about reopening`,
+            score: 0.25 + appeal * 0.55, destId: nextRoom
+          });
+        }
+        if (approaches.includes(c.location) && appeal >= 0.25) {
+          candidates.push({
+            id: `support_reopen`,
+            label: `Contribute toward reopening ${shop.name}`,
+            score: 0.34 + appeal * 0.62 + c.dispositions.generosity * 0.0018,
+            shopId: shop.id
+          });
         }
       }
 
       // 10. General wandering remains available alongside purposeful routes.
-      const destId = simPick(state, roomDef.neighbors);
+      const accessibleNeighbors = roomDef.neighbors.filter(id => isRoomAccessible(state, id));
+      const destId = simPick(state, accessibleNeighbors);
       if (destId) {
         const destDef = ROOM_DEFS.find(r => r.id === destId);
-        let moveBoost = c.dispositions.movementPref * 0.003 + c.needs.boredom * 0.004;
+        let moveBoost = c.dispositions.movementPref * 0.003 + c.needs.boredom * 0.004 + (c.placeAffinity[destId] || 0) * 0.001;
         if (c.needs.hunger > 60 && destId === `diner`) moveBoost += 0.42;
         if (c.needs.thirst > 60 && (destId === `atrium` || destId === `garden` || destId === `diner`)) moveBoost += 0.38;
         if (occ > roomDef.capacity) moveBoost += 0.35;
@@ -1906,7 +2265,7 @@
       }
 
       // 10. Two-Way Front Door: Voluntary Departure comparison
-      const canBuyFood = c.inventory.food > 0 || Object.values(state.shops).some(shop => shop.open && shop.stock.food > 0 && c.cash >= Math.max(1, Math.round((shop.prices.food || 1) * priceMult)));
+      const canBuyFood = c.inventory.food > 0 || Object.values(state.shops).some(shop => isShopCurrentlyOpen(state, shop.id) && shop.stock.food > 0 && c.cash >= Math.max(1, Math.round((shop.prices.food || 1) * priceMult)));
       const hasFreeWater = true; // Moonpool water remains reachable from every connected mall room.
       const unmetDistress = ((c.needs.hunger > 80 && c.cash < 3 && !canBuyFood) || (c.needs.thirst > 88 && c.cash < 2 && !hasFreeWater)) ? 0.55 : 0;
       const crowdingPush = (occ > roomDef.capacity + 1 && c.needs.socialAppetite < 40) ? 0.25 : 0;
@@ -1925,8 +2284,10 @@
         depReason
       });
 
-      // Add small PRNG noise to each score
+      // Recent actions create mild satiation; urgent needs and long-standing goals can still win.
       for (const cand of candidates) {
+        const repeats = (c.recentActions || []).filter(item => item.action === cand.id && state.tick - item.tick <= 8).length;
+        cand.score -= Math.min(0.2, repeats * 0.065);
         cand.score = Number((cand.score + nextSimRand(state) * 0.14).toFixed(3));
       }
       candidates.sort((a, b) => b.score - a.score);
@@ -1943,15 +2304,21 @@
       executeAction(state, c, chosen);
     }
 
-    function nextRoomToward(startId, targetId) {
-      if (startId === targetId) return null;
+    function shopReopenApproaches(state, shop) {
+      if (shop.roomId === `atrium`) return [`atrium`];
+      const room = ROOM_DEFS.find(r => r.id === shop.roomId);
+      return room ? room.neighbors.filter(id => isRoomAccessible(state, id)) : [];
+    }
+
+    function nextRoomToward(state, startId, targetId) {
+      if (startId === targetId || !isRoomAccessible(state, targetId)) return null;
       const queue = [{ roomId: startId, firstStep: null }];
       const seen = new Set([startId]);
       for (let i = 0; i < queue.length; i++) {
         const current = ROOM_DEFS.find(r => r.id === queue[i].roomId);
         if (!current) continue;
         for (const nextId of current.neighbors) {
-          if (seen.has(nextId)) continue;
+          if (seen.has(nextId) || !isRoomAccessible(state, nextId)) continue;
           const firstStep = queue[i].firstStep || nextId;
           if (nextId === targetId) return firstStep;
           seen.add(nextId);
@@ -1977,6 +2344,7 @@
       else if (shop.type === `boutique`) value += aesthetic * 0.38 + boredom * 0.2 + curiosity * 0.12;
       else if (shop.type === `bookshop`) value += curiosity * 0.34 + boredom * 0.24 + aesthetic * 0.08;
       if (shop.type === `diner` || shop.type === `foodcourt`) value += generosity * 0.12;
+      value += ((c.placeAffinity || {})[shop.roomId] || 0) * 0.001;
       return Math.min(1, value);
     }
 
@@ -1992,23 +2360,25 @@
       if (!shop.reopenContributions) shop.reopenContributions = {};
       if (!shop.reopenContributions[c.id]) shop.reopenContributions[c.id] = { name: c.name, amount: 0 };
       shop.reopenContributions[c.id].amount += amount;
-      shop.transactions.unshift({ tick: state.tick, type: `pledge`, contributor: c.id, item: `Reopening fund`, amount, cBefore, cAfter: c.cash, sBefore, sAfter: shop.treasury });
-      if (shop.transactions.length > 14) shop.transactions.pop();
-      logEvent(state, `project`, shop.roomId, `${c.name} contributed $${amount} toward reopening ${shop.name}.`, `${c.id}: $${cBefore}→$${c.cash} · Treasury: $${sBefore}→$${shop.treasury} · Startup goal $${COOP_STARTUP_COST}`, [c.id]);
-      if (shop.treasury >= COOP_STARTUP_COST) {
-        shop.open = true;
-        shop.closeReason = null;
-        shop.owners = Object.values(shop.reopenContributions).map(owner => owner.name);
-        const owners = Object.keys(shop.reopenContributions);
-        logEvent(state, `project`, shop.roomId, `${shop.name} reopened through voluntary community pledges.`, `Treasury $${shop.treasury} · ${owners.length} contributor(s)`, owners);
-        shop.reopenContributions = {};
-      }
+      recordEconomicFlow(state, `reopen_pledge`, amount, c.id, shop.id);
+      recordShopTransaction(shop, {
+        tick: state.tick, type: `pledge`, contributor: c.id,
+        item: `Reopening fund`, amount,
+        cBefore, cAfter: c.cash, sBefore, sAfter: shop.treasury
+      });
+      logEvent(state, `project`, shop.roomId,
+        `${c.name} contributed $${amount} toward reopening ${shop.name}.`,
+        `${c.id}: $${cBefore}→$${c.cash} · Treasury: $${sBefore}→$${shop.treasury} · Startup goal $${COOP_STARTUP_COST}`,
+        [c.id]);
+      completeShopReopen(state, shop);
       return true;
     }
-
     function executeAction(state, c, chosen) {
       const priceMult = state.params.priceMult / 100;
       c.actionLabel = chosen.label;
+      if (!Array.isArray(c.recentActions)) c.recentActions = [];
+      c.recentActions.unshift({ tick: state.tick, action: chosen.id, roomId: c.location });
+      if (c.recentActions.length > MAX_RECENT_ACTIONS) c.recentActions.pop();
 
       switch (chosen.id) {
         case `eat_own`:
@@ -2054,6 +2424,7 @@
             const beforeG = g.treasury;
             c.cash -= amt;
             g.treasury += amt;
+            recordEconomicFlow(state, `donation`, amt, c.id, g.id);
             if (!g.contributors.includes(c.id)) g.contributors.push(c.id);
             g.open = true;
             g.closeReason = null;
@@ -2082,6 +2453,7 @@
           c.inventory.craftedArt += 1;
           c.skills.crafting = Math.min(100, c.skills.crafting + 2);
           c.needs.boredom = Math.max(0, c.needs.boredom - 25);
+          c.needs.creativeUrge = Math.max(0, c.needs.creativeUrge - 42);
           c.stats.milestones += 1;
           c.status = `creating`;
           c.actionTimer = 2;
@@ -2095,6 +2467,7 @@
             const before = c.cash;
             c.cash += earn;
             state.metrics.sources.artMailOrder += earn;
+            recordEconomicFlow(state, `zine_mail_order`, earn, `outside_customer`, c.id);
             c.status = `creating`;
             c.actionTimer = 1;
             logEvent(state, `economy`, `staticchoir`, `${c.name}'s zine sold via Take-One Mail-Order Rack.`, `${c.id}: $${before}→$${c.cash} (Mail-Order Source +$${earn})`, [c.id]);
@@ -2108,6 +2481,7 @@
             c.cash -= p;
             s.treasury += p;
             s.stock.food -= 1;
+            recordEconomicFlow(state, `retail_sale`, p, c.id, s.id);
             c.needs.hunger = Math.max(0, c.needs.hunger - 55);
             c.lastMealTick = state.tick;
             s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Hash Browns`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
@@ -2126,6 +2500,7 @@
             c.cash -= p;
             s.treasury += p;
             s.stock.food -= 1;
+            recordEconomicFlow(state, `retail_sale`, p, c.id, s.id);
             c.needs.hunger = Math.max(0, c.needs.hunger - 42);
             c.lastMealTick = state.tick;
             s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Food Court Meal`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
@@ -2147,6 +2522,7 @@
             c.cash -= p;
             shop.treasury += p;
             shop.stock.food -= 1;
+            recordEconomicFlow(state, `gift_meal`, p, c.id, shop.id);
             friend.needs.hunger = Math.max(0, friend.needs.hunger - mealBenefit);
             friend.lastMealTick = state.tick;
             shop.transactions.unshift({ tick: state.tick, type: `gift`, buyer: c.id, recipient: friend.id, item: shop.type === `diner` ? `Hash Browns for ${friend.name}` : `Food Court Meal for ${friend.name}`, amount: p, cBefore: beforeCash, cAfter: c.cash, sBefore: beforeTreasury, sAfter: shop.treasury });
@@ -2161,6 +2537,27 @@
           c.actionTimer = 1;
           break;
         }
+        case `gift_cash`: {
+          const friend = state.cryptids.find(other => other.id === chosen.friendId && other.status !== `departed`);
+          const amount = friend && c.cash >= 18 && friend.cash <= 7 ? 5 : 0;
+          if (friend && amount > 0) {
+            const beforeCash = c.cash, beforeFriend = friend.cash;
+            c.cash -= amount;
+            friend.cash += amount;
+            adjustRel(c, friend, state.tick, 1, 2);
+            adjustRel(friend, c, state.tick, 2, 3);
+            addMemory(c, state.tick, c.location, `care`, `Shared $${amount} with ${friend.name}`, friend.id);
+            addMemory(friend, state.tick, c.location, `care`, `${c.name} shared $${amount} with me`, c.id);
+            recordEconomicFlow(state, `friend_gift`, amount, c.id, friend.id);
+            logEvent(state, `social`, c.location,
+              `${c.name} shared $${amount} with ${friend.name} after noticing their tight purse.`,
+              `${c.id}: $${beforeCash}→$${c.cash} · ${friend.id}: $${beforeFriend}→$${friend.cash}`,
+              [c.id, friend.id]);
+          }
+          c.status = `socializing`;
+          c.actionTimer = 1;
+          break;
+        }
         case `buy_foodcourt_drink`: {
           const s = state.shops.shop_foodcourt;
           const p = Math.max(1, Math.round(s.prices.drinks * priceMult));
@@ -2169,6 +2566,7 @@
             c.cash -= p;
             s.treasury += p;
             s.stock.drinks -= 1;
+            recordEconomicFlow(state, `retail_sale`, p, c.id, s.id);
             c.needs.thirst = Math.max(0, c.needs.thirst - 44);
             s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Food Court Drink`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
             if (s.transactions.length > 14) s.transactions.pop();
@@ -2193,6 +2591,7 @@
             c.cash -= p;
             s.treasury += p;
             s.stock.drinks -= 1;
+            recordEconomicFlow(state, `retail_sale`, p, c.id, s.id);
             c.needs.thirst = Math.max(0, c.needs.thirst - 48);
             c.needs.fatigue = Math.max(0, c.needs.fatigue - 8);
             s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Black Coffee`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
@@ -2211,6 +2610,7 @@
             c.cash -= p;
             s.treasury += p;
             s.stock.fashion -= 1;
+            recordEconomicFlow(state, `retail_sale`, p, c.id, s.id);
             const itemKind = simPick(state, [`wrist-ribbon`, `boot-charms`, `tiny-bow`, `satchel`]);
             if (itemKind === `wrist-ribbon`) c.ribbon = `wrist-ribbon`;
             if (itemKind === `tiny-bow`) c.hat = `tiny-bow`;
@@ -2233,6 +2633,7 @@
             c.cash -= p;
             s.treasury += p;
             s.stock.zines -= 1;
+            recordEconomicFlow(state, `retail_sale`, p, c.id, s.id);
             c.inventory.fashionItems.push({ item: `annotated-zine`, origin: `purchased @ Palimpsest (tick ${state.tick})` });
             c.skills.archiving = Math.min(100, c.skills.archiving + 3);
             c.needs.boredom = Math.max(0, c.needs.boredom - 25);
@@ -2254,6 +2655,7 @@
             const bc = c.cash;
             c.cash -= 3;
             state.metrics.sinks.photoMatic += 3;
+            recordEconomicFlow(state, `photo_matic`, 3, c.id, `outside_operator`);
             c.inventory.fashionItems.push({ item: `photo-strip`, origin: `Photo-Matic @ tick ${state.tick}` });
             c.stats.milestones += 1;
             addMemory(c, state.tick, `arcade`, `photo`, `Took a $3 Photo-Matic strip`);
@@ -2278,6 +2680,7 @@
             const bt = shop.treasury, bc = c.cash;
             shop.treasury -= shop.wage;
             c.cash += shop.wage;
+            recordEconomicFlow(state, `wage`, shop.wage, shop.id, c.id);
             shop.workersToday.push(c.id);
             c.occupation = { shopId: shop.id, name: shop.name };
             state.metrics.workCompleted += 1;
@@ -2292,6 +2695,11 @@
           break;
         }
         case `walk`:
+          if (!isRoomAccessible(state, chosen.destId)) {
+            c.status = `loafing`;
+            c.actionTimer = 1;
+            break;
+          }
           c.targetRoom = chosen.destId;
           c.travelTicksLeft = 2;
           c.status = `walking`;
@@ -2315,6 +2723,7 @@
       };
       state.metrics.departures += 1;
       state.metrics.sinks.departureCash += c.cash;
+      recordEconomicFlow(state, `departure_cash`, c.cash, c.id, `outside_mall`);
       state.departedArchive.unshift({
         id: c.id,
         name: c.name,
@@ -2382,6 +2791,7 @@
             const ba = a.cash, bs = shop.treasury;
             a.cash -= p;
             shop.treasury += p;
+            recordEconomicFlow(state, `shared_coffee`, p, a.id, shop.id);
             shop.stock.drinks -= 1;
             b.needs.thirst = Math.max(0, b.needs.thirst - 35);
             adjustRel(a, b, state.tick, 6, 8);
@@ -2485,13 +2895,23 @@
         else move += 1;
       }
       const liq = getTotalLiquidity(state);
+      const wealthConcentration = getWealthConcentration(state);
+      const currencyVelocity = getCurrencyVelocity(state);
       state.history.push({
         tick: state.tick,
         active: state.cryptids.length,
         loaf, work, soc, move,
-        totalCash: liq.total
+        totalCash: liq.total,
+        wealthConcentration,
+        currencyVelocity
       });
       if (state.history.length > MAX_HISTORY_SAMPLES) state.history.shift();
+      if (state.tick % DAY_TICKS === 0) {
+        const economy = state.metrics.economy || (state.metrics.economy = { flows: [], categories: {}, dailyHistory: [] });
+        if (!Array.isArray(economy.dailyHistory)) economy.dailyHistory = [];
+        economy.dailyHistory.push({ day: getMallHour(state.tick).day, tick: state.tick, liquidity: liq.total, wealthConcentration, currencyVelocity });
+        if (economy.dailyHistory.length > MAX_DAILY_ECONOMY_SAMPLES) economy.dailyHistory.shift();
+      }
     }
 
     /* =========================================================================
@@ -2567,7 +2987,7 @@
       for (const r of ROOM_DEFS) {
         const isSelected = ui.selectedRoomId === r.id;
         const shop = r.shopId ? sim.shops[r.shopId] : null;
-        const closed = shop && !shop.open;
+        const closed = shop && r.id !== `atrium` && !isShopCurrentlyOpen(sim, shop.id);
 
         ctx.fillStyle = isSelected ? THEME[`surface-container-high`] : THEME[`surface-container`];
         ctx.fillRect(r.x, r.y, r.w, r.h);
@@ -2945,6 +3365,7 @@
           <div><strong>Location:</strong> ${escHtml(room ? room.name : c.location)} · <strong>Status:</strong> ${escHtml(c.status)}</div>
           <div class="mono-label" style="margin-top:var(--space-xs);">Action: ${escHtml(c.actionLabel)}</div>
           <div class="mono-label" style="margin-top:var(--space-xs);">Arrived Tick ${c.arrivalTick} · Cash $${c.cash} · Craft Art: ${c.inventory.craftedArt}</div>
+          <div class="mono-label" style="margin-top:var(--space-xs);">Recent action: ${escHtml(c.recentActions?.[0]?.action || `—`)} · Familiar here: ${Math.round(c.placeAffinity?.[c.location] || 0)}%</div>
         </div>
 
         <div>
@@ -2954,6 +3375,8 @@
             ${needBar(`Thirst`, c.needs.thirst, c.needs.thirst > 70 ? `is-pink` : `is-warn`)}
             ${needBar(`Fatigue`, c.needs.fatigue, `is-purple`)}
             ${needBar(`Stress`, c.needs.stress, c.needs.stress > 60 ? `is-pink` : ``)}
+            ${needBar(`Creative urge`, c.needs.creativeUrge, c.needs.creativeUrge > 70 ? `is-purple` : ``)}
+            ${needBar(`Financial anxiety`, c.needs.financialAnxiety, c.needs.financialAnxiety > 60 ? `is-pink` : ``)}
             ${needBar(`Social`, c.needs.socialAppetite, ``)}
             ${needBar(`Health remaining`, c.health, c.health < 35 ? `is-pink` : `is-purple`)}
           </div>
@@ -3001,18 +3424,22 @@
       if (roomShops.length) {
         shopHtml = roomShops.map(shop => {
           const stockStr = Object.entries(shop.stock).map(([k, v]) => `${k}: ${v}`).join(` · `);
+          const currentlyOpen = isShopCurrentlyOpen(sim, shop.id);
           const pooled = Object.values(shop.reopenContributions || {}).reduce((sum, item) => sum + item.amount, 0);
+          const equityText = Object.values(shop.equity || {}).map(share => `${share.name}: ${share.amount} contributed`).join(` · `) || `No tracked investor stakes yet`;
           const txStr = shop.transactions.slice(0, 4).map(tx => {
             return `<li class="detail-item">T${tx.tick} [${escHtml(tx.type)}] ${escHtml(tx.item)} ($${tx.amount}) · Shop $${tx.sBefore}→$${tx.sAfter}</li>`;
           }).join(``) || `<li class="detail-item">No verified transactions yet.</li>`;
           return `
             <div class="detail-item">
-              <strong>${escHtml(shop.name)}</strong> — Status: <span class="${shop.open ? `neon-cyan` : `neon-pink`}">${shop.open ? `OPEN` : `CLOSED`}</span>
+              <strong>${escHtml(shop.name)}</strong> — Status: <span class="${currentlyOpen ? `neon-cyan` : `neon-pink`}">${currentlyOpen ? `OPEN` : shop.open ? `CLOSED ON SCHEDULE` : `CLOSED`}</span>
               ${shop.closeReason ? `<div class="mono-label" style="color:var(--error);">${escHtml(shop.closeReason)}</div>` : ``}
-              <div class="mono-label" style="margin-top:var(--space-xs);">Treasury: $${shop.treasury} · Upkeep: $${shop.upkeepPerDay}/d · Wage: $${shop.wage}</div>
+              <div class="mono-label" style="margin-top:var(--space-xs);">Treasury: $${shop.treasury} · Operating reserve: $${shopOperatingReserve(shop)} · Free surplus: $${shopSurplus(shop)}</div>
+              <div class="mono-label">Upkeep: $${shop.upkeepPerDay}/d · Wage: $${shop.wage}</div>
               ${!shop.open ? `<div class="mono-label">Community reopening fund: $${pooled}/$${COOP_STARTUP_COST}</div>` : ``}
               <div class="mono-label">Stock: ${escHtml(stockStr)}</div>
               <div class="mono-label">Owners: ${escHtml(shop.owners.join(`, `))}</div>
+              <div class="mono-label">Dividend shares by capital: ${escHtml(equityText)}</div>
             </div>
             <div>
               <div class="mono-label" style="margin-bottom:var(--space-xs);">Verified Shop Ledger</div>
@@ -3067,6 +3494,11 @@
             <div class="kpi-value neon-gold">${loafPct}% Loaf / ${workPct}% Work</div>
             <span class="mono-label">Shifts Done ${sim.metrics.workCompleted} · Declined ${sim.metrics.workDeclined}</span>
           </div>
+          <div class="kpi-card">
+            <span class="mono-label">Wealth Flow</span>
+            <div class="kpi-value neon-gold">Top holdings: ${Math.round(getWealthConcentration(sim) * 100)}%</div>
+            <span class="mono-label">48-tick turnover: ${getCurrencyVelocity(sim).toFixed(2)}× · Daily samples: ${(sim.metrics.economy?.dailyHistory || []).length}/365</span>
+          </div>
           <div class="kpi-card is-cyan">
             <span class="mono-label">Voluntary Encounters</span>
             <div class="kpi-value">${sim.metrics.encountersAccepted} / ${sim.metrics.encountersAccepted + sim.metrics.encountersDeclined}</div>
@@ -3077,6 +3509,7 @@
 
       renderActivityChart();
       renderRoomChart();
+      renderEconomyChart();
       renderAccountingTable(liq);
       syncParameterControls();
       renderBranchBox();
@@ -3141,6 +3574,41 @@
       box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Room occupancy bar chart">${bars}</svg>`;
     }
 
+    function renderEconomyChart() {
+      const box = document.getElementById(`chart-economy`);
+      const meta = document.getElementById(`chart-economy-meta`);
+      if (!box) return;
+      const samples = (sim.metrics.economy?.dailyHistory || []).slice(-MAX_DAILY_ECONOMY_SAMPLES);
+      if (meta) meta.textContent = `Daily samples: ${samples.length}/${MAX_DAILY_ECONOMY_SAMPLES} · Concentration is the top 20% share of all current cash holdings`;
+      const w = 520, h = 244, padL = 48, padR = 14, plotW = w - padL - padR;
+      const topY = 26, topH = 66, bottomY = 142, bottomH = 66;
+      const maxVelocity = Math.max(1, ...samples.map(sample => sample.currencyVelocity || 0));
+      const makeLine = (key, y, plotH, maxValue) => {
+        if (samples.length < 2) return ``;
+        return samples.map((sample, index) => {
+          const x = padL + (index / (samples.length - 1)) * plotW;
+          const value = Math.max(0, Math.min(maxValue, sample[key] || 0));
+          const py = y + plotH - (value / maxValue) * plotH;
+          return `${index === 0 ? `M` : `L`}${x.toFixed(1)},${py.toFixed(1)}`;
+        }).join(` `);
+      };
+      box.innerHTML = `
+        <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Daily wealth concentration and currency velocity">
+          <text x="${padL}" y="16" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">TOP 20% HOLDING SHARE</text>
+          <line x1="${padL}" y1="${topY + topH}" x2="${w - padR}" y2="${topY + topH}" stroke="var(--outline-variant)" stroke-width="1"/>
+          <path d="${makeLine(`wealthConcentration`, topY, topH, 1)}" fill="none" stroke="var(--data-1)" stroke-width="2.2"/>
+          <text x="6" y="${topY + 8}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">100%</text>
+          <text x="17" y="${topY + topH}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">0%</text>
+          <text x="${padL}" y="132" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">CURRENCY VELOCITY (TURNOVERS / DAY)</text>
+          <line x1="${padL}" y1="${bottomY + bottomH}" x2="${w - padR}" y2="${bottomY + bottomH}" stroke="var(--outline-variant)" stroke-width="1"/>
+          <path d="${makeLine(`currencyVelocity`, bottomY, bottomH, maxVelocity)}" fill="none" stroke="var(--data-2)" stroke-width="2.2"/>
+          <text x="8" y="${bottomY + 8}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">${maxVelocity.toFixed(1)}×</text>
+          <text x="17" y="${bottomY + bottomH}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">0×</text>
+          <text x="${padL}" y="${h - 5}" fill="var(--on-surface-variant)" font-family="Space Mono" font-size="10">${samples.length ? `Day ${samples[0].day} → Day ${samples[samples.length - 1].day}` : `Waiting for daily samples`}</text>
+        </svg>
+      `;
+    }
+
     function renderAccountingTable(liq) {
       const box = document.getElementById(`obs-accounting`);
       if (!box) return;
@@ -3150,15 +3618,26 @@
       const totalSinks = k.shopUpkeep + k.photoMatic + k.departureCash;
       const expectedTotal = totalSources - totalSinks;
       const deltaCheck = liq.total - expectedTotal;
+      const cutoff = sim.tick - DAY_TICKS;
+      const recentFlows = (sim.metrics.economy?.flows || []).filter(flow => flow.tick > cutoff && flow.tick <= sim.tick);
+      const categoryTotals = {};
+      for (const flow of recentFlows) categoryTotals[flow.category] = (categoryTotals[flow.category] || 0) + flow.amount;
+      const categorySummary = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1])
+        .map(([name, amount]) => `${name}: $${amount}`).join(` · `) || `No recorded cash flows yet`;
+      const wealthConcentration = Math.round(getWealthConcentration(sim) * 100);
+      const velocity = getCurrencyVelocity(sim);
 
       const shopRows = Object.values(sim.shops).map(sh => {
         const stockText = Object.entries(sh.stock).map(([n, v]) => `${n}:${v}`).join(` `);
+        const currentlyOpen = isShopCurrentlyOpen(sim, sh.id);
         return `<tr>
-          <td>${sh.name}</td>
-          <td><span class="tag-badge ${sh.open ? `is-cyan` : `is-warn`}">${sh.open ? `OPEN` : `CLOSED`}</span></td>
+          <td>${escHtml(sh.name)}</td>
+          <td><span class="tag-badge ${currentlyOpen ? `is-cyan` : `is-warn`}">${currentlyOpen ? `OPEN` : sh.open ? `CLOSED NOW` : `CLOSED`}</span></td>
           <td class="mono-val">$${sh.treasury}</td>
           <td class="mono-val">$${sh.upkeepPerDay}/d</td>
           <td class="mono-val">$${sh.wage}</td>
+          <td class="mono-val">$${shopOperatingReserve(sh)}</td>
+          <td class="mono-val">$${shopSurplus(sh)}</td>
           <td class="mono-val">${stockText}${!sh.open ? ` · Restart pool $${Object.values(sh.reopenContributions || {}).reduce((sum, item) => sum + item.amount, 0)}/$${COOP_STARTUP_COST}` : ``}</td>
         </tr>`;
       }).join(``);
@@ -3167,9 +3646,13 @@
         <div class="detail-item" style="margin-bottom:var(--space-md);">
           <strong>Conservation Audit:</strong> Sources ($${totalSources} = Init $${s.initialPool} + Arrivals $${s.arrivalCash} + Zine Export $${s.artMailOrder}) − Sinks ($${totalSinks} = Upkeep $${k.shopUpkeep} + Photo-Matic $${k.photoMatic} + Departures $${k.departureCash}) = <strong>$${expectedTotal}</strong> · Actual Liquidity: <strong>$${liq.total}</strong> · Audit Discrepancy: <strong class="neon-cyan">$${deltaCheck}</strong>
         </div>
+        <div class="detail-item" style="margin-bottom:var(--space-md);">
+          <strong>Last 48 ticks:</strong> Top 20% of accounts hold ${wealthConcentration}% of cash · Velocity ${velocity.toFixed(2)}× · Transfers and sales remain inside the conservation audit.
+          <div class="mono-label" style="margin-top:var(--space-xs);">${escHtml(categorySummary)}</div>
+        </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Establishment</th><th>Status</th><th>Treasury</th><th>Upkeep</th><th>Wage</th><th>Inventory</th></tr></thead>
+            <thead><tr><th>Establishment</th><th>Status</th><th>Treasury</th><th>Upkeep</th><th>Wage</th><th>Reserve</th><th>Surplus</th><th>Inventory</th></tr></thead>
             <tbody>${shopRows}</tbody>
           </table>
         </div>
@@ -3447,19 +3930,24 @@
         return;
       }
 
-      // Commit atomic transfer: participants pay once, shop treasury receives startup capital
+      // Commit the pledges once, and preserve their ownership for later dividends.
       const beforeT = shop.treasury;
       const receiptList = [];
+      if (!shop.reopenContributions) shop.reopenContributions = {};
+      if (!shop.equity) shop.equity = {};
       for (const p of pledges) {
         const bc = p.cryptid.cash;
         p.cryptid.cash -= p.amount;
         p.cryptid.stats.milestones += 1;
+        shop.reopenContributions[p.cryptid.id] = {
+          name: p.cryptid.name,
+          amount: (shop.reopenContributions[p.cryptid.id]?.amount || 0) + p.amount
+        };
+        recordEconomicFlow(sim, `reopen_pledge`, p.amount, p.cryptid.id, shop.id);
         receiptList.push(`${p.cryptid.id}: $${bc}→$${p.cryptid.cash}`);
       }
       shop.treasury += pledgedTotal;
-      shop.open = true;
-      shop.closeReason = null;
-      shop.owners = pledges.map(p => p.cryptid.name);
+      completeShopReopen(sim, shop);
       if (shop.stock.food !== undefined && shop.stock.food < 6) shop.stock.food += 6;
       if (shop.stock.fashion !== undefined && shop.stock.fashion < 4) shop.stock.fashion += 4;
       if (shop.stock.zines !== undefined && shop.stock.zines < 4) shop.stock.zines += 4;
@@ -3648,7 +4136,7 @@
         }
       }
 
-      if (restored && restored.sim && [ `0.1.0`, SIM_VERSION ].includes(restored.sim.version)) {
+      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, SIM_VERSION ].includes(restored.sim.version)) {
         sim = migrateWorldState(restored.sim);
         ui.favorites = restored.favorites || {};
         ui.selectedCryptidId = restored.selectedCryptidId || (sim.cryptids[0] ? sim.cryptids[0].id : null);
