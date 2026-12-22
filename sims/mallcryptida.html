@@ -786,7 +786,7 @@
               <canvas id="mall-canvas" aria-label="Top-down interactive map of VESTIGIA Mall" aria-describedby="glitter-legend"></canvas>
               <div id="map-tooltip" class="hover-tooltip" role="status"></div>
             </div>
-            <p id="glitter-legend" class="mono-label" style="margin:var(--space-xs) 0 0 0;">Map cues: a speech bubble marks socializing; bowl food, cup drink, page zine/art, bag shopping, controller arcade, briefcase work, and crescent rest show recent recorded actions.</p>
+            <p id="glitter-legend" class="mono-label" style="margin:var(--space-xs) 0 0 0;">Map cues: a speech bubble marks socializing; bowl food, cup drink, page zine/art, bag shopping, controller arcade, briefcase work, and crescent rest show recent recorded actions. Shared invitations may be accepted, declined, or deferred once; accepted activities can be left when urgent needs take priority.</p>
 
             <div style="margin-top:var(--space-md);">
               <div class="mono-label" style="margin-bottom:var(--space-xs);">Active Cryptids (click to follow &amp; inspect)</div>
@@ -1019,12 +1019,13 @@
   <api-shim></api-shim>
   <script>
     /* =========================================================================
-       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.5)
+       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.6)
        Deterministic Seeded Simulator — Zero external APIs or browser storage
        ========================================================================= */
 
-    const SIM_VERSION = `0.5.0`;
+    const SIM_VERSION = `0.6.0`;
     const MAX_RELATIONSHIP_MOMENTS = 8;
+    const MAX_SHARED_INTENTIONS = 80;
     const RELATIONSHIP_ATTACHMENT_DAILY_DECAY = 0.18;
     const MAX_LEDGER = 250;
     const MAX_HISTORY_SAMPLES = 90;
@@ -1057,6 +1058,10 @@
         h = Math.imul(h, 16777619);
       }
       return (h >>> 0) || 1;
+    }
+
+    function seededCompanionshipPreference(seed, id) {
+      return 10 + (hashSeed(String(seed || "VESTIGIA-1994") + ":" + String(id) + ":companionship") % 81);
     }
 
     function nextSimRand(state) {
@@ -1322,6 +1327,9 @@
           }
         },
         cryptids: [],
+        sharedIntentions: [],
+        nextSharedIntentionNum: 1,
+        prunedSharedIntentions: 0,
         departedArchive: [],
         culturalLineage: [],
         ledger: [],
@@ -1337,6 +1345,7 @@
           pranksRejected: 0,
           workCompleted: 0,
           workDeclined: 0,
+          sharedIntentions: { proposed: 0, accepted: 0, declined: 0, deferred: 0, completed: 0, interrupted: 0, expired: 0 },
           sources: { arrivalCash: 0, artMailOrder: 0, initialPool: 0 },
           sinks: { shopUpkeep: 0, photoMatic: 0, departureCash: 0 },
           economy: { flows: [], categories: {}, dailyHistory: [] }
@@ -1410,6 +1419,13 @@
       if (!Array.isArray(state.metrics.economy.flows)) state.metrics.economy.flows = [];
       if (!state.metrics.economy.categories) state.metrics.economy.categories = {};
       if (!Array.isArray(state.metrics.economy.dailyHistory)) state.metrics.economy.dailyHistory = [];
+      if (!Array.isArray(state.sharedIntentions)) state.sharedIntentions = [];
+      if (!Number.isFinite(state.nextSharedIntentionNum)) state.nextSharedIntentionNum = 1;
+      if (!Number.isFinite(state.prunedSharedIntentions)) state.prunedSharedIntentions = 0;
+      if (!state.metrics.sharedIntentions) state.metrics.sharedIntentions = { proposed: 0, accepted: 0, declined: 0, deferred: 0, completed: 0, interrupted: 0, expired: 0 };
+      else for (const key of ["proposed", "accepted", "declined", "deferred", "completed", "interrupted", "expired"]) {
+        if (!Number.isFinite(state.metrics.sharedIntentions[key])) state.metrics.sharedIntentions[key] = 0;
+      }
       for (const c of state.cryptids) {
         if (!Number.isFinite(c.health)) c.health = 100;
         if (!(`lastMealTick` in c)) c.lastMealTick = null;
@@ -1417,6 +1433,7 @@
         if (!Number.isFinite(c.needs.financialAnxiety)) c.needs.financialAnxiety = Math.max(0, Math.min(75, (32 - c.cash) * 2.5));
         if (!c.dispositions || typeof c.dispositions !== `object`) c.dispositions = {};
         if (!Number.isFinite(c.dispositions.financialCaution)) c.dispositions.financialCaution = 50;
+        if (!Number.isFinite(c.dispositions.companionshipPref)) c.dispositions.companionshipPref = seededCompanionshipPreference(state.seed, c.id);
         if (!Array.isArray(c.recentActions)) c.recentActions = [];
         if (!c.placeAffinity) c.placeAffinity = { [c.location]: 25 };
         if (!c.relationships || typeof c.relationships !== `object`) c.relationships = {};
@@ -1425,7 +1442,7 @@
           c.relationships[otherId] = normalizeRelationshipRecord(c, other, relationship, state.tick);
         }
       }
-      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, SIM_VERSION ].includes(state.version)) {
+      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, SIM_VERSION ].includes(state.version)) {
         throw new Error(`Unsupported snapshot version "${state.version}".`);
       }
       state.version = SIM_VERSION;
@@ -1512,6 +1529,7 @@
           craftsmanship: simInt(state, 20, 90),
           distrust: simInt(state, 10, 75),
           financialCaution: simInt(state, 20, 80),
+          companionshipPref: seededCompanionshipPreference(state.seed, id),
           mischief: simInt(state, 10, 85),
           aestheticPref: simInt(state, 25, 95)
         },
@@ -1755,7 +1773,7 @@
       if (c.memories.length > 16) c.memories.pop();
     }
 
-    const RELATIONSHIP_DISPOSITION_KEYS = [`curiosity`, `movementPref`, `fairness`, `generosity`, `craftsmanship`, `financialCaution`, `mischief`, `aestheticPref`];
+    const RELATIONSHIP_DISPOSITION_KEYS = [`curiosity`, `movementPref`, `fairness`, `generosity`, `craftsmanship`, `financialCaution`, `companionshipPref`, `mischief`, `aestheticPref`];
 
     function clampRelationship(value, fallback = 0) {
       const score = Number.isFinite(value) ? value : fallback;
@@ -1877,6 +1895,293 @@
     }
 
     // Main Simulation Tick
+
+    const SHARED_INTENTION_OPEN = new Set(["pending", "deferred", "travelling", "active"]);
+
+    function sharedIntentionFor(state, cryptidId) {
+      return state.sharedIntentions.find(plan => SHARED_INTENTION_OPEN.has(plan.status) &&
+        (plan.initiatorId === cryptidId || plan.inviteeId === cryptidId)) || null;
+    }
+
+    function roomDistance(state, fromId, toId) {
+      if (fromId === toId) return 0;
+      const queue = [{ id: fromId, distance: 0 }];
+      const seen = new Set([fromId]);
+      for (let i = 0; i < queue.length; i++) {
+        const room = ROOM_DEFS.find(item => item.id === queue[i].id);
+        for (const nextId of (room?.neighbors || [])) {
+          if (seen.has(nextId) || !isRoomAccessible(state, nextId)) continue;
+          if (nextId === toId) return queue[i].distance + 1;
+          seen.add(nextId);
+          queue.push({ id: nextId, distance: queue[i].distance + 1 });
+        }
+      }
+      return Infinity;
+    }
+
+    function sharedActivityOptions(state, a, b) {
+      const options = [];
+      const add = (activity, label, destinationId, score, extra = {}) => {
+        if (!isRoomAccessible(state, destinationId)) return;
+        const distance = roomDistance(state, a.location, destinationId) + roomDistance(state, b.location, destinationId);
+        if (!Number.isFinite(distance)) return;
+        options.push({ activity, label, destinationId, score: score - distance * 0.035, ...extra });
+      };
+      const hunger = Math.max(a.needs.hunger, b.needs.hunger);
+      const thirstStress = Math.max(a.needs.thirst, b.needs.thirst, a.needs.stress * 0.8, b.needs.stress * 0.8);
+      for (const shop of Object.values(state.shops)) {
+        if ((shop.type !== "diner" && shop.type !== "foodcourt") || !isShopCurrentlyOpen(state, shop.id) || shop.stock.food < 2) continue;
+        const priceEach = Math.max(1, Math.round((shop.prices.food || 1) * state.params.priceMult / 100));
+        if (a.cash < priceEach || b.cash < priceEach) continue;
+        if (hunger >= 38) add("shared_meal", "Share a meal at " + shop.name, shop.roomId,
+          0.39 + hunger * 0.0045 + (Math.min(a.needs.hunger, b.needs.hunger) * 0.0015),
+          { shopId: shop.id, priceEach });
+      }
+      const garden = state.shops.coop_garden;
+      if (garden?.open && garden.stock.tea >= 2 && thirstStress >= 32) {
+        add("garden_tea", "Have tea together at Porchlight", garden.roomId,
+          0.39 + thirstStress * 0.0045, { shopId: garden.id });
+      }
+      const averageBoredom = (a.needs.boredom + b.needs.boredom) / 2;
+      if (averageBoredom >= 28 || (a.dispositions.mischief + b.dispositions.mischief) / 2 >= 65) {
+        add("arcade_game", "Play a cabinet at the arcade", "arcade",
+          0.35 + averageBoredom * 0.0035 + (a.dispositions.mischief + b.dispositions.mischief) * 0.0008);
+      }
+      const creativeInterest = Math.max(a.needs.creativeUrge, b.needs.creativeUrge);
+      if (creativeInterest >= 28 || Math.max(a.dispositions.curiosity, b.dispositions.curiosity) >= 72) {
+        add("zine_session", "Trade zine ideas in STATIC//CHOIR", "staticchoir",
+          0.35 + creativeInterest * 0.0035 + (a.dispositions.curiosity + b.dispositions.curiosity) * 0.0007);
+      }
+      const comfortableRooms = ["atrium", "garden", "staticchoir", "palimpsest", "arcade"];
+      for (const roomId of comfortableRooms) {
+        if (!isRoomAccessible(state, roomId)) continue;
+        const room = ROOM_DEFS.find(item => item.id === roomId);
+        const comfort = (room?.comfort || 45) / 100;
+        const score = 0.34 + (a.needs.socialAppetite + b.needs.socialAppetite) * 0.0015 +
+          (Math.max(a.needs.stress, b.needs.stress) * 0.001) + comfort * 0.12;
+        add("quiet_company", "Spend some time together in " + room.short, roomId, score);
+      }
+      return options.sort((x, y) => y.score - x.score);
+    }
+
+    function sharedInvitationOnCooldown(state, aId, bId) {
+      return state.sharedIntentions.some(plan => plan.status === "declined" && state.tick - (plan.resolvedTick || plan.createdTick) < DAY_TICKS &&
+        ((plan.initiatorId === aId && plan.inviteeId === bId) || (plan.initiatorId === bId && plan.inviteeId === aId)));
+    }
+
+    function sharedIntentionParticipant(state, id) {
+      return state.cryptids.find(cryptid => cryptid.id === id && cryptid.status !== "departed") || null;
+    }
+
+    function terminateSharedIntention(state, plan, status, reason) {
+      plan.status = status;
+      plan.resolvedTick = state.tick;
+      plan.reason = reason;
+      if (status === "interrupted") state.metrics.sharedIntentions.interrupted += 1;
+      else if (status === "expired") state.metrics.sharedIntentions.expired += 1;
+      const a = sharedIntentionParticipant(state, plan.initiatorId);
+      const b = sharedIntentionParticipant(state, plan.inviteeId);
+      if (a) { a.targetRoom = null; a.actionTimer = 0; if (a.status === "socializing" || a.status === "walking") a.status = "loafing"; }
+      if (b) { b.targetRoom = null; b.actionTimer = 0; if (b.status === "socializing" || b.status === "walking") b.status = "loafing"; }
+      logEvent(state, "social", plan.destinationId, "The shared " + plan.label.toLowerCase() + " " + (status === "expired" ? "expired" : "was interrupted") + ".",
+        reason, [plan.initiatorId, plan.inviteeId]);
+    }
+
+    function sharedNeedIsUrgent(c) {
+      return c.needs.hunger >= 94 || c.needs.thirst >= 96 || c.needs.fatigue >= 97 || c.health <= 28;
+    }
+
+    function applySharedActivity(state, plan, a, b) {
+      const shop = plan.shopId ? state.shops[plan.shopId] : null;
+      if (plan.activity === "shared_meal") {
+        const price = plan.priceEach;
+        if (!shop || !isShopCurrentlyOpen(state, shop.id) || shop.stock.food < 2 || a.cash < price || b.cash < price) return false;
+        for (const c of [a, b]) {
+          const beforeCash = c.cash, beforeTreasury = shop.treasury, beforeStock = shop.stock.food;
+          c.cash -= price;
+          shop.treasury += price;
+          shop.stock.food -= 1;
+          c.needs.hunger = Math.max(0, c.needs.hunger - (shop.type === "diner" ? 48 : 42));
+          c.lastMealTick = state.tick;
+          recordEconomicFlow(state, "retail_sale", price, c.id, shop.id);
+          recordShopTransaction(shop, {
+            tick: state.tick, type: "shared_sale", buyer: c.id, intentionId: plan.id,
+            item: shop.type === "diner" ? "Shared Booth 7 meal" : "Shared food-court meal", amount: price,
+            cBefore: beforeCash, cAfter: c.cash, sBefore: beforeTreasury, sAfter: shop.treasury
+          });
+          logEvent(state, "trade", shop.roomId, c.name + " bought their part of a shared meal with " +
+            (c.id === a.id ? b.name : a.name) + ".", c.id + ": $" + beforeCash + "→$" + c.cash +
+            " · Shop: $" + beforeTreasury + "→$" + shop.treasury + " · Food: " + beforeStock + "→" + shop.stock.food, [a.id, b.id]);
+        }
+      } else if (plan.activity === "garden_tea") {
+        if (!shop || !shop.open || shop.stock.tea < 2) return false;
+        shop.stock.tea -= 2;
+        for (const c of [a, b]) {
+          c.needs.thirst = Math.max(0, c.needs.thirst - 34);
+          c.needs.stress = Math.max(0, c.needs.stress - 15);
+        }
+        if (shop.stock.tea === 0 && shop.treasury < 6) {
+          shop.open = false;
+          shop.closeReason = "Collective supplies exhausted";
+        }
+      } else if (plan.activity === "arcade_game") {
+        for (const c of [a, b]) c.needs.boredom = Math.max(0, c.needs.boredom - 28);
+      } else if (plan.activity === "zine_session") {
+        for (const c of [a, b]) {
+          c.needs.creativeUrge = Math.max(0, c.needs.creativeUrge - 26);
+          c.needs.boredom = Math.max(0, c.needs.boredom - 15);
+        }
+      } else if (plan.activity === "quiet_company") {
+        for (const c of [a, b]) c.needs.stress = Math.max(0, c.needs.stress - 10);
+      }
+      for (const c of [a, b]) {
+        c.needs.socialAppetite = Math.max(0, c.needs.socialAppetite - 12);
+        if (!Array.isArray(c.recentActions)) c.recentActions = [];
+        c.recentActions.unshift({ tick: state.tick, action: plan.activity, roomId: plan.destinationId });
+        if (c.recentActions.length > MAX_RECENT_ACTIONS) c.recentActions.pop();
+      }
+      plan.activityApplied = true;
+      return true;
+    }
+
+    function processSharedIntentions(state) {
+      for (const plan of state.sharedIntentions) {
+        if (!SHARED_INTENTION_OPEN.has(plan.status)) continue;
+        const a = sharedIntentionParticipant(state, plan.initiatorId);
+        const b = sharedIntentionParticipant(state, plan.inviteeId);
+        if (!a || !b) { terminateSharedIntention(state, plan, "expired", "A participant is no longer in the mall."); continue; }
+
+        if (plan.status === "deferred" && state.tick >= plan.respondAt) plan.status = "pending";
+        if (plan.status === "pending" && state.tick >= plan.respondAt) {
+          const busy = [a, b].some(c => c.status === "working" || c.status === "sleeping") ||
+            sharedIntentionFor(state, b.id)?.id !== plan.id;
+          if ((busy || sharedNeedIsUrgent(a) || sharedNeedIsUrgent(b)) && plan.deferrals < 1) {
+            plan.deferrals += 1;
+            plan.status = "deferred";
+            plan.respondAt = state.tick + 4;
+            state.metrics.sharedIntentions.deferred += 1;
+            logEvent(state, "social", b.location, b.name + " deferred " + a.name + "'s invitation for a little while.",
+              "One deferral · " + plan.label, [a.id, b.id]);
+            continue;
+          }
+          if (busy || sharedNeedIsUrgent(a) || sharedNeedIsUrgent(b)) {
+            terminateSharedIntention(state, plan, "expired", "The timing did not work after one deferral.");
+            continue;
+          }
+          const rel = b.relationships[a.id] || { trust: 45 };
+          const score = Math.max(3, Math.min(97,
+            18 + b.dispositions.companionshipPref * 0.31 + b.needs.socialAppetite * 0.22 +
+            relationshipPull(b, a, state.tick) * 0.27 + rel.trust * 0.08 -
+            b.needs.stress * 0.18 - b.needs.fatigue * 0.13 - b.dispositions.distrust * 0.12 -
+            state.params.refusalBias * 0.12));
+          if (nextSimRand(state) * 100 > score) {
+            plan.status = "declined";
+            plan.resolvedTick = state.tick;
+            state.metrics.sharedIntentions.declined += 1;
+            addMemory(b, state.tick, b.location, "declined", "Declined " + plan.label + " from " + a.name, a.id);
+            recordRelationshipMoment(a, b, state.tick, b.location, "declined", b.name + " declined my invitation",
+              "Declined " + plan.label + " from " + a.name, { positive: false });
+            logEvent(state, "social", b.location, b.name + " declined " + a.name + "'s invitation.",
+              "No relationship penalty · " + plan.label, [a.id, b.id]);
+            continue;
+          }
+          plan.status = "travelling";
+          plan.acceptedTick = state.tick;
+          state.metrics.sharedIntentions.accepted += 1;
+          logEvent(state, "social", b.location, b.name + " accepted " + a.name + "'s invitation.",
+            plan.label + " · Destination: " + plan.destinationId, [a.id, b.id]);
+        }
+
+        if (plan.status !== "travelling" && plan.status !== "active") continue;
+        if (sharedNeedIsUrgent(a) || sharedNeedIsUrgent(b)) {
+          terminateSharedIntention(state, plan, "interrupted", "A participant needed food, water, rest, or care first.");
+          continue;
+        }
+        if (!isRoomAccessible(state, plan.destinationId)) {
+          terminateSharedIntention(state, plan, "expired", "The destination is no longer accessible.");
+          continue;
+        }
+        if (plan.status === "active") {
+          plan.remainingTicks -= 1;
+          a.status = "socializing"; b.status = "socializing";
+          a.actionLabel = plan.label; b.actionLabel = plan.label;
+          a.actionTimer = 1; b.actionTimer = 1;
+          if (plan.remainingTicks <= 0) {
+            plan.status = "completed";
+            plan.resolvedTick = state.tick;
+            state.metrics.sharedIntentions.completed += 1;
+            recordRelationshipMoment(a, b, state.tick, plan.destinationId, plan.activity,
+              "Spent time with " + b.name + ": " + plan.label, "Spent time with " + a.name + ": " + plan.label,
+              { affinity: 1.2, attachment: 0.35 });
+            addMemory(a, state.tick, plan.destinationId, plan.activity, "Shared " + plan.label + " with " + b.name, b.id);
+            addMemory(b, state.tick, plan.destinationId, plan.activity, "Shared " + plan.label + " with " + a.name, a.id);
+            logEvent(state, "social", plan.destinationId, a.name + " and " + b.name + " finished a shared activity.",
+              plan.label + " · voluntary invitation accepted", [a.id, b.id]);
+          }
+          continue;
+        }
+        for (const c of [a, b]) {
+          if (c.location === plan.destinationId) {
+            c.status = "socializing";
+            c.actionTimer = 1;
+            c.actionLabel = "Waiting for " + (c.id === a.id ? b.name : a.name) + " to arrive";
+          } else {
+            const next = nextRoomToward(state, c.location, plan.destinationId);
+            if (!next) { terminateSharedIntention(state, plan, "expired", "No accessible route remained."); break; }
+            if (c.status !== "walking" || c.targetRoom !== next) {
+              c.status = "walking";
+              c.targetRoom = next;
+              c.travelTicksLeft = 1;
+            }
+            c.actionTimer = 0;
+            c.actionLabel = "Heading to " + plan.label;
+          }
+        }
+        if (plan.status !== "travelling") continue;
+        if (a.location === plan.destinationId && b.location === plan.destinationId) {
+          if (!applySharedActivity(state, plan, a, b)) {
+            terminateSharedIntention(state, plan, "expired", "The activity became unavailable before it began.");
+            continue;
+          }
+          plan.status = "active";
+          plan.startedTick = state.tick;
+          plan.remainingTicks = 3;
+          a.status = "socializing"; b.status = "socializing";
+          a.actionLabel = plan.label; b.actionLabel = plan.label;
+          a.actionTimer = 1; b.actionTimer = 1;
+        }
+      }
+      while (state.sharedIntentions.length > MAX_SHARED_INTENTIONS) {
+        state.sharedIntentions.shift();
+        state.prunedSharedIntentions += 1;
+      }
+    }
+
+    function proposeSharedIntention(state, initiator, invitee, option) {
+      const plan = {
+        id: "SI-" + String(state.nextSharedIntentionNum++).padStart(4, "0"),
+        status: "pending",
+        initiatorId: initiator.id,
+        inviteeId: invitee.id,
+        activity: option.activity,
+        label: option.label,
+        destinationId: option.destinationId,
+        shopId: option.shopId || null,
+        priceEach: option.priceEach || 0,
+        createdTick: state.tick,
+        respondAt: state.tick + 1,
+        deferrals: 0
+      };
+      state.sharedIntentions.push(plan);
+      state.metrics.sharedIntentions.proposed += 1;
+      initiator.status = "socializing";
+      initiator.actionLabel = "Invited " + invitee.name + " to " + option.label;
+      initiator.actionTimer = 1;
+      logEvent(state, "social", initiator.location, initiator.name + " invited " + invitee.name + " to " + option.label + ".",
+        "Response pending · " + option.destinationId, [initiator.id, invitee.id]);
+      return plan;
+    }
+
     function stepTick() {
       if (!sim) return;
       sim.tick += 1;
@@ -1891,6 +2196,8 @@
       if (sim.tick % 12 === 0) {
         evaluateArrival(sim);
       }
+
+      processSharedIntentions(sim);
 
       // 3. Process each active cryptid
       const toDepart = [];
@@ -1978,6 +2285,12 @@
           } else {
             continue;
           }
+        }
+
+        const sharedPlan = sharedIntentionFor(sim, c.id);
+        if (sharedPlan && sharedPlan.status === "travelling") {
+          c.actionTimer = 1;
+          continue;
         }
 
         // Decrement active timer or select new action
@@ -2503,6 +2816,27 @@
       });
 
       // Recent actions create mild satiation; urgent needs and long-standing goals can still win.
+
+      // Voluntary, one-at-a-time invitations to a known companion.
+      if (!sharedIntentionFor(state, c.id) && c.needs.socialAppetite > 42 && c.dispositions.companionshipPref >= 24) {
+        const friends = state.cryptids.filter(other => other.id !== c.id && other.status !== "departed" &&
+          !sharedIntentionFor(state, other.id) && !sharedInvitationOnCooldown(state, c.id, other.id) &&
+          (other.relationships[c.id]?.familiarity || 0) >= 8 &&
+          (other.relationships[c.id]?.trust || 0) >= 35);
+        const friend = friends.length ? pickSocialPartner(state, c, friends) : null;
+        if (friend) {
+          const option = sharedActivityOptions(state, c, friend)[0];
+          const rel = c.relationships[friend.id] || { trust: 45 };
+          if (option) {
+            const score = 0.18 + c.dispositions.companionshipPref * 0.0022 +
+              c.needs.socialAppetite * 0.0015 + relationshipPull(c, friend, state.tick) * 0.0015 +
+              Math.max(0, option.score - 0.35) * 0.35 + rel.trust * 0.0005;
+            candidates.push({ id: "invite_shared_activity", label: "Invite " + friend.name + " to " + option.label,
+              score, friendId: friend.id, activityOption: option });
+          }
+        }
+      }
+
       for (const cand of candidates) {
         const repeats = (c.recentActions || []).filter(item => item.action === cand.id && state.tick - item.tick <= 8).length;
         cand.score -= Math.min(0.2, repeats * 0.065);
@@ -2599,6 +2933,16 @@
       if (c.recentActions.length > MAX_RECENT_ACTIONS) c.recentActions.pop();
 
       switch (chosen.id) {
+        case "invite_shared_activity": {
+          const friend = state.cryptids.find(other => other.id === chosen.friendId);
+          if (friend && chosen.activityOption && !sharedIntentionFor(state, c.id) && !sharedIntentionFor(state, friend.id)) {
+            proposeSharedIntention(state, c, friend, chosen.activityOption);
+          } else {
+            c.status = "loafing";
+            c.actionTimer = 1;
+          }
+          break;
+        }
         case `eat_own`:
           c.inventory.food -= 1;
           c.lastMealTick = state.tick;
@@ -2964,7 +3308,7 @@
 
     function runRoomEncounters(state) {
       for (const room of ROOM_DEFS) {
-        const occ = getRoomOccupants(state, room.id).filter(c => c.status !== `sleeping` && c.status !== `departing`);
+        const occ = getRoomOccupants(state, room.id).filter(c => c.status !== `sleeping` && c.status !== `departing` && !sharedIntentionFor(state, c.id));
         if (occ.length < 2) continue;
         if (nextSimRand(state) > 0.42) continue;
 
@@ -3358,13 +3702,13 @@
     }
 
     const GLITTER_ACTION_GROUPS = {
-      food: [`eat_own`, `buy_food`, `buy_foodcourt_food`, `buy_friend_food`],
+      food: [`eat_own`, `buy_food`, `buy_foodcourt_food`, `buy_friend_food`, `shared_meal`],
       drink: [`drink_own`, `drink_fountain`, `garden_tea`, `buy_coffee`, `buy_foodcourt_drink`],
-      zine: [`make_art`, `sell_art_mailorder`, `buy_zine`],
+      zine: [`make_art`, `sell_art_mailorder`, `buy_zine`, `zine_session`],
       shop: [`buy_fashion`, `support_reopen`],
-      game: [`play_arcade`],
+      game: [`play_arcade`, `arcade_game`],
       work: [`work_shift`],
-      rest: [`sleep`, `loaf_fountain`, `loaf_tapes`, `loaf_couch`, `use_photomatic`]
+      rest: [`sleep`, `loaf_fountain`, `loaf_tapes`, `loaf_couch`, `use_photomatic`, `quiet_company`]
     };
 
     function getGlitterActivity(cryptid, tick) {
@@ -3641,6 +3985,8 @@
       }
       ui.selectedCryptidId = c.id;
       const room = ROOM_DEFS.find(r => r.id === c.location);
+      const plan = sharedIntentionFor(sim, c.id);
+      const planText = plan ? (plan.status + ": " + plan.label + " · " + (plan.initiatorId === c.id ? "invited " + plan.inviteeId : "invited by " + plan.initiatorId)) : "No shared activity plan";
       const isFav = !!ui.favorites[c.id];
 
       const needBar = (label, val, cls) => {
@@ -3685,6 +4031,7 @@
         <div class="detail-item">
           <div><strong>Location:</strong> ${escHtml(room ? room.name : c.location)} · <strong>Status:</strong> ${escHtml(c.status)}</div>
           <div class="mono-label" style="margin-top:var(--space-xs);">Action: ${escHtml(c.actionLabel)}</div>
+          <div class="mono-label" style="margin-top:var(--space-xs);">Shared activity: ${escHtml(planText)}</div>
           <div class="mono-label" style="margin-top:var(--space-xs);">Arrived Tick ${c.arrivalTick} · Cash $${c.cash} · Craft Art: ${c.inventory.craftedArt}</div>
           <div class="mono-label" style="margin-top:var(--space-xs);">Recent action: ${escHtml(c.recentActions?.[0]?.action || `—`)} · Familiar here: ${Math.round(c.placeAffinity?.[c.location] || 0)}%</div>
         </div>
@@ -3799,6 +4146,8 @@
       const loafPct = Math.round((totalLoaf / totalTicksSum) * 100);
       const workPct = Math.round((totalWork / totalTicksSum) * 100);
       const financialAudit = getFinancialSecurityAudit(sim);
+      const invitationStats = sim.metrics.sharedIntentions || { proposed: 0, accepted: 0, declined: 0, deferred: 0, completed: 0, interrupted: 0, expired: 0 };
+      const activePlans = (sim.sharedIntentions || []).filter(plan => SHARED_INTENTION_OPEN.has(plan.status)).length;
 
       if (kpis) {
         kpis.innerHTML = `
@@ -3831,6 +4180,11 @@
             <span class="mono-label">Voluntary Encounters</span>
             <div class="kpi-value">${sim.metrics.encountersAccepted} / ${sim.metrics.encountersAccepted + sim.metrics.encountersDeclined}</div>
             <span class="mono-label">Declined ${sim.metrics.encountersDeclined} · Pranks Resisted ${sim.metrics.pranksRejected}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="mono-label">Shared Activity Invitations</span>
+            <div class="kpi-value">${invitationStats.completed} completed · ${activePlans} active</div>
+            <span class="mono-label">Proposed ${invitationStats.proposed} · Accepted ${invitationStats.accepted} · Declined ${invitationStats.declined} · Deferred ${invitationStats.deferred} · Interrupted ${invitationStats.interrupted} · Expired ${invitationStats.expired}</span>
           </div>
         `;
       }
@@ -4476,7 +4830,7 @@
         }
       }
 
-      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, SIM_VERSION ].includes(restored.sim.version)) {
+      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, SIM_VERSION ].includes(restored.sim.version)) {
         sim = migrateWorldState(restored.sim);
         ui.favorites = restored.favorites || {};
         ui.selectedCryptidId = restored.selectedCryptidId || (sim.cryptids[0] ? sim.cryptids[0].id : null);
