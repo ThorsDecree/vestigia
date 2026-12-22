@@ -1900,14 +1900,12 @@
         const recipient = state.cryptids.find(c => c.id === ownerId && c.status !== `departed`);
         return recipient ? { ownerId, share, kind: `cryptid`, recipient } : null;
       }).filter(owner => owner && Number(owner.share.amount) > 0);
-      const totalEquity = owners.reduce((sum, owner) => sum + Number(owner.share.amount), 0);
-      const dividendPool = totalEquity > 0 ? Math.min(surplus, Math.floor(surplus * 0.08)) : 0;
+      const totalEquity = Object.values(shop.equity || {}).reduce((sum, share) => sum + Math.max(0, Number(share.amount) || 0), 0);
+      const dividendPool = owners.length && totalEquity > 0 ? Math.min(surplus, Math.floor(surplus * 0.08)) : 0;
       if (dividendPool > 0) {
         let remaining = dividendPool;
         owners.forEach((owner, index) => {
-          const amount = index === owners.length - 1
-            ? Math.min(remaining, Math.floor(dividendPool * owner.share.amount / totalEquity))
-            : Math.min(remaining, Math.floor(dividendPool * owner.share.amount / totalEquity));
+          const amount = Math.min(remaining, Math.floor(dividendPool * owner.share.amount / totalEquity));
           if (amount <= 0) return;
           const shopBefore = shop.treasury;
           if (owner.kind === `cryptid`) {
@@ -2548,12 +2546,12 @@
             friend.cash += amount;
             adjustRel(c, friend, state.tick, 1, 2);
             adjustRel(friend, c, state.tick, 2, 3);
-            addMemory(c, state.tick, c.location, `care`, `Shared ${amount} with ${friend.name}`, friend.id);
-            addMemory(friend, state.tick, c.location, `care`, `${c.name} shared ${amount} with me`, c.id);
+            addMemory(c, state.tick, c.location, `care`, `Shared $${amount} with ${friend.name}`, friend.id);
+            addMemory(friend, state.tick, c.location, `care`, `${c.name} shared $${amount} with me`, c.id);
             recordEconomicFlow(state, `friend_gift`, amount, c.id, friend.id);
             logEvent(state, `social`, c.location,
-              `${c.name} shared ${amount} with ${friend.name} after noticing their tight purse.`,
-              `${c.id}: ${beforeCash}→${c.cash} · ${friend.id}: ${beforeFriend}→${friend.cash}`,
+              `${c.name} shared $${amount} with ${friend.name} after noticing their tight purse.`,
+              `${c.id}: $${beforeCash}→$${c.cash} · ${friend.id}: $${beforeFriend}→$${friend.cash}`,
               [c.id, friend.id]);
           }
           c.status = `socializing`;
