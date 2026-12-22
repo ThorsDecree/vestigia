@@ -1585,14 +1585,21 @@
       return roomShops.length === 0 || roomShops.some(shop => isShopCurrentlyOpen(state, shop.id));
     }
 
-    function shopOperatingReserve(shop) {
-      const restockReserve = shop.type === `diner` ? 12
+    function shopRestockAllowance(shop) {
+      return shop.type === `diner` ? 12
         : shop.type === `foodcourt` ? 10
         : shop.type === `boutique` ? 10
         : shop.type === `bookshop` ? 8
         : shop.type === `collective` ? 6
         : 0;
-      return shop.upkeepPerDay * 2 + shop.wage * 2 + restockReserve;
+    }
+
+    function shopOperatingReserve(shop) {
+      return shop.upkeepPerDay * 2 + shop.wage * 2 + shopRestockAllowance(shop);
+    }
+
+    function shopCoreReserve(shop) {
+      return Math.max(0, shopOperatingReserve(shop) - shopRestockAllowance(shop));
     }
 
     function shopSurplus(shop) {
@@ -1625,6 +1632,14 @@
       if (total <= 0 || holdings.length === 0) return 0;
       const topCount = Math.max(1, Math.ceil(holdings.length * 0.2));
       return holdings.slice(0, topCount).reduce((sum, value) => sum + value, 0) / total;
+    }
+
+    function getTopThreeResidentWealthShare(state) {
+      const cash = state.cryptids.filter(c => c.status !== `departed`).map(c => Math.max(0, c.cash));
+      const total = cash.reduce((sum, value) => sum + value, 0);
+      if (total <= 0) return 0;
+      const topThree = cash.sort((a, b) => b - a).slice(0, 3).reduce((sum, value) => sum + value, 0);
+      return topThree / total;
     }
 
     function getCurrencyVelocity(state) {
@@ -1808,7 +1823,7 @@
           .sort((a, b) => (b.stock[item] - (sellerFloors[item] || 2)) - (a.stock[item] - (sellerFloors[item] || 2)));
         for (const supplier of suppliers) {
           const unitCost = Math.max(1, Math.round((supplier.prices[item] || 2) * 0.55));
-          const spendable = Math.max(0, buyer.treasury - shopOperatingReserve(buyer));
+          const spendable = Math.max(0, buyer.treasury - shopCoreReserve(buyer));
           const quantity = Math.min(
             6,
             target - buyer.stock[item],
@@ -1845,15 +1860,15 @@
 
     function restockShopFromOutside(state, shop) {
       let cost = 0;
-      if (shop.type === `diner` && shop.stock.food < 12 && shop.treasury - 12 >= shop.upkeepPerDay) {
+      if (shop.type === `diner` && shop.stock.food < 12 && shop.treasury - 12 >= shopCoreReserve(shop)) {
         cost = 12; shop.stock.food += 10; shop.stock.drinks += 10;
-      } else if (shop.type === `boutique` && shop.stock.fashion < 8 && shop.treasury - 10 >= shop.upkeepPerDay) {
+      } else if (shop.type === `boutique` && shop.stock.fashion < 8 && shop.treasury - 10 >= shopCoreReserve(shop)) {
         cost = 10; shop.stock.fashion += 6;
-      } else if (shop.type === `bookshop` && shop.stock.zines < 8 && shop.treasury - 8 >= shop.upkeepPerDay) {
+      } else if (shop.type === `bookshop` && shop.stock.zines < 8 && shop.treasury - 8 >= shopCoreReserve(shop)) {
         cost = 8; shop.stock.zines += 6;
-      } else if (shop.type === `collective` && shop.stock.tea < 6 && shop.treasury - 6 >= shop.upkeepPerDay) {
+      } else if (shop.type === `collective` && shop.stock.tea < 6 && shop.treasury - 6 >= shopCoreReserve(shop)) {
         cost = 6; shop.stock.tea += 8;
-      } else if (shop.type === `foodcourt` && shop.stock.food < 10 && shop.treasury - 10 >= shop.upkeepPerDay) {
+      } else if (shop.type === `foodcourt` && shop.stock.food < 10 && shop.treasury - 10 >= shopCoreReserve(shop)) {
         cost = 10; shop.stock.food += 12; shop.stock.drinks += 12;
       }
       if (cost > 0) {
@@ -3497,7 +3512,7 @@
           <div class="kpi-card">
             <span class="mono-label">Wealth Flow</span>
             <div class="kpi-value neon-gold">Top holdings: ${Math.round(getWealthConcentration(sim) * 100)}%</div>
-            <span class="mono-label">48-tick turnover: ${getCurrencyVelocity(sim).toFixed(2)}× · Daily samples: ${(sim.metrics.economy?.dailyHistory || []).length}/365</span>
+            <span class="mono-label">Top 3 residents: ${Math.round(getTopThreeResidentWealthShare(sim) * 100)}% of cryptid cash · 48-tick turnover: ${getCurrencyVelocity(sim).toFixed(2)}× · Daily samples: ${(sim.metrics.economy?.dailyHistory || []).length}/365</span>
           </div>
           <div class="kpi-card is-cyan">
             <span class="mono-label">Voluntary Encounters</span>
@@ -3647,7 +3662,7 @@
           <strong>Conservation Audit:</strong> Sources ($${totalSources} = Init $${s.initialPool} + Arrivals $${s.arrivalCash} + Zine Export $${s.artMailOrder}) − Sinks ($${totalSinks} = Upkeep $${k.shopUpkeep} + Photo-Matic $${k.photoMatic} + Departures $${k.departureCash}) = <strong>$${expectedTotal}</strong> · Actual Liquidity: <strong>$${liq.total}</strong> · Audit Discrepancy: <strong class="neon-cyan">$${deltaCheck}</strong>
         </div>
         <div class="detail-item" style="margin-bottom:var(--space-md);">
-          <strong>Last 48 ticks:</strong> Top 20% of accounts hold ${wealthConcentration}% of cash · Velocity ${velocity.toFixed(2)}× · Transfers and sales remain inside the conservation audit.
+          <strong>Last 48 ticks:</strong> Top 20% of all holdings: ${wealthConcentration}% · Top 3 residents: ${Math.round(getTopThreeResidentWealthShare(sim) * 100)}% of resident cash · Velocity ${velocity.toFixed(2)}×. Replenishment can use its reserve allocation while preserving two days of upkeep and wages.
           <div class="mono-label" style="margin-top:var(--space-xs);">${escHtml(categorySummary)}</div>
         </div>
         <div class="table-wrap">
