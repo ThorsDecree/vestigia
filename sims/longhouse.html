@@ -1246,6 +1246,8 @@
         switchToLight: `Zum hellen Design wechseln`,
         switchToDark: `Zum dunklen Design wechseln`,
         needPatience: `Geduld`,
+        needSocial: `Gesellschaftsbedarf`,
+        preferencesLbl: `NEIGUNGEN · KEINE VORSCHRIFTEN`,
         location: `Ort`,
         task: `Aktivität`,
         memories: `Erinnerungen (begrenzt)`,
@@ -1314,6 +1316,7 @@
           index_archive: `Akten & Biografien pflegen`,
           travel: `Unterwegs`,
           social_coffee: `Gemeinsame Tasse auf Sofa`,
+          keep_company: `In Gesellschaft verweilen`,
           sweep_moon: `Mondstaub fegen`,
           tend_garden: `Kräuter ernten`,
           restock_bowl: `Käseschale auffüllen`,
@@ -1381,6 +1384,8 @@
         switchToLight: `Switch to light theme`,
         switchToDark: `Switch to dark theme`,
         needPatience: `Patience`,
+        needSocial: `Company`,
+        preferencesLbl: `PREFERENCES · NOT ORDERS`,
         location: `Location`,
         task: `Activity`,
         memories: `Bounded Memories`,
@@ -1449,6 +1454,7 @@
           index_archive: `Indexing archives & lives`,
           travel: `In transit`,
           social_coffee: `Shared cup on sofa`,
+          keep_company: `Keeping someone company`,
           sweep_moon: `Sweeping moon dust`,
           tend_garden: `Harvesting garden herbs`,
           restock_bowl: `Restocking the cheese bowl`,
@@ -1540,6 +1546,21 @@
       { id: 'bubbles', name: 'Bubbles', home: 'office', role: 'finder', startRoom: 'office' },
       { id: 'palim', name: 'Palim', home: 'archive', role: 'archivist', startRoom: 'archive' }
     ];
+
+    const RESIDENT_PREFERENCES = Object.freeze({
+      fels:       { garden: 0.22, kitchen: 0.36, company: 0.42, craft: 0.96, archive: 0.31, quiet: 0.62, curiosity: 0.54 },
+      quokkastar: { garden: 0.48, kitchen: 0.62, company: 0.88, craft: 0.72, archive: 0.40, quiet: 0.30, curiosity: 0.92 },
+      vix:        { garden: 0.68, kitchen: 0.64, company: 0.74, craft: 0.28, archive: 0.25, quiet: 0.20, curiosity: 0.84 },
+      frog:       { garden: 0.25, kitchen: 0.28, company: 0.58, craft: 0.22, archive: 0.68, quiet: 0.62, curiosity: 0.40 },
+      viv:        { garden: 0.12, kitchen: 0.18, company: 0.52, craft: 0.10, archive: 0.95, quiet: 0.92, curiosity: 0.65 },
+      anima:      { garden: 0.64, kitchen: 0.94, company: 0.85, craft: 0.22, archive: 0.34, quiet: 0.45, curiosity: 0.76 },
+      cow:        { garden: 0.18, kitchen: 0.35, company: 0.12, craft: 0.08, archive: 0.05, quiet: 0.72, curiosity: 0.12 },
+      wicht:      { garden: 0.78, kitchen: 0.50, company: 0.46, craft: 0.16, archive: 0.25, quiet: 0.88, curiosity: 0.62 },
+      vesti:      { garden: 0.99, kitchen: 0.55, company: 0.68, craft: 0.45, archive: 0.45, quiet: 0.38, curiosity: 0.82 },
+      bubbles:    { garden: 0.58, kitchen: 0.44, company: 0.72, craft: 0.51, archive: 0.64, quiet: 0.36, curiosity: 0.95 },
+      palim:      { garden: 0.23, kitchen: 0.35, company: 0.40, craft: 0.12, archive: 0.98, quiet: 0.78, curiosity: 0.86 },
+      default:    { garden: 0.35, kitchen: 0.35, company: 0.45, craft: 0.35, archive: 0.35, quiet: 0.50, curiosity: 0.50 }
+    });
 
     // =========================================================================
     // 3. STATE INITIALIZATION & ATOMIC LEDGER PRIMITIVES
@@ -1687,7 +1708,8 @@
           travelTicksLeft: 0,
           action: p.id === 'fels' ? 'craft' : p.id === 'frog' ? 'stamp_case' : p.id === 'cow' ? 'graze' : 'idle',
           actionTicksLeft: 0,
-          needs: { hunger: 25, rest: 85, warmth: 80, patience: 85 },
+          needs: { hunger: 25, rest: 85, warmth: 80, patience: 85, social: 22 },
+          preferences: { ...(RESIDENT_PREFERENCES[p.id] || RESIDENT_PREFERENCES.default) },
           householdChore: null,
           pendingSupplySku: null,
           beliefs: { clamp_1: 'workshop', clamp_2: 'workshop' },
@@ -2257,6 +2279,7 @@
       agentIds.forEach((id) => {
         const ag = state.agents[id];
         ag.needs.hunger = Math.min(100, ag.needs.hunger + 0.55);
+        ag.needs.social = Math.min(100, (Number(ag.needs.social) || 0) + 0.22);
         // Sustained hunger erodes comfort; a full hunger bar is materially uncomfortable.
         if (ag.needs.hunger >= 98) ag.needs.warmth = Math.max(0, ag.needs.warmth - 0.5);
         else if (ag.needs.hunger >= 85) ag.needs.warmth = Math.max(0, ag.needs.warmth - 0.12);
@@ -2268,7 +2291,7 @@
           if (ag.travelTicksLeft > 0) ag.timeBudget.transit += 1;
           else if (ag.action === 'craft' || ag.action === 'search_clamp') ag.timeBudget.craft += 1;
           else if (ag.action === 'stamp_case' || ag.action === 'guard_vault') ag.timeBudget.admin += 1;
-          else if (ag.action === 'social_coffee') ag.timeBudget.social += 1;
+          else if (ag.action === 'social_coffee' || ag.action === 'keep_company') ag.timeBudget.social += 1;
           else ag.timeBudget.other += 1;
         }
 
@@ -2419,7 +2442,9 @@
 
     function startHouseholdChore(state, ag, kind) {
       const room = kind === 'garden' ? 'pasture' : 'kitchen';
+      const newlyClaimed = ag.householdChore !== kind;
       ag.householdChore = kind;
+      if (newlyClaimed) commitEvent(state, 'household_care_volunteered', [ag.id], room, { task: kind, preference: Number((ag.preferences || RESIDENT_PREFERENCES.default)[kind === 'garden' ? 'garden' : 'kitchen']) || 0 });
       if (ag.room !== room) {
         moveAgentTo(state, ag, room);
         return true;
@@ -2438,10 +2463,9 @@
       const pantry = Math.max(0, Number(state.accounts.herbs_g) || 0);
 
       if (!gardenBusy && pantry < 220 && gardenReady >= 70) {
-        const willingness = {
-          vesti: 0.62, vix: 0.18, anima: 0.12, bubbles: 0.08, palim: 0.06,
-          quokkastar: 0.05, wicht: 0.07, frog: 0.04, viv: 0.03, fels: 0.03
-        }[ag.id] || 0.02;
+        const preference = Number((ag.preferences || RESIDENT_PREFERENCES.default).garden) || 0;
+        const urgency = pantry < 90 ? 0.18 : pantry < 150 ? 0.11 : 0.04;
+        const willingness = Math.min(0.62, 0.025 + preference * 0.34 + urgency);
         if (nextRng(state.rng, 'choices') < willingness) return startHouseholdChore(state, ag, 'garden');
       }
 
@@ -2449,11 +2473,52 @@
         .filter((batch) => batch.location === 'communal_bowl' && batch.status === 'active')
         .reduce((sum, batch) => sum + Math.max(0, Number(batch.grams) || 0), 0);
       if (!bowlBusy && bowlStock < 60 && ripeVaultCheeseGrams(state) > 0) {
-        let willingness = ({ fels: 0.62, anima: 0.28, vix: 0.16, bubbles: 0.08, quokkastar: 0.06 }[ag.id] || 0.025);
+        const preference = Number((ag.preferences || RESIDENT_PREFERENCES.default).kitchen) || 0;
+        const urgency = bowlStock < 30 ? 0.15 : 0.05;
+        let willingness = Math.min(0.64, 0.025 + preference * 0.30 + urgency);
         if (ag.id === 'fels' && state.commissions.some((job) => job.status === 'in_progress')) willingness *= 0.45;
         if (nextRng(state.rng, 'choices') < willingness) return startHouseholdChore(state, ag, 'bowl');
       }
       return false;
+    }
+
+    function chooseCompanyRoom(state, ag) {
+      const sharedRooms = ['kitchen', 'lounge', 'hall', 'sanctuary', 'archive'];
+      const scored = sharedRooms.map((room) => ({
+        room,
+        companions: Object.values(state.agents).filter((other) => other.id !== ag.id && other.room === room).length
+      })).filter((entry) => entry.companions > 0);
+      if (!scored.length) return null;
+      const best = Math.max(...scored.map((entry) => entry.companions));
+      const options = scored.filter((entry) => entry.companions === best);
+      return options[Math.floor(nextRng(state.rng, 'choices') * options.length)].room;
+    }
+
+    function trySeekCompany(state, ag) {
+      const preferences = ag.preferences || RESIDENT_PREFERENCES.default;
+      const companyPreference = Number(preferences.company) || 0;
+      if (companyPreference < 0.34 || !ag.needs || ag.needs.social < 58 - companyPreference * 17) return false;
+      const threshold = 58 - companyPreference * 17;
+      const socialDrive = Math.max(0, ag.needs.social - threshold);
+      const chance = Math.min(0.62, 0.12 + companyPreference * 0.32 + socialDrive * 0.004);
+      if (nextRng(state.rng, 'choices') >= chance) return false;
+      const destination = chooseCompanyRoom(state, ag);
+      if (!destination) return false;
+      if (ag.room !== destination) {
+        moveAgentTo(state, ag, destination);
+        return true;
+      }
+      if ((destination === 'kitchen' || destination === 'lounge') &&
+          (Number(preferences.kitchen) || 0) > 0.58 &&
+          state.accounts.coffee_g >= 12 && state.accounts.water_ml >= 200 &&
+          nextRng(state.rng, 'choices') < 0.22) {
+        ag.action = 'social_coffee';
+        ag.actionTicksLeft = 2;
+        return true;
+      }
+      ag.action = 'keep_company';
+      ag.actionTicksLeft = 2;
+      return true;
     }
 
     function chooseAgentAction(state, ag, hour) {
@@ -2498,6 +2563,7 @@
       // A claimed chore resumes after urgent food or rest needs are met.
       if (ag.householdChore) return startHouseholdChore(state, ag, ag.householdChore);
       if (tryVolunteerHouseholdChore(state, ag)) return;
+      if (trySeekCompany(state, ag)) return;
 
       // Role-specific autonomous routines
       if (ag.id === 'fels') {
@@ -2516,7 +2582,8 @@
           ag.actionTicksLeft = 3;
           return;
         }
-        if (activeJob && r < 0.65) {
+        const craftPreference = Number((ag.preferences || RESIDENT_PREFERENCES.default).craft) || 0;
+        if (activeJob && r < 0.20 + craftPreference * 0.48) {
           const clamp = state.objects[activeJob.clampId];
           if (clamp && clamp.location !== 'workshop' && !clamp.reservedBy) {
             ag.action = 'search_clamp';
@@ -2595,7 +2662,8 @@
 
       if (ag.id === 'palim') {
         if (ag.room !== 'archive') { moveAgentTo(state, ag, 'archive'); return; }
-        ag.action = r < 0.2 ? 'sweep_moon' : 'index_archive';
+        const curiosity = Number((ag.preferences || RESIDENT_PREFERENCES.default).curiosity) || 0;
+        ag.action = r < 0.08 + curiosity * 0.20 ? 'sweep_moon' : 'index_archive';
         ag.actionTicksLeft = 3;
         return;
       }
@@ -2619,7 +2687,9 @@
       }
 
       // Gentle ambient wandering or resting
-      if (r < 0.22) {
+      const preferences = ag.preferences || RESIDENT_PREFERENCES.default;
+      const wanderChance = Math.max(0.05, Math.min(0.42, 0.08 + (Number(preferences.curiosity) || 0) * 0.12 + (1 - (Number(preferences.quiet) || 0)) * 0.12));
+      if (r < wanderChance) {
         const neighbors = Object.keys(ROOM_DEFS[ag.room].edges);
         const pick = neighbors[Math.floor(nextRng(state.rng, 'choices') * neighbors.length)];
         if (pick) moveAgentTo(state, ag, pick);
@@ -2805,9 +2875,21 @@
         state.accounts.coffee_g -= 12;
         state.accounts.water_ml -= 200;
         state.accounts.consumed_coffee_cups += 1;
-        const comp = Object.values(state.agents).find((o) => o.id !== ag.id && (o.room === 'lounge' || o.room === 'kitchen'));
-        const actors = comp ? [ag.id, comp.id] : [ag.id];
-        commitEvent(state, 'shared_coffee', actors, 'lounge', { cups: 1 });
+        const companions = Object.values(state.agents).filter((other) => other.id !== ag.id && other.room === ag.room);
+        ag.needs.social = Math.max(0, (Number(ag.needs.social) || 0) - 24);
+        companions.forEach((other) => { other.needs.social = Math.max(0, (Number(other.needs.social) || 0) - 10); });
+        commitEvent(state, 'shared_coffee', [ag.id, ...companions.map((other) => other.id)], ag.room, { cups: 1 });
+      } else if (ag.action === 'keep_company') {
+        const companions = Object.values(state.agents)
+          .filter((other) => other.id !== ag.id && other.room === ag.room)
+          .slice(0, 3);
+        if (companions.length) {
+          ag.needs.social = Math.max(0, (Number(ag.needs.social) || 0) - 20);
+          companions.forEach((other) => { other.needs.social = Math.max(0, (Number(other.needs.social) || 0) - 8); });
+          commitEvent(state, 'company_kept', [ag.id, ...companions.map((other) => other.id)], ag.room, { minutes: 20 });
+        } else {
+          ag.needs.social = Math.max(0, (Number(ag.needs.social) || 0) - 3);
+        }
       } else if (ag.action === 'search_clamp') {
         const clamp = Object.values(state.objects).find((o) => o.kind === 'clamp' && o.location === ag.room && o.location !== 'workshop');
         if (clamp) {
@@ -2959,7 +3041,7 @@
     // =========================================================================
     function detectCustoms(state) {
       const windowStart = Math.max(0, state.tick - 144 * 14);
-      const recent = state.events.filter((e) => e.tick >= windowStart && ['shared_coffee', 'clamp_recovered', 'tend_sage', 'coffee_brewed'].includes(e.kind));
+      const recent = state.events.filter((e) => e.tick >= windowStart && ['shared_coffee', 'clamp_recovered', 'tend_sage', 'coffee_brewed', 'company_kept', 'herbs_harvested', 'cheese_bowl_refilled'].includes(e.kind));
       const grouped = {};
       recent.forEach((ev) => {
         if (!grouped[ev.kind]) grouped[ev.kind] = { days: new Set(), actors: new Set(), eventIds: [] };
@@ -2977,7 +3059,10 @@
             const names = {
               shared_coffee: { de: 'Zwei warme Tassen: Morgenrunde', en: 'Two Warm Cups: Morning Circle' },
               clamp_recovered: { de: 'Zwingen-Heimkehr-Ritual', en: 'Clamp Homecoming Chuckle' },
-              coffee_brewed: { de: 'Kaffeeduft am Herd', en: 'Hearth Coffee Habit' }
+              coffee_brewed: { de: 'Kaffeeduft am Herd', en: 'Hearth Coffee Habit' },
+              company_kept: { de: 'Zusammen am selben Herd', en: 'Finding One Another at Home' },
+              herbs_harvested: { de: 'Gartenpflege im Wechsel', en: 'Shared Garden Tending' },
+              cheese_bowl_refilled: { de: 'Die Schale bleibt gefüllt', en: 'Keeping the Shared Bowl Ready' }
             };
             const n = names[kind] || { de: `Hausbrauch ${kind}`, en: `Household Custom ${kind}` };
             state.customs.push({
@@ -3003,6 +3088,13 @@
       const bowlGrams = state.batches.filter((b) => b.location === 'communal_bowl').reduce((s, b) => s + b.grams, 0);
       const openCases = state.cases.filter((c) => ['received', 'queued', 'reviewing', 'blocked'].includes(c.status)).length;
       const closedCases = state.cases.filter((c) => ['approved', 'denied', 'referred'].includes(c.status)).length;
+      const dayEvents = state.events.filter((event) => event.day === day);
+      const careEvents = dayEvents.filter((event) => ['herbs_harvested', 'cheese_bowl_refilled', 'company_kept'].includes(event.kind));
+      const careParticipants = new Set(careEvents.flatMap((event) => event.actors || []));
+      const sharedMoments = dayEvents.filter((event) => ['company_kept', 'shared_coffee'].includes(event.kind)).length;
+      const meanSocialNeed = Object.values(state.agents).length
+        ? Object.values(state.agents).reduce((sum, agent) => sum + (Number(agent.needs && agent.needs.social) || 0), 0) / Object.values(state.agents).length
+        : 0;
       state.dailyMetrics.push({
         day,
         vaultGrams,
@@ -3010,7 +3102,11 @@
         discrepancy: vaultGrams - state.recordedVaultGrams,
         openCases,
         closedCases,
-        centimes: state.accounts.household_centimes
+        centimes: state.accounts.household_centimes,
+        voluntaryCareActions: careEvents.length,
+        careParticipants: careParticipants.size,
+        sharedMoments,
+        meanSocialNeed: Math.round(meanSocialNeed)
       });
       if (state.dailyMetrics.length > 90) state.dailyMetrics.shift();
     }
@@ -3026,6 +3122,7 @@
       const clamps = dayEvs.filter((e) => e.kind === 'clamp_recovered');
       const m404 = dayEvs.filter((e) => e.kind === 'case_decided' && e.payload.decision === 'NO_JURISDICTION');
       const coffees = dayEvs.filter((e) => e.kind === 'shared_coffee' || e.kind === 'coffee_brewed');
+      const householdCare = dayEvs.filter((e) => ['herbs_harvested', 'cheese_bowl_refilled', 'company_kept'].includes(e.kind));
 
       if (unperm.length > 0) {
         const g = unperm.reduce((s, e) => s + (e.payload.grams || 0), 0);
@@ -3094,6 +3191,20 @@
           bodyEn: `${coffees.length} coffee moments and ${perm.length} permitted cheese servings recorded.`,
           confidence: 'recorded',
           sourceEventIds: [...coffees, ...perm].slice(0, 6).map((e) => e.id)
+        });
+      }
+      if (householdCare.length > 0) {
+        const chores = householdCare.filter((event) => event.kind !== 'company_kept').length;
+        const company = householdCare.filter((event) => event.kind === 'company_kept').length;
+        const participants = [...new Set(householdCare.flatMap((event) => event.actors || []))];
+        articles.push({
+          sectionDe: 'Hausleben & Pflege', sectionEn: 'Household & Care',
+          titleDe: `${chores} freiwillige Pflegehandlungen; ${company} gemeinsame Momente`,
+          titleEn: `${chores} voluntary care actions; ${company} shared moments`,
+          bodyDe: `Aufgezeichnete Beteiligte: ${participants.join(', ') || '—'}. Der Bericht beschreibt protokollierte Handlungen, keine vermuteten Motive.`,
+          bodyEn: `Recorded participants: ${participants.join(', ') || '—'}. This reports logged actions without inferring motives.`,
+          confidence: 'recorded',
+          sourceEventIds: householdCare.slice(0, 8).map((event) => event.id)
         });
       }
       const cowGrazed = dayEvs.some((e) => e.actors.includes('cow'));
@@ -3693,7 +3804,20 @@
         '</strong><p>' + rack + ' · ' + (de ? 'Milchreserve: ' : 'Milk reserve: ') + Math.floor(milk) + ' / ' + MILK_RESERVE_CAPACITY_ML + ' ml' +
         ' · ' + (de ? MILK_BATCH_SIZE_ML + ' ml je Ansatz; Überlauf wird protokolliert.' : MILK_BATCH_SIZE_ML + ' ml per batch; overflow is logged.') + '</p>' +
         '<span class="badge chore-state">' + dairyStatus + '</span></article>';
-      const recent = (simState.events || []).filter((event) => ['herbs_harvested', 'cheese_bowl_refilled', 'cheese_spoiled', 'milk_collected', 'milk_spilled', 'cheese_made'].includes(event.kind)).slice(-3).reverse();
+      const companySeeking = agents.filter((agent) => {
+        const preference = Number((agent.preferences || RESIDENT_PREFERENCES.default).company) || 0;
+        return agent.needs && preference >= 0.34 && agent.needs.social >= 58 - preference * 17;
+      }).map((agent) => agent.name);
+      const meanSocialNeed = agents.length
+        ? Math.round(agents.reduce((sum, agent) => sum + (Number(agent.needs && agent.needs.social) || 0), 0) / agents.length)
+        : 0;
+      const companyCard = '<article class="chore-item"><strong>' + (de ? 'Gesellschaft & Ruhe' : 'Company & quiet') +
+        '</strong><p>' + (de ? 'Mittlerer Gesellschaftsbedarf: ' : 'Average social need: ') + meanSocialNeed + ' / 100' +
+        '</p><span class="badge chore-state">' + (companySeeking.length
+          ? (de ? 'Suchen Gesellschaft: ' : 'Seeking company: ') + companySeeking.join(', ')
+          : (de ? 'Niemand sucht gerade Gesellschaft' : 'No one is seeking company right now')) + '</span>' +
+        '<span class="chore-meta">' + (de ? 'Bewohner entscheiden selbst, ob sie Gesellschaft suchen.' : 'Residents choose for themselves whether to seek company.') + '</span></article>';
+      const recent = (simState.events || []).filter((event) => ['herbs_harvested', 'cheese_bowl_refilled', 'cheese_spoiled', 'milk_collected', 'milk_spilled', 'cheese_made', 'company_kept', 'shared_coffee'].includes(event.kind)).slice(-4).reverse();
       const history = recent.length ? '<div class="chore-history"><strong>' + (de ? 'Zuletzt:' : 'Recent:') + '</strong> ' +
         recent.map((event) => {
           const actor = event.actors && event.actors.length ? nameOf(event.actors[0]) : (de ? 'Haushalt' : 'Household');
@@ -3701,6 +3825,8 @@
           if (event.kind === 'cheese_bowl_refilled') return actor + ' ' + (de ? 'füllte die Schale mit ' : 'restocked the bowl with ') + event.payload.grams + ' g';
           if (event.kind === 'milk_collected') return actor + ' ' + (de ? 'produzierte ' : 'produced ') + (event.payload.producedMilkMl || event.payload.milkMl) + ' ml Milch';
           if (event.kind === 'milk_spilled') return (de ? 'Milchüberlauf: ' : 'Milk overflow: ') + event.payload.milkMl + ' ml';
+          if (event.kind === 'company_kept') return event.actors.map(nameOf).join(' & ') + (de ? ' verbrachten Zeit zusammen' : ' spent time together');
+          if (event.kind === 'shared_coffee') return (de ? 'Kaffee gemeinsam mit ' : 'Shared coffee with ') + event.actors.filter((id) => id !== event.actors[0]).map(nameOf).join(', ');
           if (event.kind === 'cheese_made') return nameOf(event.actors && event.actors[1]) + ' ' + (de ? 'setzte ' : 'made ') + event.payload.cheeseGrams + ' g Käse an';
           return (de ? 'Käse verdorben: ' : 'Cheese spoiled: ') + event.payload.grams + ' g';
         }).join(' · ') + '</div>' : '';
@@ -3710,7 +3836,7 @@
       if (kicker) kicker.textContent = de ? 'HAUSHALTSPFLEGE' : 'HOUSEHOLD CARE';
       if (title) title.textContent = de ? 'Freiwillige Aufgaben' : 'Voluntary task board';
       if (summary) summary.textContent = (de ? 'Käsegestell: ' : 'Cheese rack: ') + rack;
-      host.innerHTML = gardenCard + bowlCard + rackCard + history;
+      host.innerHTML = gardenCard + bowlCard + rackCard + companyCard + history;
     }
 
     function renderCurrentView() {
@@ -3831,6 +3957,7 @@
           case 'clamp_recovered': return `${d}: ${ev.actors[0]} fand ${p.clampId} bei ${p.foundAt}.`;
           case 'shield_delivered': return `${d}: Schild ${p.shieldId} an ${p.customer} geliefert.`;
           case 'shared_coffee': return `${d}: Gemeinsame Tasse Kaffee (${ev.actors.join(' & ')}).`;
+          case 'company_kept': return `${d}: ${ev.actors.join(' & ')} verbrachten gemeinsam Zeit.`;
           case 'coffee_brewed': return `${d}: ${ev.actors[0]} kochte frischen Kaffee.`;
           case 'milk_collected': return `${d}: Kuh produzierte ${p.producedMilkMl || p.milkMl} ml Milch; ${p.milkMl} ml wurden eingelagert.`;
           case 'milk_spilled': return `${d}: ${p.milkMl} ml Milch liefen wegen voller Reserve über.`;
@@ -3859,6 +3986,7 @@
           case 'clamp_recovered': return `${d}: ${ev.actors[0]} recovered ${p.clampId} at ${p.foundAt}.`;
           case 'shield_delivered': return `${d}: Shield ${p.shieldId} delivered to ${p.customer}.`;
           case 'shared_coffee': return `${d}: Shared cup of coffee (${ev.actors.join(' & ')}).`;
+          case 'company_kept': return `${d}: ${ev.actors.join(' & ')} spent time together.`;
           case 'coffee_brewed': return `${d}: ${ev.actors[0]} brewed fresh coffee.`;
           case 'milk_collected': return `${d}: Cow produced ${p.producedMilkMl || p.milkMl} ml of milk; ${p.milkMl} ml stored.`;
           case 'milk_spilled': return `${d}: ${p.milkMl} ml of milk spilled because the reserve was full.`;
@@ -3895,6 +4023,13 @@
         const mems = (simState.memories[ag.id] || []).slice(-6).reverse();
         const actLabel = I18N[locale].actions[ag.action] || ag.action;
         const roomLabel = I18N[locale].rooms[ag.room] || ag.room;
+        const preferenceNames = locale === 'de'
+          ? { garden: 'Garten', kitchen: 'Küche', company: 'Gesellschaft', craft: 'Handwerk', archive: 'Archiv', quiet: 'Ruhe', curiosity: 'Neugier' }
+          : { garden: 'Garden', kitchen: 'Kitchen', company: 'Company', craft: 'Craft', archive: 'Archive', quiet: 'Quiet', curiosity: 'Curiosity' };
+        const topPreferences = Object.entries(ag.preferences || RESIDENT_PREFERENCES.default)
+          .filter(([key]) => preferenceNames[key])
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3);
 
         let suggestHtml = '';
         if (playMode === 'resident' || playMode === 'lab') {
@@ -3926,6 +4061,13 @@
             ${statBar(t('needRest'), ag.needs.rest, false)}
             ${statBar(t('needWarmth'), ag.needs.warmth, false)}
             ${statBar(t('needPatience'), ag.needs.patience, false)}
+            ${statBar(t('needSocial'), ag.needs.social, true)}
+          </div>
+          <div>
+            <span class="mono-label">${t('preferencesLbl')}</span>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:5px;">
+              ${topPreferences.map(([key, value]) => `<span class="badge">${preferenceNames[key]} · ${Math.round(value * 100)}%</span>`).join('')}
+            </div>
           </div>
           <div>
             <span class="mono-label">${t('localBeliefs')}</span>
@@ -3947,7 +4089,11 @@
         const objs = Object.values(simState.objects).filter((o) => o.location === rid);
         let extra = '';
         if (rid === 'treasury') {
-          extra = simState.batches.filter((b) => b.location === 'cheese_vault').map((b) => `<div>• ${b.variety}: <strong>${b.grams}g</strong></div>`).join('');
+          const stockByVariety = new Map();
+          simState.batches
+            .filter((batch) => batch.location === 'cheese_vault' && batch.status === 'active' && Number(batch.grams) > 0)
+            .forEach((batch) => stockByVariety.set(batch.variety, (stockByVariety.get(batch.variety) || 0) + Number(batch.grams)));
+          extra = [...stockByVariety.entries()].map(([variety, grams]) => `<div>• ${variety}: <strong>${grams}g</strong></div>`).join('') || `<div>${locale === 'de' ? 'Kein Käse auf Lager' : 'No cheese in stock'}</div>`;
         } else if (rid === 'kitchen') {
           const bg = simState.batches.filter((b) => b.location === 'communal_bowl').reduce((s, b) => s + b.grams, 0);
           extra = `<div>• ${locale==='de'?'Käseschale':'Cheese bowl'}: <strong>${bg}g</strong></div><div>• ${locale==='de'?'Gartenkräuter':'Garden herbs'}: <strong>${simState.accounts.herbs_g}g</strong></div><div>• ${locale==='de'?'Kaffee':'Coffee'}: ${simState.accounts.coffee_g}g · ${locale==='de'?'Wasser':'Water'}: ${(simState.accounts.water_ml/1000).toFixed(1)}L</div>`;
@@ -4305,13 +4451,15 @@
       const totalAccounted = vaultG + bowlG + simState.accounts.consumed_cheese_g + simState.accounts.spoiled_cheese_g;
       const residual = totalAccounted - 2520 - (simState.interventions.filter(i=>i.kind==='deliver_cheese').reduce((s,i)=>s+i.grams,0)) - (Number(simState.accounts.purchased_cheese_g) || 0);
 
+      const latestRhythm = simState.dailyMetrics.length ? simState.dailyMetrics[simState.dailyMetrics.length - 1] : null;
       const tc = el('telemetry-cards');
       if (tc) {
         tc.innerHTML = `
           <div class="event-item"><strong>${locale==='de'?'Käsebilanz':'Cheese Balance'}</strong><br><span class="num">${vaultG}g ${locale === 'de' ? 'Tresor' : 'vault'} + ${bowlG}g ${locale === 'de' ? 'Schale' : 'bowl'}</span><br><small>${locale==='de'?'Restwert':'Residual'}: ${residual}g</small></div>
           <div class="event-item"><strong>${locale==='de'?'Abweichung (Wahr vs. Buch)':'Reserve Discrepancy'}</strong><br><span class="num">${vaultG - simState.recordedVaultGrams}g</span></div>
           <div class="event-item"><strong>${locale==='de'?'Kasse & Kaffee':'Wallet & Coffee'}</strong><br><span class="num">${(simState.accounts.household_centimes/100).toFixed(2)} · ${simState.accounts.consumed_coffee_cups} ${locale === 'de' ? 'Tassen' : 'cups'}</span></div>
-          <div class="event-item"><strong>${locale==='de'?'Speicher-Status':'Retention'}</strong><br><span class="num">${simState.events.length} ${locale==='de'?'Ereignisse':'events'} (${simState.compaction.prunedEvents} ${locale==='de'?'entfernt':'pruned'})</span></div>`;
+          <div class="event-item"><strong>${locale==='de'?'Speicher-Status':'Retention'}</strong><br><span class="num">${simState.events.length} ${locale==='de'?'Ereignisse':'events'} (${simState.compaction.prunedEvents} ${locale==='de'?'entfernt':'pruned'})</span></div>
+          <div class="event-item"><strong>${locale==='de'?'Hausrhythmus':'Household rhythms'}</strong><br><span class="num">${latestRhythm ? latestRhythm.voluntaryCareActions : 0} ${locale==='de'?'freiwillige Pflegehandlungen':'voluntary care actions'} · ${latestRhythm ? latestRhythm.sharedMoments : 0} ${locale==='de'?'gemeinsame Momente':'shared moments'}</span><br><small>${locale==='de'?'Mittlerer Gesellschaftsbedarf':'Mean social need'}: ${latestRhythm ? latestRhythm.meanSocialNeed : 22}/100 · ${latestRhythm ? latestRhythm.careParticipants : 0} ${locale==='de'?'Beteiligte':'participants'}</small></div>`;
       }
 
       renderTelemetryChart();
@@ -4594,6 +4742,13 @@
       if (!Number.isFinite(Number(state.garden.capacity_g))) state.garden.capacity_g = 900;
       if (!Number.isFinite(Number(state.garden.baseGrowthPerTick))) state.garden.baseGrowthPerTick = 4.6;
       Object.values(state.agents || {}).forEach((agent) => {
+        if (!agent.needs || typeof agent.needs !== 'object') agent.needs = { hunger: 25, rest: 85, warmth: 80, patience: 85 };
+        if (!Number.isFinite(Number(agent.needs.social))) agent.needs.social = 22;
+        if (!agent.preferences || typeof agent.preferences !== 'object') {
+          agent.preferences = { ...(RESIDENT_PREFERENCES[agent.id] || RESIDENT_PREFERENCES.default) };
+        } else {
+          agent.preferences = { ...(RESIDENT_PREFERENCES[agent.id] || RESIDENT_PREFERENCES.default), ...agent.preferences };
+        }
         if (!Object.prototype.hasOwnProperty.call(agent, 'householdChore')) agent.householdChore = null;
         if (!Object.prototype.hasOwnProperty.call(agent, 'pendingSupplySku')) agent.pendingSupplySku = null;
       });
