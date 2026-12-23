@@ -732,7 +732,7 @@
     <header class="masthead">
       <div class="masthead-top">
         <div>
-          <p class="kicker">VESTIGIA Dept. of Questionable Sciences // v0.3</p>
+          <p class="kicker">VESTIGIA Dept. of Questionable Sciences // <span id="sim-version"></span></p>
           <h1 class="hero-title">MALLCRYPTIDA: The Ecology of Loafing</h1>
           <p class="hero-subtitle">After-hours 1990s mall habitat where autonomous mathematical cryptids rest, loaf, work, trade, adopt or reject fashions, and freely walk through the two-way front door.</p>
         </div>
@@ -818,6 +818,12 @@
     <!-- VIEW 2: DOQS OBSERVATORY -->
     <section id="view-observatory" class="view-section" aria-label="DOQS Observatory">
       <div class="kpi-grid" id="obs-kpis"></div>
+
+      <div class="neon-panel is-cyan">
+        <h2 class="section-title">Mall Gazette · Little Histories</h2>
+        <p class="mono-label" id="gazette-meta">Recent entries from recorded social, cultural, and meal events</p>
+        <div id="obs-gazette"></div>
+      </div>
 
       <div class="obs-grid">
         <div class="neon-panel">
@@ -1019,11 +1025,11 @@
   <api-shim></api-shim>
   <script>
     /* =========================================================================
-       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.7)
+       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.8)
        Deterministic Seeded Simulator — Zero external APIs or browser storage
        ========================================================================= */
 
-    const SIM_VERSION = `0.7.0`;
+    const SIM_VERSION = `0.8.0`;
     const MAX_RELATIONSHIP_MOMENTS = 8;
     const MAX_SHARED_INTENTIONS = 80;
     const MAX_COURTSHIP_PROPOSALS = 80;
@@ -1357,6 +1363,7 @@
           workDeclined: 0,
           sharedIntentions: { proposed: 0, accepted: 0, declined: 0, deferred: 0, completed: 0, interrupted: 0, expired: 0 },
           romance: { sparks: 0, proposals: 0, accepted: 0, declined: 0, deferred: 0, cooled: 0 },
+          meals: createMealMetrics(0),
           sources: { arrivalCash: 0, artMailOrder: 0, initialPool: 0 },
           sinks: { shopUpkeep: 0, photoMatic: 0, departureCash: 0 },
           economy: { flows: [], categories: {}, dailyHistory: [] }
@@ -1430,6 +1437,7 @@
       if (!Array.isArray(state.metrics.economy.flows)) state.metrics.economy.flows = [];
       if (!state.metrics.economy.categories) state.metrics.economy.categories = {};
       if (!Array.isArray(state.metrics.economy.dailyHistory)) state.metrics.economy.dailyHistory = [];
+      ensureMealMetrics(state);
       if (!Array.isArray(state.sharedIntentions)) state.sharedIntentions = [];
       if (!Number.isFinite(state.nextSharedIntentionNum)) state.nextSharedIntentionNum = 1;
       if (!Number.isFinite(state.prunedSharedIntentions)) state.prunedSharedIntentions = 0;
@@ -1461,7 +1469,7 @@
           c.relationships[otherId] = normalizeRelationshipRecord(c, other, relationship, state.tick);
         }
       }
-      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, SIM_VERSION ].includes(state.version)) {
+      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, SIM_VERSION ].includes(state.version)) {
         throw new Error(`Unsupported snapshot version "${state.version}".`);
       }
       state.version = SIM_VERSION;
@@ -1605,6 +1613,65 @@
       const hour = Math.floor(totalMins / 60);
       const isNight = hour >= 20 || hour < 6;
       return { day, hh, mm, hour, isNight };
+    }
+
+    function createMealMetrics(tick = 0) {
+      return {
+        purchased: 0,
+        gifted: 0,
+        sharedOccasions: 0,
+        trackingStartedTick: tick,
+        daily: { day: getMallHour(tick).day, purchased: 0, gifted: 0, sharedOccasions: 0 }
+      };
+    }
+
+    function ensureMealMetrics(state) {
+      if (!state.metrics.meals || typeof state.metrics.meals !== "object") {
+        state.metrics.meals = createMealMetrics(state.tick);
+      }
+      const meals = state.metrics.meals;
+      for (const key of ["purchased", "gifted", "sharedOccasions"]) {
+        if (!Number.isFinite(meals[key]) || meals[key] < 0) meals[key] = 0;
+      }
+      if (!Number.isFinite(meals.trackingStartedTick)) meals.trackingStartedTick = state.tick;
+      const currentDay = getMallHour(state.tick).day;
+      if (!meals.daily || meals.daily.day !== currentDay) {
+        meals.daily = { day: currentDay, purchased: 0, gifted: 0, sharedOccasions: 0 };
+      } else {
+        for (const key of ["purchased", "gifted", "sharedOccasions"]) {
+          if (!Number.isFinite(meals.daily[key]) || meals.daily[key] < 0) meals.daily[key] = 0;
+        }
+      }
+      return meals;
+    }
+
+    function recordMealPurchase(state, gifted = false) {
+      const meals = ensureMealMetrics(state);
+      meals.purchased += 1;
+      meals.daily.purchased += 1;
+      if (gifted) {
+        meals.gifted += 1;
+        meals.daily.gifted += 1;
+      }
+    }
+
+    function recordSharedMealOccasion(state) {
+      const meals = ensureMealMetrics(state);
+      meals.sharedOccasions += 1;
+      meals.daily.sharedOccasions += 1;
+    }
+
+    function mealMetricsSnapshot(state) {
+      const meals = state.metrics.meals || createMealMetrics(state.tick);
+      const currentDay = getMallHour(state.tick).day;
+      const daily = meals.daily?.day === currentDay ? meals.daily : { purchased: 0, gifted: 0, sharedOccasions: 0 };
+      return {
+        purchased: Number.isFinite(meals.purchased) ? meals.purchased : 0,
+        gifted: Number.isFinite(meals.gifted) ? meals.gifted : 0,
+        sharedOccasions: Number.isFinite(meals.sharedOccasions) ? meals.sharedOccasions : 0,
+        trackingStartedTick: Number.isFinite(meals.trackingStartedTick) ? meals.trackingStartedTick : state.tick,
+        today: { purchased: daily.purchased || 0, gifted: daily.gifted || 0, sharedOccasions: daily.sharedOccasions || 0 }
+      };
     }
 
     function isShopCurrentlyOpen(state, shopId) {
@@ -2258,6 +2325,7 @@
           c.needs.hunger = Math.max(0, c.needs.hunger - (shop.type === "diner" ? 48 : 42));
           c.lastMealTick = state.tick;
           recordEconomicFlow(state, "retail_sale", price, c.id, shop.id);
+          recordMealPurchase(state);
           recordShopTransaction(shop, {
             tick: state.tick, type: "shared_sale", buyer: c.id, intentionId: plan.id,
             item: shop.type === "diner" ? "Shared Booth 7 meal" : "Shared food-court meal", amount: price,
@@ -2267,6 +2335,9 @@
             (c.id === a.id ? b.name : a.name) + ".", c.id + ": $" + beforeCash + "→$" + c.cash +
             " · Shop: $" + beforeTreasury + "→$" + shop.treasury + " · Food: " + beforeStock + "→" + shop.stock.food, [a.id, b.id]);
         }
+        recordSharedMealOccasion(state);
+        logEvent(state, "social", shop.roomId, a.name + " and " + b.name + " shared a meal at " + shop.name + ".",
+          "$" + price + " each · two meals purchased", [a.id, b.id]);
       } else if (plan.activity === "garden_tea") {
         if (!shop || !shop.open || shop.stock.tea < 2) return false;
         shop.stock.tea -= 2;
@@ -3335,6 +3406,7 @@
             s.stock.food -= 1;
             recordEconomicFlow(state, `retail_sale`, p, c.id, s.id);
             c.needs.hunger = Math.max(0, c.needs.hunger - 55);
+            recordMealPurchase(state);
             c.lastMealTick = state.tick;
             s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Hash Browns`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
             if (s.transactions.length > 14) s.transactions.pop();
@@ -3354,6 +3426,7 @@
             s.stock.food -= 1;
             recordEconomicFlow(state, `retail_sale`, p, c.id, s.id);
             c.needs.hunger = Math.max(0, c.needs.hunger - 42);
+            recordMealPurchase(state);
             c.lastMealTick = state.tick;
             s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Food Court Meal`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
             if (s.transactions.length > 14) s.transactions.pop();
@@ -3375,6 +3448,7 @@
             shop.treasury += p;
             shop.stock.food -= 1;
             recordEconomicFlow(state, `gift_meal`, p, c.id, shop.id);
+            recordMealPurchase(state, true);
             friend.needs.hunger = Math.max(0, friend.needs.hunger - mealBenefit);
             friend.lastMealTick = state.tick;
             shop.transactions.unshift({ tick: state.tick, type: `gift`, buyer: c.id, recipient: friend.id, item: shop.type === `diner` ? `Hash Browns for ${friend.name}` : `Food Court Meal for ${friend.name}`, amount: p, cBefore: beforeCash, cAfter: c.cash, sBefore: beforeTreasury, sAfter: shop.treasury });
@@ -4314,9 +4388,11 @@
       const relsHtml = Object.entries(c.relationships).sort(([, a], [, b]) =>
         (effectiveRelationshipAttachment(b, sim.tick) + b.affection * 0.35 + b.trust * 0.25) - (effectiveRelationshipAttachment(a, sim.tick) + a.affection * 0.35 + a.trust * 0.25))
         .slice(0, 4).map(([oid, r]) => {
-          const moment = r.moments?.[0];
-          const memory = moment ? `Last shared moment T${moment.tick}: ${escHtml(moment.outcome)}` : `No shared moment recorded`;
-          return `<li class="detail-item"><strong>${escHtml(r.name)} (${escHtml(oid)})</strong><br>Familiarity ${Math.round(r.familiarity)} · Affinity ${Math.round(r.affinity)} · Trust ${Math.round(r.trust)} · Affection ${Math.round(r.affection)}<br>Attachment ${Math.round(effectiveRelationshipAttachment(r, sim.tick))} · Attraction toward them ${Math.round(effectiveRelationshipAttraction(r, sim.tick))}<br>Romance: ${romanticStatusAt(r, sim.tick)} · warmth ${Math.round(effectiveRomanticWarmth(r, sim.tick))}<br><span class="mono-label">${memory}</span></li>`;
+          const history = (r.moments || []).slice(0, 3).map(moment =>
+            `T${moment.tick} · ${escHtml(moment.type)}: ${escHtml(moment.outcome)}`
+          );
+          const historyHtml = history.length ? history.join("<br>") : "No shared moments recorded";
+          return `<li class="detail-item"><strong>${escHtml(r.name)} (${escHtml(oid)})</strong><br>Familiarity ${Math.round(r.familiarity)} · Affinity ${Math.round(r.affinity)} · Trust ${Math.round(r.trust)} · Affection ${Math.round(r.affection)}<br>Attachment ${Math.round(effectiveRelationshipAttachment(r, sim.tick))} · Attraction toward them ${Math.round(effectiveRelationshipAttraction(r, sim.tick))}<br>Romance: ${romanticStatusAt(r, sim.tick)} · warmth ${Math.round(effectiveRomanticWarmth(r, sim.tick))}<br><span class="mono-label">Recent history:<br>${historyHtml}</span></li>`;
         }).join(``) || `<li class="detail-item">No close ties recorded yet.</li>`;
 
       const decHtml = c.decisions.slice(0, 3).map(d => {
@@ -4462,6 +4538,7 @@
       const invitationStats = sim.metrics.sharedIntentions || { proposed: 0, accepted: 0, declined: 0, deferred: 0, completed: 0, interrupted: 0, expired: 0 };
       const activePlans = (sim.sharedIntentions || []).filter(plan => SHARED_INTENTION_OPEN.has(plan.status)).length;
       const romanceStats = sim.metrics.romance || { sparks: 0, proposals: 0, accepted: 0, declined: 0, deferred: 0, cooled: 0 };
+      const mealStats = mealMetricsSnapshot(sim);
       const courtshipCounts = countMutualCourtships(sim);
 
       if (kpis) {
@@ -4506,15 +4583,40 @@
             <div class="kpi-value">${courtshipCounts.courting} courting · ${courtshipCounts.cooling} cooling</div>
             <span class="mono-label">Sparks ${romanceStats.sparks} · Proposals ${romanceStats.proposals} · Accepted ${romanceStats.accepted} · Declined ${romanceStats.declined} · Deferred ${romanceStats.deferred}</span>
           </div>
+          <div class="kpi-card">
+            <span class="mono-label">Meals Bought &amp; Shared</span>
+            <div class="kpi-value neon-gold">${mealStats.purchased} meals bought</div>
+            <span class="mono-label">Gift meals ${mealStats.gifted} · Shared meal occasions ${mealStats.sharedOccasions}<br>Today: ${mealStats.today.purchased} bought · ${mealStats.today.gifted} gifts · ${mealStats.today.sharedOccasions} shared</span>
+            <span class="mono-label">Gifts count within meals bought; each shared occasion includes two bought meals. Tracking since T${mealStats.trackingStartedTick}.</span>
+          </div>
         `;
       }
 
+      renderGazette();
       renderActivityChart();
       renderRoomChart();
       renderEconomyChart();
       renderAccountingTable(liq);
       syncParameterControls();
       renderBranchBox();
+    }
+
+    function renderGazette() {
+      const box = document.getElementById("obs-gazette");
+      const meta = document.getElementById("gazette-meta");
+      if (!box) return;
+      const stories = (sim.ledger || []).filter(ev => {
+        if (!Array.isArray(ev.participants) || ev.participants.length < 2) return false;
+        if (ev.type === "trade" && /bought their part of a shared meal/i.test(ev.text || "")) return false;
+        if (ev.type === "social" && /finished a shared activity/i.test(ev.text || "") && /meal/i.test(ev.delta || "")) return false;
+        return ev.type === "social" || ev.type === "culture" ||
+          (ev.type === "trade" && /treated .* to lunch/i.test(ev.text || ""));
+      }).slice(0, 8);
+      if (meta) meta.textContent = `Recent events from the stored ledger · ${stories.length} displayed · entries are bounded by the ${MAX_LEDGER}-event history cap`;
+      box.innerHTML = stories.map(ev => {
+        const roomShort = (ROOM_DEFS.find(room => room.id === ev.roomId) || {}).short || ev.roomId;
+        return `<div class="detail-item"><span class="mono-label">T${ev.tick} · ${escHtml(ev.type)} · ${escHtml(roomShort)}</span><br>${escHtml(ev.text)}</div>`;
+      }).join("") || `<div class="detail-item">The Gazette is waiting for the next recorded shared moment.</div>`;
     }
 
     function renderActivityChart() {
@@ -5138,6 +5240,8 @@
     }
 
     async function initApp() {
+      const versionLabel = document.getElementById("sim-version");
+      if (versionLabel) versionLabel.textContent = "v" + SIM_VERSION;
       loadThemeTokens();
       bindCanvasEvents();
 
@@ -5150,7 +5254,7 @@
         }
       }
 
-      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, SIM_VERSION ].includes(restored.sim.version)) {
+      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, SIM_VERSION ].includes(restored.sim.version)) {
         sim = migrateWorldState(restored.sim);
         ui.favorites = restored.favorites || {};
         ui.selectedCryptidId = restored.selectedCryptidId || (sim.cryptids[0] ? sim.cryptids[0].id : null);
