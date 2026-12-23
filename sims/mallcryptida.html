@@ -786,7 +786,7 @@
               <canvas id="mall-canvas" aria-label="Top-down interactive map of VESTIGIA Mall" aria-describedby="glitter-legend"></canvas>
               <div id="map-tooltip" class="hover-tooltip" role="status"></div>
             </div>
-            <p id="glitter-legend" class="mono-label" style="margin:var(--space-xs) 0 0 0;">Map cues: a speech bubble marks socializing; bowl food, cup drink, page zine/art, bag shopping, controller arcade, briefcase work, and crescent rest show recent recorded actions. Shared invitations may be accepted, declined, or deferred once; accepted activities can be left when urgent needs take priority.</p>
+            <p id="glitter-legend" class="mono-label" style="margin:var(--space-xs) 0 0 0;">Map cues: a speech bubble marks socializing; bowl food, cup drink, page zine/art, bag shopping, controller arcade, briefcase work, and crescent rest show recent recorded actions. Tiny pink hearts appear briefly after mutual courtship acceptance; attraction remains directional until then.</p>
 
             <div style="margin-top:var(--space-md);">
               <div class="mono-label" style="margin-bottom:var(--space-xs);">Active Cryptids (click to follow &amp; inspect)</div>
@@ -1019,13 +1019,15 @@
   <api-shim></api-shim>
   <script>
     /* =========================================================================
-       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.6)
+       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.7)
        Deterministic Seeded Simulator — Zero external APIs or browser storage
        ========================================================================= */
 
-    const SIM_VERSION = `0.6.0`;
+    const SIM_VERSION = `0.7.0`;
     const MAX_RELATIONSHIP_MOMENTS = 8;
     const MAX_SHARED_INTENTIONS = 80;
+    const MAX_COURTSHIP_PROPOSALS = 80;
+    const COURTSHIP_DECLINE_COOLDOWN_DAYS = 7;
     const RELATIONSHIP_ATTACHMENT_DAILY_DECAY = 0.18;
     const MAX_LEDGER = 250;
     const MAX_HISTORY_SAMPLES = 90;
@@ -1062,6 +1064,11 @@
 
     function seededCompanionshipPreference(seed, id) {
       return 10 + (hashSeed(String(seed || "VESTIGIA-1994") + ":" + String(id) + ":companionship") % 81);
+    }
+
+    function seededRomanticInterest(seed, id) {
+      const roll = hashSeed(String(seed || `VESTIGIA-1994`) + `:` + String(id) + `:romantic-interest`) % 100;
+      return roll < 25 ? 0 : 20 + Math.round(((roll - 25) / 74) * 80);
     }
 
     function nextSimRand(state) {
@@ -1330,6 +1337,9 @@
         sharedIntentions: [],
         nextSharedIntentionNum: 1,
         prunedSharedIntentions: 0,
+        courtshipProposals: [],
+        nextCourtshipProposalNum: 1,
+        prunedCourtshipProposals: 0,
         departedArchive: [],
         culturalLineage: [],
         ledger: [],
@@ -1346,6 +1356,7 @@
           workCompleted: 0,
           workDeclined: 0,
           sharedIntentions: { proposed: 0, accepted: 0, declined: 0, deferred: 0, completed: 0, interrupted: 0, expired: 0 },
+          romance: { sparks: 0, proposals: 0, accepted: 0, declined: 0, deferred: 0, cooled: 0 },
           sources: { arrivalCash: 0, artMailOrder: 0, initialPool: 0 },
           sinks: { shopUpkeep: 0, photoMatic: 0, departureCash: 0 },
           economy: { flows: [], categories: {}, dailyHistory: [] }
@@ -1426,6 +1437,13 @@
       else for (const key of ["proposed", "accepted", "declined", "deferred", "completed", "interrupted", "expired"]) {
         if (!Number.isFinite(state.metrics.sharedIntentions[key])) state.metrics.sharedIntentions[key] = 0;
       }
+      if (!Array.isArray(state.courtshipProposals)) state.courtshipProposals = [];
+      if (!Number.isFinite(state.nextCourtshipProposalNum)) state.nextCourtshipProposalNum = 1;
+      if (!Number.isFinite(state.prunedCourtshipProposals)) state.prunedCourtshipProposals = 0;
+      if (!state.metrics.romance) state.metrics.romance = { sparks: 0, proposals: 0, accepted: 0, declined: 0, deferred: 0, cooled: 0 };
+      else for (const key of [`sparks`, `proposals`, `accepted`, `declined`, `deferred`, `cooled`]) {
+        if (!Number.isFinite(state.metrics.romance[key])) state.metrics.romance[key] = 0;
+      }
       for (const c of state.cryptids) {
         if (!Number.isFinite(c.health)) c.health = 100;
         if (!(`lastMealTick` in c)) c.lastMealTick = null;
@@ -1434,6 +1452,7 @@
         if (!c.dispositions || typeof c.dispositions !== `object`) c.dispositions = {};
         if (!Number.isFinite(c.dispositions.financialCaution)) c.dispositions.financialCaution = 50;
         if (!Number.isFinite(c.dispositions.companionshipPref)) c.dispositions.companionshipPref = seededCompanionshipPreference(state.seed, c.id);
+        if (!Number.isFinite(c.dispositions.romanticInterest)) c.dispositions.romanticInterest = seededRomanticInterest(state.seed, c.id);
         if (!Array.isArray(c.recentActions)) c.recentActions = [];
         if (!c.placeAffinity) c.placeAffinity = { [c.location]: 25 };
         if (!c.relationships || typeof c.relationships !== `object`) c.relationships = {};
@@ -1442,7 +1461,7 @@
           c.relationships[otherId] = normalizeRelationshipRecord(c, other, relationship, state.tick);
         }
       }
-      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, SIM_VERSION ].includes(state.version)) {
+      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, SIM_VERSION ].includes(state.version)) {
         throw new Error(`Unsupported snapshot version "${state.version}".`);
       }
       state.version = SIM_VERSION;
@@ -1530,6 +1549,7 @@
           distrust: simInt(state, 10, 75),
           financialCaution: simInt(state, 20, 80),
           companionshipPref: seededCompanionshipPreference(state.seed, id),
+          romanticInterest: seededRomanticInterest(state.seed, id),
           mischief: simInt(state, 10, 85),
           aestheticPref: simInt(state, 25, 95)
         },
@@ -1805,6 +1825,12 @@
         affinity: clampRelationship(source.affinity, other ? initialRelationshipAffinity(owner, other) : 50),
         attraction: clampRelationship(source.attraction, 0),
         attachment: clampRelationship(source.attachment, 0),
+        lastAttractionTick: Number.isFinite(source.lastAttractionTick) ? source.lastAttractionTick : (source.attraction > 0 ? (Number.isFinite(source.lastTick) ? source.lastTick : tick) : null),
+        lastCourtshipDeclinedTick: Number.isFinite(source.lastCourtshipDeclinedTick) ? source.lastCourtshipDeclinedTick : null,
+        romanticStatus: source.romanticStatus === `courting` || source.romanticStatus === `cooling` ? source.romanticStatus : null,
+        romanticWarmth: clampRelationship(source.romanticWarmth, 0),
+        romanticBondTick: Number.isFinite(source.romanticBondTick) ? source.romanticBondTick : null,
+        lastRomanticMomentTick: Number.isFinite(source.lastRomanticMomentTick) ? source.lastRomanticMomentTick : null,
         lastTick: Number.isFinite(source.lastTick) ? source.lastTick : tick,
         lastPositiveTick: Number.isFinite(source.lastPositiveTick) ? source.lastPositiveTick : Number.isFinite(source.lastTick) ? source.lastTick : null,
         moments: Array.isArray(source.moments) ? source.moments.slice(0, MAX_RELATIONSHIP_MOMENTS) : []
@@ -1837,6 +1863,29 @@
       const elapsed = Math.max(0, tick - (Number.isFinite(decayBase) ? decayBase : tick));
       const wholeDays = Math.floor(elapsed / DAY_TICKS);
       return Math.max(0, (relationship?.attachment || 0) - wholeDays * RELATIONSHIP_ATTACHMENT_DAILY_DECAY);
+    }
+
+    function effectiveRelationshipAttraction(relationship, tick) {
+      if (!relationship || !Number.isFinite(relationship.attraction)) return 0;
+      const base = Number.isFinite(relationship.lastAttractionTick) ? relationship.lastAttractionTick : tick;
+      const days = Math.floor(Math.max(0, tick - base) / DAY_TICKS);
+      return Math.max(0, relationship.attraction - days * 0.28);
+    }
+
+    function effectiveRomanticWarmth(relationship, tick) {
+      if (!relationship || !Number.isFinite(relationship.romanticWarmth)) return 0;
+      const base = Number.isFinite(relationship.lastRomanticMomentTick) ? relationship.lastRomanticMomentTick : tick;
+      const days = Math.floor(Math.max(0, tick - base) / DAY_TICKS);
+      return Math.max(0, relationship.romanticWarmth - days * 0.85);
+    }
+
+    function romanticStatusAt(relationship, tick) {
+      if (!relationship?.romanticStatus) return `none`;
+      return effectiveRomanticWarmth(relationship, tick) <= 20 ? `cooling` : `courting`;
+    }
+
+    function isMutualCourtship(a, b) {
+      return !!a.relationships?.[b.id]?.romanticStatus && !!b.relationships?.[a.id]?.romanticStatus;
     }
 
     function relationshipPull(a, b, tick) {
@@ -1895,6 +1944,207 @@
     }
 
     // Main Simulation Tick
+
+
+    function pendingCourtshipFor(state, cryptidId) {
+      return (state.courtshipProposals || []).find(proposal =>
+        (proposal.status === "pending" || proposal.status === "deferred") &&
+        (proposal.initiatorId === cryptidId || proposal.inviteeId === cryptidId)) || null;
+    }
+
+    function courtshipPairIsCoolingDown(state, aId, bId) {
+      const a = state.cryptids.find(cryptid => cryptid.id === aId);
+      const b = state.cryptids.find(cryptid => cryptid.id === bId);
+      const lastDeclines = [a?.relationships?.[bId]?.lastCourtshipDeclinedTick, b?.relationships?.[aId]?.lastCourtshipDeclinedTick].filter(Number.isFinite);
+      if (lastDeclines.some(tick => state.tick - tick < COURTSHIP_DECLINE_COOLDOWN_DAYS * DAY_TICKS)) return true;
+      return (state.courtshipProposals || []).some(proposal => proposal.status === "declined" &&
+        state.tick - (proposal.resolvedTick || proposal.proposedTick) < COURTSHIP_DECLINE_COOLDOWN_DAYS * DAY_TICKS &&
+        ((proposal.initiatorId === aId && proposal.inviteeId === bId) ||
+         (proposal.initiatorId === bId && proposal.inviteeId === aId)));
+    }
+
+    function recordRomanticAction(cryptid, tick, action) {
+      if (!Array.isArray(cryptid.recentActions)) cryptid.recentActions = [];
+      cryptid.recentActions.unshift({ tick, action, roomId: cryptid.location });
+      if (cryptid.recentActions.length > MAX_RECENT_ACTIONS) cryptid.recentActions.pop();
+    }
+
+    function recordDirectionalAttraction(state, admirer, other, amount, roomId) {
+      const relationship = ensureRelationship(admirer, other, state.tick);
+      const current = effectiveRelationshipAttraction(relationship, state.tick);
+      relationship.attraction = clampRelationship(current + amount);
+      relationship.lastAttractionTick = state.tick;
+      state.metrics.romance.sparks += 1;
+      addMemory(admirer, state.tick, roomId, "spark", "Noticed a quiet spark around " + other.name, other.id);
+      logEvent(state, "social", roomId, admirer.name + " noticed a private spark of attraction.",
+        "Directional attraction toward " + other.name + " · " + Math.round(relationship.attraction), [admirer.id]);
+    }
+
+    function maybeDevelopDirectionalAttraction(state, admirer, other) {
+      if (admirer.dispositions.romanticInterest < 20 || isMutualCourtship(admirer, other)) return;
+      const relationship = ensureRelationship(admirer, other, state.tick);
+      const sharedActivities = new Set(["shared_meal", "garden_tea", "arcade_game", "zine_session", "quiet_company"]);
+      const meaningfulMoments = relationship.moments.filter(moment => sharedActivities.has(moment.type)).length;
+      if (meaningfulMoments < 3 || relationship.familiarity < 12 || relationship.trust < 40) return;
+      if (effectiveRelationshipAttraction(relationship, state.tick) >= 78) return;
+      const chance = Math.min(24, 4 + admirer.dispositions.romanticInterest * 0.13 +
+        Math.max(0, relationship.affection - 42) * 0.09 + Math.max(0, relationship.affinity - 50) * 0.04);
+      if (nextSimRand(state) * 100 < chance) recordDirectionalAttraction(state, admirer, other, 13, admirer.location);
+    }
+
+    function updateCourtshipWarmth(state, a, b, plan) {
+      if (!isMutualCourtship(a, b)) return;
+      const relA = ensureRelationship(a, b, state.tick);
+      const relB = ensureRelationship(b, a, state.tick);
+      const sharedEnjoyment = Math.min(Number(plan.enjoymentA) || 0, Number(plan.enjoymentB) || 0);
+      const gain = sharedEnjoyment >= 48 ? 4 + Math.min(4, (sharedEnjoyment - 48) * 0.08) : 0.75;
+      for (const relationship of [relA, relB]) {
+        relationship.romanticWarmth = clampRelationship(effectiveRomanticWarmth(relationship, state.tick) + gain);
+        relationship.lastRomanticMomentTick = state.tick;
+        relationship.romanticStatus = relationship.romanticWarmth > 20 ? "courting" : "cooling";
+      }
+      if (gain > 1) {
+        logEvent(state, "social", plan.destinationId, a.name + " and " + b.name + " had a mutually enjoyable date.",
+          "Courtship warmth +" + gain.toFixed(1), [a.id, b.id]);
+      }
+    }
+
+    function processCourtshipWarmth(state) {
+      for (const cryptid of state.cryptids) {
+        for (const [otherId, relationship] of Object.entries(cryptid.relationships || {})) {
+          if (relationship.romanticStatus !== "courting" && relationship.romanticStatus !== "cooling") continue;
+          const next = effectiveRomanticWarmth(relationship, state.tick) > 20 ? "courting" : "cooling";
+          if (relationship.romanticStatus !== next && next === "cooling" && cryptid.id < otherId) state.metrics.romance.cooled += 1;
+          relationship.romanticStatus = next;
+        }
+      }
+    }
+
+    function beginMutualCourtship(state, a, b, proposal) {
+      recordRelationshipMoment(a, b, state.tick, a.location, "courtship_accepted",
+        "Accepted " + b.name + "'s courtship invitation", "Accepted " + a.name + "'s courtship invitation",
+        { affection: 4, attachment: 1.5, affinity: 0.5 });
+      for (const [owner, other] of [[a, b], [b, a]]) {
+        const relationship = ensureRelationship(owner, other, state.tick);
+        relationship.romanticStatus = "courting";
+        relationship.romanticWarmth = 56;
+        relationship.romanticBondTick = state.tick;
+        relationship.lastRomanticMomentTick = state.tick;
+        recordRomanticAction(owner, state.tick, "courtship_accepted");
+      }
+      a.status = "socializing"; b.status = "socializing";
+      a.actionLabel = "Beginning to court " + b.name; b.actionLabel = "Beginning to court " + a.name;
+      a.actionTimer = 1; b.actionTimer = 1;
+      proposal.status = "accepted";
+      proposal.resolvedTick = state.tick;
+      proposal.acceptedTick = state.tick;
+      state.metrics.romance.accepted += 1;
+      addMemory(a, state.tick, a.location, "courtship_accepted", "Mutually accepted a courtship with " + b.name, b.id);
+      addMemory(b, state.tick, b.location, "courtship_accepted", "Mutually accepted a courtship with " + a.name, a.id);
+      logEvent(state, "social", a.location, a.name + " and " + b.name + " chose to begin courting.",
+        "Mutual acceptance · no automatic escalation", [a.id, b.id]);
+    }
+
+    function processCourtshipProposals(state) {
+      for (const proposal of state.courtshipProposals) {
+        if (proposal.status !== "pending" && proposal.status !== "deferred") continue;
+        const proposer = state.cryptids.find(cryptid => cryptid.id === proposal.initiatorId && cryptid.status !== "departed");
+        const invitee = state.cryptids.find(cryptid => cryptid.id === proposal.inviteeId && cryptid.status !== "departed");
+        if (!proposer || !invitee) {
+          proposal.status = "expired"; proposal.resolvedTick = state.tick;
+          continue;
+        }
+        if (proposal.status === "deferred" && state.tick >= proposal.respondAt) proposal.status = "pending";
+        if (proposal.status !== "pending" || state.tick < proposal.respondAt) continue;
+        const busy = [proposer, invitee].some(cryptid =>
+          cryptid.status === "working" || cryptid.status === "sleeping" || cryptid.status === "departing") ||
+          proposer.location !== invitee.location;
+        if (busy) {
+          if (proposal.deferrals < 1) {
+            proposal.deferrals += 1;
+            proposal.status = "deferred";
+            proposal.respondAt = state.tick + 4;
+            state.metrics.romance.deferred += 1;
+            logEvent(state, "social", invitee.location, invitee.name + " asked to revisit the courtship invitation later.",
+              "One deferral · " + proposal.activity, [proposer.id, invitee.id]);
+          } else {
+            proposal.status = "expired";
+            proposal.resolvedTick = state.tick;
+          }
+          continue;
+        }
+        const incoming = invitee.relationships[proposer.id] || { attraction: 0, trust: 45, affection: 40, familiarity: 5 };
+        const reciprocalAttraction = effectiveRelationshipAttraction(incoming, state.tick);
+        const interest = invitee.dispositions.romanticInterest || 0;
+        const score = interest < 20 || reciprocalAttraction < 16 ? 0 : Math.max(0, Math.min(92,
+          4 + reciprocalAttraction * 0.39 + interest * 0.22 + incoming.trust * 0.09 +
+          incoming.affection * 0.07 + incoming.familiarity * 0.04 + invitee.needs.socialAppetite * 0.06 -
+          invitee.needs.stress * 0.14 - invitee.needs.fatigue * 0.1 - state.params.refusalBias * 0.12));
+        if (nextSimRand(state) * 100 < score) {
+          beginMutualCourtship(state, proposer, invitee, proposal);
+        } else {
+          proposal.status = "declined";
+          proposal.resolvedTick = state.tick;
+          state.metrics.romance.declined += 1;
+          const proposerRel = ensureRelationship(proposer, invitee, state.tick);
+          proposerRel.attraction = Math.max(0, effectiveRelationshipAttraction(proposerRel, state.tick) - 7);
+          proposerRel.lastAttractionTick = state.tick;
+          proposerRel.lastCourtshipDeclinedTick = state.tick;
+          recordRelationshipMoment(proposer, invitee, state.tick, invitee.location, "courtship_declined",
+            invitee.name + " declined my courtship invitation", "I declined " + proposer.name + "'s courtship invitation",
+            { positive: false });
+          addMemory(proposer, state.tick, proposer.location, "courtship_declined", "My courtship invitation to " + invitee.name + " was declined", invitee.id);
+          addMemory(invitee, state.tick, invitee.location, "courtship_declined", "I declined " + proposer.name + "'s courtship invitation", proposer.id);
+          logEvent(state, "social", invitee.location, invitee.name + " declined " + proposer.name + "'s courtship invitation.",
+            "No penalty · pair cooldown active", [proposer.id, invitee.id]);
+        }
+      }
+      while (state.courtshipProposals.length > MAX_COURTSHIP_PROPOSALS) {
+        state.courtshipProposals.shift();
+        state.prunedCourtshipProposals += 1;
+      }
+    }
+
+    function proposeCourtship(state, proposer, invitee) {
+      if (sharedIntentionFor(state, proposer.id) || sharedIntentionFor(state, invitee.id) ||
+          pendingCourtshipFor(state, proposer.id) || pendingCourtshipFor(state, invitee.id) ||
+          courtshipPairIsCoolingDown(state, proposer.id, invitee.id)) return null;
+      const proposal = {
+        id: "CP-" + String(state.nextCourtshipProposalNum++).padStart(4, "0"),
+        status: "pending",
+        initiatorId: proposer.id,
+        inviteeId: invitee.id,
+        activity: "courtship",
+        proposedTick: state.tick,
+        respondAt: state.tick + 1,
+        deferrals: 0
+      };
+      state.courtshipProposals.push(proposal);
+      state.metrics.romance.proposals += 1;
+      proposer.status = "socializing";
+      proposer.actionLabel = "Asked " + invitee.name + " about courtship";
+      proposer.actionTimer = 1;
+      logEvent(state, "social", proposer.location, proposer.name + " asked " + invitee.name + " whether they would like to court.",
+        "Response pending · mutual consent required", [proposer.id, invitee.id]);
+      return proposal;
+    }
+
+    function countMutualCourtships(state) {
+      let courting = 0, cooling = 0;
+      for (const cryptid of state.cryptids) {
+        for (const [otherId, relationship] of Object.entries(cryptid.relationships || {})) {
+          if (!relationship.romanticStatus || cryptid.id >= otherId) continue;
+          const other = state.cryptids.find(candidate => candidate.id === otherId);
+          const reverse = other?.relationships?.[cryptid.id];
+          if (!reverse?.romanticStatus) continue;
+          const status = romanticStatusAt(relationship, state.tick) === "cooling" ||
+            romanticStatusAt(reverse, state.tick) === "cooling" ? "cooling" : "courting";
+          if (status === "cooling") cooling += 1;
+          else courting += 1;
+        }
+      }
+      return { courting, cooling };
+    }
 
     const SHARED_INTENTION_OPEN = new Set(["pending", "deferred", "travelling", "active"]);
 
@@ -1992,6 +2242,10 @@
     }
 
     function applySharedActivity(state, plan, a, b) {
+      const relA = a.relationships[b.id] || { affinity: 50, affection: 40 };
+      const relB = b.relationships[a.id] || { affinity: 50, affection: 40 };
+      plan.enjoymentA = Math.max(0, Math.min(100, 34 + a.dispositions.companionshipPref * 0.12 + relA.affinity * 0.12 + relA.affection * 0.08 - a.needs.stress * 0.13 - a.needs.fatigue * 0.08));
+      plan.enjoymentB = Math.max(0, Math.min(100, 34 + b.dispositions.companionshipPref * 0.12 + relB.affinity * 0.12 + relB.affection * 0.08 - b.needs.stress * 0.13 - b.needs.fatigue * 0.08));
       const shop = plan.shopId ? state.shops[plan.shopId] : null;
       if (plan.activity === "shared_meal") {
         const price = plan.priceEach;
@@ -2115,6 +2369,9 @@
               { affinity: 1.2, attachment: 0.35 });
             addMemory(a, state.tick, plan.destinationId, plan.activity, "Shared " + plan.label + " with " + b.name, b.id);
             addMemory(b, state.tick, plan.destinationId, plan.activity, "Shared " + plan.label + " with " + a.name, a.id);
+            maybeDevelopDirectionalAttraction(state, a, b);
+            maybeDevelopDirectionalAttraction(state, b, a);
+            updateCourtshipWarmth(state, a, b, plan);
             logEvent(state, "social", plan.destinationId, a.name + " and " + b.name + " finished a shared activity.",
               plan.label + " · voluntary invitation accepted", [a.id, b.id]);
           }
@@ -2198,6 +2455,8 @@
       }
 
       processSharedIntentions(sim);
+      processCourtshipProposals(sim);
+      processCourtshipWarmth(sim);
 
       // 3. Process each active cryptid
       const toDepart = [];
@@ -2818,9 +3077,9 @@
       // Recent actions create mild satiation; urgent needs and long-standing goals can still win.
 
       // Voluntary, one-at-a-time invitations to a known companion.
-      if (!sharedIntentionFor(state, c.id) && c.needs.socialAppetite > 42 && c.dispositions.companionshipPref >= 24) {
+      if (!sharedIntentionFor(state, c.id) && !pendingCourtshipFor(state, c.id) && c.needs.socialAppetite > 42 && c.dispositions.companionshipPref >= 24) {
         const friends = state.cryptids.filter(other => other.id !== c.id && other.status !== "departed" &&
-          !sharedIntentionFor(state, other.id) && !sharedInvitationOnCooldown(state, c.id, other.id) &&
+          !sharedIntentionFor(state, other.id) && !pendingCourtshipFor(state, other.id) && !sharedInvitationOnCooldown(state, c.id, other.id) &&
           (other.relationships[c.id]?.familiarity || 0) >= 8 &&
           (other.relationships[c.id]?.trust || 0) >= 35);
         const friend = friends.length ? pickSocialPartner(state, c, friends) : null;
@@ -2834,6 +3093,30 @@
             candidates.push({ id: "invite_shared_activity", label: "Invite " + friend.name + " to " + option.label,
               score, friendId: friend.id, activityOption: option });
           }
+        }
+      }
+
+
+      // Courtship is offered only after directional attraction and repeated shared experience.
+      if (!sharedIntentionFor(state, c.id) && !pendingCourtshipFor(state, c.id) &&
+          c.dispositions.romanticInterest >= 35 && c.status !== "working" && c.status !== "sleeping") {
+        for (const friend of getRoomOccupants(state, c.location)) {
+          if (friend.id === c.id || friend.status === "working" || friend.status === "sleeping" ||
+              pendingCourtshipFor(state, friend.id) ||
+              sharedIntentionFor(state, friend.id) || courtshipPairIsCoolingDown(state, c.id, friend.id) ||
+              isMutualCourtship(c, friend)) continue;
+          const relationship = c.relationships[friend.id];
+          if (!relationship || relationship.familiarity < 18 || relationship.trust < 45 ||
+              relationship.affection < 48 || effectiveRelationshipAttraction(relationship, state.tick) < 34) continue;
+          candidates.push({
+            id: "courtship_proposal",
+            label: "Ask " + friend.name + " about courtship",
+            score: 0.18 + c.dispositions.romanticInterest * 0.0014 +
+              effectiveRelationshipAttraction(relationship, state.tick) * 0.0038 +
+              relationship.affection * 0.0009 + relationship.trust * 0.0006 -
+              c.needs.stress * 0.001 - c.needs.fatigue * 0.0007,
+            friendId: friend.id
+          });
         }
       }
 
@@ -2933,9 +3216,16 @@
       if (c.recentActions.length > MAX_RECENT_ACTIONS) c.recentActions.pop();
 
       switch (chosen.id) {
+        case "courtship_proposal": {
+          const invitee = state.cryptids.find(other => other.id === chosen.friendId);
+          if (invitee && !pendingCourtshipFor(state, c.id) && !pendingCourtshipFor(state, invitee.id)) proposeCourtship(state, c, invitee);
+          else { c.status = "loafing"; c.actionTimer = 1; }
+          break;
+        }
         case "invite_shared_activity": {
           const friend = state.cryptids.find(other => other.id === chosen.friendId);
-          if (friend && chosen.activityOption && !sharedIntentionFor(state, c.id) && !sharedIntentionFor(state, friend.id)) {
+          if (friend && chosen.activityOption && !sharedIntentionFor(state, c.id) && !sharedIntentionFor(state, friend.id) &&
+              !pendingCourtshipFor(state, c.id) && !pendingCourtshipFor(state, friend.id)) {
             proposeSharedIntention(state, c, friend, chosen.activityOption);
           } else {
             c.status = "loafing";
@@ -3308,7 +3598,8 @@
 
     function runRoomEncounters(state) {
       for (const room of ROOM_DEFS) {
-        const occ = getRoomOccupants(state, room.id).filter(c => c.status !== `sleeping` && c.status !== `departing` && !sharedIntentionFor(state, c.id));
+        const occ = getRoomOccupants(state, room.id).filter(c => c.status !== `sleeping` && c.status !== `departing` &&
+          !sharedIntentionFor(state, c.id) && !pendingCourtshipFor(state, c.id));
         if (occ.length < 2) continue;
         if (nextSimRand(state) > 0.42) continue;
 
@@ -3739,6 +4030,24 @@
         ctx.beginPath(); ctx.arc(-3, 0, 1, 0, Math.PI * 2); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.arc(3, 0, 1, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
+      const heartEvent = (cryptid.recentActions || []).find(item => item.action === `courtship_accepted` && tick >= item.tick && tick - item.tick <= 8);
+      if (heartEvent) {
+        const age = tick - heartEvent.tick;
+        const pulse = 0.82 + Math.sin(tick * 0.7) * 0.14;
+        ctx.save();
+        ctx.translate(-9, -34 - age * 1.1);
+        ctx.scale(pulse, pulse);
+        ctx.globalAlpha = Math.max(0.35, 1 - age / 10);
+        ctx.fillStyle = THEME[`primary`];
+        ctx.beginPath();
+        ctx.moveTo(0, 5);
+        ctx.bezierCurveTo(-2, 3, -7, -1, -5, -4);
+        ctx.bezierCurveTo(-3, -7, -1, -5, 0, -3);
+        ctx.bezierCurveTo(2, -6, 5, -7, 6, -4);
+        ctx.bezierCurveTo(8, -1, 3, 3, 0, 5);
+        ctx.fill();
+        ctx.restore();
+      }
       if (!cue.activity) return;
       const palette = {
         food: THEME[`primary`], drink: THEME[`secondary`], zine: THEME[`data-4`],
@@ -3987,6 +4296,9 @@
       const room = ROOM_DEFS.find(r => r.id === c.location);
       const plan = sharedIntentionFor(sim, c.id);
       const planText = plan ? (plan.status + ": " + plan.label + " · " + (plan.initiatorId === c.id ? "invited " + plan.inviteeId : "invited by " + plan.initiatorId)) : "No shared activity plan";
+      const courtship = pendingCourtshipFor(sim, c.id);
+      const courtshipOther = courtship ? sim.cryptids.find(other => other.id === (courtship.initiatorId === c.id ? courtship.inviteeId : courtship.initiatorId)) : null;
+      const courtshipText = courtship ? (courtship.status + " with " + (courtshipOther?.name || "a cryptid")) : "No proposal awaiting a response";
       const isFav = !!ui.favorites[c.id];
 
       const needBar = (label, val, cls) => {
@@ -4004,7 +4316,7 @@
         .slice(0, 4).map(([oid, r]) => {
           const moment = r.moments?.[0];
           const memory = moment ? `Last shared moment T${moment.tick}: ${escHtml(moment.outcome)}` : `No shared moment recorded`;
-          return `<li class="detail-item"><strong>${escHtml(r.name)} (${escHtml(oid)})</strong><br>Familiarity ${Math.round(r.familiarity)} · Affinity ${Math.round(r.affinity)} · Trust ${Math.round(r.trust)} · Affection ${Math.round(r.affection)}<br>Attachment ${Math.round(effectiveRelationshipAttachment(r, sim.tick))} · Attraction ${Math.round(r.attraction)}<br><span class="mono-label">${memory}</span></li>`;
+          return `<li class="detail-item"><strong>${escHtml(r.name)} (${escHtml(oid)})</strong><br>Familiarity ${Math.round(r.familiarity)} · Affinity ${Math.round(r.affinity)} · Trust ${Math.round(r.trust)} · Affection ${Math.round(r.affection)}<br>Attachment ${Math.round(effectiveRelationshipAttachment(r, sim.tick))} · Attraction toward them ${Math.round(effectiveRelationshipAttraction(r, sim.tick))}<br>Romance: ${romanticStatusAt(r, sim.tick)} · warmth ${Math.round(effectiveRomanticWarmth(r, sim.tick))}<br><span class="mono-label">${memory}</span></li>`;
         }).join(``) || `<li class="detail-item">No close ties recorded yet.</li>`;
 
       const decHtml = c.decisions.slice(0, 3).map(d => {
@@ -4032,6 +4344,7 @@
           <div><strong>Location:</strong> ${escHtml(room ? room.name : c.location)} · <strong>Status:</strong> ${escHtml(c.status)}</div>
           <div class="mono-label" style="margin-top:var(--space-xs);">Action: ${escHtml(c.actionLabel)}</div>
           <div class="mono-label" style="margin-top:var(--space-xs);">Shared activity: ${escHtml(planText)}</div>
+          <div class="mono-label" style="margin-top:var(--space-xs);">Courtship proposal: ${escHtml(courtshipText)}</div>
           <div class="mono-label" style="margin-top:var(--space-xs);">Arrived Tick ${c.arrivalTick} · Cash $${c.cash} · Craft Art: ${c.inventory.craftedArt}</div>
           <div class="mono-label" style="margin-top:var(--space-xs);">Recent action: ${escHtml(c.recentActions?.[0]?.action || `—`)} · Familiar here: ${Math.round(c.placeAffinity?.[c.location] || 0)}%</div>
         </div>
@@ -4052,7 +4365,7 @@
 
         <div>
           <div class="mono-label" style="margin-bottom:var(--space-xs);">Dispositions (Initialized)</div>
-          <div class="detail-item">Curiosity ${c.dispositions.curiosity} · Generosity ${c.dispositions.generosity} · Craft ${c.dispositions.craftsmanship} · Mischief ${c.dispositions.mischief} · Distrust ${c.dispositions.distrust}</div>
+          <div class="detail-item">Curiosity ${c.dispositions.curiosity} · Generosity ${c.dispositions.generosity} · Craft ${c.dispositions.craftsmanship} · Mischief ${c.dispositions.mischief} · Distrust ${c.dispositions.distrust}<br>Romantic interest ${c.dispositions.romanticInterest === 0 ? `none` : c.dispositions.romanticInterest}</div>
         </div>
 
         <div>
@@ -4070,7 +4383,7 @@
 
         <div>
           <div class="mono-label" style="margin-bottom:var(--space-xs);">Relationships</div>
-          <p class="mono-label">Affinity reflects shared disposition and culture; attachment fades with time apart. Attraction is separate from friendship and remains unassigned until courtship is modeled.</p>
+          <p class="mono-label">Affinity reflects shared disposition and culture; attachment fades with time apart. Attraction is directional and may cool; a romantic bond begins only after both cryptids accept courtship.</p>
           <ul class="detail-list">${relsHtml}</ul>
         </div>
 
@@ -4148,6 +4461,8 @@
       const financialAudit = getFinancialSecurityAudit(sim);
       const invitationStats = sim.metrics.sharedIntentions || { proposed: 0, accepted: 0, declined: 0, deferred: 0, completed: 0, interrupted: 0, expired: 0 };
       const activePlans = (sim.sharedIntentions || []).filter(plan => SHARED_INTENTION_OPEN.has(plan.status)).length;
+      const romanceStats = sim.metrics.romance || { sparks: 0, proposals: 0, accepted: 0, declined: 0, deferred: 0, cooled: 0 };
+      const courtshipCounts = countMutualCourtships(sim);
 
       if (kpis) {
         kpis.innerHTML = `
@@ -4185,6 +4500,11 @@
             <span class="mono-label">Shared Activity Invitations</span>
             <div class="kpi-value">${invitationStats.completed} completed · ${activePlans} active</div>
             <span class="mono-label">Proposed ${invitationStats.proposed} · Accepted ${invitationStats.accepted} · Declined ${invitationStats.declined} · Deferred ${invitationStats.deferred} · Interrupted ${invitationStats.interrupted} · Expired ${invitationStats.expired}</span>
+          </div>
+          <div class="kpi-card is-cyan">
+            <span class="mono-label">Operation Tiny Pink Hearts</span>
+            <div class="kpi-value">${courtshipCounts.courting} courting · ${courtshipCounts.cooling} cooling</div>
+            <span class="mono-label">Sparks ${romanceStats.sparks} · Proposals ${romanceStats.proposals} · Accepted ${romanceStats.accepted} · Declined ${romanceStats.declined} · Deferred ${romanceStats.deferred}</span>
           </div>
         `;
       }
@@ -4830,7 +5150,7 @@
         }
       }
 
-      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, SIM_VERSION ].includes(restored.sim.version)) {
+      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, SIM_VERSION ].includes(restored.sim.version)) {
         sim = migrateWorldState(restored.sim);
         ui.favorites = restored.favorites || {};
         ui.selectedCryptidId = restored.selectedCryptidId || (sim.cryptids[0] ? sim.cryptids[0].id : null);
