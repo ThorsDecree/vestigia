@@ -983,6 +983,12 @@
         </div>
       </div>
 
+      <div class="neon-panel is-neutral">
+        <h2 class="section-title">STATIC//CHOIR Cultural Shelf</h2>
+        <p class="mono-label" id="cultural-artifacts-meta" style="margin-bottom:var(--space-md);">Named works, collaborations, motifs, readership and mail-order circulation</p>
+        <div id="cultural-artifacts-list"></div>
+      </div>
+
       <div class="obs-grid">
         <div class="neon-panel is-cyan">
           <h2 class="section-title">Departed Cryptids &amp; Left-Behind Artifacts</h2>
@@ -1025,11 +1031,11 @@
   <api-shim></api-shim>
   <script>
     /* =========================================================================
-       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.9)
+       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.11)
        Deterministic Seeded Simulator — Zero external APIs or browser storage
        ========================================================================= */
 
-    const SIM_VERSION = `0.10.0`;
+    const SIM_VERSION = `0.11.0`;
     const MAX_RELATIONSHIP_MOMENTS = 8;
     const MAX_SHARED_INTENTIONS = 80;
     const MAX_COURTSHIP_PROPOSALS = 80;
@@ -1262,6 +1268,8 @@
 
     const MAX_LEARNED_TASTE_DELTA = 22;
     const MAX_CULTURAL_LINEAGE = 100;
+    const MAX_CULTURAL_ARTIFACTS = 80;
+    const MAX_ARTIFACT_READERS = 48;
 
     function emptyLearnedTasteDeltas() {
       const profile = {};
@@ -1397,6 +1405,132 @@
       const after = tasteScore(cryptid, dimensionId, tasteId);
       recordTasteLineage(state, sourceId, sourceName, cryptid, dimensionId, tasteId, roomId, "choice:" + itemLabel, before, after, "Chose " + itemLabel + " and reinforced this interest");
       return true;
+    }
+
+
+    function topTasteForDimension(cryptid, dimensionId) {
+      const dimension = TASTE_DIMENSIONS.find(entry => entry.id === dimensionId);
+      if (!dimension || !dimension.tastes.length) return null;
+      return dimension.tastes.reduce((best, taste) =>
+        tasteScore(cryptid, dimension.id, taste.id) > tasteScore(cryptid, dimension.id, best.id) ? taste : best,
+      dimension.tastes[0]);
+    }
+
+    function culturalArtifactMotifs(creators) {
+      const dimensions = ["creative", "aesthetics", "music", "recreation"];
+      const candidates = [];
+      for (const creator of creators) {
+        for (const dimensionId of dimensions) {
+          const taste = topTasteForDimension(creator, dimensionId);
+          const dimension = TASTE_DIMENSIONS.find(entry => entry.id === dimensionId);
+          if (!taste || !dimension) continue;
+          candidates.push({
+            dimensionId, tasteId: taste.id, label: taste.label,
+            sourceId: creator.id, sourceName: creator.name,
+            sourceScore: tasteScore(creator, dimensionId, taste.id)
+          });
+        }
+      }
+      const rank = (a, b) => b.sourceScore - a.sourceScore ||
+        (a.dimensionId < b.dimensionId ? -1 : a.dimensionId > b.dimensionId ? 1 : 0) ||
+        (a.tasteId < b.tasteId ? -1 : a.tasteId > b.tasteId ? 1 : 0);
+      const selected = [];
+      const keys = new Set();
+      for (const creator of creators) {
+        const personalLead = candidates.filter(candidate => candidate.sourceId === creator.id).sort(rank)[0];
+        const key = personalLead ? personalLead.dimensionId + ":" + personalLead.tasteId : "";
+        if (personalLead && !keys.has(key)) {
+          selected.push(personalLead);
+          keys.add(key);
+        }
+      }
+      for (const candidate of candidates.sort(rank)) {
+        const key = candidate.dimensionId + ":" + candidate.tasteId;
+        if (selected.length >= 3) break;
+        if (keys.has(key)) continue;
+        selected.push(candidate);
+        keys.add(key);
+      }
+      return selected.map(({ dimensionId, tasteId, label, sourceId, sourceName, sourceScore }) => ({
+        dimensionId, tasteId, label, sourceId, sourceName, sourceScore: Number(sourceScore.toFixed(1))
+      }));
+    }
+
+    function createCulturalArtifact(state, creators, sourceActivity) {
+      const authors = (creators || []).filter(Boolean);
+      if (!authors.length) return null;
+      if (!Array.isArray(state.culturalArtifacts)) state.culturalArtifacts = [];
+      if (!Number.isFinite(state.nextCulturalArtifactNum)) state.nextCulturalArtifactNum = 1;
+      if (!Number.isFinite(state.prunedCulturalArtifacts)) state.prunedCulturalArtifacts = 0;
+      const number = state.nextCulturalArtifactNum++;
+      const motifs = culturalArtifactMotifs(authors);
+      const primary = motifs[0]?.label || "Moonpool";
+      const secondary = motifs[1]?.label || "Neon";
+      const creativeTaste = topTasteForDimension(authors[0], "creative")?.id || "zines";
+      const form = sourceActivity === "collaborative_zine" || creativeTaste === "zines"
+        ? "zine"
+        : creativeTaste === "fashion" ? "style sheet" : "art print";
+      const titles = [
+        "The " + primary + " Foldout",
+        primary + " / " + secondary + " Margins",
+        "Notes from " + primary,
+        primary + " After Closing",
+        "A Small Atlas of " + primary
+      ];
+      const artifact = {
+        id: "A-" + String(number).padStart(4, "0"),
+        title: titles[(number - 1) % titles.length],
+        form,
+        createdTick: state.tick,
+        roomId: "staticchoir",
+        sourceActivity: sourceActivity || "solo_art",
+        creatorIds: authors.map(creator => creator.id),
+        creatorNames: authors.map(creator => creator.name),
+        motifs,
+        readerIds: [],
+        mailOrders: 0,
+        mailOrderCreatorIds: [],
+        lastMailOrderTick: null
+      };
+      state.culturalArtifacts.unshift(artifact);
+      if (state.culturalArtifacts.length > MAX_CULTURAL_ARTIFACTS) {
+        state.culturalArtifacts.pop();
+        state.prunedCulturalArtifacts += 1;
+      }
+      return artifact;
+    }
+
+    function chooseCulturalArtifactForReader(state, reader) {
+      const artifacts = (state.culturalArtifacts || []).filter(artifact => artifact.form === "zine");
+      if (!artifacts.length) return null;
+      const readIds = new Set(reader.inventory?.readArtifactIds || []);
+      const unread = artifacts.filter(artifact => !readIds.has(artifact.id));
+      const pool = unread.length ? unread : artifacts;
+      const affinity = artifact => {
+        const motifs = Array.isArray(artifact.motifs) ? artifact.motifs : [];
+        if (!motifs.length) return 0;
+        return motifs.reduce((sum, motif) => sum + tasteScore(reader, motif.dimensionId, motif.tasteId), 0) / motifs.length;
+      };
+      return pool.slice().sort((a, b) => affinity(b) - affinity(a) ||
+        (Number(b.createdTick) || 0) - (Number(a.createdTick) || 0) || String(a.id).localeCompare(String(b.id)))[0] || null;
+    }
+
+    function recordCulturalArtifactRead(state, reader, artifact) {
+      if (!artifact) return;
+      if (!Array.isArray(artifact.readerIds)) artifact.readerIds = [];
+      if (!Array.isArray(reader.inventory.readArtifactIds)) reader.inventory.readArtifactIds = [];
+      if (!artifact.readerIds.includes(reader.id)) {
+        artifact.readerIds.unshift(reader.id);
+        if (artifact.readerIds.length > MAX_ARTIFACT_READERS) artifact.readerIds.pop();
+        reader.inventory.readArtifactIds.unshift(artifact.id);
+        if (reader.inventory.readArtifactIds.length > MAX_ARTIFACT_READERS) reader.inventory.readArtifactIds.pop();
+        const motifs = (artifact.motifs || []).filter(motif =>
+          !(motif.dimensionId === "creative" && motif.tasteId === "zines")).slice(0, 2);
+        for (const motif of motifs) {
+          reinforceTasteFromChoice(state, reader, motif.dimensionId, motif.tasteId, artifact.roomId || "palimpsest",
+            artifact.id, artifact.title, "read " + artifact.title + " (" + motif.label + ")");
+        }
+      }
     }
 
     function driftLearnedTastes(state) {
@@ -1592,6 +1726,9 @@
         prunedCourtshipProposals: 0,
         departedArchive: [],
         culturalLineage: [],
+        culturalArtifacts: [],
+        nextCulturalArtifactNum: 1,
+        prunedCulturalArtifacts: 0,
         ledger: [],
         prunedEvents: 0,
         metrics: {
@@ -1656,6 +1793,24 @@
         throw new Error(`Snapshot is missing world state required for migration.`);
       }
       if (!Array.isArray(state.culturalLineage)) state.culturalLineage = [];
+      if (!Array.isArray(state.culturalArtifacts)) state.culturalArtifacts = [];
+      state.culturalArtifacts = state.culturalArtifacts.filter(artifact => artifact && typeof artifact === "object").slice(0, MAX_CULTURAL_ARTIFACTS);
+      for (const artifact of state.culturalArtifacts) {
+        if (!Array.isArray(artifact.creatorIds)) artifact.creatorIds = [];
+        if (!Array.isArray(artifact.creatorNames)) artifact.creatorNames = [];
+        if (!Array.isArray(artifact.motifs)) artifact.motifs = [];
+        if (!Array.isArray(artifact.readerIds)) artifact.readerIds = [];
+        if (!Array.isArray(artifact.mailOrderCreatorIds)) artifact.mailOrderCreatorIds = [];
+        if (!Number.isFinite(artifact.mailOrders)) artifact.mailOrders = artifact.mailOrderCreatorIds.length;
+      }
+      if (!Number.isFinite(state.nextCulturalArtifactNum)) {
+        const highestArtifactNum = state.culturalArtifacts.reduce((highest, artifact) => {
+          const match = String(artifact.id || "").match(/(\d+)$/);
+          return Math.max(highest, match ? Number(match[1]) : 0);
+        }, 0);
+        state.nextCulturalArtifactNum = highestArtifactNum + 1;
+      }
+      if (!Number.isFinite(state.prunedCulturalArtifacts)) state.prunedCulturalArtifacts = 0;
       const migratingFromV01 = state.version === `0.1.0`;
       if (migratingFromV01 && state.shops.shop_diner) {
         state.shops.shop_diner.prices.food = 5;
@@ -1707,6 +1862,7 @@
         if (!Number.isFinite(c.dispositions.companionshipPref)) c.dispositions.companionshipPref = seededCompanionshipPreference(state.seed, c.id);
         if (!Number.isFinite(c.dispositions.romanticInterest)) c.dispositions.romanticInterest = seededRomanticInterest(state.seed, c.id);
         if (!Array.isArray(c.recentActions)) c.recentActions = [];
+        if (!Array.isArray(c.inventory.readArtifactIds)) c.inventory.readArtifactIds = [];
         if (!c.placeAffinity) c.placeAffinity = { [c.location]: 25 };
         c.tasteProfile = normalizeTasteProfile(c.tasteProfile, state.seed, c.id);
         c.learnedTasteDeltas = normalizeLearnedTasteDeltas(c.learnedTasteDeltas);
@@ -1716,7 +1872,7 @@
           c.relationships[otherId] = normalizeRelationshipRecord(c, other, relationship, state.tick);
         }
       }
-      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, SIM_VERSION ].includes(state.version)) {
+      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, `0.10.0`, SIM_VERSION ].includes(state.version)) {
         throw new Error(`Unsupported snapshot version "${state.version}".`);
       }
       state.version = SIM_VERSION;
@@ -1783,6 +1939,7 @@
         cash,
         inventory: {
           food: simInt(state, 0, 1),
+          readArtifactIds: [],
           drinks: 0,
           supplies: simInt(state, 0, 1),
           craftedArt: 0,
@@ -2709,6 +2866,18 @@
             recordRelationshipMoment(a, b, state.tick, plan.destinationId, plan.activity,
               "Spent time with " + b.name + ": " + plan.label, "Spent time with " + a.name + ": " + plan.label,
               { affinity: 1.2, attachment: 0.35 });
+            if (plan.activity === "zine_session") {
+              const artifact = createCulturalArtifact(state, [a, b], "collaborative_zine");
+              for (const creator of [a, b]) {
+                creator.inventory.craftedArt += 1;
+                creator.skills.crafting = Math.min(100, creator.skills.crafting + 1);
+                creator.stats.milestones += 1;
+              }
+              addMemory(a, state.tick, plan.destinationId, "zine_collaboration", "Made “" + artifact.title + "” with " + b.name, b.id);
+              addMemory(b, state.tick, plan.destinationId, "zine_collaboration", "Made “" + artifact.title + "” with " + a.name, a.id);
+              logEvent(state, "culture", plan.destinationId, a.name + " and " + b.name + " made “" + artifact.title + "” together.",
+                "Collaborative zine · Each creator keeps one copy · Motifs: " + artifact.motifs.map(motif => motif.label).join(" / "), [a.id, b.id]);
+            }
             addMemory(a, state.tick, plan.destinationId, plan.activity, "Shared " + plan.label + " with " + b.name, b.id);
             addMemory(b, state.tick, plan.destinationId, plan.activity, "Shared " + plan.label + " with " + a.name, a.id);
             maybeDevelopDirectionalAttraction(state, a, b);
@@ -3647,6 +3816,7 @@
           c.actionTimer = 3;
           break;
         case `make_art`:
+          const artifact = createCulturalArtifact(state, [c], "solo_art");
           c.inventory.craftedArt += 1;
           c.skills.crafting = Math.min(100, c.skills.crafting + 2);
           c.needs.boredom = Math.max(0, c.needs.boredom - 25);
@@ -3654,11 +3824,19 @@
           c.stats.milestones += 1;
           c.status = `creating`;
           c.actionTimer = 2;
-          addMemory(c, state.tick, `staticchoir`, `art`, `Stitched a contraband zine in STATIC//CHOIR`);
-          logEvent(state, `culture`, `staticchoir`, `${c.name} folded a handcrafted zine at STATIC//CHOIR.`, `Crafted Art +1 (Skill ${c.skills.crafting})`, [c.id]);
+          addMemory(c, state.tick, `staticchoir`, `art`, `Made “${artifact.title}” in STATIC//CHOIR`);
+          logEvent(state, `culture`, `staticchoir`, `${c.name} made “${artifact.title}” at STATIC//CHOIR.`,
+            `Crafted Art +1 · Motifs: ${artifact.motifs.map(motif => motif.label).join(" / ")} (Skill ${c.skills.crafting})`, [c.id]);
           break;
         case `sell_art_mailorder`:
           if (c.inventory.craftedArt > 0) {
+            const artifact = state.culturalArtifacts.find(item => item.creatorIds?.includes(c.id) && !(item.mailOrderCreatorIds || []).includes(c.id)) || null;
+            if (artifact) {
+              artifact.mailOrders = (Number(artifact.mailOrders) || 0) + 1;
+              if (!Array.isArray(artifact.mailOrderCreatorIds)) artifact.mailOrderCreatorIds = [];
+              if (!artifact.mailOrderCreatorIds.includes(c.id)) artifact.mailOrderCreatorIds.push(c.id);
+              artifact.lastMailOrderTick = state.tick;
+            }
             c.inventory.craftedArt -= 1;
             const earn = 6;
             const before = c.cash;
@@ -3667,7 +3845,8 @@
             recordEconomicFlow(state, `zine_mail_order`, earn, `outside_customer`, c.id);
             c.status = `creating`;
             c.actionTimer = 1;
-            logEvent(state, `economy`, `staticchoir`, `${c.name}'s zine sold via Take-One Mail-Order Rack.`, `${c.id}: $${before}→$${c.cash} (Mail-Order Source +$${earn})`, [c.id]);
+            logEvent(state, `economy`, `staticchoir`, `${c.name}'s “${artifact?.title || "handcrafted zine"}” sold via Take-One Mail-Order Rack.`,
+              `${c.id}: $${before}→$${c.cash} (Mail-Order Source +$${earn})`, [c.id]);
           }
           break;
         case `buy_food`: {
@@ -3843,13 +4022,22 @@
             s.treasury += p;
             s.stock.zines -= 1;
             recordEconomicFlow(state, `retail_sale`, p, c.id, s.id);
-            c.inventory.fashionItems.push({ item: `annotated-zine`, origin: `purchased @ Palimpsest (tick ${state.tick})` });
-            reinforceTasteFromChoice(state, c, "creative", "zines", s.roomId, s.id, s.name, "annotated zine");
+            const artifact = chooseCulturalArtifactForReader(state, c);
+            c.inventory.fashionItems.push({
+              item: `annotated-zine`,
+              origin: artifact ? `“${artifact.title}” purchased @ Palimpsest (tick ${state.tick})` : `purchased @ Palimpsest (tick ${state.tick})`,
+              artifactId: artifact?.id || null
+            });
+            if (artifact) recordCulturalArtifactRead(state, c, artifact);
+            reinforceTasteFromChoice(state, c, "creative", "zines", s.roomId, s.id, s.name, artifact ? "zine: " + artifact.title : "annotated zine");
             c.skills.archiving = Math.min(100, c.skills.archiving + 3);
             c.needs.boredom = Math.max(0, c.needs.boredom - 25);
-            s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Annotated Zine`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
+            s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: artifact ? artifact.title : `Annotated Zine`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
             if (s.transactions.length > 14) s.transactions.pop();
-            logEvent(state, `trade`, `palimpsest`, `${c.name} bought an annotated zine at ${s.name}.`, `${c.id}: $${bc}→$${c.cash} · Shop: $${bt}→$${s.treasury} · Zines: ${bs}→${s.stock.zines}`, [c.id]);
+            logEvent(state, `trade`, `palimpsest`, artifact
+              ? `${c.name} bought “${artifact.title}” at ${s.name}.`
+              : `${c.name} bought an annotated zine at ${s.name}.`,
+              `${c.id}: $${bc}→$${c.cash} · Shop: $${bt}→$${s.treasury} · Zines: ${bs}→${s.stock.zines}`, [c.id]);
           }
           c.status = `loafing`;
           c.actionTimer = 1;
@@ -5183,6 +5371,21 @@
           : `<div class="detail-item">No permanent departures recorded yet. Cryptids evaluate leaving voluntarily at the Front Entrance.</div>`;
       }
 
+      const artifactBox = document.getElementById(`cultural-artifacts-list`);
+      const artifactMeta = document.getElementById(`cultural-artifacts-meta`);
+      if (artifactMeta) artifactMeta.textContent =
+        `${sim.culturalArtifacts.length} works · ${sim.culturalArtifacts.filter(artifact => artifact.sourceActivity === "collaborative_zine").length} collaborations · ${sim.prunedCulturalArtifacts} older works pruned beyond ${MAX_CULTURAL_ARTIFACTS} cap`;
+      if (artifactBox) {
+        artifactBox.innerHTML = sim.culturalArtifacts.length
+          ? `<ul class="detail-list">${sim.culturalArtifacts.slice(0, 18).map(artifact => {
+            const creators = (artifact.creatorNames || []).join(" & ") || "Unknown creator";
+            const motifs = (artifact.motifs || []).map(motif => motif.label).join(" · ") || "Mall-made";
+            const readers = (artifact.readerIds || []).length;
+            return `<li class="detail-item"><strong>${escHtml(artifact.title)}</strong> · ${escHtml(creators)}<br><span class="mono-label">T${artifact.createdTick} · ${escHtml(artifact.sourceActivity === "collaborative_zine" ? "collaborative zine" : artifact.form)} · Motifs: ${escHtml(motifs)} · Read by ${readers} · Mail orders ${Number(artifact.mailOrders) || 0}</span></li>`;
+          }).join("")}</ul>`
+          : `<div class="detail-item">STATIC//CHOIR has not produced a cataloged work yet.</div>`;
+      }
+
       const linBox = document.getElementById(`lineage-list`);
       if (linBox) {
         linBox.innerHTML = sim.culturalLineage.length
@@ -5577,7 +5780,7 @@
         }
       }
 
-      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, SIM_VERSION ].includes(restored.sim.version)) {
+      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, `0.10.0`, SIM_VERSION ].includes(restored.sim.version)) {
         sim = migrateWorldState(restored.sim);
         ui.favorites = restored.favorites || {};
         ui.selectedCryptidId = restored.selectedCryptidId || (sim.cryptids[0] ? sim.cryptids[0].id : null);
