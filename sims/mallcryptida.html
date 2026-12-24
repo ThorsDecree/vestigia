@@ -1025,11 +1025,11 @@
   <api-shim></api-shim>
   <script>
     /* =========================================================================
-       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.8)
+       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.9)
        Deterministic Seeded Simulator — Zero external APIs or browser storage
        ========================================================================= */
 
-    const SIM_VERSION = `0.8.0`;
+    const SIM_VERSION = `0.9.0`;
     const MAX_RELATIONSHIP_MOMENTS = 8;
     const MAX_SHARED_INTENTIONS = 80;
     const MAX_COURTSHIP_PROPOSALS = 80;
@@ -1209,6 +1209,96 @@
       { id: `zine_margin`, label: `Margin Scrawler`, desc: `Annotates receipts & napkins with weird footnotes` },
       { id: `prank_spark`, label: `Harmless Vending Prank`, desc: `Sticks googly eyes on arcade cabinets` }
     ];
+
+    // Seeded taste profiles are initialized dispositions; acquired traditions remain in culturalTraits.
+    const TASTE_DIMENSIONS = [
+      { id: `music`, label: `Music`, tastes: [{ id: `synthwave`, label: `Synthwave` }, { id: `punk`, label: `Punk` }, { id: `ambient`, label: `Ambient` }] },
+      { id: `aesthetics`, label: `Aesthetics`, tastes: [{ id: `gothic`, label: `Gothic` }, { id: `pastel`, label: `Pastel` }, { id: `retro`, label: `Retro` }] },
+      { id: `food`, label: `Food`, tastes: [{ id: `diner`, label: `Booth Seven` }, { id: `foodcourt`, label: `Food Court` }, { id: `tea`, label: `Herbal Tea` }, { id: `coffee`, label: `Coffee` }] },
+      { id: `recreation`, label: `Recreation`, tastes: [{ id: `arcade`, label: `Arcade` }, { id: `gardening`, label: `Gardening` }, { id: `collecting`, label: `Collecting` }, { id: `loafing`, label: `Loafing` }] },
+      { id: `creative`, label: `Creative interests`, tastes: [{ id: `zines`, label: `Zines` }, { id: `sketching`, label: `Sketching` }, { id: `fashion`, label: `Fashion` }] }
+    ];
+
+    const ROOM_TASTE_CUES = {
+      atrium: [[`recreation`, `loafing`], [`aesthetics`, `pastel`]],
+      diner: [[`food`, `diner`], [`recreation`, `loafing`]],
+      staticchoir: [[`music`, `ambient`], [`creative`, `zines`]],
+      garden: [[`food`, `tea`], [`recreation`, `gardening`]],
+      palimpsest: [[`creative`, `zines`], [`recreation`, `collecting`]],
+      glamruin: [[`aesthetics`, `gothic`], [`creative`, `fashion`]],
+      arcade: [[`recreation`, `arcade`], [`aesthetics`, `retro`]]
+    };
+
+    function seededTasteProfile(seed, cryptidId) {
+      const profile = {};
+      for (const dimension of TASTE_DIMENSIONS) {
+        profile[dimension.id] = {};
+        for (const taste of dimension.tastes) {
+          const key = String(seed || `VESTIGIA-1994`) + `:` + String(cryptidId) + `:taste:` + dimension.id + `:` + taste.id;
+          profile[dimension.id][taste.id] = 15 + (hashSeed(key) % 71);
+        }
+      }
+      return profile;
+    }
+
+    function normalizeTasteProfile(profile, seed, cryptidId) {
+      const normalized = seededTasteProfile(seed, cryptidId);
+      if (!profile || typeof profile !== `object`) return normalized;
+      for (const dimension of TASTE_DIMENSIONS) {
+        for (const taste of dimension.tastes) {
+          const value = profile[dimension.id]?.[taste.id];
+          if (Number.isFinite(value)) normalized[dimension.id][taste.id] = Math.max(0, Math.min(100, value));
+        }
+      }
+      return normalized;
+    }
+
+    function tasteScore(cryptid, dimensionId, tasteId) {
+      const value = cryptid?.tasteProfile?.[dimensionId]?.[tasteId];
+      return Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 50;
+    }
+
+    function tasteBias(cryptid, dimensionId, tasteId, scale = 0.0024) {
+      return (tasteScore(cryptid, dimensionId, tasteId) - 50) * scale;
+    }
+
+    function sharedTasteBias(a, b, dimensionId, tasteId, scale = 0.0024) {
+      return (tasteBias(a, dimensionId, tasteId, scale) + tasteBias(b, dimensionId, tasteId, scale)) / 2;
+    }
+
+    function roomTasteBias(cryptid, roomId) {
+      const cues = ROOM_TASTE_CUES[roomId] || [];
+      if (!cues.length) return 0;
+      return cues.reduce((sum, [dimensionId, tasteId]) => sum + tasteBias(cryptid, dimensionId, tasteId), 0) / cues.length;
+    }
+
+    function tasteSimilarity(a, b) {
+      let total = 0, count = 0;
+      for (const dimension of TASTE_DIMENSIONS) {
+        for (const taste of dimension.tastes) {
+          total += 100 - Math.abs(tasteScore(a, dimension.id, taste.id) - tasteScore(b, dimension.id, taste.id));
+          count += 1;
+        }
+      }
+      return count ? total / count : 50;
+    }
+
+    function culturalTasteCoverage(state) {
+      const active = state.cryptids.filter(cryptid => cryptid.status !== `departed`);
+      let represented = 0;
+      const possible = TASTE_DIMENSIONS.reduce((sum, dimension) => sum + dimension.tastes.length, 0);
+      for (const dimension of TASTE_DIMENSIONS) {
+        const leading = new Set();
+        for (const cryptid of active) {
+          const preferred = dimension.tastes.reduce((best, taste) =>
+            tasteScore(cryptid, dimension.id, taste.id) > tasteScore(cryptid, dimension.id, best.id) ? taste : best,
+            dimension.tastes[0]);
+          if (preferred) leading.add(preferred.id);
+        }
+        represented += leading.size;
+      }
+      return { represented, possible, active: active.length, dimensions: TASTE_DIMENSIONS.length };
+    }
 
     // Global Simulation State & Observer UI State (strictly separated)
     let sim = null;
@@ -1463,13 +1553,14 @@
         if (!Number.isFinite(c.dispositions.romanticInterest)) c.dispositions.romanticInterest = seededRomanticInterest(state.seed, c.id);
         if (!Array.isArray(c.recentActions)) c.recentActions = [];
         if (!c.placeAffinity) c.placeAffinity = { [c.location]: 25 };
+        c.tasteProfile = normalizeTasteProfile(c.tasteProfile, state.seed, c.id);
         if (!c.relationships || typeof c.relationships !== `object`) c.relationships = {};
         for (const [otherId, relationship] of Object.entries(c.relationships)) {
           const other = state.cryptids.find(candidate => candidate.id === otherId) || null;
           c.relationships[otherId] = normalizeRelationshipRecord(c, other, relationship, state.tick);
         }
       }
-      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, SIM_VERSION ].includes(state.version)) {
+      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, SIM_VERSION ].includes(state.version)) {
         throw new Error(`Unsupported snapshot version "${state.version}".`);
       }
       state.version = SIM_VERSION;
@@ -1564,6 +1655,7 @@
         culturalTraits: {
           [initTrait.id]: { level: simInt(state, 35, 70), origin: `initialized on arrival`, exposureCount: 1 }
         },
+        tasteProfile: seededTasteProfile(state.seed, id),
         relationships: {},
         memories: [],
         recentActions: [],
@@ -1878,7 +1970,8 @@
       const bTraits = new Set(Object.keys(b.culturalTraits || {}));
       const union = new Set([...aTraits, ...bTraits]);
       const overlap = union.size ? [...aTraits].filter(id => bTraits.has(id)).length / union.size : 0;
-      return clampRelationship(Math.round(35 + similarity * 0.55 + overlap * 10), 68);
+      const sharedTaste = tasteSimilarity(a, b);
+      return clampRelationship(Math.round(35 + similarity * 0.45 + overlap * 8 + (sharedTaste - 75) * 0.12), 68);
     }
 
     function normalizeRelationshipRecord(owner, other, relationship, tick) {
@@ -1982,8 +2075,9 @@
       const relB = ensureRelationship(b, a, tick);
       applyRelationshipDecay(relA, tick);
       applyRelationshipDecay(relB, tick);
-      relA.affinity = clampRelationship(relA.affinity + (options.affinityA ?? options.affinity ?? 0));
-      relB.affinity = clampRelationship(relB.affinity + (options.affinityB ?? options.affinity ?? 0));
+      const tasteAffinityDelta = options.positive === false ? 0 : (tasteSimilarity(a, b) - 75) * 0.016;
+      relA.affinity = clampRelationship(relA.affinity + (options.affinityA ?? options.affinity ?? 0) + tasteAffinityDelta);
+      relB.affinity = clampRelationship(relB.affinity + (options.affinityB ?? options.affinity ?? 0) + tasteAffinityDelta);
       relA.attachment = clampRelationship(relA.attachment + (options.attachmentA ?? options.attachment ?? 0));
       relB.attachment = clampRelationship(relB.attachment + (options.attachmentB ?? options.attachment ?? 0));
       relA.lastTick = tick;
@@ -2251,23 +2345,23 @@
         const priceEach = Math.max(1, Math.round((shop.prices.food || 1) * state.params.priceMult / 100));
         if (a.cash < priceEach || b.cash < priceEach) continue;
         if (hunger >= 38) add("shared_meal", "Share a meal at " + shop.name, shop.roomId,
-          0.39 + hunger * 0.0045 + (Math.min(a.needs.hunger, b.needs.hunger) * 0.0015),
+          0.39 + hunger * 0.0045 + (Math.min(a.needs.hunger, b.needs.hunger) * 0.0015) + sharedTasteBias(a, b, "food", shop.type === "diner" ? "diner" : "foodcourt"),
           { shopId: shop.id, priceEach });
       }
       const garden = state.shops.coop_garden;
       if (garden?.open && garden.stock.tea >= 2 && thirstStress >= 32) {
         add("garden_tea", "Have tea together at Porchlight", garden.roomId,
-          0.39 + thirstStress * 0.0045, { shopId: garden.id });
+          0.39 + thirstStress * 0.0045 + sharedTasteBias(a, b, "food", "tea") + sharedTasteBias(a, b, "recreation", "gardening"), { shopId: garden.id });
       }
       const averageBoredom = (a.needs.boredom + b.needs.boredom) / 2;
       if (averageBoredom >= 28 || (a.dispositions.mischief + b.dispositions.mischief) / 2 >= 65) {
         add("arcade_game", "Play a cabinet at the arcade", "arcade",
-          0.35 + averageBoredom * 0.0035 + (a.dispositions.mischief + b.dispositions.mischief) * 0.0008);
+          0.35 + averageBoredom * 0.0035 + (a.dispositions.mischief + b.dispositions.mischief) * 0.0008 + sharedTasteBias(a, b, "recreation", "arcade"));
       }
       const creativeInterest = Math.max(a.needs.creativeUrge, b.needs.creativeUrge);
       if (creativeInterest >= 28 || Math.max(a.dispositions.curiosity, b.dispositions.curiosity) >= 72) {
         add("zine_session", "Trade zine ideas in STATIC//CHOIR", "staticchoir",
-          0.35 + creativeInterest * 0.0035 + (a.dispositions.curiosity + b.dispositions.curiosity) * 0.0007);
+          0.35 + creativeInterest * 0.0035 + (a.dispositions.curiosity + b.dispositions.curiosity) * 0.0007 + sharedTasteBias(a, b, "creative", "zines"));
       }
       const comfortableRooms = ["atrium", "garden", "staticchoir", "palimpsest", "arcade"];
       for (const roomId of comfortableRooms) {
@@ -2276,7 +2370,8 @@
         const comfort = (room?.comfort || 45) / 100;
         const score = 0.34 + (a.needs.socialAppetite + b.needs.socialAppetite) * 0.0015 +
           (Math.max(a.needs.stress, b.needs.stress) * 0.001) + comfort * 0.12;
-        add("quiet_company", "Spend some time together in " + room.short, roomId, score);
+        add("quiet_company", "Spend some time together in " + room.short, roomId,
+          score + (roomTasteBias(a, roomId) + roomTasteBias(b, roomId)) / 2);
       }
       return options.sort((x, y) => y.score - x.score);
     }
@@ -2942,7 +3037,7 @@
         const foodPrice = Math.max(1, Math.round(s.prices.food * priceMult));
         const drinkPrice = Math.max(1, Math.round(s.prices.drinks * priceMult));
         if (c.needs.hunger > 32 && c.cash >= foodPrice && s.stock.food > 0) {
-          candidates.push({ id: `buy_foodcourt_food`, label: `Get a food-court meal ($${foodPrice})`, score: 0.43 + c.needs.hunger * 0.008 + healthUrgency });
+          candidates.push({ id: `buy_foodcourt_food`, label: `Get a food-court meal ($${foodPrice})`, score: 0.43 + c.needs.hunger * 0.008 + healthUrgency + tasteBias(c, `food`, `foodcourt`) });
         }
         if (c.needs.thirst > 35 && c.cash >= drinkPrice && s.stock.drinks > 0) {
           candidates.push({ id: `buy_foodcourt_drink`, label: `Get a food-court drink ($${drinkPrice})`, score: 0.34 + c.needs.thirst * 0.007 + healthUrgency * 0.25 });
@@ -2952,7 +3047,7 @@
       // 3. Porchlight Free Garden tea & rest
       const gardenCoop = state.shops.coop_garden;
       if (c.location === `garden` && gardenCoop.open && gardenCoop.stock.tea > 0 && (c.needs.thirst > 25 || c.needs.stress > 35)) {
-        candidates.push({ id: `garden_tea`, label: `Brew free herbal tea at Porchlight`, score: 0.42 + c.needs.thirst * 0.006 + c.needs.stress * 0.004 });
+        candidates.push({ id: `garden_tea`, label: `Brew free herbal tea at Porchlight`, score: 0.42 + c.needs.thirst * 0.006 + c.needs.stress * 0.004 + tasteBias(c, `food`, `tea`) + tasteBias(c, `recreation`, `gardening`) });
       }
       if (c.location === `garden` && c.cash > 12 && gardenCoop.treasury < 15 && c.dispositions.generosity > 55) {
         candidates.push({ id: `donate_garden`, label: `Chip $4 into Porchlight Jar`, score: 0.36 + (c.dispositions.generosity * 0.004) });
@@ -2961,11 +3056,11 @@
       // 4. Genuine Leisure & Loafing (nonzero baseline even when needs are met!)
       let loafBase = 0.36 + (100 - c.needs.hunger) * 0.001 + (c.location === `atrium` || c.location === `staticchoir` || c.location === `garden` ? 0.12 : 0);
       if (c.location === `atrium`) {
-        candidates.push({ id: `loaf_fountain`, label: `Watch Moonpool ripples & frogs`, score: loafBase + c.dispositions.aestheticPref * 0.002 });
+        candidates.push({ id: `loaf_fountain`, label: `Watch Moonpool ripples & frogs`, score: loafBase + c.dispositions.aestheticPref * 0.002 + tasteBias(c, `recreation`, `loafing`) + tasteBias(c, `aesthetics`, `pastel`) });
       } else if (c.location === `staticchoir`) {
-        candidates.push({ id: `loaf_tapes`, label: `Listen to 3AM cassette hiss`, score: loafBase + 0.08 + c.dispositions.aestheticPref * 0.002 });
+        candidates.push({ id: `loaf_tapes`, label: `Listen to 3AM cassette hiss`, score: loafBase + 0.08 + c.dispositions.aestheticPref * 0.002 + tasteBias(c, `music`, `ambient`) });
         if (c.needs.boredom > 25 || c.needs.creativeUrge > 35) {
-          candidates.push({ id: `make_art`, label: `Fold zines & stitch art`, score: 0.3 + c.dispositions.craftsmanship * 0.003 + c.needs.creativeUrge * 0.005 });
+          candidates.push({ id: `make_art`, label: `Fold zines & stitch art`, score: 0.3 + c.dispositions.craftsmanship * 0.003 + c.needs.creativeUrge * 0.005 + tasteBias(c, `creative`, `sketching`) + tasteBias(c, `creative`, `zines`) });
         }
         if (c.inventory.craftedArt > 0) {
           candidates.push({ id: `sell_art_mailorder`, label: `Pin art to Take-One Mail-Order Rack`, score: 0.48 + (c.cash < 10 ? 0.3 : 0) });
@@ -2989,10 +3084,10 @@
         const drinkPrice = Math.max(1, Math.round(s.prices.drinks * priceMult));
         const hospBonus = (s.hospitality * hospMult - 70) * 0.003;
         if (c.needs.hunger > 38 && c.cash >= foodPrice && s.stock.food > 0) {
-          candidates.push({ id: `buy_food`, label: `Order Booth 7 hash browns ($${foodPrice})`, score: 0.4 + c.needs.hunger * 0.008 + hospBonus + healthUrgency });
+          candidates.push({ id: `buy_food`, label: `Order Booth 7 hash browns ($${foodPrice})`, score: 0.4 + c.needs.hunger * 0.008 + hospBonus + healthUrgency + tasteBias(c, `food`, `diner`) });
         }
         if (c.needs.thirst > 35 && c.cash >= drinkPrice && s.stock.drinks > 0) {
-          candidates.push({ id: `buy_coffee`, label: `Buy Comet Queen coffee ($${drinkPrice})`, score: 0.35 + c.needs.thirst * 0.007 + hospBonus });
+          candidates.push({ id: `buy_coffee`, label: `Buy Comet Queen coffee ($${drinkPrice})`, score: 0.35 + c.needs.thirst * 0.007 + hospBonus + tasteBias(c, `food`, `coffee`) });
         }
       }
 
@@ -3005,7 +3100,8 @@
           if (friend.id === c.id || friend.needs.hunger < 75 || friend.inventory.food > 0) continue;
           const rel = c.relationships[friend.id];
           if (!rel || rel.trust < 48 || rel.affection < 45) continue;
-          const careScore = 0.5 + (friend.needs.hunger - 70) * 0.008 + c.dispositions.generosity * 0.0035 + rel.trust * 0.0015 + rel.affection * 0.001 + rel.affinity * 0.0005 + rel.attachment * 0.001 + (100 - friend.health) * 0.002;
+          const foodTaste = shop.type === `diner` ? `diner` : `foodcourt`;
+          const careScore = 0.5 + (friend.needs.hunger - 70) * 0.008 + c.dispositions.generosity * 0.0035 + rel.trust * 0.0015 + rel.affection * 0.001 + rel.affinity * 0.0005 + rel.attachment * 0.001 + (100 - friend.health) * 0.002 + tasteBias(friend, `food`, foodTaste) * 0.75 + tasteBias(c, `food`, foodTaste) * 0.25;
           candidates.push({ id: `buy_friend_food`, label: `Get ${friend.name} lunch at ${shop.name} (${price})`, score: careScore, shopId: shop.id, friendId: friend.id });
         }
       }
@@ -3028,7 +3124,7 @@
         const s = state.shops.shop_glam;
         const fPrice = Math.max(2, Math.round(s.prices.fashion * priceMult));
         if (c.cash >= fPrice + 4 && s.stock.fashion > 0) {
-          candidates.push({ id: `buy_fashion`, label: `Browse GLAM//RUIN charms ($${fPrice})`, score: 0.25 + c.dispositions.aestheticPref * 0.004 });
+          candidates.push({ id: `buy_fashion`, label: `Browse GLAM//RUIN charms ($${fPrice})`, score: 0.25 + c.dispositions.aestheticPref * 0.004 + tasteBias(c, `aesthetics`, `gothic`) + tasteBias(c, `creative`, `fashion`) });
         }
       }
 
@@ -3036,15 +3132,15 @@
         const s = state.shops.shop_books;
         const zPrice = Math.max(1, Math.round(s.prices.zines * priceMult));
         if (c.cash >= zPrice + 3 && s.stock.zines > 0 && c.needs.boredom > 30) {
-          candidates.push({ id: `buy_zine`, label: `Pick annotated zine ($${zPrice})`, score: 0.28 + c.dispositions.curiosity * 0.003 });
+          candidates.push({ id: `buy_zine`, label: `Pick annotated zine ($${zPrice})`, score: 0.28 + c.dispositions.curiosity * 0.003 + tasteBias(c, `creative`, `zines`) });
         }
       }
 
       // 7. Arcade & $3 Photo-Matic
       if (c.location === `arcade`) {
-        candidates.push({ id: `play_arcade`, label: `Play dead-arcade attract mode`, score: 0.36 + c.needs.boredom * 0.005 });
+        candidates.push({ id: `play_arcade`, label: `Play dead-arcade attract mode`, score: 0.36 + c.needs.boredom * 0.005 + tasteBias(c, `recreation`, `arcade`) });
         if (c.cash >= 6 && c.needs.boredom > 30) {
-          candidates.push({ id: `use_photomatic`, label: `Take $3 Photo-Matic strip`, score: 0.34 + c.dispositions.aestheticPref * 0.003 });
+          candidates.push({ id: `use_photomatic`, label: `Take $3 Photo-Matic strip`, score: 0.34 + c.dispositions.aestheticPref * 0.003 + tasteBias(c, `aesthetics`, `retro`) });
         }
       }
 
@@ -3086,7 +3182,7 @@
           if (shop.roomId === c.location) continue;
           const nextRoom = nextRoomToward(state, c.location, shop.roomId);
           const target = ROOM_DEFS.find(r => r.id === shop.roomId);
-          if (nextRoom) candidates.push({ id: `walk`, label: `Head to ${target.short} for food`, score: 0.31 + c.needs.hunger * 0.005 + shopAppeal(c, shop) * 0.15 + healthUrgency, destId: nextRoom });
+          if (nextRoom) candidates.push({ id: `walk`, label: `Head to ${target.short} for food`, score: 0.31 + c.needs.hunger * 0.005 + shopAppeal(c, shop) * 0.15 + healthUrgency + tasteBias(c, `food`, shop.type === `diner` ? `diner` : `foodcourt`), destId: nextRoom });
         }
       }
       for (const shop of Object.values(state.shops)) {
@@ -3118,7 +3214,7 @@
       const destId = simPick(state, accessibleNeighbors);
       if (destId) {
         const destDef = ROOM_DEFS.find(r => r.id === destId);
-        let moveBoost = c.dispositions.movementPref * 0.003 + c.needs.boredom * 0.004 + (c.placeAffinity[destId] || 0) * 0.001;
+        let moveBoost = c.dispositions.movementPref * 0.003 + c.needs.boredom * 0.004 + (c.placeAffinity[destId] || 0) * 0.001 + roomTasteBias(c, destId);
         if (c.needs.hunger > 60 && destId === `diner`) moveBoost += 0.42;
         if (c.needs.thirst > 60 && (destId === `atrium` || destId === `garden` || destId === `diner`)) moveBoost += 0.38;
         if (occ > roomDef.capacity) moveBoost += 0.35;
@@ -3244,11 +3340,11 @@
       const aesthetic = c.dispositions.aestheticPref / 100;
       const generosity = c.dispositions.generosity / 100;
       let value = 0.2;
-      if (shop.type === `diner`) value += hunger * 0.58 + healthNeed * 0.22 + socialNeed * 0.22;
-      else if (shop.type === `foodcourt`) value += hunger * 0.45 + thirst * 0.18 + healthNeed * 0.2;
-      else if (shop.type === `collective`) value += thirst * 0.32 + c.needs.stress / 100 * 0.2 + generosity * 0.18;
-      else if (shop.type === `boutique`) value += aesthetic * 0.38 + boredom * 0.2 + curiosity * 0.12;
-      else if (shop.type === `bookshop`) value += curiosity * 0.34 + boredom * 0.24 + aesthetic * 0.08;
+      if (shop.type === `diner`) value += hunger * 0.58 + healthNeed * 0.22 + socialNeed * 0.22 + tasteBias(c, `food`, `diner`);
+      else if (shop.type === `foodcourt`) value += hunger * 0.45 + thirst * 0.18 + healthNeed * 0.2 + tasteBias(c, `food`, `foodcourt`);
+      else if (shop.type === `collective`) value += thirst * 0.32 + c.needs.stress / 100 * 0.2 + generosity * 0.18 + tasteBias(c, `food`, `tea`) + tasteBias(c, `recreation`, `gardening`);
+      else if (shop.type === `boutique`) value += aesthetic * 0.38 + boredom * 0.2 + curiosity * 0.12 + tasteBias(c, `aesthetics`, `gothic`) + tasteBias(c, `creative`, `fashion`);
+      else if (shop.type === `bookshop`) value += curiosity * 0.34 + boredom * 0.24 + aesthetic * 0.08 + tasteBias(c, `creative`, `zines`);
       if (shop.type === `diner` || shop.type === `foodcourt`) value += generosity * 0.12;
       value += ((c.placeAffinity || {})[shop.roomId] || 0) * 0.001;
       return Math.min(1, value);
@@ -4380,6 +4476,12 @@
         return `<div class="bar-row"><span>${label}</span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${v}%"></div></div><span class="mono-val">${v}</span></div>`;
       };
 
+      const tasteHtml = TASTE_DIMENSIONS.map(dimension => {
+        const ranked = dimension.tastes.map(taste => ({ ...taste, score: Math.round(tasteScore(c, dimension.id, taste.id)) }))
+          .sort((a, b) => b.score - a.score);
+        return `<li class="detail-item"><strong>${escHtml(dimension.label)}</strong><br><span class="mono-label">${ranked.map(taste => `${escHtml(taste.label)} ${taste.score}`).join(` · `)}</span></li>`;
+      }).join(``);
+
       const traitsHtml = Object.entries(c.culturalTraits).map(([tid, info]) => {
         const meta = CULTURAL_TRAITS.find(t => t.id === tid);
         return `<li class="detail-item"><strong>${meta ? meta.label : tid}</strong> (${info.level}%)<br><span class="mono-label">${info.origin}</span></li>`;
@@ -4445,7 +4547,13 @@
         </div>
 
         <div>
-          <div class="mono-label" style="margin-bottom:var(--space-xs);">Cultural Traits &amp; Provenance</div>
+         <div>
+           <div class="mono-label" style="margin-bottom:var(--space-xs);">Initialized Taste Profile (0–100)</div>
+           <ul class="detail-list">${tasteHtml}</ul>
+           <p class="mono-label">Tastes guide choices; compatible interests affect affinity without changing trust or affection.</p>
+         </div>
+
+          <div class="mono-label" style="margin-bottom:var(--space-xs);">Shared Cultural Traits &amp; Provenance</div>
           <ul class="detail-list">${traitsHtml}</ul>
         </div>
 
@@ -4539,6 +4647,7 @@
       const activePlans = (sim.sharedIntentions || []).filter(plan => SHARED_INTENTION_OPEN.has(plan.status)).length;
       const romanceStats = sim.metrics.romance || { sparks: 0, proposals: 0, accepted: 0, declined: 0, deferred: 0, cooled: 0 };
       const mealStats = mealMetricsSnapshot(sim);
+      const tasteCoverage = culturalTasteCoverage(sim);
       const courtshipCounts = countMutualCourtships(sim);
 
       if (kpis) {
@@ -4584,6 +4693,11 @@
             <span class="mono-label">Sparks ${romanceStats.sparks} · Proposals ${romanceStats.proposals} · Accepted ${romanceStats.accepted} · Declined ${romanceStats.declined} · Deferred ${romanceStats.deferred}</span>
           </div>
           <div class="kpi-card">
+           <div class="kpi-card is-cyan">
+             <span class="mono-label">Cultural Taste Niches</span>
+             <div class="kpi-value">${tasteCoverage.represented} / ${tasteCoverage.possible} leading tastes</div>
+             <span class="mono-label">Across ${tasteCoverage.active} active cryptids and ${tasteCoverage.dimensions} dimensions; one leading taste per cryptid per dimension.</span>
+           </div>
             <span class="mono-label">Meals Bought &amp; Shared</span>
             <div class="kpi-value neon-gold">${mealStats.purchased} meals bought</div>
             <span class="mono-label">Gift meals ${mealStats.gifted} · Shared meal occasions ${mealStats.sharedOccasions}<br>Today: ${mealStats.today.purchased} bought · ${mealStats.today.gifted} gifts · ${mealStats.today.sharedOccasions} shared</span>
@@ -5254,7 +5368,7 @@
         }
       }
 
-      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, SIM_VERSION ].includes(restored.sim.version)) {
+      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, SIM_VERSION ].includes(restored.sim.version)) {
         sim = migrateWorldState(restored.sim);
         ui.favorites = restored.favorites || {};
         ui.selectedCryptidId = restored.selectedCryptidId || (sim.cryptids[0] ? sim.cryptids[0].id : null);
