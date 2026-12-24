@@ -1029,7 +1029,7 @@
        Deterministic Seeded Simulator — Zero external APIs or browser storage
        ========================================================================= */
 
-    const SIM_VERSION = `0.9.0`;
+    const SIM_VERSION = `0.10.0`;
     const MAX_RELATIONSHIP_MOMENTS = 8;
     const MAX_SHARED_INTENTIONS = 80;
     const MAX_COURTSHIP_PROPOSALS = 80;
@@ -1210,7 +1210,7 @@
       { id: `prank_spark`, label: `Harmless Vending Prank`, desc: `Sticks googly eyes on arcade cabinets` }
     ];
 
-    // Seeded taste profiles are initialized dispositions; acquired traditions remain in culturalTraits.
+    // Seeded taste profiles remain initialized dispositions; learned taste shifts and acquired traditions are stored separately.
     const TASTE_DIMENSIONS = [
       { id: `music`, label: `Music`, tastes: [{ id: `synthwave`, label: `Synthwave` }, { id: `punk`, label: `Punk` }, { id: `ambient`, label: `Ambient` }] },
       { id: `aesthetics`, label: `Aesthetics`, tastes: [{ id: `gothic`, label: `Gothic` }, { id: `pastel`, label: `Pastel` }, { id: `retro`, label: `Retro` }] },
@@ -1227,6 +1227,13 @@
       palimpsest: [[`creative`, `zines`], [`recreation`, `collecting`]],
       glamruin: [[`aesthetics`, `gothic`], [`creative`, `fashion`]],
       arcade: [[`recreation`, `arcade`], [`aesthetics`, `retro`]]
+    };
+
+    const APPRENTICESHIP_TASTE_CUES = {
+      archiving: { dimensionId: "creative", tasteId: "zines" },
+      crafting: { dimensionId: "creative", tasteId: "sketching" },
+      cooking: { dimensionId: "food", tasteId: "tea" },
+      music: { dimensionId: "music", tasteId: "ambient" }
     };
 
     function seededTasteProfile(seed, cryptidId) {
@@ -1253,9 +1260,156 @@
       return normalized;
     }
 
-    function tasteScore(cryptid, dimensionId, tasteId) {
+    const MAX_LEARNED_TASTE_DELTA = 22;
+    const MAX_CULTURAL_LINEAGE = 100;
+
+    function emptyLearnedTasteDeltas() {
+      const profile = {};
+      for (const dimension of TASTE_DIMENSIONS) {
+        profile[dimension.id] = {};
+        for (const taste of dimension.tastes) profile[dimension.id][taste.id] = 0;
+      }
+      return profile;
+    }
+
+    function normalizeLearnedTasteDeltas(profile) {
+      const normalized = emptyLearnedTasteDeltas();
+      if (!profile || typeof profile !== "object") return normalized;
+      for (const dimension of TASTE_DIMENSIONS) {
+        for (const taste of dimension.tastes) {
+          const value = profile[dimension.id]?.[taste.id];
+          if (Number.isFinite(value)) normalized[dimension.id][taste.id] = Math.max(-MAX_LEARNED_TASTE_DELTA, Math.min(MAX_LEARNED_TASTE_DELTA, value));
+        }
+      }
+      return normalized;
+    }
+
+    function baseTasteScore(cryptid, dimensionId, tasteId) {
       const value = cryptid?.tasteProfile?.[dimensionId]?.[tasteId];
       return Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 50;
+    }
+
+    function learnedTasteDelta(cryptid, dimensionId, tasteId) {
+      const value = cryptid?.learnedTasteDeltas?.[dimensionId]?.[tasteId];
+      return Number.isFinite(value) ? Math.max(-MAX_LEARNED_TASTE_DELTA, Math.min(MAX_LEARNED_TASTE_DELTA, value)) : 0;
+    }
+
+    function tasteScore(cryptid, dimensionId, tasteId) {
+      return Math.max(0, Math.min(100, baseTasteScore(cryptid, dimensionId, tasteId) + learnedTasteDelta(cryptid, dimensionId, tasteId)));
+    }
+
+    function recordTasteLineage(state, sourceId, sourceName, target, dimensionId, tasteId, roomId, context, before, after, outcome) {
+      const dimension = TASTE_DIMENSIONS.find(entry => entry.id === dimensionId);
+      const taste = dimension?.tastes.find(entry => entry.id === tasteId);
+      if (!dimension || !taste || !target) return;
+      if (!Array.isArray(state.culturalLineage)) state.culturalLineage = [];
+      state.culturalLineage.unshift({
+        tick: state.tick,
+        kind: "taste",
+        traitId: "taste:" + dimensionId + ":" + tasteId,
+        traitLabel: "Taste · " + dimension.label + ": " + taste.label,
+        fromId: sourceId || "mall_artifact",
+        fromName: sourceName || "Mall artifact",
+        toId: target.id,
+        toName: target.name,
+        roomId,
+        context,
+        before: Number(before.toFixed(1)),
+        after: Number(after.toFixed(1)),
+        change: Number((after - before).toFixed(1)),
+        outcome
+      });
+      if (state.culturalLineage.length > MAX_CULTURAL_LINEAGE) state.culturalLineage.pop();
+    }
+
+    function applyTasteExposure(state, source, target, dimensionId, tasteId, roomId, context) {
+      if (!source || !target || source.id === target.id) return false;
+      if (!target.learnedTasteDeltas) target.learnedTasteDeltas = emptyLearnedTasteDeltas();
+      const sourceScore = tasteScore(source, dimensionId, tasteId);
+      const before = tasteScore(target, dimensionId, tasteId);
+      const distance = sourceScore - before;
+      if (Math.abs(distance) < 6) return false;
+
+      const relationship = target.relationships?.[source.id];
+      const trust = Number.isFinite(relationship?.trust) ? relationship.trust : 45;
+      const curiosity = Number.isFinite(target.dispositions?.curiosity) ? target.dispositions.curiosity : 50;
+      const distrust = Number.isFinite(target.dispositions?.distrust) ? target.dispositions.distrust : 50;
+      const receptivity = Math.max(0.05, Math.min(0.78,
+        0.12 + (state.params.cultureSusceptibility || 0) * 0.003 +
+        curiosity * 0.002 + trust * 0.0015 - distrust * 0.001));
+      const currentDelta = learnedTasteDelta(target, dimensionId, tasteId);
+      let nextDelta = currentDelta;
+      let outcome;
+      if (nextSimRand(state) < receptivity) {
+        const amount = Math.round(Math.min(2.4, Math.max(0.6, Math.abs(distance) * 0.045)) * 10) / 10;
+        nextDelta = Math.max(-MAX_LEARNED_TASTE_DELTA, Math.min(MAX_LEARNED_TASTE_DELTA,
+          currentDelta + Math.sign(distance) * amount));
+        outcome = nextDelta === currentDelta ? "Accepted influence at the learned-preference bound" : "Adopted a small preference shift";
+      } else {
+        const base = baseTasteScore(target, dimensionId, tasteId);
+        const personalDirection = Math.sign(base - 50);
+        const sourceDirection = Math.sign(sourceScore - 50);
+        if (Math.abs(base - 50) >= 18 && personalDirection && sourceDirection && personalDirection !== sourceDirection) {
+          nextDelta = Math.max(-MAX_LEARNED_TASTE_DELTA, Math.min(MAX_LEARNED_TASTE_DELTA, currentDelta + personalDirection * 0.5));
+          outcome = nextDelta === currentDelta ? "Resisted at the learned-preference bound" : "Reframed toward the seeded leaning";
+        } else {
+          outcome = "Resisted influence";
+        }
+      }
+
+      target.learnedTasteDeltas[dimensionId][tasteId] = Number(nextDelta.toFixed(2));
+      const after = tasteScore(target, dimensionId, tasteId);
+      recordTasteLineage(state, source.id, source.name, target, dimensionId, tasteId, roomId, context, before, after, outcome);
+      return after !== before;
+    }
+
+    function tryShareTaste(state, source, target, roomId, context, cue = null) {
+      let candidates = [];
+      if (cue) {
+        const dimension = TASTE_DIMENSIONS.find(entry => entry.id === cue.dimensionId);
+        const taste = dimension?.tastes.find(entry => entry.id === cue.tasteId);
+        if (dimension && taste) candidates = [{ dimensionId: dimension.id, tasteId: taste.id }];
+      } else {
+        for (const dimension of TASTE_DIMENSIONS) {
+          for (const taste of dimension.tastes) {
+            if (Math.abs(tasteScore(source, dimension.id, taste.id) - 50) >= 12) {
+              candidates.push({ dimensionId: dimension.id, tasteId: taste.id, strength: Math.abs(tasteScore(source, dimension.id, taste.id) - 50) });
+            }
+          }
+        }
+        if (candidates.length) {
+          const strongest = Math.max(...candidates.map(candidate => candidate.strength));
+          candidates = candidates.filter(candidate => candidate.strength >= strongest - 8);
+        }
+      }
+      if (!candidates.length) return false;
+      const selected = candidates.length === 1 ? candidates[0] : simPick(state, candidates);
+      return applyTasteExposure(state, source, target, selected.dimensionId, selected.tasteId, roomId, context);
+    }
+
+    function reinforceTasteFromChoice(state, cryptid, dimensionId, tasteId, roomId, sourceId, sourceName, itemLabel) {
+      if (!cryptid.learnedTasteDeltas) cryptid.learnedTasteDeltas = emptyLearnedTasteDeltas();
+      const before = tasteScore(cryptid, dimensionId, tasteId);
+      const current = learnedTasteDelta(cryptid, dimensionId, tasteId);
+      const next = Math.max(-MAX_LEARNED_TASTE_DELTA, Math.min(MAX_LEARNED_TASTE_DELTA, current + 0.75));
+      if (next === current) return false;
+      cryptid.learnedTasteDeltas[dimensionId][tasteId] = Number(next.toFixed(2));
+      const after = tasteScore(cryptid, dimensionId, tasteId);
+      recordTasteLineage(state, sourceId, sourceName, cryptid, dimensionId, tasteId, roomId, "choice:" + itemLabel, before, after, "Chose " + itemLabel + " and reinforced this interest");
+      return true;
+    }
+
+    function driftLearnedTastes(state) {
+      for (const cryptid of state.cryptids) {
+        if (!cryptid.learnedTasteDeltas) cryptid.learnedTasteDeltas = emptyLearnedTasteDeltas();
+        for (const dimension of TASTE_DIMENSIONS) {
+          for (const taste of dimension.tastes) {
+            const current = learnedTasteDelta(cryptid, dimension.id, taste.id);
+            if (Math.abs(current) <= 0.4) cryptid.learnedTasteDeltas[dimension.id][taste.id] = 0;
+            else cryptid.learnedTasteDeltas[dimension.id][taste.id] = Number((current - Math.sign(current) * 0.4).toFixed(2));
+          }
+        }
+      }
     }
 
     function tasteBias(cryptid, dimensionId, tasteId, scale = 0.0024) {
@@ -1501,6 +1655,7 @@
       if (!state || !state.shops || !Array.isArray(state.cryptids)) {
         throw new Error(`Snapshot is missing world state required for migration.`);
       }
+      if (!Array.isArray(state.culturalLineage)) state.culturalLineage = [];
       const migratingFromV01 = state.version === `0.1.0`;
       if (migratingFromV01 && state.shops.shop_diner) {
         state.shops.shop_diner.prices.food = 5;
@@ -1554,13 +1709,14 @@
         if (!Array.isArray(c.recentActions)) c.recentActions = [];
         if (!c.placeAffinity) c.placeAffinity = { [c.location]: 25 };
         c.tasteProfile = normalizeTasteProfile(c.tasteProfile, state.seed, c.id);
+        c.learnedTasteDeltas = normalizeLearnedTasteDeltas(c.learnedTasteDeltas);
         if (!c.relationships || typeof c.relationships !== `object`) c.relationships = {};
         for (const [otherId, relationship] of Object.entries(c.relationships)) {
           const other = state.cryptids.find(candidate => candidate.id === otherId) || null;
           c.relationships[otherId] = normalizeRelationshipRecord(c, other, relationship, state.tick);
         }
       }
-      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, SIM_VERSION ].includes(state.version)) {
+      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, SIM_VERSION ].includes(state.version)) {
         throw new Error(`Unsupported snapshot version "${state.version}".`);
       }
       state.version = SIM_VERSION;
@@ -1656,6 +1812,7 @@
           [initTrait.id]: { level: simInt(state, 35, 70), origin: `initialized on arrival`, exposureCount: 1 }
         },
         tasteProfile: seededTasteProfile(state.seed, id),
+        learnedTasteDeltas: emptyLearnedTasteDeltas(),
         relationships: {},
         memories: [],
         recentActions: [],
@@ -2403,6 +2560,18 @@
       return c.needs.hunger >= 94 || c.needs.thirst >= 96 || c.needs.fatigue >= 97 || c.health <= 28;
     }
 
+    function sharedActivityTasteCue(state, plan) {
+      if (plan.activity === "shared_meal") {
+        const shop = plan.shopId ? state.shops[plan.shopId] : null;
+        return { dimensionId: "food", tasteId: shop?.type === "diner" ? "diner" : "foodcourt" };
+      }
+      if (plan.activity === "garden_tea") return { dimensionId: "food", tasteId: "tea" };
+      if (plan.activity === "arcade_game") return { dimensionId: "recreation", tasteId: "arcade" };
+      if (plan.activity === "zine_session") return { dimensionId: "creative", tasteId: "zines" };
+      if (plan.activity === "quiet_company") return { dimensionId: "recreation", tasteId: "loafing" };
+      return null;
+    }
+
     function applySharedActivity(state, plan, a, b) {
       const relA = a.relationships[b.id] || { affinity: 50, affection: 40 };
       const relB = b.relationships[a.id] || { affinity: 50, affection: 40 };
@@ -2420,6 +2589,7 @@
           c.needs.hunger = Math.max(0, c.needs.hunger - (shop.type === "diner" ? 48 : 42));
           c.lastMealTick = state.tick;
           recordEconomicFlow(state, "retail_sale", price, c.id, shop.id);
+          reinforceTasteFromChoice(state, c, "food", shop.type === "diner" ? "diner" : "foodcourt", shop.roomId, shop.id, shop.name, "shared meal");
           recordMealPurchase(state);
           recordShopTransaction(shop, {
             tick: state.tick, type: "shared_sale", buyer: c.id, intentionId: plan.id,
@@ -2439,6 +2609,7 @@
         for (const c of [a, b]) {
           c.needs.thirst = Math.max(0, c.needs.thirst - 34);
           c.needs.stress = Math.max(0, c.needs.stress - 15);
+          reinforceTasteFromChoice(state, c, "food", "tea", shop.roomId, shop.id, shop.name, "shared garden tea");
         }
         if (shop.stock.tea === 0 && shop.treasury < 6) {
           shop.open = false;
@@ -2530,6 +2701,11 @@
             plan.status = "completed";
             plan.resolvedTick = state.tick;
             state.metrics.sharedIntentions.completed += 1;
+            const activityCue = sharedActivityTasteCue(state, plan);
+            if (activityCue) {
+              tryShareTaste(state, a, b, plan.destinationId, "shared:" + plan.activity, activityCue);
+              tryShareTaste(state, b, a, plan.destinationId, "shared:" + plan.activity, activityCue);
+            }
             recordRelationshipMoment(a, b, state.tick, plan.destinationId, plan.activity,
               "Spent time with " + b.name + ": " + plan.label, "Spent time with " + a.name + ": " + plan.label,
               { affinity: 1.2, attachment: 0.35 });
@@ -2961,6 +3137,7 @@
     }
 
     function runDailyMaintenance(state) {
+      driftLearnedTastes(state);
       for (const shop of Object.values(state.shops)) {
         if (!shop.open) completeShopReopen(state, shop);
       }
@@ -3425,6 +3602,7 @@
             g.stock.tea -= 1;
             c.needs.thirst = Math.max(0, c.needs.thirst - 42);
             c.needs.stress = Math.max(0, c.needs.stress - 14);
+            reinforceTasteFromChoice(state, c, "food", "tea", g.roomId, g.id, g.name, "garden tea");
             c.status = `loafing`;
             c.actionTimer = 2;
             if (g.stock.tea === 0 && g.treasury < 6) {
@@ -3504,6 +3682,7 @@
             c.needs.hunger = Math.max(0, c.needs.hunger - 55);
             recordMealPurchase(state);
             c.lastMealTick = state.tick;
+            reinforceTasteFromChoice(state, c, "food", "diner", s.roomId, s.id, s.name, "Booth Seven hash browns");
             s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Hash Browns`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
             if (s.transactions.length > 14) s.transactions.pop();
             logEvent(state, `trade`, `diner`, `${c.name} bought Booth 7 hash browns at ${s.name}.`, `${c.id}: $${bc}→$${c.cash} · Shop: $${bt}→$${s.treasury} · Food: ${bs}→${s.stock.food}`, [c.id]);
@@ -3524,6 +3703,7 @@
             c.needs.hunger = Math.max(0, c.needs.hunger - 42);
             recordMealPurchase(state);
             c.lastMealTick = state.tick;
+            reinforceTasteFromChoice(state, c, "food", "foodcourt", s.roomId, s.id, s.name, "food-court meal");
             s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Food Court Meal`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
             if (s.transactions.length > 14) s.transactions.pop();
             logEvent(state, `trade`, `atrium`, `${c.name} grabbed a meal from the Moonpool Food Court.`, `${c.id}: $${bc}→$${c.cash} · Shop: $${bt}→$${s.treasury} · Food: ${bs}→${s.stock.food}`, [c.id]);
@@ -3547,6 +3727,7 @@
             recordMealPurchase(state, true);
             friend.needs.hunger = Math.max(0, friend.needs.hunger - mealBenefit);
             friend.lastMealTick = state.tick;
+            reinforceTasteFromChoice(state, friend, "food", shop.type === "diner" ? "diner" : "foodcourt", shop.roomId, shop.id, shop.name, "friend-paid meal");
             shop.transactions.unshift({ tick: state.tick, type: `gift`, buyer: c.id, recipient: friend.id, item: shop.type === `diner` ? `Hash Browns for ${friend.name}` : `Food Court Meal for ${friend.name}`, amount: p, cBefore: beforeCash, cAfter: c.cash, sBefore: beforeTreasury, sAfter: shop.treasury });
             if (shop.transactions.length > 14) shop.transactions.pop();
             adjustRel(c, friend, state.tick, 2, 4);
@@ -3592,6 +3773,7 @@
             s.stock.drinks -= 1;
             recordEconomicFlow(state, `retail_sale`, p, c.id, s.id);
             c.needs.thirst = Math.max(0, c.needs.thirst - 44);
+            reinforceTasteFromChoice(state, c, "food", "foodcourt", s.roomId, s.id, s.name, "food-court drink");
             s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Food Court Drink`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
             if (s.transactions.length > 14) s.transactions.pop();
             logEvent(state, `trade`, `atrium`, `${c.name} picked up a drink at the Moonpool Food Court.`, `${c.id}: $${bc}→$${c.cash} · Shop: $${bt}→$${s.treasury} · Drinks: ${bs}→${s.stock.drinks}`, [c.id]);
@@ -3618,6 +3800,7 @@
             recordEconomicFlow(state, `retail_sale`, p, c.id, s.id);
             c.needs.thirst = Math.max(0, c.needs.thirst - 48);
             c.needs.fatigue = Math.max(0, c.needs.fatigue - 8);
+            reinforceTasteFromChoice(state, c, "food", "coffee", s.roomId, s.id, s.name, "Comet Queen coffee");
             s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Black Coffee`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
             if (s.transactions.length > 14) s.transactions.pop();
             logEvent(state, `trade`, `diner`, `${c.name} grabbed hot coffee at ${s.name}.`, `${c.id}: $${bc}→$${c.cash} · Shop: $${bt}→$${s.treasury} · Drinks: ${bs}→${s.stock.drinks}`, [c.id]);
@@ -3640,6 +3823,8 @@
             if (itemKind === `tiny-bow`) c.hat = `tiny-bow`;
             if (itemKind === `satchel`) c.bag = `satchel`;
             c.inventory.fashionItems.push({ item: itemKind, origin: `purchased @ GLAM//RUIN (tick ${state.tick})` });
+            reinforceTasteFromChoice(state, c, "aesthetics", "gothic", s.roomId, s.id, s.name, "GLAM//RUIN fashion");
+            reinforceTasteFromChoice(state, c, "creative", "fashion", s.roomId, s.id, s.name, "GLAM//RUIN fashion");
             c.needs.boredom = Math.max(0, c.needs.boredom - 22);
             s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: itemKind, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
             if (s.transactions.length > 14) s.transactions.pop();
@@ -3659,6 +3844,7 @@
             s.stock.zines -= 1;
             recordEconomicFlow(state, `retail_sale`, p, c.id, s.id);
             c.inventory.fashionItems.push({ item: `annotated-zine`, origin: `purchased @ Palimpsest (tick ${state.tick})` });
+            reinforceTasteFromChoice(state, c, "creative", "zines", s.roomId, s.id, s.name, "annotated zine");
             c.skills.archiving = Math.min(100, c.skills.archiving + 3);
             c.needs.boredom = Math.max(0, c.needs.boredom - 25);
             s.transactions.unshift({ tick: state.tick, type: `sale`, buyer: c.id, item: `Annotated Zine`, amount: p, cBefore: bc, cAfter: c.cash, sBefore: bt, sAfter: s.treasury });
@@ -3681,6 +3867,7 @@
             state.metrics.sinks.photoMatic += 3;
             recordEconomicFlow(state, `photo_matic`, 3, c.id, `outside_operator`);
             c.inventory.fashionItems.push({ item: `photo-strip`, origin: `Photo-Matic @ tick ${state.tick}` });
+            reinforceTasteFromChoice(state, c, "aesthetics", "retro", "arcade", "photo_matic", "Photo-Matic", "photo strip");
             c.stats.milestones += 1;
             addMemory(c, state.tick, `arcade`, `photo`, `Took a $3 Photo-Matic strip`);
             logEvent(state, `trade`, `arcade`, `${c.name} stepped behind the Photo-Matic curtain.`, `${c.id}: $${bc}→$${c.cash} (Photo-Matic Sink +$3)`, [c.id]);
@@ -3823,6 +4010,8 @@
             recordEconomicFlow(state, `shared_coffee`, p, a.id, shop.id);
             shop.stock.drinks -= 1;
             b.needs.thirst = Math.max(0, b.needs.thirst - 35);
+            reinforceTasteFromChoice(state, a, "food", "coffee", shop.roomId, shop.id, shop.name, "shared Comet Queen coffee");
+            reinforceTasteFromChoice(state, b, "food", "coffee", shop.roomId, shop.id, shop.name, "shared Comet Queen coffee");
             adjustRel(a, b, state.tick, 6, 8);
             adjustRel(b, a, state.tick, 8, 10);
             recordRelationshipMoment(a, b, state.tick, room.id, `shared_coffee`, `Bought coffee for ${b.name}`, `${a.name} bought me coffee`, { affinity: 0.5, attachmentA: 0.8, attachmentB: 1.2 });
@@ -3842,6 +4031,8 @@
             b.skills[skillKey] = Math.min(100, b.skills[skillKey] + 5);
             adjustRel(a, b, state.tick, 5, 5);
             adjustRel(b, a, state.tick, 7, 6);
+            const learnedCue = APPRENTICESHIP_TASTE_CUES[skillKey];
+            if (learnedCue) tryShareTaste(state, a, b, room.id, "apprenticeship:" + skillKey, learnedCue);
             recordRelationshipMoment(a, b, state.tick, room.id, `apprenticeship`, `Shared ${skillKey} knowledge with ${b.name}`, `${a.name} shared ${skillKey} knowledge with me`, { affinity: 0.6, attachmentA: 0.8, attachmentB: 1.1 });
             logEvent(state, `culture`, room.id, `${a.name} mentored ${b.name} in ${skillKey} at Palimpsest.`, `${b.id} ${skillKey}: ${beforeSkill}→${b.skills[skillKey]} (${a.id} kept ${a.skills[skillKey]})`, [a.id, b.id]);
           } else {
@@ -3875,6 +4066,7 @@
           } else {
             logEvent(state, `social`, room.id, `${a.name} and ${b.name} traded quiet mall rumors.`, `Mutual Trust +4 · Affection +5`, [a.id, b.id]);
           }
+          tryShareTaste(state, a, b, room.id, "cultural conversation");
           recordRelationshipMoment(a, b, state.tick, room.id, `cultural_exchange`, `Shared mall culture with ${b.name}`, `${a.name} shared mall culture with me`, { affinity: 0.6, attachment: 0.65 });
         }
       }
@@ -3907,7 +4099,7 @@
           roomId,
           outcome: `Adopted (habituation factor ${habituationFactor.toFixed(2)})`
         });
-        if (state.culturalLineage.length > 60) state.culturalLineage.pop();
+        if (state.culturalLineage.length > MAX_CULTURAL_LINEAGE) state.culturalLineage.pop();
         logEvent(state, `culture`, roomId, `${target.name} picked up "${traitMeta.label}" from ${source.name}.`, `Trait Adopted · Origin ${source.id}`, [source.id, target.id]);
       } else {
         if (existing) existing.exposureCount += 1;
@@ -3922,7 +4114,7 @@
           roomId,
           outcome: `Reinterpreted / Declined`
         });
-        if (state.culturalLineage.length > 60) state.culturalLineage.pop();
+        if (state.culturalLineage.length > MAX_CULTURAL_LINEAGE) state.culturalLineage.pop();
       }
     }
 
@@ -4477,9 +4669,16 @@
       };
 
       const tasteHtml = TASTE_DIMENSIONS.map(dimension => {
-        const ranked = dimension.tastes.map(taste => ({ ...taste, score: Math.round(tasteScore(c, dimension.id, taste.id)) }))
-          .sort((a, b) => b.score - a.score);
-        return `<li class="detail-item"><strong>${escHtml(dimension.label)}</strong><br><span class="mono-label">${ranked.map(taste => `${escHtml(taste.label)} ${taste.score}`).join(` · `)}</span></li>`;
+        const ranked = dimension.tastes.map(taste => ({
+          ...taste,
+          score: Math.round(tasteScore(c, dimension.id, taste.id)),
+          base: Math.round(baseTasteScore(c, dimension.id, taste.id)),
+          learned: Math.round(learnedTasteDelta(c, dimension.id, taste.id) * 10) / 10
+        })).sort((a, b) => b.score - a.score);
+        return `<li class="detail-item"><strong>${escHtml(dimension.label)}</strong><br><span class="mono-label">${ranked.map(taste => {
+          const learned = taste.learned ? " · learned " + (taste.learned > 0 ? "+" : "") + taste.learned : "";
+          return `${escHtml(taste.label)} ${taste.score} (seed ${taste.base}${learned})`;
+        }).join(` · `)}</span></li>`;
       }).join(``);
 
       const traitsHtml = Object.entries(c.culturalTraits).map(([tid, info]) => {
@@ -4548,12 +4747,12 @@
 
         <div>
          <div>
-           <div class="mono-label" style="margin-bottom:var(--space-xs);">Initialized Taste Profile (0–100)</div>
+           <div class="mono-label" style="margin-bottom:var(--space-xs);">Taste Profile · Seeded + Learned</div>
            <ul class="detail-list">${tasteHtml}</ul>
-           <p class="mono-label">Tastes guide choices; compatible interests affect affinity without changing trust or affection.</p>
+           <p class="mono-label">Learned preference shifts come from exposure and choices; items remain separate. Shared taste can nudge affinity without changing trust or affection.</p>
          </div>
 
-          <div class="mono-label" style="margin-bottom:var(--space-xs);">Shared Cultural Traits &amp; Provenance</div>
+          <div class="mono-label" style="margin-bottom:var(--space-xs);">Cultural Traits, Learned Taste &amp; Provenance</div>
           <ul class="detail-list">${traitsHtml}</ul>
         </div>
 
@@ -4648,6 +4847,9 @@
       const romanceStats = sim.metrics.romance || { sparks: 0, proposals: 0, accepted: 0, declined: 0, deferred: 0, cooled: 0 };
       const mealStats = mealMetricsSnapshot(sim);
       const tasteCoverage = culturalTasteCoverage(sim);
+      const tasteInfluenceEvents = (sim.culturalLineage || []).filter(entry => entry.kind === "taste");
+      const tasteShifts = tasteInfluenceEvents.filter(entry => Number(entry.change) !== 0).length;
+      const tasteResistance = tasteInfluenceEvents.filter(entry => String(entry.outcome || "").startsWith("Resisted")).length;
       const courtshipCounts = countMutualCourtships(sim);
 
       if (kpis) {
@@ -4697,6 +4899,7 @@
              <span class="mono-label">Cultural Taste Niches</span>
              <div class="kpi-value">${tasteCoverage.represented} / ${tasteCoverage.possible} leading tastes</div>
              <span class="mono-label">Across ${tasteCoverage.active} active cryptids and ${tasteCoverage.dimensions} dimensions; one leading taste per cryptid per dimension.</span>
+             <span class="mono-label">Recent influence trace: ${tasteInfluenceEvents.length} taste events · ${tasteShifts} shifts · ${tasteResistance} resisted.</span>
            </div>
             <span class="mono-label">Meals Bought &amp; Shared</span>
             <div class="kpi-value neon-gold">${mealStats.purchased} meals bought</div>
@@ -4983,7 +5186,13 @@
       const linBox = document.getElementById(`lineage-list`);
       if (linBox) {
         linBox.innerHTML = sim.culturalLineage.length
-          ? `<ul class="detail-list">${sim.culturalLineage.slice(0, 20).map(l => `<li class="detail-item"><strong>T${l.tick} · ${escHtml(l.traitLabel)}:</strong> ${escHtml(l.fromName)} → ${escHtml(l.toName)}<br><span class="mono-label">${escHtml(l.outcome)}</span></li>`).join(``)}</ul>`
+          ? `<ul class="detail-list">${sim.culturalLineage.slice(0, 20).map(l => {
+            const source = (l.fromName || "Unknown") + (l.fromId ? " (" + l.fromId + ")" : "");
+            const target = (l.toName || "Unknown") + (l.toId ? " (" + l.toId + ")" : "");
+            const context = l.context ? escHtml(l.context) + " · " : "";
+            const values = l.kind === "taste" ? " · " + Math.round(l.before) + "→" + Math.round(l.after) : "";
+            return `<li class="detail-item"><strong>T${l.tick} · ${escHtml(l.traitLabel || l.traitId || "Cultural influence")}:</strong> ${escHtml(source)} → ${escHtml(target)}<br><span class="mono-label">${context}${escHtml(l.outcome)}${values}</span></li>`;
+          }).join(``)}</ul>`
           : `<div class="detail-item">No horizontal cultural transmissions recorded yet.</div>`;
       }
     }
@@ -5368,7 +5577,7 @@
         }
       }
 
-      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, SIM_VERSION ].includes(restored.sim.version)) {
+      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, SIM_VERSION ].includes(restored.sim.version)) {
         sim = migrateWorldState(restored.sim);
         ui.favorites = restored.favorites || {};
         ui.selectedCryptidId = restored.selectedCryptidId || (sim.cryptids[0] ? sim.cryptids[0].id : null);
