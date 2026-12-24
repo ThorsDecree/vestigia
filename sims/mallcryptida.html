@@ -2199,10 +2199,23 @@
       }
       if (cabinetRecord) state.metrics.arcade.cabinetRecords += 1;
       if (state.arcadeRecords.length > MAX_ARCADE_SCORE_RECORDS) {
-        let lowestIndex = 0;
-        for (let index = 1; index < state.arcadeRecords.length; index++) {
-          if ((Number(state.arcadeRecords[index].score) || 0) < (Number(state.arcadeRecords[lowestIndex].score) || 0)) lowestIndex = index;
+        const cabinetLeaderIndexes = new Map();
+        state.arcadeRecords.forEach((record, index) => {
+          const leaderIndex = cabinetLeaderIndexes.get(record.cabinetId);
+          if (leaderIndex === undefined ||
+              (Number(record.score) || 0) > (Number(state.arcadeRecords[leaderIndex].score) || 0)) {
+            cabinetLeaderIndexes.set(record.cabinetId, index);
+          }
+        });
+        let lowestIndex = -1;
+        for (let index = 0; index < state.arcadeRecords.length; index++) {
+          if (cabinetLeaderIndexes.get(state.arcadeRecords[index].cabinetId) === index) continue;
+          if (lowestIndex < 0 ||
+              (Number(state.arcadeRecords[index].score) || 0) < (Number(state.arcadeRecords[lowestIndex].score) || 0)) {
+            lowestIndex = index;
+          }
         }
+        if (lowestIndex < 0) lowestIndex = 0;
         state.arcadeRecords.splice(lowestIndex, 1);
         state.prunedArcadeRecords = (Number(state.prunedArcadeRecords) || 0) + 1;
       }
