@@ -962,6 +962,7 @@
               <option value="door">Arrivals, Departures &amp; Blocked</option>
               <option value="economy">Shop Sales, Wages &amp; Upkeep</option>
               <option value="social">Encounters, Refusals &amp; Pranks</option>
+              <option value="game">Arcade Scores &amp; Cabinet Records</option>
               <option value="culture">Cultural Influence &amp; Fashion</option>
               <option value="project">Closures, Co-ops &amp; DOQS</option>
             </select>
@@ -1018,11 +1019,11 @@
             <li><strong>Two-Way Front Door:</strong> <code>depart_mall</code> competes directly with staying actions. High unmet needs without cash, persistent crowding above personal preference, fulfilled creative/social milestones, or high curiosity can raise departure above local options. When chosen, the agent walks visibly to the Front Entrance, logs a stated reason (or <code>unspecified</code>), transfers to <code>departedArchive</code>, and never re-enters under that ID.</li>
           </ul>
 
-          <p><strong>3. Economic Conservation &amp; Sources/Sinks:</strong> Currency and stock never appear from thin air. Every shop purchase checks <code>buyer.cash &gt;= price</code> and <code>shop.stock &gt;= 1</code>. Wages transfer from <code>shop.treasury</code> to <code>worker.cash</code> only upon completed shifts. Friend-paid meals are ordinary purchases with a named recipient. Documented currency sources are limited to Arrival Pocket Money and Zine/Art Mail-Order exports at STATIC//CHOIR; documented sinks are Daily Shop Upkeep, the $3 Photo-Matic machine, and cash carried out the door by departing cryptids.</p>
+          <p><strong>3. Economic Conservation &amp; Sources/Sinks:</strong> Currency and stock never appear from thin air. Every shop purchase checks <code>buyer.cash &gt;= price</code> and <code>shop.stock &gt;= 1</code>. Wages transfer from <code>shop.treasury</code> to <code>worker.cash</code> only upon completed shifts. Friend-paid meals are ordinary purchases with a named recipient. Documented currency sources are limited to Arrival Pocket Money and Zine/Art Mail-Order exports at STATIC//CHOIR; documented sinks are Daily Shop Upkeep, $2 arcade cabinet plays, the $3 Photo-Matic machine, and cash carried out the door by departing cryptids.</p>
 
           <p><strong>4. Horizontal Cultural Transmission &amp; Refusal:</strong> Co-located cryptids propose encounters (shared coffee, ribbon gifting, zine swap, apprenticeship, or pranks). Targets evaluate <code>trust</code>, <code>socialAppetite</code>, <code>distrust</code>, and global <code>refusalBias</code> and may decline without penalty. Fashion objects (ribbons, boot charms, hats) require real inventory ownership. Repeated exposure triggers habituation so pranks and fads do not automatically saturate the entire mall.</p>
 
-          <p><strong>5. PRNG Isolation &amp; Explicit Scope Limits:</strong> All autonomous decisions use a seeded 32-bit <code>Mulberry32</code> generator stored inside <code>simState.rngState</code>. Switching tabs, hovering the canvas, favoriting cryptids, or inspecting rooms never touches <code>rngState</code>. History is bounded to the latest 250 ledger entries, 16 memories per cryptid, and 8 decision logs per cryptid; pruned counts are displayed explicitly. Browser persistence uses the Gemini Notebook <code>notebookAppApi</code> state store (max 256 KiB; no localStorage or raster data).</p>
+          <p><strong>5. PRNG Isolation &amp; Explicit Scope Limits:</strong> All autonomous decisions use a seeded 32-bit <code>Mulberry32</code> generator stored inside <code>simState.rngState</code>. Switching tabs, hovering the canvas, favoriting cryptids, or inspecting rooms never touches <code>rngState</code>. History is bounded to the latest 250 ledger entries, 16 memories per cryptid, 8 decision logs per cryptid, and 120 retained personal-best cabinet scores; pruned counts are displayed explicitly. Browser persistence uses the Gemini Notebook <code>notebookAppApi</code> state store (max 256 KiB; no localStorage or raster data).</p>
         </div>
       </div>
     </section>
@@ -1031,11 +1032,11 @@
   <api-shim></api-shim>
   <script>
     /* =========================================================================
-       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.11)
+       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.12)
        Deterministic Seeded Simulator — Zero external APIs or browser storage
        ========================================================================= */
 
-    const SIM_VERSION = `0.11.0`;
+    const SIM_VERSION = `0.12.0`;
     const MAX_RELATIONSHIP_MOMENTS = 8;
     const MAX_SHARED_INTENTIONS = 80;
     const MAX_COURTSHIP_PROPOSALS = 80;
@@ -1048,6 +1049,13 @@
     const MAX_RECENT_ACTIONS = 8;
     const DAY_TICKS = 48; // 30 minutes per tick -> 48 ticks = 24h day
     const COOP_STARTUP_COST = 45;
+    const ARCADE_PLAY_COST = 2;
+    const MAX_ARCADE_SCORE_RECORDS = 120;
+    const ARCADE_CABINETS = [
+      { id: `frog_sprint`, name: `Frog Shrine Sprint`, aesthetic: `pastel`, creative: `sketching`, difficulty: 90 },
+      { id: `neon_pinball`, name: `Neon Rain Pinball`, aesthetic: `retro`, creative: `fashion`, difficulty: 20 },
+      { id: `velvet_maze`, name: `Velvet Shadow Maze`, aesthetic: `gothic`, creative: `zines`, difficulty: 55 }
+    ];
 
     // Color lookup cached from CSS :root tokens (zero inline hex outside :root)
     const THEME = {};
@@ -1190,10 +1198,10 @@
         id: `arcade`,
         name: `Arcade & $3 Photo-Matic`,
         short: `Arcade / Photo`,
-        tagline: `CRT reflections, dead cabinets & peeling velvet curtain`,
+        tagline: `CRT reflections, three playable cabinets & peeling velvet curtain`,
         x: 590, y: 345, w: 215, h: 130,
         capacity: 6, noise: 75, light: `CRT Cyan & Pink`, comfort: 60,
-        amenities: [`arcade play`, `photo-matic ($3)`, `pranks`],
+        amenities: [`three playable cabinets ($2)`, `cabinet high scores`, `photo-matic ($3)`, `pranks`],
         schedule: `24h`,
         shopId: null,
         neighbors: [`atrium`, `entrance`]
@@ -1729,6 +1737,8 @@
         culturalArtifacts: [],
         nextCulturalArtifactNum: 1,
         prunedCulturalArtifacts: 0,
+        arcadeRecords: [],
+        prunedArcadeRecords: 0,
         ledger: [],
         prunedEvents: 0,
         metrics: {
@@ -1744,9 +1754,10 @@
           workDeclined: 0,
           sharedIntentions: { proposed: 0, accepted: 0, declined: 0, deferred: 0, completed: 0, interrupted: 0, expired: 0 },
           romance: { sparks: 0, proposals: 0, accepted: 0, declined: 0, deferred: 0, cooled: 0 },
+          arcade: { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0 },
           meals: createMealMetrics(0),
           sources: { arrivalCash: 0, artMailOrder: 0, initialPool: 0 },
-          sinks: { shopUpkeep: 0, photoMatic: 0, departureCash: 0 },
+          sinks: { shopUpkeep: 0, photoMatic: 0, departureCash: 0, arcade: 0 },
           economy: { flows: [], categories: {}, dailyHistory: [] }
         },
         history: [], // rolling telemetry snapshots
@@ -1811,6 +1822,15 @@
         state.nextCulturalArtifactNum = highestArtifactNum + 1;
       }
       if (!Number.isFinite(state.prunedCulturalArtifacts)) state.prunedCulturalArtifacts = 0;
+      if (!Array.isArray(state.arcadeRecords)) state.arcadeRecords = [];
+      state.arcadeRecords = state.arcadeRecords.filter(record => record && typeof record === "object").slice(0, MAX_ARCADE_SCORE_RECORDS);
+      if (!Number.isFinite(state.prunedArcadeRecords)) state.prunedArcadeRecords = 0;
+      if (!state.metrics.arcade) state.metrics.arcade = { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0 };
+      for (const key of ["gamesPlayed", "personalBests", "cabinetRecords"]) {
+        if (!Number.isFinite(state.metrics.arcade[key])) state.metrics.arcade[key] = 0;
+      }
+      if (!state.metrics.sinks) state.metrics.sinks = { shopUpkeep: 0, photoMatic: 0, departureCash: 0, arcade: 0 };
+      if (!Number.isFinite(state.metrics.sinks.arcade)) state.metrics.sinks.arcade = 0;
       const migratingFromV01 = state.version === `0.1.0`;
       if (migratingFromV01 && state.shops.shop_diner) {
         state.shops.shop_diner.prices.food = 5;
@@ -1863,6 +1883,10 @@
         if (!Number.isFinite(c.dispositions.romanticInterest)) c.dispositions.romanticInterest = seededRomanticInterest(state.seed, c.id);
         if (!Array.isArray(c.recentActions)) c.recentActions = [];
         if (!Array.isArray(c.inventory.readArtifactIds)) c.inventory.readArtifactIds = [];
+        if (!c.stats || typeof c.stats !== "object") c.stats = {};
+        if (!c.skills || typeof c.skills !== "object") c.skills = {};
+        if (!Number.isFinite(c.skills.arcade)) c.skills.arcade = 15 + (hashSeed(String(state.seed) + ":" + c.id + ":arcade-skill") % 51);
+        if (!Number.isFinite(c.stats.arcadePlays)) c.stats.arcadePlays = 0;
         if (!c.placeAffinity) c.placeAffinity = { [c.location]: 25 };
         c.tasteProfile = normalizeTasteProfile(c.tasteProfile, state.seed, c.id);
         c.learnedTasteDeltas = normalizeLearnedTasteDeltas(c.learnedTasteDeltas);
@@ -1872,7 +1896,7 @@
           c.relationships[otherId] = normalizeRelationshipRecord(c, other, relationship, state.tick);
         }
       }
-      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, `0.10.0`, SIM_VERSION ].includes(state.version)) {
+      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, `0.10.0`, `0.11.0`, SIM_VERSION ].includes(state.version)) {
         throw new Error(`Unsupported snapshot version "${state.version}".`);
       }
       state.version = SIM_VERSION;
@@ -1949,7 +1973,8 @@
           cooking: simInt(state, 15, 65),
           crafting: simInt(state, 15, 70),
           archiving: simInt(state, 15, 65),
-          music: simInt(state, 15, 65)
+          music: simInt(state, 15, 65),
+          arcade: simInt(state, 15, 65)
         },
         occupation: null,
         dispositions: {
@@ -1980,6 +2005,7 @@
           ticksWorked: 0,
           ticksSocial: 0,
           ticksMovingOrNeeds: 0,
+          arcadePlays: 0,
           milestones: 0
         }
       };
@@ -2100,6 +2126,133 @@
       let shopCash = 0;
       for (const s of Object.values(state.shops)) shopCash += s.treasury;
       return { cryptidCash, shopCash, total: cryptidCash + shopCash };
+    }
+
+
+    function canAffordArcadePlay(state, cryptid) {
+      if (!cryptid || !Number.isFinite(cryptid.cash) || cryptid.cash < ARCADE_PLAY_COST) return false;
+      const hasPackedFood = Number(cryptid.inventory?.food) > 0;
+      const needsMealReserve = !hasPackedFood && (Number(cryptid.needs?.hunger) || 0) >= 45;
+      if (!needsMealReserve) return true;
+      const priceMultiplier = (Number(state.params?.priceMult) || 100) / 100;
+      const mealPrices = Object.values(state.shops || {})
+        .filter(shop => shop.stock?.food > 0 && isShopCurrentlyOpen(state, shop.id) && Number.isFinite(shop.prices?.food))
+        .map(shop => Math.max(1, Math.round(shop.prices.food * priceMultiplier)));
+      const mealReserve = mealPrices.length ? Math.min(...mealPrices) : Math.max(1, Math.round(4 * priceMultiplier));
+      return cryptid.cash >= ARCADE_PLAY_COST + mealReserve;
+    }
+
+    function chooseArcadeCabinet(state, players) {
+      const ratings = ARCADE_CABINETS.map(cabinet => ({
+        cabinet,
+        score: players.reduce((sum, cryptid) => sum +
+          tasteScore(cryptid, "aesthetics", cabinet.aesthetic) * 0.65 +
+          tasteScore(cryptid, "creative", cabinet.creative) * 0.25 +
+          tasteScore(cryptid, "recreation", "arcade") * 0.1, 0) / Math.max(1, players.length)
+      })).sort((a, b) => b.score - a.score);
+      const topScore = ratings[0]?.score || 0;
+      const preferred = ratings.filter(item => topScore - item.score < 3);
+      return simPick(state, preferred.map(item => item.cabinet)) || ARCADE_CABINETS[0];
+    }
+
+    function formatArcadeScore(score) {
+      return String(Math.max(0, Math.round(Number(score) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function calculateArcadeScore(state, cryptid, cabinet) {
+      const skill = Math.max(0, Math.min(100, Number(cryptid.skills.arcade) || 0));
+      const aestheticFit = tasteScore(cryptid, "aesthetics", cabinet.aesthetic);
+      const creativeFit = tasteScore(cryptid, "creative", cabinet.creative);
+      const curiosity = Number(cryptid.dispositions.curiosity) || 0;
+      const fatigue = Number(cryptid.needs.fatigue) || 0;
+      const stress = Number(cryptid.needs.stress) || 0;
+      const difficultyAdjustment = (50 - cabinet.difficulty) * 2;
+      return Math.max(0, Math.round(
+        520 + skill * 26 + aestheticFit * 8 + creativeFit * 3 + curiosity * 2 +
+        difficultyAdjustment + simInt(state, 0, 520) - fatigue * 1.4 - stress * 1.1
+      ));
+    }
+
+    function recordArcadeScore(state, cryptid, cabinet, score) {
+      if (!Array.isArray(state.arcadeRecords)) state.arcadeRecords = [];
+      if (!state.metrics.arcade) state.metrics.arcade = { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0 };
+      state.metrics.arcade.gamesPlayed += 1;
+      const board = state.arcadeRecords.filter(record => record.cabinetId === cabinet.id);
+      const cabinetBest = board.reduce((best, record) => Math.max(best, Number(record.score) || 0), 0);
+      const existingIndex = state.arcadeRecords.findIndex(record =>
+        record.cabinetId === cabinet.id && record.cryptidId === cryptid.id);
+      const existing = existingIndex >= 0 ? state.arcadeRecords[existingIndex] : null;
+      const personalBest = !existing || score > (Number(existing.score) || 0);
+      const cabinetRecord = score > cabinetBest;
+      if (personalBest) {
+        const record = {
+          cabinetId: cabinet.id,
+          cabinetName: cabinet.name,
+          cryptidId: cryptid.id,
+          cryptidName: cryptid.name,
+          score,
+          tick: state.tick
+        };
+        if (existingIndex >= 0) state.arcadeRecords[existingIndex] = record;
+        else state.arcadeRecords.unshift(record);
+        state.metrics.arcade.personalBests += 1;
+      }
+      if (cabinetRecord) state.metrics.arcade.cabinetRecords += 1;
+      if (state.arcadeRecords.length > MAX_ARCADE_SCORE_RECORDS) {
+        const cabinetLeaderIndexes = new Map();
+        state.arcadeRecords.forEach((record, index) => {
+          const leaderIndex = cabinetLeaderIndexes.get(record.cabinetId);
+          if (leaderIndex === undefined ||
+              (Number(record.score) || 0) > (Number(state.arcadeRecords[leaderIndex].score) || 0)) {
+            cabinetLeaderIndexes.set(record.cabinetId, index);
+          }
+        });
+        let lowestIndex = -1;
+        for (let index = 0; index < state.arcadeRecords.length; index++) {
+          if (cabinetLeaderIndexes.get(state.arcadeRecords[index].cabinetId) === index) continue;
+          if (lowestIndex < 0 ||
+              (Number(state.arcadeRecords[index].score) || 0) < (Number(state.arcadeRecords[lowestIndex].score) || 0)) {
+            lowestIndex = index;
+          }
+        }
+        if (lowestIndex < 0) lowestIndex = 0;
+        state.arcadeRecords.splice(lowestIndex, 1);
+        state.prunedArcadeRecords = (Number(state.prunedArcadeRecords) || 0) + 1;
+      }
+      return { personalBest, cabinetRecord };
+    }
+
+    function playArcadeCabinet(state, cryptid, cabinet) {
+      if (!cabinet || !canAffordArcadePlay(state, cryptid)) return null;
+      const cashBefore = cryptid.cash;
+      const score = calculateArcadeScore(state, cryptid, cabinet);
+      const arcadeSkillBefore = Number(cryptid.skills.arcade) || 0;
+      cryptid.cash -= ARCADE_PLAY_COST;
+      state.metrics.sinks.arcade = (Number(state.metrics.sinks.arcade) || 0) + ARCADE_PLAY_COST;
+      recordEconomicFlow(state, "arcade_play", ARCADE_PLAY_COST, cryptid.id, "outside_operator");
+      cryptid.needs.boredom = Math.max(0, cryptid.needs.boredom - 26);
+      cryptid.needs.stress = Math.max(0, cryptid.needs.stress - 2);
+      cryptid.skills.arcade = Math.min(100, arcadeSkillBefore + 1);
+      cryptid.stats.arcadePlays = (Number(cryptid.stats.arcadePlays) || 0) + 1;
+      reinforceTasteFromChoice(state, cryptid, "recreation", "arcade", "arcade", "arcade_cabinet", cabinet.name, cabinet.name);
+      const record = recordArcadeScore(state, cryptid, cabinet, score);
+      if (!Array.isArray(cryptid.recentActions)) cryptid.recentActions = [];
+      cryptid.recentActions.unshift({ tick: state.tick, action: "play_arcade", roomId: "arcade", cabinetId: cabinet.id, score });
+      if (cryptid.recentActions.length > MAX_RECENT_ACTIONS) cryptid.recentActions.pop();
+      const highlights = [
+        record.cabinetRecord ? "NEW CABINET HIGH SCORE" : "",
+        record.personalBest ? "personal best" : ""
+      ].filter(Boolean).join(" · ") || "run recorded";
+      logEvent(state, "game", "arcade", cryptid.name + " played " + cabinet.name + " and scored " + formatArcadeScore(score) + ".",
+        cryptid.id + ": $" + cashBefore + "→$" + cryptid.cash + " · Arcade skill " + arcadeSkillBefore + "→" + cryptid.skills.arcade + " · " + highlights,
+        [cryptid.id]);
+      if (record.personalBest) {
+        addMemory(cryptid, state.tick, "arcade", "arcade_record",
+          (record.cabinetRecord ? "Set the cabinet high score on " : "Set a personal best on ") +
+          cabinet.name + ": " + formatArcadeScore(score));
+        cryptid.stats.milestones += 1;
+      }
+      return { cabinet, score, personalBest: record.personalBest, cabinetRecord: record.cabinetRecord };
     }
 
     function creditCryptidCash(cryptid, amount) {
@@ -2668,8 +2821,9 @@
           0.39 + thirstStress * 0.0045 + sharedTasteBias(a, b, "food", "tea") + sharedTasteBias(a, b, "recreation", "gardening"), { shopId: garden.id });
       }
       const averageBoredom = (a.needs.boredom + b.needs.boredom) / 2;
-      if (averageBoredom >= 28 || (a.dispositions.mischief + b.dispositions.mischief) / 2 >= 65) {
-        add("arcade_game", "Play a cabinet at the arcade", "arcade",
+      if ((averageBoredom >= 28 || (a.dispositions.mischief + b.dispositions.mischief) / 2 >= 65) &&
+          canAffordArcadePlay(state, a) && canAffordArcadePlay(state, b)) {
+        add("arcade_game", "Share an arcade cabinet ($2 each)", "arcade",
           0.35 + averageBoredom * 0.0035 + (a.dispositions.mischief + b.dispositions.mischief) * 0.0008 + sharedTasteBias(a, b, "recreation", "arcade"));
       }
       const creativeInterest = Math.max(a.needs.creativeUrge, b.needs.creativeUrge);
@@ -2773,7 +2927,12 @@
           shop.closeReason = "Collective supplies exhausted";
         }
       } else if (plan.activity === "arcade_game") {
-        for (const c of [a, b]) c.needs.boredom = Math.max(0, c.needs.boredom - 28);
+        if (!canAffordArcadePlay(state, a) || !canAffordArcadePlay(state, b)) return false;
+        const cabinet = chooseArcadeCabinet(state, [a, b]);
+        plan.cabinetId = cabinet.id;
+        const resultA = playArcadeCabinet(state, a, cabinet);
+        const resultB = playArcadeCabinet(state, b, cabinet);
+        if (!resultA || !resultB) return false;
       } else if (plan.activity === "zine_session") {
         for (const c of [a, b]) {
           c.needs.creativeUrge = Math.max(0, c.needs.creativeUrge - 26);
@@ -3484,7 +3643,10 @@
 
       // 7. Arcade & $3 Photo-Matic
       if (c.location === `arcade`) {
-        candidates.push({ id: `play_arcade`, label: `Play dead-arcade attract mode`, score: 0.36 + c.needs.boredom * 0.005 + tasteBias(c, `recreation`, `arcade`) });
+        if (canAffordArcadePlay(state, c)) {
+          candidates.push({ id: `play_arcade`, label: `Play an arcade cabinet ($${ARCADE_PLAY_COST})`,
+            score: 0.36 + c.needs.boredom * 0.005 + tasteBias(c, `recreation`, `arcade`) });
+        }
         if (c.cash >= 6 && c.needs.boredom > 30) {
           candidates.push({ id: `use_photomatic`, label: `Take $3 Photo-Matic strip`, score: 0.34 + c.dispositions.aestheticPref * 0.003 + tasteBias(c, `aesthetics`, `retro`) });
         }
@@ -4043,11 +4205,13 @@
           c.actionTimer = 1;
           break;
         }
-        case `play_arcade`:
-          c.needs.boredom = Math.max(0, c.needs.boredom - 24);
+        case `play_arcade`: {
+          const cabinet = chooseArcadeCabinet(state, [c]);
+          playArcadeCabinet(state, c, cabinet);
           c.status = `loafing`;
           c.actionTimer = 2;
           break;
+        }
         case `use_photomatic`:
           if (c.cash >= 3) {
             const bc = c.cash;
@@ -5002,6 +5166,21 @@
         }).join(``);
       }
 
+      const arcadeStats = sim.metrics.arcade || { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0 };
+      const arcadeHtml = r.id === "arcade" ? `
+        <div class="detail-item">
+          <strong>Cabinet High Scores</strong> · $${ARCADE_PLAY_COST} per play
+          <div class="mono-label">Runs ${arcadeStats.gamesPlayed} · Personal bests ${arcadeStats.personalBests} · Cabinet records ${arcadeStats.cabinetRecords} · Older score rows pruned ${sim.prunedArcadeRecords || 0}</div>
+          ${ARCADE_CABINETS.map(cabinet => {
+            const scores = (sim.arcadeRecords || []).filter(record => record.cabinetId === cabinet.id)
+              .slice().sort((a, b) => b.score - a.score || a.tick - b.tick).slice(0, 5);
+            const scoreRows = scores.map((record, index) =>
+              `<li class="detail-item">${index + 1}. ${escHtml(record.cryptidName)} — ${formatArcadeScore(record.score)} · T${record.tick}</li>`
+            ).join("") || `<li class="detail-item">No high scores recorded yet.</li>`;
+            return `<div style="margin-top:var(--space-sm);"><strong>${escHtml(cabinet.name)}</strong><ol class="detail-list">${scoreRows}</ol></div>`;
+          }).join("")}
+        </div>` : "";
+
       box.innerHTML = `
         <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">${roomBtns}</div>
         <div>
@@ -5013,6 +5192,7 @@
           <div class="mono-label" style="margin-top:var(--space-xs);">Light: ${escHtml(r.light)} · Amenities: ${escHtml(r.amenities.join(`, `))}</div>
         </div>
         ${shopHtml}
+        ${arcadeHtml}
       `;
     }
 
@@ -5039,6 +5219,8 @@
       const tasteShifts = tasteInfluenceEvents.filter(entry => Number(entry.change) !== 0).length;
       const tasteResistance = tasteInfluenceEvents.filter(entry => String(entry.outcome || "").startsWith("Resisted")).length;
       const courtshipCounts = countMutualCourtships(sim);
+      const arcadeStats = sim.metrics.arcade || { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0 };
+      const arcadeTopRecord = (sim.arcadeRecords || []).slice().sort((a, b) => b.score - a.score || a.tick - b.tick)[0] || null;
 
       if (kpis) {
         kpis.innerHTML = `
@@ -5071,6 +5253,11 @@
             <span class="mono-label">Voluntary Encounters</span>
             <div class="kpi-value">${sim.metrics.encountersAccepted} / ${sim.metrics.encountersAccepted + sim.metrics.encountersDeclined}</div>
             <span class="mono-label">Declined ${sim.metrics.encountersDeclined} · Pranks Resisted ${sim.metrics.pranksRejected}</span>
+          </div>
+          <div class="kpi-card is-cyan">
+            <span class="mono-label">Arcade Cabinets &amp; High Scores</span>
+            <div class="kpi-value">${arcadeStats.gamesPlayed} plays · ${arcadeStats.cabinetRecords} cabinet records</div>
+            <span class="mono-label">${arcadeTopRecord ? "Top: " + escHtml(arcadeTopRecord.cryptidName) + " · " + escHtml(arcadeTopRecord.cabinetName) + " · " + formatArcadeScore(arcadeTopRecord.score) : "Waiting for the first cabinet score"} · $2 per play</span>
           </div>
           <div class="kpi-card">
             <span class="mono-label">Shared Activity Invitations</span>
@@ -5232,7 +5419,7 @@
       const s = sim.metrics.sources;
       const k = sim.metrics.sinks;
       const totalSources = s.initialPool + s.arrivalCash + s.artMailOrder;
-      const totalSinks = k.shopUpkeep + k.photoMatic + k.departureCash;
+      const totalSinks = k.shopUpkeep + k.photoMatic + k.departureCash + (Number(k.arcade) || 0);
       const expectedTotal = totalSources - totalSinks;
       const deltaCheck = liq.total - expectedTotal;
       const cutoff = sim.tick - DAY_TICKS;
@@ -5262,7 +5449,7 @@
 
       box.innerHTML = `
         <div class="detail-item" style="margin-bottom:var(--space-md);">
-          <strong>Conservation Audit:</strong> Sources ($${totalSources} = Init $${s.initialPool} + Arrivals $${s.arrivalCash} + Zine Export $${s.artMailOrder}) − Sinks ($${totalSinks} = Upkeep $${k.shopUpkeep} + Photo-Matic $${k.photoMatic} + Departures $${k.departureCash}) = <strong>$${expectedTotal}</strong> · Actual Liquidity: <strong>$${liq.total}</strong> · Audit Discrepancy: <strong class="neon-cyan">$${deltaCheck}</strong>
+          <strong>Conservation Audit:</strong> Sources ($${totalSources} = Init $${s.initialPool} + Arrivals $${s.arrivalCash} + Zine Export $${s.artMailOrder}) − Sinks ($${totalSinks} = Upkeep $${k.shopUpkeep} + Photo-Matic $${k.photoMatic} + Arcade $${Number(k.arcade) || 0} + Departures $${k.departureCash}) = <strong>$${expectedTotal}</strong> · Actual Liquidity: <strong>$${liq.total}</strong> · Audit Discrepancy: <strong class="neon-cyan">$${deltaCheck}</strong>
         </div>
         <div class="detail-item" style="margin-bottom:var(--space-md);">
           <strong>Financial security:</strong> Average anxiety ${financialAudit.averageFinancialAnxiety.toFixed(1)} · ${financialAudit.elevatedFinancialAnxiety} residents elevated (≥60) · Average meal runway ${financialAudit.averageMealRunway.toFixed(1)} meals · Reliable income in at least 2 of the last 4 days: ${financialAudit.reliableIncomeResidents}/${financialAudit.activeResidents} · Trusted support: ${financialAudit.supportedResidents}.
@@ -5344,6 +5531,7 @@
         if (filter === `door`) return ev.type === `arrive` || ev.type === `depart` || ev.type === `door`;
         if (filter === `economy`) return ev.type === `trade` || ev.type === `wage` || ev.type === `economy`;
         if (filter === `social`) return ev.type === `social` || ev.type === `prank`;
+        if (filter === `game`) return ev.type === `game`;
         if (filter === `culture`) return ev.type === `culture`;
         if (filter === `project`) return ev.type === `project` || ev.type === `doqs`;
         return true;
@@ -5780,7 +5968,7 @@
         }
       }
 
-      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, `0.10.0`, SIM_VERSION ].includes(restored.sim.version)) {
+      if (restored && restored.sim && [ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, `0.10.0`, `0.11.0`, SIM_VERSION ].includes(restored.sim.version)) {
         sim = migrateWorldState(restored.sim);
         ui.favorites = restored.favorites || {};
         ui.selectedCryptidId = restored.selectedCryptidId || (sim.cryptids[0] ? sim.cryptids[0].id : null);
