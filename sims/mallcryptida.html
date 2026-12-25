@@ -4064,7 +4064,7 @@
               tasteBias(c, `recreation`, `arcade`) * 0.55 + bond * 0.0012 });
         }
         if (canAffordArcadePlay(state, c)) {
-          candidates.push({ id: `play_arcade`, label: `Play an arcade cabinet (${ARCADE_PLAY_COST})`,
+          candidates.push({ id: `play_arcade`, label: `Play an arcade cabinet ($${ARCADE_PLAY_COST})`,
             score: 0.36 + c.needs.boredom * 0.005 + tasteBias(c, `recreation`, `arcade`) });
         }
         if (c.cash >= 6 && c.needs.boredom > 30) {
