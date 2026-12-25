@@ -1057,6 +1057,7 @@
     const MIN_ARCADE_TOURNAMENT_ENTRANTS = 3;
     const MAX_ARCADE_TOURNAMENT_ENTRANTS = 6;
     const ARCADE_TOURNAMENT_SIGNUP_TICKS = 8;
+    const ARCADE_TOURNAMENT_COOLDOWN_TICKS = DAY_TICKS;
     const ARCADE_TRADITION_WINDOW_TICKS = DAY_TICKS * 30;
     const ARCADE_CABINETS = [
       { id: `frog_sprint`, name: `Frog Shrine Sprint`, aesthetic: `pastel`, creative: `sketching`, difficulty: 90 },
@@ -1757,6 +1758,7 @@
         arcadeTraditions: [],
         arcadeTournamentSignup: null,
         nextArcadeTournamentNum: 1,
+        lastArcadeTournamentTick: -DAY_TICKS,
         ledger: [],
         prunedEvents: 0,
         metrics: {
@@ -1878,6 +1880,7 @@
         }, 0);
         state.nextArcadeTournamentNum = highestTournamentNum + 1;
       }
+      if (!Number.isFinite(state.lastArcadeTournamentTick)) state.lastArcadeTournamentTick = state.tick - DAY_TICKS;
       if (!state.metrics.arcade) state.metrics.arcade = { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0, tournamentsRun: 0, tournamentEntrants: 0, traditionsFormed: 0, tournamentsCancelled: 0 };
       for (const key of ["gamesPlayed", "personalBests", "cabinetRecords", "matchesPlayed", "draws", "spectators", "tournamentsRun", "tournamentEntrants", "traditionsFormed", "tournamentsCancelled"]) {
         if (!Number.isFinite(state.metrics.arcade[key])) state.metrics.arcade[key] = 0;
@@ -2432,7 +2435,8 @@
     }
 
     function startArcadeTournament(state, cryptid) {
-      if (state.arcadeTournamentSignup || !isArcadeTournamentEligible(state, cryptid)) return false;
+      if (state.arcadeTournamentSignup || !isArcadeTournamentEligible(state, cryptid) ||
+          state.tick - state.lastArcadeTournamentTick < ARCADE_TOURNAMENT_COOLDOWN_TICKS) return false;
       const eligible = getRoomOccupants(state, "arcade").filter(candidate =>
         isArcadeTournamentEligible(state, candidate));
       if (eligible.length < MIN_ARCADE_TOURNAMENT_ENTRANTS || !eligible.some(candidate => candidate.id === cryptid.id)) return false;
@@ -2446,6 +2450,7 @@
         participantIds: [cryptid.id]
       };
       state.arcadeTournamentSignup = signup;
+      state.lastArcadeTournamentTick = state.tick;
       recordArcadeTournamentSignup(state, cryptid, signup, true);
       return true;
     }
@@ -4041,7 +4046,8 @@
           candidates.push({ id: "join_arcade_tournament", label: "Join arcade tournament sign-ups",
             score: 0.22 + c.dispositions.competitiveness * 0.0035 + c.needs.boredom * 0.0018 +
               arcadeTournamentTraditionBias(state, c) });
-        } else if (canJoin && !signup) {
+        } else if (canJoin && !signup &&
+            state.tick - state.lastArcadeTournamentTick >= ARCADE_TOURNAMENT_COOLDOWN_TICKS) {
           const eligible = getRoomOccupants(state, "arcade").filter(candidate =>
             isArcadeTournamentEligible(state, candidate));
           if (eligible.length >= MIN_ARCADE_TOURNAMENT_ENTRANTS) {
