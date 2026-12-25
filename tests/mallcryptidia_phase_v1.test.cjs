@@ -60,7 +60,7 @@ test("v0.4 relationship records migrate additively and preserve prior values", (
       memory: resident.memories[0]
     };
   })()`);
-  assert.equal(result.version, "0.13.0");
+  assert.equal(result.version, "0.14.0");
   assert.equal(result.trust, 82);
   assert.equal(result.affection, 71);
   assert.equal(result.familiarity, 39);
