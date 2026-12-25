@@ -142,7 +142,7 @@ test("v0.3 snapshots migrate with neutral financial caution", () => {
     migrateWorldState(world);
     return { version: world.version, caution: world.cryptids[0].dispositions.financialCaution };
   })()`);
-  assert.deepEqual(result, { version: "0.13.0", caution: 50 });
+  assert.deepEqual(result, { version: "0.14.0", caution: 50 });
 });
 
 test("3,000-tick seeded economy is deterministic and anxiety does not saturate", () => {
