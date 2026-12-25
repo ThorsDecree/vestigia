@@ -5710,8 +5710,6 @@
       const arcadeTopTournament = (sim.arcadeTournaments || [])[0] || null;
       const arcadeTopTradition = (sim.arcadeTraditions || []).slice().sort((a, b) => b.lastTick - a.lastTick)[0] || null;
 
-
-
       if (kpis) {
         kpis.innerHTML = `
           <div class="kpi-card">
