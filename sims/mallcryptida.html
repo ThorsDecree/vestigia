@@ -1023,7 +1023,7 @@
 
           <p><strong>4. Horizontal Cultural Transmission &amp; Refusal:</strong> Co-located cryptids propose encounters (shared coffee, ribbon gifting, zine swap, apprenticeship, or pranks). Targets evaluate <code>trust</code>, <code>socialAppetite</code>, <code>distrust</code>, and global <code>refusalBias</code> and may decline without penalty. Fashion objects (ribbons, boot charms, hats) require real inventory ownership. Repeated exposure triggers habituation so pranks and fads do not automatically saturate the entire mall.</p>
 
-          <p><strong>5. PRNG Isolation &amp; Explicit Scope Limits:</strong> All autonomous decisions use a seeded 32-bit <code>Mulberry32</code> generator stored inside <code>simState.rngState</code>. Switching tabs, hovering the canvas, favoriting cryptids, or inspecting rooms never touches <code>rngState</code>. History is bounded to the latest 250 ledger entries, 16 memories per cryptid, 8 decision logs per cryptid, and 120 retained personal-best cabinet scores; pruned counts are displayed explicitly. Browser persistence uses the Gemini Notebook <code>notebookAppApi</code> state store (max 256 KiB; no localStorage or raster data).</p>
+          <p><strong>5. PRNG Isolation &amp; Explicit Scope Limits:</strong> All autonomous decisions use a seeded 32-bit <code>Mulberry32</code> generator stored inside <code>simState.rngState</code>. Switching tabs, hovering the canvas, favoriting cryptids, or inspecting rooms never touches <code>rngState</code>. History is bounded to the latest 250 ledger entries, 16 memories per cryptid, 8 decision logs per cryptid, 120 retained personal-best cabinet scores, and 80 pair-rivalry records; pruned counts are displayed explicitly. Browser persistence uses the Gemini Notebook <code>notebookAppApi</code> state store (max 256 KiB; no localStorage or raster data).</p>
         </div>
       </div>
     </section>
@@ -1032,11 +1032,11 @@
   <api-shim></api-shim>
   <script>
     /* =========================================================================
-       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.12)
+       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.13)
        Deterministic Seeded Simulator — Zero external APIs or browser storage
        ========================================================================= */
 
-    const SIM_VERSION = `0.12.0`;
+    const SIM_VERSION = `0.13.0`;
     const MAX_RELATIONSHIP_MOMENTS = 8;
     const MAX_SHARED_INTENTIONS = 80;
     const MAX_COURTSHIP_PROPOSALS = 80;
@@ -1051,6 +1051,7 @@
     const COOP_STARTUP_COST = 45;
     const ARCADE_PLAY_COST = 2;
     const MAX_ARCADE_SCORE_RECORDS = 120;
+    const MAX_ARCADE_RIVALRIES = 80;
     const ARCADE_CABINETS = [
       { id: `frog_sprint`, name: `Frog Shrine Sprint`, aesthetic: `pastel`, creative: `sketching`, difficulty: 90 },
       { id: `neon_pinball`, name: `Neon Rain Pinball`, aesthetic: `retro`, creative: `fashion`, difficulty: 20 },
@@ -1089,6 +1090,10 @@
     function seededRomanticInterest(seed, id) {
       const roll = hashSeed(String(seed || `VESTIGIA-1994`) + `:` + String(id) + `:romantic-interest`) % 100;
       return roll < 25 ? 0 : 20 + Math.round(((roll - 25) / 74) * 80);
+    }
+
+    function seededCompetitiveness(seed, id) {
+      return 12 + (hashSeed(String(seed || `VESTIGIA-1994`) + `:` + String(id) + `:arcade-competitiveness`) % 77);
     }
 
     function nextSimRand(state) {
@@ -1739,6 +1744,8 @@
         prunedCulturalArtifacts: 0,
         arcadeRecords: [],
         prunedArcadeRecords: 0,
+        arcadeRivalries: [],
+        prunedArcadeRivalries: 0,
         ledger: [],
         prunedEvents: 0,
         metrics: {
@@ -1754,7 +1761,7 @@
           workDeclined: 0,
           sharedIntentions: { proposed: 0, accepted: 0, declined: 0, deferred: 0, completed: 0, interrupted: 0, expired: 0 },
           romance: { sparks: 0, proposals: 0, accepted: 0, declined: 0, deferred: 0, cooled: 0 },
-          arcade: { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0 },
+          arcade: { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0 },
           meals: createMealMetrics(0),
           sources: { arrivalCash: 0, artMailOrder: 0, initialPool: 0 },
           sinks: { shopUpkeep: 0, photoMatic: 0, departureCash: 0, arcade: 0 },
@@ -1825,8 +1832,12 @@
       if (!Array.isArray(state.arcadeRecords)) state.arcadeRecords = [];
       state.arcadeRecords = state.arcadeRecords.filter(record => record && typeof record === "object").slice(0, MAX_ARCADE_SCORE_RECORDS);
       if (!Number.isFinite(state.prunedArcadeRecords)) state.prunedArcadeRecords = 0;
-      if (!state.metrics.arcade) state.metrics.arcade = { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0 };
-      for (const key of ["gamesPlayed", "personalBests", "cabinetRecords"]) {
+      if (!Array.isArray(state.arcadeRivalries)) state.arcadeRivalries = [];
+      state.arcadeRivalries = state.arcadeRivalries.filter(record => record && typeof record === "object")
+        .sort((a, b) => (Number(b.lastTick) || 0) - (Number(a.lastTick) || 0)).slice(0, MAX_ARCADE_RIVALRIES);
+      if (!Number.isFinite(state.prunedArcadeRivalries)) state.prunedArcadeRivalries = 0;
+      if (!state.metrics.arcade) state.metrics.arcade = { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0 };
+      for (const key of ["gamesPlayed", "personalBests", "cabinetRecords", "matchesPlayed", "draws", "spectators"]) {
         if (!Number.isFinite(state.metrics.arcade[key])) state.metrics.arcade[key] = 0;
       }
       if (!state.metrics.sinks) state.metrics.sinks = { shopUpkeep: 0, photoMatic: 0, departureCash: 0, arcade: 0 };
@@ -1881,12 +1892,15 @@
         if (!Number.isFinite(c.dispositions.financialCaution)) c.dispositions.financialCaution = 50;
         if (!Number.isFinite(c.dispositions.companionshipPref)) c.dispositions.companionshipPref = seededCompanionshipPreference(state.seed, c.id);
         if (!Number.isFinite(c.dispositions.romanticInterest)) c.dispositions.romanticInterest = seededRomanticInterest(state.seed, c.id);
+        if (!Number.isFinite(c.dispositions.competitiveness)) c.dispositions.competitiveness = seededCompetitiveness(state.seed, c.id);
         if (!Array.isArray(c.recentActions)) c.recentActions = [];
         if (!Array.isArray(c.inventory.readArtifactIds)) c.inventory.readArtifactIds = [];
         if (!c.stats || typeof c.stats !== "object") c.stats = {};
         if (!c.skills || typeof c.skills !== "object") c.skills = {};
         if (!Number.isFinite(c.skills.arcade)) c.skills.arcade = 15 + (hashSeed(String(state.seed) + ":" + c.id + ":arcade-skill") % 51);
-        if (!Number.isFinite(c.stats.arcadePlays)) c.stats.arcadePlays = 0;
+        for (const key of ["arcadePlays", "arcadeMatches", "arcadeMatchWins", "arcadeSpectated"]) {
+          if (!Number.isFinite(c.stats[key])) c.stats[key] = 0;
+        }
         if (!c.placeAffinity) c.placeAffinity = { [c.location]: 25 };
         c.tasteProfile = normalizeTasteProfile(c.tasteProfile, state.seed, c.id);
         c.learnedTasteDeltas = normalizeLearnedTasteDeltas(c.learnedTasteDeltas);
@@ -1896,7 +1910,7 @@
           c.relationships[otherId] = normalizeRelationshipRecord(c, other, relationship, state.tick);
         }
       }
-      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, `0.10.0`, `0.11.0`, SIM_VERSION ].includes(state.version)) {
+      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, `0.10.0`, `0.11.0`, `0.12.0`, SIM_VERSION ].includes(state.version)) {
         throw new Error(`Unsupported snapshot version "${state.version}".`);
       }
       state.version = SIM_VERSION;
@@ -1987,6 +2001,7 @@
           financialCaution: simInt(state, 20, 80),
           companionshipPref: seededCompanionshipPreference(state.seed, id),
           romanticInterest: seededRomanticInterest(state.seed, id),
+          competitiveness: seededCompetitiveness(state.seed, id),
           mischief: simInt(state, 10, 85),
           aestheticPref: simInt(state, 25, 95)
         },
@@ -2006,6 +2021,9 @@
           ticksSocial: 0,
           ticksMovingOrNeeds: 0,
           arcadePlays: 0,
+          arcadeMatches: 0,
+          arcadeMatchWins: 0,
+          arcadeSpectated: 0,
           milestones: 0
         }
       };
@@ -2255,6 +2273,87 @@
       return { cabinet, score, personalBest: record.personalBest, cabinetRecord: record.cabinetRecord };
     }
 
+
+
+    function findArcadeRivalry(state, a, b) {
+      const [firstId, secondId] = [a.id, b.id].sort();
+      return (state.arcadeRivalries || []).find(record =>
+        record.cryptidAId === firstId && record.cryptidBId === secondId) || null;
+    }
+
+    function recordArcadeRivalry(state, a, b, scoreA, scoreB, cabinet) {
+      if (!Array.isArray(state.arcadeRivalries)) state.arcadeRivalries = [];
+      if (!state.metrics.arcade) state.metrics.arcade = { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0 };
+      const first = a.id < b.id ? a : b;
+      const second = first.id === a.id ? b : a;
+      let record = findArcadeRivalry(state, a, b);
+      if (!record) {
+        record = {
+          id: "AR-" + first.id + "-" + second.id,
+          cryptidAId: first.id, cryptidAName: first.name,
+          cryptidBId: second.id, cryptidBName: second.name,
+          matchesPlayed: 0, winsA: 0, winsB: 0, draws: 0,
+          lastTick: state.tick, lastCabinetId: cabinet.id, lastCabinetName: cabinet.name,
+          lastWinnerId: null, lastWinnerName: null, currentStreakId: null, currentStreak: 0,
+          lastScoreA: 0, lastScoreB: 0
+        };
+        state.arcadeRivalries.unshift(record);
+      }
+      record.cryptidAName = first.name;
+      record.cryptidBName = second.name;
+      const firstScore = first.id === a.id ? scoreA : scoreB;
+      const secondScore = first.id === a.id ? scoreB : scoreA;
+      const winner = firstScore === secondScore ? null : firstScore > secondScore ? first : second;
+      record.matchesPlayed = (Number(record.matchesPlayed) || 0) + 1;
+      record.lastTick = state.tick;
+      record.lastCabinetId = cabinet.id;
+      record.lastCabinetName = cabinet.name;
+      record.lastScoreA = firstScore;
+      record.lastScoreB = secondScore;
+      state.metrics.arcade.matchesPlayed += 1;
+      a.stats.arcadeMatches = (Number(a.stats.arcadeMatches) || 0) + 1;
+      b.stats.arcadeMatches = (Number(b.stats.arcadeMatches) || 0) + 1;
+      if (!winner) {
+        record.draws = (Number(record.draws) || 0) + 1;
+        state.metrics.arcade.draws += 1;
+        record.lastWinnerId = null;
+        record.lastWinnerName = null;
+        record.currentStreakId = null;
+        record.currentStreak = 0;
+      } else {
+        if (winner.id === record.cryptidAId) record.winsA = (Number(record.winsA) || 0) + 1;
+        else record.winsB = (Number(record.winsB) || 0) + 1;
+        record.lastWinnerId = winner.id;
+        record.lastWinnerName = winner.name;
+        if (record.currentStreakId === winner.id) record.currentStreak = (Number(record.currentStreak) || 0) + 1;
+        else {
+          record.currentStreakId = winner.id;
+          record.currentStreak = 1;
+        }
+      }
+      if (state.arcadeRivalries.length > MAX_ARCADE_RIVALRIES) {
+        state.arcadeRivalries.sort((left, right) => (Number(right.lastTick) || 0) - (Number(left.lastTick) || 0));
+        while (state.arcadeRivalries.length > MAX_ARCADE_RIVALRIES) {
+          state.arcadeRivalries.pop();
+          state.prunedArcadeRivalries = (Number(state.prunedArcadeRivalries) || 0) + 1;
+        }
+      }
+      return record;
+    }
+
+    function activeArcadeMatchForSpectator(state, cryptid) {
+      if (!cryptid || cryptid.location !== "arcade" || sharedIntentionFor(state, cryptid.id)) return null;
+      const room = ROOM_DEFS.find(item => item.id === "arcade");
+      if (!room) return null;
+      return state.sharedIntentions.find(plan => {
+        if (plan.activity !== "arcade_match" || plan.status !== "active" || plan.destinationId !== "arcade") return false;
+        if (plan.initiatorId === cryptid.id || plan.inviteeId === cryptid.id) return false;
+        if (!Array.isArray(plan.spectatorIds)) plan.spectatorIds = [];
+        return !plan.spectatorIds.includes(cryptid.id) &&
+          plan.spectatorIds.length < Math.max(0, room.capacity - 2);
+      }) || null;
+    }
+
     function creditCryptidCash(cryptid, amount) {
       if (!Number.isFinite(amount) || amount <= 0) return;
       cryptid.cash += amount;
@@ -2419,7 +2518,7 @@
       if (c.memories.length > 16) c.memories.pop();
     }
 
-    const RELATIONSHIP_DISPOSITION_KEYS = [`curiosity`, `movementPref`, `fairness`, `generosity`, `craftsmanship`, `financialCaution`, `companionshipPref`, `mischief`, `aestheticPref`];
+    const RELATIONSHIP_DISPOSITION_KEYS = [`curiosity`, `movementPref`, `fairness`, `generosity`, `craftsmanship`, `financialCaution`, `companionshipPref`, `mischief`, `aestheticPref`, `competitiveness`];
 
     function clampRelationship(value, fallback = 0) {
       const score = Number.isFinite(value) ? value : fallback;
@@ -2611,7 +2710,7 @@
     function maybeDevelopDirectionalAttraction(state, admirer, other) {
       if (admirer.dispositions.romanticInterest < 20 || isMutualCourtship(admirer, other)) return;
       const relationship = ensureRelationship(admirer, other, state.tick);
-      const sharedActivities = new Set(["shared_meal", "garden_tea", "arcade_game", "zine_session", "quiet_company"]);
+      const sharedActivities = new Set(["shared_meal", "garden_tea", "arcade_game", "arcade_match", "zine_session", "quiet_company"]);
       const meaningfulMoments = relationship.moments.filter(moment => sharedActivities.has(moment.type)).length;
       if (meaningfulMoments < 3 || relationship.familiarity < 12 || relationship.trust < 40) return;
       if (effectiveRelationshipAttraction(relationship, state.tick) >= 78) return;
@@ -2826,6 +2925,17 @@
         add("arcade_game", "Share an arcade cabinet ($2 each)", "arcade",
           0.35 + averageBoredom * 0.0035 + (a.dispositions.mischief + b.dispositions.mischief) * 0.0008 + sharedTasteBias(a, b, "recreation", "arcade"));
       }
+      const matchInterest = Math.min(a.dispositions.competitiveness, b.dispositions.competitiveness);
+      const pastRivalry = findArcadeRivalry(state, a, b);
+      const isRematch = !!pastRivalry && state.tick - pastRivalry.lastTick <= DAY_TICKS * 14;
+      if ((matchInterest >= 50 || (isRematch && matchInterest >= 35)) &&
+          canAffordArcadePlay(state, a) && canAffordArcadePlay(state, b)) {
+        add("arcade_match",
+          isRematch ? "Play an arcade rematch ($2 each)" : "Challenge each other at the arcade ($2 each)",
+          "arcade",
+          0.28 + matchInterest * 0.004 + averageBoredom * 0.002 +
+            sharedTasteBias(a, b, "recreation", "arcade") + (isRematch ? 0.15 : 0));
+      }
       const creativeInterest = Math.max(a.needs.creativeUrge, b.needs.creativeUrge);
       if (creativeInterest >= 28 || Math.max(a.dispositions.curiosity, b.dispositions.curiosity) >= 72) {
         add("zine_session", "Trade zine ideas in STATIC//CHOIR", "staticchoir",
@@ -2877,7 +2987,7 @@
         return { dimensionId: "food", tasteId: shop?.type === "diner" ? "diner" : "foodcourt" };
       }
       if (plan.activity === "garden_tea") return { dimensionId: "food", tasteId: "tea" };
-      if (plan.activity === "arcade_game") return { dimensionId: "recreation", tasteId: "arcade" };
+      if (plan.activity === "arcade_game" || plan.activity === "arcade_match") return { dimensionId: "recreation", tasteId: "arcade" };
       if (plan.activity === "zine_session") return { dimensionId: "creative", tasteId: "zines" };
       if (plan.activity === "quiet_company") return { dimensionId: "recreation", tasteId: "loafing" };
       return null;
@@ -2933,6 +3043,36 @@
         const resultA = playArcadeCabinet(state, a, cabinet);
         const resultB = playArcadeCabinet(state, b, cabinet);
         if (!resultA || !resultB) return false;
+      } else if (plan.activity === "arcade_match") {
+        if (!canAffordArcadePlay(state, a) || !canAffordArcadePlay(state, b)) return false;
+        const cabinet = chooseArcadeCabinet(state, [a, b]);
+        const resultA = playArcadeCabinet(state, a, cabinet);
+        const resultB = playArcadeCabinet(state, b, cabinet);
+        if (!resultA || !resultB) return false;
+        plan.cabinetId = cabinet.id;
+        plan.matchScoreA = resultA.score;
+        plan.matchScoreB = resultB.score;
+        plan.spectatorIds = [];
+        const winnerId = resultA.score === resultB.score ? null : resultA.score > resultB.score ? a.id : b.id;
+        plan.winnerId = winnerId;
+        const priorRivalry = findArcadeRivalry(state, a, b);
+        const isRematch = !!priorRivalry && state.tick - priorRivalry.lastTick <= DAY_TICKS * 14;
+        const rivalry = recordArcadeRivalry(state, a, b, resultA.score, resultB.score, cabinet);
+        plan.rivalryId = rivalry.id;
+        const matchOutcome = winnerId === null ? "tied" : winnerId === a.id ? a.name + " won" : b.name + " won";
+        logEvent(state, "game", "arcade",
+          a.name + " and " + b.name + " " + matchOutcome + " a friendly match on " + cabinet.name + ".",
+          formatArcadeScore(resultA.score) + "–" + formatArcadeScore(resultB.score) +
+            " · Rivalry " + rivalry.winsA + "–" + rivalry.winsB + "–" + rivalry.draws +
+            (isRematch ? " · rematch" : " · first recorded match"),
+          [a.id, b.id]);
+        if (winnerId) {
+          const winner = winnerId === a.id ? a : b;
+          const other = winnerId === a.id ? b : a;
+          winner.stats.arcadeMatchWins += 1;
+          addMemory(winner, state.tick, "arcade", "arcade_match_win",
+            "Won a friendly arcade match against " + other.name + " on " + cabinet.name, other.id);
+        }
       } else if (plan.activity === "zine_session") {
         for (const c of [a, b]) {
           c.needs.creativeUrge = Math.max(0, c.needs.creativeUrge - 26);
@@ -2976,9 +3116,10 @@
             continue;
           }
           const rel = b.relationships[a.id] || { trust: 45 };
+          const competitionAppeal = plan.activity === "arcade_match" ? b.dispositions.competitiveness * 0.12 : 0;
           const score = Math.max(3, Math.min(97,
             18 + b.dispositions.companionshipPref * 0.31 + b.needs.socialAppetite * 0.22 +
-            relationshipPull(b, a, state.tick) * 0.27 + rel.trust * 0.08 -
+            relationshipPull(b, a, state.tick) * 0.27 + rel.trust * 0.08 + competitionAppeal -
             b.needs.stress * 0.18 - b.needs.fatigue * 0.13 - b.dispositions.distrust * 0.12 -
             state.params.refusalBias * 0.12));
           if (nextSimRand(state) * 100 > score) {
@@ -3022,9 +3163,14 @@
               tryShareTaste(state, a, b, plan.destinationId, "shared:" + plan.activity, activityCue);
               tryShareTaste(state, b, a, plan.destinationId, "shared:" + plan.activity, activityCue);
             }
+            const outcomeA = plan.activity === "arcade_match"
+              ? (plan.winnerId === a.id ? "Won a friendly arcade match against " : plan.winnerId === b.id ? "Lost a friendly arcade match to " : "Tied a friendly arcade match with ") + b.name
+              : "Spent time with " + b.name + ": " + plan.label;
+            const outcomeB = plan.activity === "arcade_match"
+              ? (plan.winnerId === b.id ? "Won a friendly arcade match against " : plan.winnerId === a.id ? "Lost a friendly arcade match to " : "Tied a friendly arcade match with ") + a.name
+              : "Spent time with " + a.name + ": " + plan.label;
             recordRelationshipMoment(a, b, state.tick, plan.destinationId, plan.activity,
-              "Spent time with " + b.name + ": " + plan.label, "Spent time with " + a.name + ": " + plan.label,
-              { affinity: 1.2, attachment: 0.35 });
+              outcomeA, outcomeB, { affinity: 1.2, attachment: 0.35 });
             if (plan.activity === "zine_session") {
               const artifact = createCulturalArtifact(state, [a, b], "collaborative_zine");
               for (const creator of [a, b]) {
@@ -3095,6 +3241,7 @@
         destinationId: option.destinationId,
         shopId: option.shopId || null,
         priceEach: option.priceEach || 0,
+        spectatorIds: [],
         createdTick: state.tick,
         respondAt: state.tick + 1,
         deferrals: 0
@@ -3643,6 +3790,19 @@
 
       // 7. Arcade & $3 Photo-Matic
       if (c.location === `arcade`) {
+        const matchToWatch = activeArcadeMatchForSpectator(state, c);
+        if (matchToWatch) {
+          const playerA = sharedIntentionParticipant(state, matchToWatch.initiatorId);
+          const playerB = sharedIntentionParticipant(state, matchToWatch.inviteeId);
+          const bond = Math.max(
+            relationshipPull(c, playerA, state.tick),
+            relationshipPull(c, playerB, state.tick)
+          );
+          candidates.push({ id: `watch_arcade_match`, label: `Watch a friendly arcade match`,
+            score: 0.27 + c.dispositions.curiosity * 0.0035 +
+              c.dispositions.competitiveness * 0.0018 +
+              tasteBias(c, `recreation`, `arcade`) * 0.55 + bond * 0.0012 });
+        }
         if (canAffordArcadePlay(state, c)) {
           candidates.push({ id: `play_arcade`, label: `Play an arcade cabinet ($${ARCADE_PLAY_COST})`,
             score: 0.36 + c.needs.boredom * 0.005 + tasteBias(c, `recreation`, `arcade`) });
@@ -4212,6 +4372,30 @@
           c.actionTimer = 2;
           break;
         }
+        case `watch_arcade_match`: {
+          const match = activeArcadeMatchForSpectator(state, c);
+          if (match && !match.spectatorIds.includes(c.id)) {
+            match.spectatorIds.push(c.id);
+            c.stats.arcadeSpectated += 1;
+            state.metrics.arcade.spectators += 1;
+            c.needs.boredom = Math.max(0, c.needs.boredom - 15);
+            c.needs.socialAppetite = Math.max(0, c.needs.socialAppetite - 5);
+            const a = sharedIntentionParticipant(state, match.initiatorId);
+            const b = sharedIntentionParticipant(state, match.inviteeId);
+            if (!Array.isArray(c.recentActions)) c.recentActions = [];
+            c.recentActions.unshift({ tick: state.tick, action: `watch_arcade`, roomId: `arcade`, matchId: match.id });
+            if (c.recentActions.length > MAX_RECENT_ACTIONS) c.recentActions.pop();
+            logEvent(state, `game`, `arcade`,
+              c.name + ` watched ` + a.name + ` and ` + b.name + ` play a friendly match.`,
+              `Spectator · ` + match.label + ` · Match ` + match.id,
+              [a.id, b.id, c.id]);
+            addMemory(c, state.tick, `arcade`, `arcade_spectator`,
+              `Watched ` + a.name + ` and ` + b.name + ` play a friendly arcade match.`);
+          }
+          c.status = `loafing`;
+          c.actionTimer = 2;
+          break;
+        }
         case `use_photomatic`:
           if (c.cash >= 3) {
             const bc = c.cash;
@@ -4711,7 +4895,7 @@
       drink: [`drink_own`, `drink_fountain`, `garden_tea`, `buy_coffee`, `buy_foodcourt_drink`],
       zine: [`make_art`, `sell_art_mailorder`, `buy_zine`, `zine_session`],
       shop: [`buy_fashion`, `support_reopen`],
-      game: [`play_arcade`, `arcade_game`],
+      game: [`play_arcade`, `arcade_game`, `arcade_match`, `watch_arcade`],
       work: [`work_shift`],
       rest: [`sleep`, `loaf_fountain`, `loaf_tapes`, `loaf_couch`, `use_photomatic`, `quiet_company`]
     };
@@ -5094,7 +5278,7 @@
 
         <div>
           <div class="mono-label" style="margin-bottom:var(--space-xs);">Dispositions (Initialized)</div>
-          <div class="detail-item">Curiosity ${c.dispositions.curiosity} · Generosity ${c.dispositions.generosity} · Craft ${c.dispositions.craftsmanship} · Mischief ${c.dispositions.mischief} · Distrust ${c.dispositions.distrust}<br>Romantic interest ${c.dispositions.romanticInterest === 0 ? `none` : c.dispositions.romanticInterest}</div>
+          <div class="detail-item">Curiosity ${c.dispositions.curiosity} · Generosity ${c.dispositions.generosity} · Craft ${c.dispositions.craftsmanship} · Mischief ${c.dispositions.mischief} · Distrust ${c.dispositions.distrust}<br>Competitiveness ${c.dispositions.competitiveness} · Romantic interest ${c.dispositions.romanticInterest === 0 ? `none` : c.dispositions.romanticInterest}</div>
         </div>
 
         <div>
@@ -5111,7 +5295,7 @@
         <div>
           <div class="mono-label" style="margin-bottom:var(--space-xs);">Possessions &amp; Skills</div>
           <div class="detail-item">
-            <div>Skills: Cook ${c.skills.cooking} · Craft ${c.skills.crafting} · Archive ${c.skills.archiving}</div>
+            <div>Skills: Cook ${c.skills.cooking} · Craft ${c.skills.crafting} · Archive ${c.skills.archiving} · Arcade ${c.skills.arcade}</div>
             <div class="mono-label" style="margin-top:var(--space-xs);">Items: ${escHtml(itemsHtml)}</div>
           </div>
         </div>
@@ -5166,10 +5350,14 @@
         }).join(``);
       }
 
-      const arcadeStats = sim.metrics.arcade || { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0 };
+      const arcadeStats = sim.metrics.arcade || { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0 };
+      const rivalryRows = (sim.arcadeRivalries || []).slice()
+        .sort((a, b) => b.matchesPlayed - a.matchesPlayed || b.lastTick - a.lastTick).slice(0, 3)
+        .map(record => `<li class="detail-item">${escHtml(record.cryptidAName)} vs ${escHtml(record.cryptidBName)} — ${record.winsA}–${record.winsB}–${record.draws} · T${record.lastTick}</li>`)
+        .join("") || `<li class="detail-item">No friendly rivalries recorded yet.</li>`;
       const arcadeHtml = r.id === "arcade" ? `
         <div class="detail-item">
-          <strong>Cabinet High Scores</strong> · $${ARCADE_PLAY_COST} per play
+          <strong>Cabinet High Scores</strong> · ${ARCADE_PLAY_COST} per play
           <div class="mono-label">Runs ${arcadeStats.gamesPlayed} · Personal bests ${arcadeStats.personalBests} · Cabinet records ${arcadeStats.cabinetRecords} · Older score rows pruned ${sim.prunedArcadeRecords || 0}</div>
           ${ARCADE_CABINETS.map(cabinet => {
             const scores = (sim.arcadeRecords || []).filter(record => record.cabinetId === cabinet.id)
@@ -5179,6 +5367,9 @@
             ).join("") || `<li class="detail-item">No high scores recorded yet.</li>`;
             return `<div style="margin-top:var(--space-sm);"><strong>${escHtml(cabinet.name)}</strong><ol class="detail-list">${scoreRows}</ol></div>`;
           }).join("")}
+          <div style="margin-top:var(--space-sm);"><strong>Friendly rivalries</strong> · Matches ${arcadeStats.matchesPlayed} · Spectators ${arcadeStats.spectators} · Rivalry records pruned ${sim.prunedArcadeRivalries || 0}
+            <ol class="detail-list">${rivalryRows}</ol>
+          </div>
         </div>` : "";
 
       box.innerHTML = `
@@ -5219,8 +5410,10 @@
       const tasteShifts = tasteInfluenceEvents.filter(entry => Number(entry.change) !== 0).length;
       const tasteResistance = tasteInfluenceEvents.filter(entry => String(entry.outcome || "").startsWith("Resisted")).length;
       const courtshipCounts = countMutualCourtships(sim);
-      const arcadeStats = sim.metrics.arcade || { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0 };
+      const arcadeStats = sim.metrics.arcade || { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0 };
       const arcadeTopRecord = (sim.arcadeRecords || []).slice().sort((a, b) => b.score - a.score || a.tick - b.tick)[0] || null;
+      const arcadeTopRivalry = (sim.arcadeRivalries || []).slice()
+        .sort((a, b) => b.matchesPlayed - a.matchesPlayed || b.lastTick - a.lastTick)[0] || null;
 
       if (kpis) {
         kpis.innerHTML = `
@@ -5255,9 +5448,10 @@
             <span class="mono-label">Declined ${sim.metrics.encountersDeclined} · Pranks Resisted ${sim.metrics.pranksRejected}</span>
           </div>
           <div class="kpi-card is-cyan">
-            <span class="mono-label">Arcade Cabinets &amp; High Scores</span>
-            <div class="kpi-value">${arcadeStats.gamesPlayed} plays · ${arcadeStats.cabinetRecords} cabinet records</div>
+            <span class="mono-label">Arcade Play &amp; Rivalry</span>
+            <div class="kpi-value">${arcadeStats.gamesPlayed} runs · ${arcadeStats.matchesPlayed} matches · ${arcadeStats.spectators} spectators</div>
             <span class="mono-label">${arcadeTopRecord ? "Top: " + escHtml(arcadeTopRecord.cryptidName) + " · " + escHtml(arcadeTopRecord.cabinetName) + " · " + formatArcadeScore(arcadeTopRecord.score) : "Waiting for the first cabinet score"} · $2 per play</span>
+            ${arcadeTopRivalry ? `<span class="mono-label">Rivalry: ${escHtml(arcadeTopRivalry.cryptidAName)} vs ${escHtml(arcadeTopRivalry.cryptidBName)} · ${arcadeTopRivalry.winsA}–${arcadeTopRivalry.winsB}–${arcadeTopRivalry.draws}</span>` : ""}
           </div>
           <div class="kpi-card">
             <span class="mono-label">Shared Activity Invitations</span>
@@ -5301,7 +5495,7 @@
         if (!Array.isArray(ev.participants) || ev.participants.length < 2) return false;
         if (ev.type === "trade" && /bought their part of a shared meal/i.test(ev.text || "")) return false;
         if (ev.type === "social" && /finished a shared activity/i.test(ev.text || "") && /meal/i.test(ev.delta || "")) return false;
-        return ev.type === "social" || ev.type === "culture" ||
+        return ev.type === "social" || ev.type === "culture" || ev.type === "game" ||
           (ev.type === "trade" && /treated .* to lunch/i.test(ev.text || ""));
       }).slice(0, 8);
       if (meta) meta.textContent = `Recent events from the stored ledger · ${stories.length} displayed · entries are bounded by the ${MAX_LEDGER}-event history cap`;
