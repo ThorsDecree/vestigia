@@ -1032,11 +1032,11 @@
   <api-shim></api-shim>
   <script>
     /* =========================================================================
-       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.13)
+       MALLCRYPTIDA — The Ecology of Loafing (VESTIGIA DOQS v0.14)
        Deterministic Seeded Simulator — Zero external APIs or browser storage
        ========================================================================= */
 
-    const SIM_VERSION = `0.13.0`;
+    const SIM_VERSION = `0.14.0`;
     const MAX_RELATIONSHIP_MOMENTS = 8;
     const MAX_SHARED_INTENTIONS = 80;
     const MAX_COURTSHIP_PROPOSALS = 80;
@@ -1052,6 +1052,13 @@
     const ARCADE_PLAY_COST = 2;
     const MAX_ARCADE_SCORE_RECORDS = 120;
     const MAX_ARCADE_RIVALRIES = 80;
+    const MAX_ARCADE_TOURNAMENTS = 80;
+    const MAX_ARCADE_TRADITIONS = 6;
+    const MIN_ARCADE_TOURNAMENT_ENTRANTS = 3;
+    const MAX_ARCADE_TOURNAMENT_ENTRANTS = 6;
+    const ARCADE_TOURNAMENT_SIGNUP_TICKS = 8;
+    const ARCADE_TOURNAMENT_COOLDOWN_TICKS = DAY_TICKS;
+    const ARCADE_TRADITION_WINDOW_TICKS = DAY_TICKS * 30;
     const ARCADE_CABINETS = [
       { id: `frog_sprint`, name: `Frog Shrine Sprint`, aesthetic: `pastel`, creative: `sketching`, difficulty: 90 },
       { id: `neon_pinball`, name: `Neon Rain Pinball`, aesthetic: `retro`, creative: `fashion`, difficulty: 20 },
@@ -1746,6 +1753,12 @@
         prunedArcadeRecords: 0,
         arcadeRivalries: [],
         prunedArcadeRivalries: 0,
+        arcadeTournaments: [],
+        prunedArcadeTournaments: 0,
+        arcadeTraditions: [],
+        arcadeTournamentSignup: null,
+        nextArcadeTournamentNum: 1,
+        lastArcadeTournamentTick: -DAY_TICKS,
         ledger: [],
         prunedEvents: 0,
         metrics: {
@@ -1761,7 +1774,7 @@
           workDeclined: 0,
           sharedIntentions: { proposed: 0, accepted: 0, declined: 0, deferred: 0, completed: 0, interrupted: 0, expired: 0 },
           romance: { sparks: 0, proposals: 0, accepted: 0, declined: 0, deferred: 0, cooled: 0 },
-          arcade: { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0 },
+          arcade: { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0, tournamentsRun: 0, tournamentEntrants: 0, traditionsFormed: 0, tournamentsCancelled: 0 },
           meals: createMealMetrics(0),
           sources: { arrivalCash: 0, artMailOrder: 0, initialPool: 0 },
           sinks: { shopUpkeep: 0, photoMatic: 0, departureCash: 0, arcade: 0 },
@@ -1836,8 +1849,40 @@
       state.arcadeRivalries = state.arcadeRivalries.filter(record => record && typeof record === "object")
         .sort((a, b) => (Number(b.lastTick) || 0) - (Number(a.lastTick) || 0)).slice(0, MAX_ARCADE_RIVALRIES);
       if (!Number.isFinite(state.prunedArcadeRivalries)) state.prunedArcadeRivalries = 0;
-      if (!state.metrics.arcade) state.metrics.arcade = { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0 };
-      for (const key of ["gamesPlayed", "personalBests", "cabinetRecords", "matchesPlayed", "draws", "spectators"]) {
+      if (!Array.isArray(state.arcadeTournaments)) state.arcadeTournaments = [];
+      state.arcadeTournaments = state.arcadeTournaments.filter(record => record && typeof record === "object")
+        .sort((a, b) => (Number(b.tick) || 0) - (Number(a.tick) || 0)).slice(0, MAX_ARCADE_TOURNAMENTS);
+      if (!Number.isFinite(state.prunedArcadeTournaments)) state.prunedArcadeTournaments = 0;
+      for (const record of state.arcadeTournaments) {
+        if (!Array.isArray(record.participants)) record.participants = [];
+        record.participants = record.participants.filter(item => item && typeof item.id === "string").slice(0, MAX_ARCADE_TOURNAMENT_ENTRANTS);
+      }
+      if (!Array.isArray(state.arcadeTraditions)) state.arcadeTraditions = [];
+      state.arcadeTraditions = state.arcadeTraditions.filter(record => record && typeof record === "object")
+        .slice(0, MAX_ARCADE_TRADITIONS);
+      for (const tradition of state.arcadeTraditions) {
+        if (!Array.isArray(tradition.participantIds)) tradition.participantIds = [];
+        if (!Array.isArray(tradition.participantNames)) tradition.participantNames = [];
+        if (!Number.isFinite(tradition.occasions)) tradition.occasions = 0;
+      }
+      if (!state.arcadeTournamentSignup || typeof state.arcadeTournamentSignup !== "object" ||
+          state.arcadeTournamentSignup.status !== "recruiting" || !Array.isArray(state.arcadeTournamentSignup.participantIds)) {
+        state.arcadeTournamentSignup = null;
+      } else {
+        state.arcadeTournamentSignup.participantIds = [...new Set(state.arcadeTournamentSignup.participantIds
+          .filter(id => typeof id === "string"))].slice(0, MAX_ARCADE_TOURNAMENT_ENTRANTS);
+        if (!state.arcadeTournamentSignup.participantIds.length) state.arcadeTournamentSignup = null;
+      }
+      if (!Number.isFinite(state.nextArcadeTournamentNum)) {
+        const highestTournamentNum = state.arcadeTournaments.reduce((highest, record) => {
+          const match = String(record.id || "").match(/(\d+)$/);
+          return Math.max(highest, match ? Number(match[1]) : 0);
+        }, 0);
+        state.nextArcadeTournamentNum = highestTournamentNum + 1;
+      }
+      if (!Number.isFinite(state.lastArcadeTournamentTick)) state.lastArcadeTournamentTick = state.tick - DAY_TICKS;
+      if (!state.metrics.arcade) state.metrics.arcade = { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0, tournamentsRun: 0, tournamentEntrants: 0, traditionsFormed: 0, tournamentsCancelled: 0 };
+      for (const key of ["gamesPlayed", "personalBests", "cabinetRecords", "matchesPlayed", "draws", "spectators", "tournamentsRun", "tournamentEntrants", "traditionsFormed", "tournamentsCancelled"]) {
         if (!Number.isFinite(state.metrics.arcade[key])) state.metrics.arcade[key] = 0;
       }
       if (!state.metrics.sinks) state.metrics.sinks = { shopUpkeep: 0, photoMatic: 0, departureCash: 0, arcade: 0 };
@@ -1898,7 +1943,7 @@
         if (!c.stats || typeof c.stats !== "object") c.stats = {};
         if (!c.skills || typeof c.skills !== "object") c.skills = {};
         if (!Number.isFinite(c.skills.arcade)) c.skills.arcade = 15 + (hashSeed(String(state.seed) + ":" + c.id + ":arcade-skill") % 51);
-        for (const key of ["arcadePlays", "arcadeMatches", "arcadeMatchWins", "arcadeSpectated"]) {
+        for (const key of ["arcadePlays", "arcadeMatches", "arcadeMatchWins", "arcadeSpectated", "arcadeTournamentsEntered", "arcadeTournamentsWon"]) {
           if (!Number.isFinite(c.stats[key])) c.stats[key] = 0;
         }
         if (!c.placeAffinity) c.placeAffinity = { [c.location]: 25 };
@@ -1910,7 +1955,7 @@
           c.relationships[otherId] = normalizeRelationshipRecord(c, other, relationship, state.tick);
         }
       }
-      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, `0.10.0`, `0.11.0`, `0.12.0`, SIM_VERSION ].includes(state.version)) {
+      if (![ `0.1.0`, `0.2.0`, `0.3.0`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0`, `0.9.0`, `0.10.0`, `0.11.0`, `0.12.0`, `0.13.0`, SIM_VERSION ].includes(state.version)) {
         throw new Error(`Unsupported snapshot version "${state.version}".`);
       }
       state.version = SIM_VERSION;
@@ -2024,6 +2069,8 @@
           arcadeMatches: 0,
           arcadeMatchWins: 0,
           arcadeSpectated: 0,
+          arcadeTournamentsEntered: 0,
+          arcadeTournamentsWon: 0,
           milestones: 0
         }
       };
@@ -2352,6 +2399,205 @@
         return !plan.spectatorIds.includes(cryptid.id) &&
           plan.spectatorIds.length < Math.max(0, room.capacity - 2);
       }) || null;
+    }
+
+    function arcadeTournamentCapacity() {
+      const room = ROOM_DEFS.find(item => item.id === "arcade");
+      return Math.max(MIN_ARCADE_TOURNAMENT_ENTRANTS,
+        Math.min(MAX_ARCADE_TOURNAMENT_ENTRANTS, Number(room?.capacity) || MAX_ARCADE_TOURNAMENT_ENTRANTS));
+    }
+
+    function isArcadeTournamentEligible(state, cryptid) {
+      return !!cryptid && cryptid.location === "arcade" && cryptid.status !== "departed" &&
+        canAffordArcadePlay(state, cryptid) && !sharedIntentionFor(state, cryptid.id) &&
+        !pendingCourtshipFor(state, cryptid.id) && !sharedNeedIsUrgent(cryptid);
+    }
+
+    function arcadeTournamentTraditionBias(state, cryptid) {
+      const isRegular = (state.arcadeTraditions || []).some(tradition =>
+        Array.isArray(tradition.participantIds) && tradition.participantIds.includes(cryptid.id));
+      return isRegular ? 0.12 : Math.min(0.05, (Number(cryptid.stats?.arcadeTournamentsEntered) || 0) * 0.01);
+    }
+
+    function recordArcadeTournamentSignup(state, cryptid, signup, opened) {
+      if (!state.metrics.arcade) state.metrics.arcade = {};
+      state.metrics.arcade.tournamentEntrants = (Number(state.metrics.arcade.tournamentEntrants) || 0) + 1;
+      cryptid.stats.arcadeTournamentsEntered = (Number(cryptid.stats.arcadeTournamentsEntered) || 0) + 1;
+      cryptid.status = "socializing";
+      cryptid.actionTimer = 2;
+      cryptid.actionLabel = opened ? "Opening arcade tournament sign-ups" : "Joining an arcade tournament";
+      addMemory(cryptid, state.tick, "arcade", "arcade_tournament_signup",
+        opened ? "Opened sign-ups for a voluntary arcade tournament." : "Joined a voluntary arcade tournament.");
+      logEvent(state, "game", "arcade",
+        opened ? cryptid.name + " opened sign-ups for an arcade tournament." : cryptid.name + " joined an arcade tournament.",
+        "No entry fee; a completed round costs $" + ARCADE_PLAY_COST + " per player · " +
+          signup.participantIds.length + " signed up", [cryptid.id]);
+    }
+
+    function startArcadeTournament(state, cryptid) {
+      if (state.arcadeTournamentSignup || !isArcadeTournamentEligible(state, cryptid) ||
+          state.tick - state.lastArcadeTournamentTick < ARCADE_TOURNAMENT_COOLDOWN_TICKS) return false;
+      const eligible = getRoomOccupants(state, "arcade").filter(candidate =>
+        isArcadeTournamentEligible(state, candidate));
+      if (eligible.length < MIN_ARCADE_TOURNAMENT_ENTRANTS || !eligible.some(candidate => candidate.id === cryptid.id)) return false;
+      const id = "AT-" + String(state.nextArcadeTournamentNum || 1);
+      state.nextArcadeTournamentNum = (Number(state.nextArcadeTournamentNum) || 1) + 1;
+      const signup = {
+        id,
+        status: "recruiting",
+        openedTick: state.tick,
+        initiatorId: cryptid.id,
+        participantIds: [cryptid.id]
+      };
+      state.arcadeTournamentSignup = signup;
+      state.lastArcadeTournamentTick = state.tick;
+      recordArcadeTournamentSignup(state, cryptid, signup, true);
+      return true;
+    }
+
+    function joinArcadeTournament(state, cryptid) {
+      const signup = state.arcadeTournamentSignup;
+      if (!signup || signup.status !== "recruiting" || !isArcadeTournamentEligible(state, cryptid) ||
+          signup.participantIds.includes(cryptid.id) || signup.participantIds.length >= arcadeTournamentCapacity()) return false;
+      signup.participantIds.push(cryptid.id);
+      recordArcadeTournamentSignup(state, cryptid, signup, false);
+      return true;
+    }
+
+    function updateArcadeTradition(state, tournament) {
+      const recent = (state.arcadeTournaments || []).filter(record =>
+        record.cabinetId === tournament.cabinetId && state.tick - (Number(record.tick) || 0) <= ARCADE_TRADITION_WINDOW_TICKS);
+      const people = new Map();
+      for (const record of recent) {
+        for (const participant of record.participants || []) {
+          if (participant && typeof participant.id === "string") people.set(participant.id, participant.name || participant.id);
+        }
+      }
+      let tradition = (state.arcadeTraditions || []).find(record => record.cabinetId === tournament.cabinetId) || null;
+      let created = false;
+      if (!tradition) {
+        if (recent.length < 3 || people.size < 3) return null;
+        tradition = {
+          id: "TR-" + tournament.cabinetId,
+          cabinetId: tournament.cabinetId,
+          cabinetName: tournament.cabinetName,
+          name: tournament.cabinetName + " Night",
+          formedTick: state.tick,
+          lastTick: state.tick,
+          occasions: recent.length,
+          participantIds: [...people.keys()].slice(0, 16),
+          participantNames: [...people.values()].slice(0, 16)
+        };
+        state.arcadeTraditions.unshift(tradition);
+        created = true;
+        state.metrics.arcade.traditionsFormed = (Number(state.metrics.arcade.traditionsFormed) || 0) + 1;
+      } else {
+        tradition.lastTick = state.tick;
+        tradition.occasions = (Number(tradition.occasions) || 0) + 1;
+        for (const [id, name] of people) {
+          if (tradition.participantIds.includes(id)) continue;
+          if (tradition.participantIds.length >= 16) continue;
+          tradition.participantIds.push(id);
+          tradition.participantNames.push(name);
+        }
+      }
+      if (created) {
+        logEvent(state, "culture", "arcade",
+          "A mall arcade tradition took shape: " + tradition.name + ".",
+          "Three or more tournaments on the same cabinet within 30 simulated days · " +
+            tradition.occasions + " occasions · " + tradition.participantIds.length + " regulars",
+          tradition.participantIds);
+      }
+      return tradition;
+    }
+
+    function resolveArcadeTournament(state, signup, participants) {
+      const ready = participants.filter(cryptid => isArcadeTournamentEligible(state, cryptid));
+      if (ready.length < MIN_ARCADE_TOURNAMENT_ENTRANTS) return false;
+      const cabinet = chooseArcadeCabinet(state, ready);
+      if (!cabinet || ready.some(cryptid => !canAffordArcadePlay(state, cryptid))) return false;
+      const played = [];
+      for (const cryptid of ready) {
+        const result = playArcadeCabinet(state, cryptid, cabinet);
+        if (!result) return false;
+        played.push({ id: cryptid.id, name: cryptid.name, score: result.score });
+      }
+      const sorted = played.slice().sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+      let lastScore = null, place = 0;
+      const ranked = sorted.map((row, index) => {
+        if (row.score !== lastScore) place = index + 1;
+        lastScore = row.score;
+        return { ...row, place };
+      });
+      const highScore = ranked[0].score;
+      const winnerIds = ranked.filter(row => row.score === highScore).map(row => row.id);
+      const record = {
+        id: signup.id,
+        tick: state.tick,
+        cabinetId: cabinet.id,
+        cabinetName: cabinet.name,
+        participantIds: ranked.map(row => row.id),
+        participants: ranked,
+        winnerIds,
+        winnerNames: ranked.filter(row => row.score === highScore).map(row => row.name)
+      };
+      state.arcadeTournaments.unshift(record);
+      if (state.arcadeTournaments.length > MAX_ARCADE_TOURNAMENTS) {
+        state.arcadeTournaments.pop();
+        state.prunedArcadeTournaments = (Number(state.prunedArcadeTournaments) || 0) + 1;
+      }
+      state.metrics.arcade.tournamentsRun = (Number(state.metrics.arcade.tournamentsRun) || 0) + 1;
+      for (const row of ranked) {
+        const cryptid = ready.find(candidate => candidate.id === row.id);
+        cryptid.status = "loafing";
+        cryptid.actionTimer = 2;
+        cryptid.stats.arcadeTournamentsEntered = (Number(cryptid.stats.arcadeTournamentsEntered) || 0);
+        if (winnerIds.includes(cryptid.id)) {
+          cryptid.stats.arcadeTournamentsWon = (Number(cryptid.stats.arcadeTournamentsWon) || 0) + 1;
+          addMemory(cryptid, state.tick, "arcade", "arcade_tournament_win",
+            "Won the " + cabinet.name + " tournament with a score of " + formatArcadeScore(row.score) + ".");
+        } else {
+          addMemory(cryptid, state.tick, "arcade", "arcade_tournament",
+            "Placed " + row.place + " in the " + cabinet.name + " tournament with a score of " + formatArcadeScore(row.score) + ".");
+        }
+      }
+      const places = ranked.map(row => row.place + ". " + row.name + " " + formatArcadeScore(row.score)).join(" · ");
+      logEvent(state, "game", "arcade",
+        record.winnerNames.join(" and ") + (record.winnerNames.length === 1 ? " won" : " tied for first in") +
+          " a voluntary " + cabinet.name + " tournament.",
+        "Tournament " + record.id + " · " + ranked.length + " entrants · " + places,
+        ranked.map(row => row.id));
+      updateArcadeTradition(state, record);
+      state.arcadeTournamentSignup = null;
+      return record;
+    }
+
+    function processArcadeTournament(state) {
+      const signup = state.arcadeTournamentSignup;
+      if (!signup || signup.status !== "recruiting") return;
+      const capacity = arcadeTournamentCapacity();
+      signup.participantIds = [...new Set(signup.participantIds)].slice(0, capacity);
+      const eligibleById = new Map(getRoomOccupants(state, "arcade")
+        .filter(cryptid => isArcadeTournamentEligible(state, cryptid))
+        .map(cryptid => [cryptid.id, cryptid]));
+      signup.participantIds = signup.participantIds.filter(id => eligibleById.has(id));
+      const participants = signup.participantIds.map(id => eligibleById.get(id)).filter(Boolean);
+      const age = state.tick - (Number(signup.openedTick) || state.tick);
+      if (age > 0 && participants.length >= MIN_ARCADE_TOURNAMENT_ENTRANTS) {
+        if (resolveArcadeTournament(state, signup, participants)) return;
+      }
+      if (age >= ARCADE_TOURNAMENT_SIGNUP_TICKS) {
+        state.metrics.arcade.tournamentsCancelled = (Number(state.metrics.arcade.tournamentsCancelled) || 0) + 1;
+        logEvent(state, "game", "arcade",
+          "Arcade tournament sign-ups closed before enough cryptids joined; no one was charged.",
+          "Minimum entrants: " + MIN_ARCADE_TOURNAMENT_ENTRANTS + " · Registered now: " + participants.length,
+          participants.map(cryptid => cryptid.id));
+        for (const cryptid of participants) {
+          addMemory(cryptid, state.tick, "arcade", "arcade_tournament_cancelled",
+            "Tournament sign-ups closed before the round filled; no entry fee was charged.");
+        }
+        state.arcadeTournamentSignup = null;
+      }
     }
 
     function creditCryptidCash(cryptid, amount) {
@@ -3389,6 +3635,8 @@
         finalizeDeparture(sim, dep);
       }
 
+      processArcadeTournament(sim);
+
       // 4. Contextual Voluntary Encounters (in shared rooms)
       if (sim.tick % 2 === 0) {
         runRoomEncounters(sim);
@@ -3790,6 +4038,24 @@
 
       // 7. Arcade & $3 Photo-Matic
       if (c.location === `arcade`) {
+        const signup = state.arcadeTournamentSignup;
+        const canJoin = !sharedIntentionFor(state, c.id) && !pendingCourtshipFor(state, c.id) &&
+          isArcadeTournamentEligible(state, c);
+        if (canJoin && signup && signup.status === "recruiting" &&
+            !signup.participantIds.includes(c.id) && signup.participantIds.length < arcadeTournamentCapacity()) {
+          candidates.push({ id: "join_arcade_tournament", label: "Join arcade tournament sign-ups",
+            score: 0.22 + c.dispositions.competitiveness * 0.0035 + c.needs.boredom * 0.0018 +
+              arcadeTournamentTraditionBias(state, c) });
+        } else if (canJoin && !signup &&
+            state.tick - state.lastArcadeTournamentTick >= ARCADE_TOURNAMENT_COOLDOWN_TICKS) {
+          const eligible = getRoomOccupants(state, "arcade").filter(candidate =>
+            isArcadeTournamentEligible(state, candidate));
+          if (eligible.length >= MIN_ARCADE_TOURNAMENT_ENTRANTS) {
+            candidates.push({ id: "start_arcade_tournament", label: "Open arcade tournament sign-ups",
+              score: 0.17 + c.dispositions.competitiveness * 0.003 + c.needs.boredom * 0.0017 +
+                Math.min(8, Number(c.stats.arcadeMatches) || 0) * 0.012 + arcadeTournamentTraditionBias(state, c) });
+          }
+        }
         const matchToWatch = activeArcadeMatchForSpectator(state, c);
         if (matchToWatch) {
           const playerA = sharedIntentionParticipant(state, matchToWatch.initiatorId);
@@ -4372,6 +4638,20 @@
           c.actionTimer = 2;
           break;
         }
+        case "start_arcade_tournament": {
+          if (!startArcadeTournament(state, c)) {
+            c.status = "loafing";
+            c.actionTimer = 1;
+          }
+          break;
+        }
+        case "join_arcade_tournament": {
+          if (!joinArcadeTournament(state, c)) {
+            c.status = "loafing";
+            c.actionTimer = 1;
+          }
+          break;
+        }
         case `watch_arcade_match`: {
           const match = activeArcadeMatchForSpectator(state, c);
           if (match && !match.spectatorIds.includes(c.id)) {
@@ -4895,7 +5175,7 @@
       drink: [`drink_own`, `drink_fountain`, `garden_tea`, `buy_coffee`, `buy_foodcourt_drink`],
       zine: [`make_art`, `sell_art_mailorder`, `buy_zine`, `zine_session`],
       shop: [`buy_fashion`, `support_reopen`],
-      game: [`play_arcade`, `arcade_game`, `arcade_match`, `watch_arcade`],
+      game: [`play_arcade`, `arcade_game`, `arcade_match`, `watch_arcade`, "start_arcade_tournament", "join_arcade_tournament"],
       work: [`work_shift`],
       rest: [`sleep`, `loaf_fountain`, `loaf_tapes`, `loaf_couch`, `use_photomatic`, `quiet_company`]
     };
@@ -5350,11 +5630,24 @@
         }).join(``);
       }
 
-      const arcadeStats = sim.metrics.arcade || { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0 };
+      const arcadeStats = sim.metrics.arcade || { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0, tournamentsRun: 0, tournamentEntrants: 0, traditionsFormed: 0, tournamentsCancelled: 0 };
       const rivalryRows = (sim.arcadeRivalries || []).slice()
         .sort((a, b) => b.matchesPlayed - a.matchesPlayed || b.lastTick - a.lastTick).slice(0, 3)
         .map(record => `<li class="detail-item">${escHtml(record.cryptidAName)} vs ${escHtml(record.cryptidBName)} — ${record.winsA}–${record.winsB}–${record.draws} · T${record.lastTick}</li>`)
         .join("") || `<li class="detail-item">No friendly rivalries recorded yet.</li>`;
+      const tournamentRows = (sim.arcadeTournaments || []).slice(0, 3)
+        .map(record => {
+          const winners = (record.winnerNames || []).map(escHtml).join(", ") || "No winner";
+          return `<li class="detail-item">${escHtml(record.cabinetName)} · ${(record.participants || []).length} entrants · ${winners} · T${record.tick}</li>`;
+        }).join("") || `<li class="detail-item">No tournaments completed yet.</li>`;
+      const traditionRows = (sim.arcadeTraditions || []).slice()
+        .sort((a, b) => b.lastTick - a.lastTick).map(tradition =>
+          `<li class="detail-item">${escHtml(tradition.name)} · ${tradition.occasions} occasions · ${escHtml((tradition.participantNames || []).slice(0, 4).join(", "))} · T${tradition.lastTick}</li>`
+        ).join("") || `<li class="detail-item">No arcade traditions have emerged yet.</li>`;
+      const signup = sim.arcadeTournamentSignup;
+      const signupHtml = signup && signup.status === "recruiting"
+        ? `<div class="mono-label">Open sign-ups: ${signup.participantIds.length}/${arcadeTournamentCapacity()} entrants · closes in ${Math.max(0, ARCADE_TOURNAMENT_SIGNUP_TICKS - (sim.tick - signup.openedTick))} ticks</div>`
+        : `<div class="mono-label">No tournament sign-ups open</div>`;
       const arcadeHtml = r.id === "arcade" ? `
         <div class="detail-item">
           <strong>Cabinet High Scores</strong> · ${ARCADE_PLAY_COST} per play
@@ -5369,6 +5662,12 @@
           }).join("")}
           <div style="margin-top:var(--space-sm);"><strong>Friendly rivalries</strong> · Matches ${arcadeStats.matchesPlayed} · Spectators ${arcadeStats.spectators} · Rivalry records pruned ${sim.prunedArcadeRivalries || 0}
             <ol class="detail-list">${rivalryRows}</ol>
+          </div>
+          <div style="margin-top:var(--space-sm);"><strong>Voluntary tournaments</strong> · Run ${arcadeStats.tournamentsRun} · Sign-ups ${arcadeStats.tournamentEntrants} · Cancelled ${arcadeStats.tournamentsCancelled} · Pruned ${sim.prunedArcadeTournaments || 0}
+            ${signupHtml}<ol class="detail-list">${tournamentRows}</ol>
+          </div>
+          <div style="margin-top:var(--space-sm);"><strong>Arcade traditions formed</strong> · ${arcadeStats.traditionsFormed}
+            <ol class="detail-list">${traditionRows}</ol>
           </div>
         </div>` : "";
 
@@ -5410,10 +5709,12 @@
       const tasteShifts = tasteInfluenceEvents.filter(entry => Number(entry.change) !== 0).length;
       const tasteResistance = tasteInfluenceEvents.filter(entry => String(entry.outcome || "").startsWith("Resisted")).length;
       const courtshipCounts = countMutualCourtships(sim);
-      const arcadeStats = sim.metrics.arcade || { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0 };
+      const arcadeStats = sim.metrics.arcade || { gamesPlayed: 0, personalBests: 0, cabinetRecords: 0, matchesPlayed: 0, draws: 0, spectators: 0, tournamentsRun: 0, tournamentEntrants: 0, traditionsFormed: 0, tournamentsCancelled: 0 };
       const arcadeTopRecord = (sim.arcadeRecords || []).slice().sort((a, b) => b.score - a.score || a.tick - b.tick)[0] || null;
       const arcadeTopRivalry = (sim.arcadeRivalries || []).slice()
         .sort((a, b) => b.matchesPlayed - a.matchesPlayed || b.lastTick - a.lastTick)[0] || null;
+      const arcadeTopTournament = (sim.arcadeTournaments || [])[0] || null;
+      const arcadeTopTradition = (sim.arcadeTraditions || []).slice().sort((a, b) => b.lastTick - a.lastTick)[0] || null;
 
       if (kpis) {
         kpis.innerHTML = `
@@ -5452,6 +5753,9 @@
             <div class="kpi-value">${arcadeStats.gamesPlayed} runs · ${arcadeStats.matchesPlayed} matches · ${arcadeStats.spectators} spectators</div>
             <span class="mono-label">${arcadeTopRecord ? "Top: " + escHtml(arcadeTopRecord.cryptidName) + " · " + escHtml(arcadeTopRecord.cabinetName) + " · " + formatArcadeScore(arcadeTopRecord.score) : "Waiting for the first cabinet score"} · $2 per play</span>
             ${arcadeTopRivalry ? `<span class="mono-label">Rivalry: ${escHtml(arcadeTopRivalry.cryptidAName)} vs ${escHtml(arcadeTopRivalry.cryptidBName)} · ${arcadeTopRivalry.winsA}–${arcadeTopRivalry.winsB}–${arcadeTopRivalry.draws}</span>` : ""}
+            <span class="mono-label">${arcadeStats.tournamentsRun} tournaments · ${arcadeStats.traditionsFormed} traditions · ${arcadeStats.tournamentEntrants} sign-ups</span>
+            ${arcadeTopTournament ? `<span class="mono-label">Latest tournament: ${escHtml(arcadeTopTournament.cabinetName)} · ${escHtml((arcadeTopTournament.winnerNames || []).join(", "))}</span>` : ""}
+            ${arcadeTopTradition ? `<span class="mono-label">Tradition: ${escHtml(arcadeTopTradition.name)} · ${arcadeTopTradition.occasions} occasions</span>` : ""}
           </div>
           <div class="kpi-card">
             <span class="mono-label">Shared Activity Invitations</span>
